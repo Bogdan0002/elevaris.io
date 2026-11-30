@@ -1,14 +1,39 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ArrowRight, Check, ChevronUp, Minus, Sparkles, X } from 'lucide-react'
+
+const INCLUDED = [
+  'Customized to your brand, logo & services',
+  'Connected to your own domain',
+  'Hosting, SSL & maintenance handled',
+  'Quote forms with leads saved in your CRM',
+  'Instant email alerts for new inquiries',
+  'Google Maps, mobile-ready & local SEO basics',
+]
+
+const TERMS = 'No setup fee · Cancel anytime · Live in 3–7 days'
 
 export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
-  const [href, setHref] = useState('/cleaning')
+  const [href, setHref] = useState('/cleaning#pricing')
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [minimized, setMinimized] = useState(true)
 
   useEffect(() => {
     const ref = attributionId || ''
-    setHref(ref ? `/cleaning?ref=${encodeURIComponent(ref)}` : '/cleaning')
-    if (!ref) return
+    let cleanupReveal = () => {}
+    setHref(ref ? `/cleaning?ref=${encodeURIComponent(ref)}#pricing` : '/cleaning#pricing')
+    if (window.sessionStorage.getItem('elevaris_cta_minimized') !== '1') {
+      const reveal = () => {
+        if (window.scrollY < window.innerHeight * 0.6) return
+        setMinimized(false)
+        window.removeEventListener('scroll', reveal)
+      }
+      window.addEventListener('scroll', reveal, { passive: true })
+      reveal()
+      cleanupReveal = () => window.removeEventListener('scroll', reveal)
+    }
+    if (!ref) return cleanupReveal
     const controller = new AbortController()
     fetch('/api/preview-events', {
       method: 'POST',
@@ -16,38 +41,156 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
       body: JSON.stringify({ event: 'preview_viewed', attributionId: ref, path: window.location.pathname }),
       signal: controller.signal,
     }).catch(() => undefined)
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      cleanupReveal()
+    }
   }, [attributionId])
 
-  return (
+  useEffect(() => {
+    if (!sheetOpen) return
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setSheetOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sheetOpen])
+
+  const trackClick = () => {
+    if (!attributionId) return
+    navigator.sendBeacon?.(
+      '/api/preview-events',
+      new Blob([JSON.stringify({ event: 'cta_clicked', attributionId, path: window.location.pathname })], { type: 'application/json' })
+    )
+  }
+
+  const setMinimizedState = (value: boolean) => {
+    setMinimized(value)
+    window.sessionStorage.setItem('elevaris_cta_minimized', value ? '1' : '0')
+  }
+
+  const price = (
+    <span className="whitespace-nowrap">
+      <span className="text-white">$99</span>
+      <span className="text-slate-400">/month</span>
+    </span>
+  )
+
+  const checklist = (
+    <ul className="grid gap-2.5 md:grid-cols-2 md:gap-x-5">
+      {INCLUDED.map((item) => (
+        <li key={item} className="flex items-start gap-2.5 text-sm text-slate-200">
+          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-400/15">
+            <Check className="h-3 w-3 text-emerald-400" strokeWidth={3} />
+          </span>
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+
+  const claimButton = (
     <a
       href={href}
-      onClick={() => {
-        if (!attributionId) return
-        navigator.sendBeacon?.(
-          '/api/preview-events',
-          new Blob([JSON.stringify({ event: 'cta_clicked', attributionId, path: window.location.pathname })], { type: 'application/json' })
-        )
-      }}
-      aria-label="Like your new website? See plans and launch it for $99 per month, no setup fee"
-      className="group fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-40 flex items-center gap-3 rounded-full border border-white/10 bg-slate-950/90 py-1.5 pl-4 pr-1.5 text-left text-white shadow-lg shadow-slate-950/25 backdrop-blur-md transition hover:bg-slate-950 md:inset-x-auto md:bottom-6 md:left-6 md:right-auto md:max-w-[min(840px,calc(100vw-120px))] md:gap-6 md:rounded-2xl md:py-4 md:pl-6 md:pr-4"
+      onClick={trackClick}
+      className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-110 active:scale-[0.98]"
     >
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-semibold md:whitespace-normal md:text-lg">
-          Like your new website?
-        </span>
-        <span className="hidden text-sm leading-relaxed text-slate-300 md:block">
-          We&apos;ll customize it, connect your domain, host it and manage everything for you.
-        </span>
-        <span className="block text-[11px] text-slate-400 md:mt-1 md:text-sm">
-          <span className="font-semibold text-white">$99/mo</span> · No setup fee · Cancel anytime
-        </span>
-      </span>
-      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-slate-950 transition group-hover:bg-slate-100 md:gap-2 md:rounded-xl md:px-5 md:py-3 md:text-base">
-        <span className="md:hidden">See plans</span>
-        <span className="hidden md:inline">See Plans &amp; Launch</span>
-        <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>
-      </span>
+      Claim this website
+      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
     </a>
+  )
+
+  return (
+    <>
+      {/* Mobile: compact teaser that opens a full details sheet */}
+      <button
+        type="button"
+        onClick={() => setSheetOpen(true)}
+        aria-label="This website can be yours for $99 per month. See what's included"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] left-3 right-[92px] z-40 flex h-[60px] items-center gap-2.5 rounded-2xl border border-white/10 bg-slate-950/95 px-2.5 text-left text-white shadow-xl shadow-slate-950/30 backdrop-blur-md md:hidden"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400">
+          <Sparkles className="h-4 w-4 text-slate-950" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-bold leading-tight">This website can be yours</span>
+          <span className="block truncate text-[11px] leading-snug text-slate-400">
+            Customized &amp; managed · <span className="font-semibold text-emerald-300">$99/mo</span>
+          </span>
+        </span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-950">
+          <ChevronUp className="h-4 w-4" />
+        </span>
+      </button>
+
+      {sheetOpen && (
+        <div className="fixed inset-0 z-[2147483647] md:hidden" role="dialog" aria-modal="true" aria-label="Make this website yours">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setSheetOpen(false)}
+            className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
+          />
+          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-white/10 bg-slate-950 px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-white shadow-2xl">
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setSheetOpen(false)}
+              className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">Your new website is ready</p>
+            <h2 className="mt-1.5 text-2xl font-bold leading-tight">
+              Make it yours for {price}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              We&apos;ll customize it, connect your domain, host it and manage everything for you.
+            </p>
+            <div className="my-5">{checklist}</div>
+            {claimButton}
+            <p className="mt-3 text-center text-xs text-slate-400">{TERMS}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop: details card, can be minimized to a pill */}
+      {minimized ? (
+        <button
+          type="button"
+          onClick={() => setMinimizedState(false)}
+          className="fixed bottom-6 left-6 z-40 hidden items-center gap-2.5 rounded-full border border-white/10 bg-slate-950/95 py-2.5 pl-3 pr-4 text-sm font-semibold text-white shadow-xl shadow-slate-950/30 backdrop-blur-md transition hover:bg-slate-950 md:inline-flex"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400">
+            <Sparkles className="h-3.5 w-3.5 text-slate-950" />
+          </span>
+          Make this website yours · <span className="text-emerald-300">$99/mo</span>
+          <ChevronUp className="h-4 w-4 text-slate-400" />
+        </button>
+      ) : (
+        <div className="fixed bottom-6 left-6 z-40 hidden w-[640px] max-w-[calc(100vw-120px)] rounded-2xl border border-white/10 bg-slate-950/95 p-6 text-white shadow-2xl shadow-slate-950/40 backdrop-blur-md md:block">
+          <button
+            type="button"
+            aria-label="Minimize"
+            onClick={() => setMinimizedState(true)}
+            className="absolute right-3 top-3 rounded-full p-1.5 text-slate-500 transition hover:bg-white/10 hover:text-white"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            Your new website is ready
+          </p>
+          <h2 className="mt-2 text-2xl font-bold leading-tight">
+            Make it yours for {price}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">
+            We&apos;ll customize it, connect your domain, host it and manage everything for you.
+          </p>
+          <div className="my-5">{checklist}</div>
+          {claimButton}
+          <p className="mt-3 text-center text-xs text-slate-400">{TERMS}</p>
+        </div>
+      )}
+    </>
   )
 }

@@ -26,16 +26,6 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
   
   useEffect(() => {
     setMounted(true)
-    let attempts = 0
-    const timer = window.setInterval(() => {
-      attempts += 1
-      const widget = document.querySelector('iframe[src*="6968f420d66fc3d0a314aa9e"], iframe[src*="leadconnectorhq"]') as HTMLElement | null
-      if (widget && window.innerWidth <= 768) {
-        widget.style.setProperty('bottom', '72px', 'important')
-      }
-      if (widget || attempts >= 8) window.clearInterval(timer)
-    }, 500)
-    return () => window.clearInterval(timer)
   }, [])
 
   // Get theme colors with cleaning-appropriate defaults
@@ -84,13 +74,6 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
           strategy="lazyOnload"
         />
       )}
-      <style jsx global>{`
-        @media (max-width: 768px) {
-          iframe[src*="leadconnectorhq"] {
-            bottom: 72px !important;
-          }
-        }
-      `}</style>
     </div>
   )
 }

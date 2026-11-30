@@ -31,7 +31,7 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
       attempts += 1
       const widget = document.querySelector('iframe[src*="6968f420d66fc3d0a314aa9e"], iframe[src*="leadconnectorhq"]') as HTMLElement | null
       if (widget && window.innerWidth <= 768) {
-        widget.style.setProperty('bottom', '148px', 'important')
+        widget.style.setProperty('bottom', '72px', 'important')
       }
       if (widget || attempts >= 8) window.clearInterval(timer)
     }, 500)
@@ -87,7 +87,7 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
       <style jsx global>{`
         @media (max-width: 768px) {
           iframe[src*="leadconnectorhq"] {
-            bottom: 148px !important;
+            bottom: 72px !important;
           }
         }
       `}</style>

@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import Link from "next/link"
 import { CheckCircle2, X, Sparkles, ArrowRight } from "lucide-react"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
+import { readAttributionCookie, trackPreviewEvent } from "@/lib/previews/track"
 
 export interface PricingTier {
   name: string
@@ -68,14 +69,9 @@ export function PricingTiers({ tiers, accentColor = "cyan" }: PricingTiersProps)
   const [ref, setRef] = useState('')
 
   useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get('ref') || ''
+    const value = new URLSearchParams(window.location.search).get('ref') || readAttributionCookie()
     setRef(value)
-    if (!value) return
-    fetch('/api/preview-events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'sales_page_viewed', attributionId: value, path: window.location.pathname }),
-    }).catch(() => undefined)
+    if (value) trackPreviewEvent('sales_page_viewed', value)
   }, [])
 
   return (

@@ -111,8 +111,7 @@ export function GallerySection({ config }: GallerySectionProps) {
           </h2>
           
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Browse through our portfolio of transformations. Every space tells a story of 
-            meticulous care and attention to detail.
+            A look at the work we do. Your own job photos will go here once the site is set up.
           </p>
         </motion.div>
 
@@ -253,7 +252,7 @@ export function GallerySection({ config }: GallerySectionProps) {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            <span>Get Your Space Transformed</span>
+            <span>Request Your Free Quote</span>
             <ArrowRight className="w-5 h-5" />
           </motion.a>
           

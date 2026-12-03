@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Container } from "@/components/site/Container"
 import { Footer } from "@/components/site/Footer"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
+import { SalesInquiryTracker } from "@/components/site/SalesInquiryTracker"
 import { 
   Calendar, 
   Clock, 
@@ -157,6 +158,7 @@ export default function ScheduleACallPage() {
                 </div>
                 
                 <div className="rounded-xl overflow-auto bg-white/5 min-h-[700px] max-h-[900px]">
+                  <SalesInquiryTracker />
                   <iframe 
                     src="https://link.elevaris.app/widget/booking/CE1Idz6ruqaUcAU7LYMc" 
                     style={{ width: '100%', height: '900px', border: 'none' }}

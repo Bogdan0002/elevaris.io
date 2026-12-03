@@ -107,7 +107,7 @@ function normalizeAbout(paragraphs: string[]): string {
   const words = cleaned.join(' ').split(/\s+/).filter(Boolean).slice(0, 100)
   const usable = words.length >= 40 ? words : [
     ...words,
-    ...'This preview describes the listed services and service area. Final details are confirmed before launch.'.split(' '),
+    ...'Give us a call or send a quick request, and we will get back to you with a quote that fits your property.'.split(' '),
   ].slice(0, 70)
   const midpoint = Math.max(20, Math.ceil(usable.length / 2))
   return [usable.slice(0, midpoint).join(' '), usable.slice(midpoint).join(' ')].filter(Boolean).join('\n\n')
@@ -146,8 +146,10 @@ Rules:
 - hours: only when stated.
 - reviews: only reviews written out in the notes. If none are written out, return an empty array. Never invent reviewer names or quotes. Mark source as "google" only when the note says the review is from Google.
 - google.rating and google.reviewCount only when numeric values are present.
-- heroHeadline: specific service plus city, under 8 words. heroSubheadline: one sentence, under 25 words.
+- heroHeadline: specific service plus city, under 8 words, e.g. "Air Duct Cleaning in Kansas City". heroSubheadline: one sentence, under 25 words.
 - aboutParagraphs: exactly two short paragraphs totaling 60 to 100 words. No invented facts.
+- Voice: write like the owner of a small local business talking to a neighbor. Plain, warm, specific words. Use "we" and "you". Title Case for headlines and service names.
+- Avoid filler and template language such as "solutions", "transform your space", "elevate", "unparalleled", "tailored to your needs", "system-focused", "scoped", "listed services", "meticulous", or "every space tells a story".
 - offerText: only if the notes state a real promotion. Otherwise omit it.
 
 Return this shape:

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check, ChevronUp, Minus, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronUp, Minus, Smartphone, Sparkles, X } from 'lucide-react'
+import { trackPreviewEvent } from '@/lib/previews/track'
 
 const INCLUDED = [
   'Customized to your brand, logo & services',
@@ -34,15 +35,33 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
       cleanupReveal = () => window.removeEventListener('scroll', reveal)
     }
     if (!ref) return cleanupReveal
-    const controller = new AbortController()
-    fetch('/api/preview-events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'preview_viewed', attributionId: ref, path: window.location.pathname }),
-      signal: controller.signal,
-    }).catch(() => undefined)
+
+    // Link-preview crawlers that execute JS rarely stay visible for 3 seconds.
+    let visibleMs = 0
+    let viewed = false
+    let engaged = false
+    const markEngaged = () => {
+      if (engaged || !viewed) return
+      engaged = true
+      trackPreviewEvent('preview_engaged', ref)
+    }
+    const tick = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      visibleMs += 1000
+      if (!viewed && visibleMs >= 3000) {
+        viewed = true
+        trackPreviewEvent('preview_viewed', ref)
+      }
+      if (visibleMs >= 30000) markEngaged()
+    }, 1000)
+    const onScroll = () => {
+      const depth = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight
+      if (depth >= 0.5) markEngaged()
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
-      controller.abort()
+      window.clearInterval(tick)
+      window.removeEventListener('scroll', onScroll)
       cleanupReveal()
     }
   }, [attributionId])
@@ -54,18 +73,30 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [sheetOpen])
 
-  const trackClick = () => {
-    if (!attributionId) return
-    navigator.sendBeacon?.(
-      '/api/preview-events',
-      new Blob([JSON.stringify({ event: 'cta_clicked', attributionId, path: window.location.pathname })], { type: 'application/json' })
-    )
+  const trackClick = () => trackPreviewEvent('cta_clicked', attributionId, { beacon: true })
+
+  const openSheet = () => {
+    setSheetOpen(true)
+    trackPreviewEvent('offer_opened', attributionId)
   }
 
   const setMinimizedState = (value: boolean) => {
     setMinimized(value)
     window.sessionStorage.setItem('elevaris_cta_minimized', value ? '1' : '0')
+    if (!value) trackPreviewEvent('offer_opened', attributionId)
   }
+
+  const appUpsell = (
+    <div className="mb-5 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
+        <Smartphone className="h-4 w-4 text-cyan-300" />
+      </span>
+      <p className="text-xs leading-relaxed text-slate-300 md:text-sm">
+        <span className="font-semibold text-white">Run it all from your phone.</span>{' '}
+        Upgrade to Growth ($149/mo) for the mobile app: answer live chats, see every new lead and call or text them back, plus missed-call text-back and review requests.
+      </p>
+    </div>
+  )
 
   const price = (
     <span className="whitespace-nowrap">
@@ -93,7 +124,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
       onClick={trackClick}
       className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-110 active:scale-[0.98]"
     >
-      Claim this website
+      Get my website live
       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
     </a>
   )
@@ -103,7 +134,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
       {/* Mobile: compact teaser that opens a full details sheet */}
       <button
         type="button"
-        onClick={() => setSheetOpen(true)}
+        onClick={openSheet}
         aria-label="This website can be yours for $99 per month. See what's included"
         className="fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] left-3 right-[92px] z-40 flex h-[60px] items-center gap-2.5 rounded-2xl border border-white/10 bg-slate-950/95 px-2.5 text-left text-white shadow-xl shadow-slate-950/30 backdrop-blur-md md:hidden"
       >
@@ -129,7 +160,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
             onClick={() => setSheetOpen(false)}
             className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
           />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-white/10 bg-slate-950 px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-white shadow-2xl">
+          <div className="absolute inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-slate-950 px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-3 text-white shadow-2xl">
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
             <button
               type="button"
@@ -147,6 +178,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
               We&apos;ll customize it, connect your domain, host it and manage everything for you.
             </p>
             <div className="my-5">{checklist}</div>
+            {appUpsell}
             {claimButton}
             <p className="mt-3 text-center text-xs text-slate-400">{TERMS}</p>
           </div>
@@ -187,6 +219,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
             We&apos;ll customize it, connect your domain, host it and manage everything for you.
           </p>
           <div className="my-5">{checklist}</div>
+          {appUpsell}
           {claimButton}
           <p className="mt-3 text-center text-xs text-slate-400">{TERMS}</p>
         </div>

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Container } from "@/components/site/Container"
 import { Footer } from "@/components/site/Footer"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
+import { SalesInquiryTracker } from "@/components/site/SalesInquiryTracker"
 import { 
   Mail, 
   Phone, 
@@ -228,6 +229,7 @@ export default function ContactUsPage() {
               <div className="relative rounded-2xl border border-white/10 bg-[linear-gradient(160deg,#181116_0%,#0f0b0e_100%)] p-6 overflow-hidden">
                 <h3 className="text-xl font-bold mb-4 text-center">Book Your Free Consultation</h3>
                 <div className="rounded-xl overflow-auto bg-white/5 min-h-[700px] max-h-[900px]">
+                  <SalesInquiryTracker />
                   <iframe 
                     src="https://link.elevaris.app/widget/booking/CE1Idz6ruqaUcAU7LYMc" 
                     style={{ width: '100%', height: '900px', border: 'none' }}

@@ -53,6 +53,8 @@ export interface CleaningPresentation {
   profile: CleaningProfile
   variant: CleaningVariant
   servicePhrase: string
+  serviceTitle: string
+  quoteHeadline: string
   headline: string
   subheadline: string
   aboutHeadline: string
@@ -221,8 +223,32 @@ function phraseFor(variant: CleaningVariant, names: string[]): string {
   }
 }
 
+function titleCase(value: string): string {
+  return value.replace(/\b([a-z])/g, (char) => char.toUpperCase()).replace(/\b(And|Or|Of|For|In)\b/g, (word) => word.toLowerCase())
+}
+
+const SERVICE_TITLES: Record<Exclude<CleaningVariant, 'specialized'>, { title: string; quote: string }> = {
+  residential: { title: 'House Cleaning', quote: 'Cleaning' },
+  commercial: { title: 'Commercial Cleaning', quote: 'Cleaning' },
+  exterior: { title: 'Exterior Cleaning', quote: 'Exterior Cleaning' },
+  window: { title: 'Window Cleaning', quote: 'Window Cleaning' },
+  carpet: { title: 'Carpet & Upholstery Cleaning', quote: 'Carpet Cleaning' },
+  vacation: { title: 'Vacation Rental Cleaning', quote: 'Turnover Cleaning' },
+  'post-construction': { title: 'Post-Construction Cleaning', quote: 'Cleanup' },
+  'pressure-washing': { title: 'Pressure Washing', quote: 'Pressure Washing' },
+  'roof-gutter': { title: 'Roof & Gutter Cleaning', quote: 'Roof or Gutter' },
+  'air-duct': { title: 'Air Duct Cleaning', quote: 'Duct Cleaning' },
+}
+
+function serviceTitleFor(variant: CleaningVariant, phrase: string): { title: string; quote: string } {
+  if (variant === 'specialized') return { title: titleCase(phrase), quote: titleCase(shortName(phrase)) || 'Service' }
+  return SERVICE_TITLES[variant]
+}
+
 function copyFor(variant: CleaningVariant, city: string, phrase: string) {
   const cityText = city || 'your area'
+  const { title } = serviceTitleFor(variant, phrase)
+  const aboutHeadline = `${title} in ${cityText}`
   const packs: Record<CleaningVariant, {
     headline: string
     subheadline: string
@@ -240,7 +266,7 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
     residential: {
       headline: `A Cleaner Home in ${cityText}`,
       subheadline: `Recurring and deep house cleaning for homes in ${cityText}, with clear scheduling and careful attention to the rooms you use every day.`,
-      aboutHeadline: 'House Cleaning, Organized Around Your Home',
+      aboutHeadline,
       bookingTitle: 'Request a Home Cleaning',
       bookingSubtitle: 'Choose the visit that fits your home',
       dispatchLabel: 'Visit scheduled',
@@ -257,14 +283,14 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Deep cleaning', description: 'Example of a detailed home-cleaning showcase.', icon: 'Sparkles' },
       ],
       benefits: [
-        { title: 'Consistent visits', description: 'A simple schedule for weekly, biweekly, or one-time home cleaning.', icon: 'Calendar' },
-        { title: 'Room-by-room care', description: 'Kitchens, bathrooms, and living areas handled with a clear checklist.', icon: 'Home' },
+        { title: 'Weekly, biweekly or one-time', description: 'Book a regular clean or a one-off deep clean when you need it.', icon: 'Calendar' },
+        { title: 'Every room covered', description: 'Kitchens, bathrooms and living areas, room by room.', icon: 'Home' },
       ],
     },
     commercial: {
       headline: `A Cleaner Workplace in ${cityText}`,
       subheadline: `Janitorial and commercial cleaning schedules for offices and workspaces in ${cityText}.`,
-      aboutHeadline: 'Commercial Cleaning That Fits the Workday',
+      aboutHeadline,
       bookingTitle: 'Request a Commercial Quote',
       bookingSubtitle: 'Tell us about the workspace',
       dispatchLabel: 'Crew scheduled',
@@ -280,18 +306,18 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Janitorial service', description: 'Example of a scheduled workplace cleaning.', icon: 'ClipboardList' },
       ],
       benefits: [
-        { title: 'Workday-friendly scheduling', description: 'Visits planned around business hours and after-hours access.', icon: 'Clock' },
-        { title: 'Workspace presentation', description: 'Offices, restrooms, and shared areas kept presentable for staff and visitors.', icon: 'Building2' },
+        { title: 'Cleaning around your hours', description: 'Visits before opening, after closing or on a set schedule.', icon: 'Clock' },
+        { title: 'Offices, restrooms & shared spaces', description: 'The areas your staff and visitors see every day.', icon: 'Building2' },
       ],
     },
     exterior: {
       headline: `Bring the Exterior Back to Life in ${cityText}`,
       subheadline: `Exterior washing for driveways, siding, patios, and other outdoor surfaces around ${cityText}.`,
-      aboutHeadline: 'Exterior Cleaning for Curb Appeal',
+      aboutHeadline,
       bookingTitle: 'Request an Exterior Quote',
       bookingSubtitle: 'Choose the surface that needs attention',
       dispatchLabel: 'Exterior visit scheduled',
-      contactHeadline: 'Ready to Refresh the Exterior?',
+      contactHeadline: 'Ready for a Fresh-Looking Exterior?',
       areasIntro: `Exterior cleaning projects around ${cityText}.`,
       formPlaceholder: 'Surface type, approximate size, and whether the property is residential or commercial.',
       transformations: [
@@ -303,14 +329,14 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Outdoor living areas', description: 'Example patio and walkway visual.', icon: 'Trees' },
       ],
       benefits: [
-        { title: 'Surface-specific work', description: 'Different exterior materials can be quoted and treated separately.', icon: 'Layers' },
-        { title: 'Curb appeal', description: 'A cleaner exterior makes the property look cared for.', icon: 'Home' },
+        { title: 'The right method for each surface', description: 'Concrete, siding and patios each get the treatment they need.', icon: 'Layers' },
+        { title: 'Instant curb appeal', description: 'A clean exterior makes the whole property look cared for.', icon: 'Home' },
       ],
     },
     window: {
       headline: `Clearer Windows Across ${cityText}`,
       subheadline: `Residential and commercial window cleaning for properties in ${cityText}.`,
-      aboutHeadline: 'Window Cleaning Without the Housekeeping Script',
+      aboutHeadline,
       bookingTitle: 'Request a Window Quote',
       bookingSubtitle: 'Choose the property type',
       dispatchLabel: 'Window visit scheduled',
@@ -326,14 +352,14 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Commercial glass', description: 'Example storefront visual.', icon: 'Building2' },
       ],
       benefits: [
-        { title: 'Interior or exterior visits', description: 'Quote the glass that actually needs service.', icon: 'Square' },
-        { title: 'Property-ready presentation', description: 'Clear glass for homes, storefronts, and offices.', icon: 'Sparkles' },
+        { title: 'Inside, outside or both', description: 'Choose exactly which windows you want cleaned.', icon: 'Square' },
+        { title: 'Homes and storefronts', description: 'Clear glass for houses, shops and offices.', icon: 'Sparkles' },
       ],
     },
     carpet: {
       headline: `Cleaner Carpets and Upholstery in ${cityText}`,
       subheadline: `Carpet, rug, and upholstery cleaning for homes and businesses in ${cityText}.`,
-      aboutHeadline: 'Fabric Cleaning for Carpets and Furniture',
+      aboutHeadline,
       bookingTitle: 'Request a Carpet Quote',
       bookingSubtitle: 'Choose the fabric service',
       dispatchLabel: 'Cleaning visit scheduled',
@@ -349,14 +375,14 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Furniture fabrics', description: 'Example upholstery visual.', icon: 'Sofa' },
       ],
       benefits: [
-        { title: 'Fabric-focused service', description: 'Carpets, rugs, and upholstery are quoted as distinct services.', icon: 'Sofa' },
-        { title: 'Fresher indoor spaces', description: 'A practical refresh for rooms and seating areas.', icon: 'Sparkles' },
+        { title: 'Carpets, rugs & furniture', description: 'Book one item or the whole house.', icon: 'Sofa' },
+        { title: 'Fresher rooms', description: 'A real refresh for the rooms and seating you use most.', icon: 'Sparkles' },
       ],
     },
     vacation: {
       headline: `Turnover Cleaning for Rentals in ${cityText}`,
       subheadline: `Cleaning between guest stays for vacation rentals and short-term properties in ${cityText}.`,
-      aboutHeadline: 'Rental Turnovers, Ready for the Next Guest',
+      aboutHeadline,
       bookingTitle: 'Request a Turnover Quote',
       bookingSubtitle: 'Choose the rental service',
       dispatchLabel: 'Turnover scheduled',
@@ -372,14 +398,14 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Guest spaces', description: 'Example of a guest-ready room.', icon: 'Bed' },
       ],
       benefits: [
-        { title: 'Stay-based scheduling', description: 'Visits planned around check-out and check-in windows.', icon: 'Calendar' },
-        { title: 'Guest presentation', description: 'Kitchens, baths, and living areas reset for the next arrival.', icon: 'Key' },
+        { title: 'Turnovers between guests', description: 'Cleans timed around check-out and check-in.', icon: 'Calendar' },
+        { title: 'Ready for the next check-in', description: 'Kitchens, baths and bedrooms reset for new guests.', icon: 'Key' },
       ],
     },
     'post-construction': {
       headline: `Post-Construction Cleaning in ${cityText}`,
       subheadline: `Detail cleaning after renovations and construction projects in ${cityText}.`,
-      aboutHeadline: 'Cleaning After the Build Is Finished',
+      aboutHeadline,
       bookingTitle: 'Request a Construction Cleanup',
       bookingSubtitle: 'Tell us about the project',
       dispatchLabel: 'Cleanup scheduled',
@@ -395,18 +421,18 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Finished surfaces', description: 'Example of a detailed final clean.', icon: 'Sparkles' },
       ],
       benefits: [
-        { title: 'Project-based visits', description: 'Scoped around the renovation instead of a recurring housekeeping plan.', icon: 'Hammer' },
-        { title: 'Final presentation', description: 'Dust and debris removed so the finished space can be shown.', icon: 'CheckCircle2' },
+        { title: 'After renovations & new builds', description: 'One-time cleanups scheduled around your project.', icon: 'Hammer' },
+        { title: 'Ready for the walkthrough', description: 'Dust and debris cleared so the space can be shown.', icon: 'CheckCircle2' },
       ],
     },
     'pressure-washing': {
       headline: `Pressure Washing for Properties in ${cityText}`,
       subheadline: `Driveways, siding, patios, and other exterior surfaces cleaned in ${cityText}.`,
-      aboutHeadline: 'Exterior Washing for Concrete, Siding, and Patios',
+      aboutHeadline,
       bookingTitle: 'Request a Washing Quote',
       bookingSubtitle: 'Choose the surface',
       dispatchLabel: 'Washing visit scheduled',
-      contactHeadline: 'Ready to Wash the Exterior?',
+      contactHeadline: 'Ready for a Cleaner Driveway & Siding?',
       areasIntro: `Pressure and soft washing around ${cityText}.`,
       formPlaceholder: 'Surfaces, approximate area, staining, and property type.',
       transformations: [
@@ -418,18 +444,18 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'House washing', description: 'Example exterior-washing visual.', icon: 'Home' },
       ],
       benefits: [
-        { title: 'Surface matching', description: 'Pressure and soft washing can be selected for the material involved.', icon: 'Droplets' },
-        { title: 'Visible curb appeal', description: 'Built-up dirt and organic staining are the focus of the visit.', icon: 'Sparkles' },
+        { title: 'Pressure or soft wash', description: 'The right pressure for concrete, siding and roofs.', icon: 'Droplets' },
+        { title: 'Curb appeal you can see', description: 'Dirt, grime and green buildup washed away.', icon: 'Sparkles' },
       ],
     },
     'roof-gutter': {
       headline: `Roof and Gutter Cleaning in ${cityText}`,
       subheadline: `Roof washing, gutter cleaning, and debris removal for properties in ${cityText}.`,
-      aboutHeadline: 'Maintenance That Starts at the Roofline',
+      aboutHeadline,
       bookingTitle: 'Request a Roof or Gutter Quote',
       bookingSubtitle: 'Choose the roofline service',
       dispatchLabel: 'Roofline visit scheduled',
-      contactHeadline: 'Ready to Clean the Roofline?',
+      contactHeadline: 'Ready for Clean Gutters?',
       areasIntro: `Roof and gutter service around ${cityText}.`,
       formPlaceholder: 'Roof type, stories, gutter length, or visible debris and staining.',
       transformations: [
@@ -441,18 +467,18 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Gutters', description: 'Example gutter-cleaning visual.', icon: 'Droplets' },
       ],
       benefits: [
-        { title: 'Roofline focus', description: 'Roof surfaces and gutters are treated as the actual scope of work.', icon: 'Home' },
-        { title: 'Debris removal', description: 'Leaves, buildup, and drainage blockages can be quoted directly.', icon: 'Droplets' },
+        { title: 'Roof & gutter specialists', description: 'Roof washing and gutter clearing in one visit.', icon: 'Home' },
+        { title: 'Clear gutters, clean roofs', description: 'Leaves, moss and blockages removed.', icon: 'Droplets' },
       ],
     },
     'air-duct': {
       headline: `Cleaner Air Ducts in ${cityText}`,
       subheadline: `Air duct and dryer vent cleaning for homes and properties in ${cityText}.`,
-      aboutHeadline: 'Duct Cleaning for the Air System, Not the Living Room',
+      aboutHeadline,
       bookingTitle: 'Request a Duct Cleaning Quote',
       bookingSubtitle: 'Choose the vent service',
       dispatchLabel: 'Duct visit scheduled',
-      contactHeadline: 'Ready to Clean the Air Ducts?',
+      contactHeadline: 'Ready for Cleaner Air Ducts?',
       areasIntro: `Air duct and vent cleaning around ${cityText}.`,
       formPlaceholder: 'Home or property size, number of systems, dryer vent, or access notes.',
       transformations: [
@@ -464,18 +490,18 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: 'Dryer vents', description: 'Example dryer-vent visual.', icon: 'Fan' },
       ],
       benefits: [
-        { title: 'System-focused service', description: 'The work is scoped around ducts and vents rather than room cleaning.', icon: 'Wind' },
-        { title: 'Clear visit purpose', description: 'Customers can request the exact vent service they need.', icon: 'Fan' },
+        { title: 'Air duct & vent specialists', description: 'Air ducts and dryer vents are all we focus on.', icon: 'Wind' },
+        { title: 'Easy service requests', description: 'Pick the duct or vent service you need and request a quote.', icon: 'Fan' },
       ],
     },
     specialized: {
       headline: `${shortName(phrase)} in ${cityText}`.replace(/^./, (char) => char.toUpperCase()),
       subheadline: `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)} for customers in ${cityText}.`,
-      aboutHeadline: 'Service Built Around the Actual Work',
+      aboutHeadline,
       bookingTitle: 'Request a Quote',
       bookingSubtitle: 'Choose a service',
       dispatchLabel: 'Visit scheduled',
-      contactHeadline: 'Ready to Request a Quote?',
+      contactHeadline: 'Ready to Get Started?',
       areasIntro: `Service coverage around ${cityText}.`,
       formPlaceholder: 'Property type, service needed, and any timing notes.',
       transformations: [
@@ -485,8 +511,8 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { label: phrase, description: 'Example visual for this service category.', icon: 'Sparkles' },
       ],
       benefits: [
-        { title: 'Service-specific scope', description: 'The page follows the services this business actually offers.', icon: 'CheckCircle2' },
-        { title: 'Straightforward scheduling', description: 'Customers can call or request a quote for the listed work.', icon: 'Calendar' },
+        { title: 'Specialists in what we do', description: 'Focused on the services listed on this page.', icon: 'CheckCircle2' },
+        { title: 'Easy service requests', description: 'Call or request a quote in a minute.', icon: 'Calendar' },
       ],
     },
   }
@@ -529,18 +555,21 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
   const stats: PresentationStat[] = []
   if (showRating && rating) stats.push({ label: 'Google rating', value: rating.toFixed(1) })
   if (reviewCount) stats.push({ label: 'Google reviews', value: String(reviewCount) })
-  if (names.length) stats.push({ label: 'Listed services', value: String(names.length) })
+  if (names.length) stats.push({ label: 'Our cleaning services', value: String(names.length) })
   if (config.areasServed?.length) stats.push({ label: 'Service areas', value: String(config.areasServed.length) })
 
   const aboutFallback = [
-    `${config.business.name} provides ${phrase} in ${city || 'the local area'}. Visits are scoped around the services listed on this page, with straightforward scheduling and a clear quote request.`,
-    `This preview shows the structure of the website. Final details, photos, and service notes are confirmed before launch.`,
+    `${config.business.name} provides ${phrase} for ${profile.audience === 'residential' ? 'homes' : profile.audience === 'commercial' ? 'businesses' : 'homes and businesses'} in ${city || 'the local area'}. Tell us what you need and we'll put together a quote that fits your property.`,
+    `Booking is simple: call us or send a quick request, and we'll get back to you to confirm the details and find a time that works.`,
   ]
+  const titles = serviceTitleFor(variant, phrase)
 
   return {
     profile,
     variant,
     servicePhrase: phrase,
+    serviceTitle: titles.title,
+    quoteHeadline: `Need a ${titles.quote} Quote?`,
     headline: config.hero?.headline || pack.headline,
     subheadline: config.hero?.subheadline || pack.subheadline,
     aboutHeadline: config.content?.aboutHeadline || pack.aboutHeadline,

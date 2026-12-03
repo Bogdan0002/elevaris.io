@@ -168,7 +168,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                 Contact {config.business.name}
               </h3>
               <p className="text-slate-600">
-                We&apos;re here to help with all your {nicheLabel.toLowerCase()} needs.
+                Give us a call or send a quick request and we&apos;ll get back to you.
               </p>
             </div>
 
@@ -380,7 +380,7 @@ export function ContactSection({ config }: ContactSectionProps) {
 
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">
-                      Tell us about your {nicheLabel.toLowerCase()} needs
+                      What do you need help with?
                     </label>
                     <textarea
                       rows={4}

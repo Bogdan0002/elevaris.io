@@ -51,6 +51,12 @@ export function Navbar({ config }: NavbarProps) {
   })
   const primaryColor = config.branding.primaryColor || '#0EA5E9'
   const accentColor = config.branding.accentColor || '#10B981'
+  const nameLength = config.business.name.length
+  const nameSize = nameLength > 32
+    ? 'text-[15px] sm:text-lg'
+    : nameLength > 20
+      ? 'text-base sm:text-xl'
+      : 'text-lg sm:text-xl'
 
   return (
     <>
@@ -72,11 +78,11 @@ export function Navbar({ config }: NavbarProps) {
             }`}
             layout
           >
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4">
               {/* Logo/Brand */}
               <motion.a
                 href="#"
-                className="text-lg sm:text-xl font-bold cursor-pointer flex items-center gap-2"
+                className={`${nameSize} font-bold cursor-pointer flex min-w-0 flex-1 items-center gap-2 lg:flex-none lg:max-w-[320px]`}
                 whileHover={{ scale: 1.02 }}
                 transition={{ duration: 0.2 }}
               >
@@ -92,7 +98,7 @@ export function Navbar({ config }: NavbarProps) {
                   </span>
                 </div>
                 <span 
-                  className="inline-block truncate max-w-[140px] sm:max-w-none"
+                  className="min-w-0 line-clamp-2 break-words leading-tight"
                   style={{
                     background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
                     WebkitBackgroundClip: 'text',
@@ -149,7 +155,7 @@ export function Navbar({ config }: NavbarProps) {
               {/* Mobile Menu Button */}
               <motion.button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="lg:hidden shrink-0 p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                 aria-label="Toggle menu"
                 whileTap={{ scale: 0.95 }}
               >
@@ -207,9 +213,9 @@ export function Navbar({ config }: NavbarProps) {
               <div className="flex flex-col h-full">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <div 
-                      className="w-9 h-9 rounded-lg flex items-center justify-center"
+                      className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center"
                       style={{
                         background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
                       }}
@@ -219,7 +225,7 @@ export function Navbar({ config }: NavbarProps) {
                       </span>
                     </div>
                     <span 
-                      className="font-bold"
+                      className="min-w-0 font-bold leading-tight line-clamp-2"
                       style={{
                         background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
                         WebkitBackgroundClip: 'text',

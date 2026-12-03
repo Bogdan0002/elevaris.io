@@ -152,7 +152,7 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
           </h2>
           
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            What to expect from {presentation.servicePhrase} in {config.business.city}.
+            Here&apos;s what you can expect when you work with us.
           </p>
         </motion.div>
 

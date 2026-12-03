@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Copy, ExternalLink, CheckCircle2, AlertCircle, Search, Trash2, X } from 'lucide-react'
 import { getGoogleReviewUrl } from '@/lib/previews/helpers'
+import type { PreviewFunnel } from '@/lib/previews/funnel'
 
 interface PreviewRow {
   id: string
@@ -17,6 +18,46 @@ interface PreviewRow {
     business: { name: string; city: string; state: string }
     placeId: string
   }
+  funnel: PreviewFunnel | null
+}
+
+const FUNNEL_STEPS: { key: keyof Omit<PreviewFunnel, 'lastSeenAt'>; label: string; title: string }[] = [
+  { key: 'visitors', label: 'Visitors', title: 'Unique visitors who stayed at least 3 seconds' },
+  { key: 'engaged', label: 'Engaged', title: 'Stayed 30+ seconds or scrolled halfway' },
+  { key: 'offerOpens', label: 'Offer', title: 'Opened the $99 offer panel' },
+  { key: 'ctaClicks', label: 'CTA', title: 'Clicked "Get my website live"' },
+  { key: 'inquiries', label: 'Inquiry', title: 'Booked a call or sent the contact form' },
+  { key: 'checkouts', label: 'Checkout', title: 'Started Stripe checkout' },
+  { key: 'subscriptions', label: 'Paid', title: 'Completed subscription' },
+]
+
+function FunnelCell({ funnel }: { funnel: PreviewFunnel | null }) {
+  if (!funnel) return <span className="text-xs text-foreground-muted">No visits yet</span>
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {FUNNEL_STEPS.map((step) => {
+        const value = funnel[step.key]
+        return (
+          <span
+            key={step.key}
+            title={step.title}
+            className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${
+              value > 0
+                ? step.key === 'subscriptions' ? 'bg-green-500/20 text-green-400' : 'bg-cyan-500/15 text-cyan-300'
+                : 'bg-white/5 text-foreground-muted'
+            }`}
+          >
+            {step.label} {value}
+          </span>
+        )
+      })}
+      {funnel.lastSeenAt && (
+        <span className="w-full text-[11px] text-foreground-muted">
+          Last activity {new Date(funnel.lastSeenAt).toLocaleString()}
+        </span>
+      )}
+    </div>
+  )
 }
 
 function ListPreviewsContent() {
@@ -174,6 +215,9 @@ function ListPreviewsContent() {
                     <th className="text-left p-4 text-sm font-semibold text-foreground-secondary">
                       Status
                     </th>
+                    <th className="text-left p-4 text-sm font-semibold text-foreground-secondary">
+                      Funnel
+                    </th>
                     <th className="text-right p-4 text-sm font-semibold text-foreground-secondary">
                       Actions
                     </th>
@@ -212,6 +256,9 @@ function ListPreviewsContent() {
                           >
                             {preview.status}
                           </span>
+                        </td>
+                        <td className="p-4 min-w-[260px]">
+                          <FunnelCell funnel={preview.funnel} />
                         </td>
                         <td className="p-4">
                           <div className="flex items-center justify-end gap-2">

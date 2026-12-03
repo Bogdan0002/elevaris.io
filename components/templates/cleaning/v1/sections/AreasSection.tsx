@@ -111,7 +111,7 @@ export function AreasSection({ config }: AreasSectionProps) {
                   >
                     {config.services.length}
                   </div>
-                  <div className="text-sm text-slate-600">Listed services</div>
+                  <div className="text-sm text-slate-600">Our cleaning services</div>
                 </div>
               </div>
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { listPreviews } from '@/lib/previews/repo'
+import { getFunnels } from '@/lib/previews/funnel'
 import { assertOpsRequest, OpsAuthError } from '@/lib/ops/guard'
 
 export const dynamic = 'force-dynamic'
@@ -15,8 +16,11 @@ export async function GET(request: NextRequest) {
       : undefined
 
     const previews = await listPreviews({ search, limit })
+    const attributionOf = (config: unknown) => (config as { attributionId?: string } | null)?.attributionId || ''
+    const funnels = await getFunnels(previews.map((preview) => attributionOf(preview.config)))
+    const withFunnels = previews.map((preview) => ({ ...preview, funnel: funnels[attributionOf(preview.config)] || null }))
 
-    return NextResponse.json(previews, {
+    return NextResponse.json(withFunnels, {
       headers: {
         'Cache-Control': 'no-store, max-age=0',
       },

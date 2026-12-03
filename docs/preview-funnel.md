@@ -1,6 +1,23 @@
 # Preview funnel hooks outside this repository
 
-Apply `supabase/migrations/002_preview_events.sql` before using attribution.
+Apply `supabase/migrations/002_preview_events.sql` and `003_funnel_events.sql` before using attribution.
+
+## Funnel events
+
+Each event is stored once per attribution id and browser (`elevaris_vid` in localStorage), so counts are unique visitors. The ops preview list shows them in the Funnel column.
+
+| Event | Fired when |
+| --- | --- |
+| `preview_viewed` | The preview stayed visible for 3 seconds (filters link-unfurl bots) |
+| `preview_engaged` | 30 seconds visible or scrolled halfway |
+| `offer_opened` | The visitor opened the $99 offer panel (mobile sheet or desktop pill) |
+| `cta_clicked` | "Get my website live" clicked |
+| `sales_page_viewed` | `/cleaning` pricing loaded with the attribution id |
+| `sales_inquiry` | GoHighLevel booking or form completed on `/schedule-a-call` or `/contact-us` (relies on GHL's undocumented `postMessage`) |
+| `checkout_started` | `/api/checkout` redirect |
+| `payment_succeeded` | Stripe webhook |
+
+Visits from a browser holding a valid `elevaris_ops` cookie are not recorded.
 
 ## Environment
 

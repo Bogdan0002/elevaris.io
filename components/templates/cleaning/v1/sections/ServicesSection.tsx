@@ -39,9 +39,10 @@ export function ServicesSection({ config }: ServicesSectionProps) {
   const accentColor = config.branding.accentColor || '#10B981'
   const niche = config.niche || 'cleaning'
   const presentation = resolveCleaningPresentation(config)
-  const nicheHeadlines = { servicesHeadline: presentation.servicePhrase.charAt(0).toUpperCase() + presentation.servicePhrase.slice(1) }
-  const nicheLabel = presentation.servicePhrase
-  const servicesDescription = `Services for ${presentation.servicePhrase} in ${config.business.city}.`
+  const nicheHeadlines = { servicesHeadline: `Our ${presentation.serviceTitle} Services` }
+  const servicesDescription = config.business.city
+    ? `Here's what we offer across ${config.business.city} and nearby areas.`
+    : `Here's what we offer.`
   const services = normalizeServices(config.services || [], niche)
 
   const iconMap: Record<string, React.ElementType> = {
@@ -367,16 +368,15 @@ export function ServicesSection({ config }: ServicesSectionProps) {
               <div className="flex items-center justify-center gap-2 mb-4">
                 <Clock className="w-5 h-5" style={{ color: primaryColor }} />
                 <span className="text-sm font-semibold" style={{ color: primaryColor }}>
-                  Quick Response Time
+                  Free quotes
                 </span>
               </div>
               
               <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
-                Need a Custom {nicheLabel} Solution?
+                {presentation.quoteHeadline}
               </h3>
               <p className="text-slate-600 mb-6 max-w-xl mx-auto">
-                Every project is unique. Tell us about your needs and we&apos;ll create a 
-                personalized {nicheLabel.toLowerCase()} plan just for you.
+                Tell us a little about your property and what you need, and we&apos;ll get back to you with a quote.
               </p>
               
               <motion.a
@@ -389,7 +389,7 @@ export function ServicesSection({ config }: ServicesSectionProps) {
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <span>Request Custom Quote</span>
+                <span>Request Your Free Quote</span>
                 <ArrowRight className="w-5 h-5" />
               </motion.a>
             </div>

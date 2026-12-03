@@ -462,7 +462,7 @@ export function HeroSection({ config }: HeroSectionProps) {
                     </div>
                     <div className="flex flex-col gap-4">
                       <div className="rounded-2xl border border-slate-100 bg-white/90 p-4 shadow-sm">
-                        <div className="text-xs text-slate-500">{presentation.showRating ? 'Google rating' : 'Listed services'}</div>
+                        <div className="text-xs text-slate-500">{presentation.showRating ? 'Google rating' : 'Our cleaning services'}</div>
                         <div className="mt-2 flex items-center gap-2">
                           <div className="text-2xl font-bold text-slate-900">{presentation.showRating ? presentation.rating?.toFixed(1) : presentation.bookingOptions.length}</div>
                           <div className="text-xs text-slate-500">{presentation.showRating ? `/ ${presentation.reviewCount || 0} reviews` : 'options'}</div>

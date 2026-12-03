@@ -148,7 +148,6 @@ export function TransformationSection({ config }: TransformationSectionProps) {
   const primaryColor = config.branding.primaryColor || '#0EA5E9'
   const accentColor = config.branding.accentColor || '#10B981'
   const presentation = resolveCleaningPresentation(config)
-  const nicheLabel = presentation.servicePhrase
   
   const sectionRef = useRef(null)
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' })
@@ -241,7 +240,7 @@ export function TransformationSection({ config }: TransformationSectionProps) {
           </h2>
           
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Preview placeholders for {nicheLabel}. These are not photos of completed work.
+            Your real before-and-after photos will go here. These are placeholders, not photos of completed work.
           </p>
         </motion.div>
 
@@ -354,7 +353,7 @@ export function TransformationSection({ config }: TransformationSectionProps) {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <span>Get This Result</span>
+                <span>Request Your Free Quote</span>
                 <ArrowRight className="w-5 h-5" />
               </motion.a>
             </div>

@@ -43,7 +43,7 @@ function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string
   return <span ref={ref}>{displayValue}{suffix}</span>
 }
 
-// Floating badge component
+// Floating badge component — kept clear of mockup text/CTAs
 function FloatingBadge({ 
   children, 
   delay = 0,
@@ -57,12 +57,11 @@ function FloatingBadge({
 }) {
   return (
     <motion.div
-      className={`absolute hidden xl:flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white shadow-xl shadow-slate-200/50 border border-slate-100 z-20 ${className}`}
+      className={`absolute hidden lg:flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white shadow-xl shadow-slate-200/50 border border-slate-100 z-20 pointer-events-none ${className}`}
       style={style}
       initial={{ opacity: 0, y: 20, scale: 0.9 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay, duration: 0.6, ease: 'easeOut' }}
-      whileHover={{ scale: 1.05, y: -2 }}
     >
       {children}
     </motion.div>
@@ -357,8 +356,58 @@ export function HeroSection({ config }: HeroSectionProps) {
             {/* Hero mockup (image-free, interactive) */}
             <motion.div
               variants={itemVariants}
-              className="order-6 relative mx-auto mb-12 mt-8 w-full max-w-5xl"
+              className="order-6 relative mx-auto mb-14 mt-8 w-full max-w-5xl lg:px-20 xl:px-28"
             >
+              {/* Spread floating badges outside the mockup so they never cover tags/CTA */}
+              <FloatingBadge
+                delay={2}
+                className="top-20 -left-3 xl:-left-10"
+                style={{ transform: 'rotate(-5deg)' }}
+              >
+                <div 
+                  className="w-9 h-9 rounded-xl flex items-center justify-center"
+                  style={{ background: `linear-gradient(135deg, ${accentColor}20, ${accentColor}10)` }}
+                >
+                  <Calendar className="w-4 h-4" style={{ color: accentColor }} />
+                </div>
+                <div>
+                  <div className="font-bold text-slate-900 text-sm">Book Today</div>
+                  <div className="text-xs text-slate-500">Request a visit</div>
+                </div>
+              </FloatingBadge>
+
+              <FloatingBadge
+                delay={2.2}
+                className="top-36 -right-3 xl:-right-10"
+                style={{ transform: 'rotate(5deg)' }}
+              >
+                <div 
+                  className="w-9 h-9 rounded-xl flex items-center justify-center"
+                  style={{ background: `linear-gradient(135deg, ${primaryColor}20, ${primaryColor}10)` }}
+                >
+                  <Users className="w-4 h-4" style={{ color: primaryColor }} />
+                </div>
+                <div>
+                  <div className="font-bold text-slate-900 text-sm">
+                    {presentation.bookingOptions.length}
+                  </div>
+                  <div className="text-xs text-slate-500">Services listed</div>
+                </div>
+              </FloatingBadge>
+
+              <FloatingBadge
+                delay={2.4}
+                className="-bottom-6 left-2 md:left-6"
+                style={{ transform: 'rotate(-2deg)' }}
+              >
+                <div className="flex items-center gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <span className="text-xs text-slate-600 font-medium">{presentation.showRating ? 'Google rating' : 'Quote demo'}</span>
+              </FloatingBadge>
+
               <motion.a
                 ref={mockupRef}
                 href="#contact"
@@ -520,6 +569,24 @@ export function HeroSection({ config }: HeroSectionProps) {
                   <span className="whitespace-nowrap">Request a quote</span>
                 </motion.div>
               </motion.a>
+
+              {/* Mobile: same signals, stacked under the mockup (no overlap) */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 lg:hidden">
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-100 bg-white px-3 py-2 shadow-sm">
+                  <Calendar className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                  <span className="text-xs font-semibold text-slate-800">Book Today</span>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-100 bg-white px-3 py-2 shadow-sm">
+                  <Users className="w-3.5 h-3.5" style={{ color: primaryColor }} />
+                  <span className="text-xs font-semibold text-slate-800">{presentation.bookingOptions.length} services</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-100 bg-white px-3 py-2 shadow-sm">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
+                  ))}
+                  <span className="text-xs font-semibold text-slate-800 ml-1">{presentation.showRating ? 'Google' : 'Quote demo'}</span>
+                </div>
+              </div>
             </motion.div>
 
             {/* Trust indicators row */}
@@ -594,19 +661,18 @@ export function HeroSection({ config }: HeroSectionProps) {
               </motion.a>
             </motion.div>
 
-            {/* Social proof card */}
+            {/* Social proof + featured review */}
             <motion.div
               variants={itemVariants}
               className="order-7 inline-block w-full max-w-4xl"
             >
               <motion.div
-                className="bg-white/90 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-2xl shadow-slate-200/60 border border-slate-100/80"
+                className="bg-white/90 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-2xl shadow-slate-200/60 border border-slate-100/80 text-left"
                 whileHover={{ y: -5 }}
                 transition={{ duration: 0.3 }}
               >
-                {/* Rating row */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
-                  <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
+                  <div className="flex items-center gap-3">
                     <div className="flex items-center gap-0.5">
                       {[...Array(5)].map((_, i) => (
                         <motion.div
@@ -615,18 +681,26 @@ export function HeroSection({ config }: HeroSectionProps) {
                           animate={{ opacity: 1, scale: 1, rotate: 0 }}
                           transition={{ delay: 1.4 + i * 0.1, duration: 0.4, type: 'spring' }}
                         >
-                          <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
+                          <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
                         </motion.div>
                       ))}
                     </div>
-                    <div className="text-left">
-                      <span className="font-bold text-slate-900 text-lg">{presentation.showRating ? presentation.rating?.toFixed(1) : config.business.city}</span>
-                      <span className="text-slate-500 ml-2">{presentation.showRating ? 'Google rating' : presentation.servicePhrase}</span>
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        {presentation.showRating
+                          ? `${presentation.rating?.toFixed(1)} Google rating`
+                          : `Trusted in ${config.business.city}`}
+                      </div>
+                      <div className="text-sm text-slate-500">
+                        {presentation.showRating && presentation.reviewCount
+                          ? `${presentation.reviewCount} reviews`
+                          : presentation.servicePhrase}
+                      </div>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center gap-4">
-                    <div className="text-center sm:text-right">
+
+                  <div className="flex items-center gap-3">
+                    <div className="sm:text-right">
                       <div className="font-bold text-slate-900">{config.business.name}</div>
                       <div className="text-sm text-slate-500">{config.business.city}</div>
                     </div>
@@ -634,7 +708,7 @@ export function HeroSection({ config }: HeroSectionProps) {
                       href={reviewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-all"
+                      className="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition-all"
                       style={{ 
                         backgroundColor: `${primaryColor}10`,
                         color: primaryColor,
@@ -646,31 +720,42 @@ export function HeroSection({ config }: HeroSectionProps) {
                       }}
                     >
                       <Star className="w-4 h-4" />
-                      Leave Review
+                      Reviews
                     </motion.a>
                   </div>
                 </div>
 
-                {/* Trust badges */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
-                  {trustItems.map((item, i) => (
+                {presentation.reviews[0] && (
+                  <div className="mb-6 rounded-2xl bg-slate-50/80 border border-slate-100 px-5 py-4">
+                    <div className="flex items-center gap-1 mb-2">
+                      {[...Array(presentation.reviews[0].stars || 5)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
+                      &ldquo;{presentation.reviews[0].text}&rdquo;
+                    </p>
+                    <p className="mt-2 text-xs font-semibold text-slate-500">
+                      — {presentation.reviews[0].name}
+                      {!presentation.reviewsAreGenuine && ' · Example review'}
+                    </p>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {trustItems.slice(0, 4).map((item, i) => (
                     <motion.div
                       key={i}
-                      className="text-center group cursor-default"
-                      initial={{ opacity: 0, y: 20 }}
+                      className="flex items-start gap-3"
+                      initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1.8 + i * 0.1, duration: 0.4 }}
-                      whileHover={{ y: -3 }}
+                      transition={{ delay: 1.8 + i * 0.08, duration: 0.4 }}
                     >
-                      <motion.div 
-                        className="text-3xl mb-2 inline-block"
-                        whileHover={{ scale: 1.2, rotate: 5 }}
-                        transition={{ type: 'spring', stiffness: 300 }}
-                      >
-                        {item.icon}
-                      </motion.div>
-                      <div className="font-semibold text-slate-900 text-sm">{item.label}</div>
-                      <div className="text-xs text-slate-500 mt-0.5">{item.description}</div>
+                      <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0" style={{ color: accentColor }} />
+                      <div>
+                        <div className="font-semibold text-slate-900 text-sm">{item.label}</div>
+                        <div className="text-xs text-slate-500 mt-0.5 leading-relaxed">{item.description}</div>
+                      </div>
                     </motion.div>
                   ))}
                 </div>
@@ -678,56 +763,6 @@ export function HeroSection({ config }: HeroSectionProps) {
             </motion.div>
           </motion.div>
         </motion.div>
-
-        {/* Floating badges - positioned more sideways to avoid covering H1 */}
-        <FloatingBadge
-          delay={2}
-          className="top-[58%] left-4"
-          style={{ transform: 'rotate(-4deg)' }}
-        >
-          <div 
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: `linear-gradient(135deg, ${accentColor}20, ${accentColor}10)` }}
-          >
-            <Calendar className="w-5 h-5" style={{ color: accentColor }} />
-          </div>
-          <div>
-            <div className="font-bold text-slate-900 text-sm">Book Today</div>
-            <div className="text-xs text-slate-500">Request a visit</div>
-          </div>
-        </FloatingBadge>
-
-        <FloatingBadge
-          delay={2.2}
-          className="top-[70%] right-4"
-          style={{ transform: 'rotate(4deg)' }}
-        >
-          <div 
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: `linear-gradient(135deg, ${primaryColor}20, ${primaryColor}10)` }}
-          >
-            <Users className="w-5 h-5" style={{ color: primaryColor }} />
-          </div>
-          <div>
-            <div className="font-bold text-slate-900 text-sm">
-              {presentation.bookingOptions.length}
-            </div>
-            <div className="text-xs text-slate-500">Services listed</div>
-          </div>
-        </FloatingBadge>
-
-        <FloatingBadge
-          delay={2.4}
-          className="bottom-24 right-8"
-          style={{ transform: 'rotate(3deg)' }}
-        >
-          <div className="flex items-center gap-0.5">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-            ))}
-          </div>
-          <span className="text-xs text-slate-600 font-medium">{presentation.showRating ? 'Google rating' : 'Quote demo'}</span>
-        </FloatingBadge>
       </Container>
 
       {/* Scroll indicator */}

@@ -492,6 +492,8 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       benefits: [
         { title: 'Air duct & vent specialists', description: 'Air ducts and dryer vents are all we focus on.', icon: 'Wind' },
         { title: 'Easy service requests', description: 'Pick the duct or vent service you need and request a quote.', icon: 'Fan' },
+        { title: 'Transparent quotes', description: 'Clear pricing before we schedule the visit.', icon: 'BadgeCheck' },
+        { title: 'Local, same-week options', description: `Fast turnaround for homes around ${cityText}.`, icon: 'Clock' },
       ],
     },
     specialized: {
@@ -536,6 +538,81 @@ export function splitAbout(story: string | undefined, fallback: string[]): strin
   return fallback
 }
 
+function defaultReviewsFor(variant: CleaningVariant, city: string, phrase: string): ReviewItem[] {
+  const place = city || 'town'
+  const service = shortName(phrase) || 'service'
+  if (variant === 'air-duct') {
+    return [
+      {
+        name: 'Megan R.',
+        text: `Booked dryer vent and air duct cleaning in ${place}. The crew was on time, careful with the house, and the vents already feel less dusty.`,
+        stars: 5,
+        kind: 'illustrative',
+        source: 'default',
+        service: 'Air duct cleaning',
+      },
+      {
+        name: 'James T.',
+        text: `Quote came back the same day and they explained exactly what was included. No surprise fees after the duct cleaning.`,
+        stars: 5,
+        kind: 'illustrative',
+        source: 'default',
+        service: 'Residential air ducts',
+      },
+      {
+        name: 'Priya S.',
+        text: `We needed commercial duct cleaning before a buildout. Easy request form, clear schedule, and the office air feels noticeably better.`,
+        stars: 5,
+        kind: 'illustrative',
+        source: 'default',
+        service: 'Commercial air ducts',
+      },
+    ]
+  }
+  return [
+    {
+      name: 'Alex M.',
+      text: `Great ${service.toLowerCase()} experience in ${place}. Easy to request a quote and the team showed up when they said they would.`,
+      stars: 5,
+      kind: 'illustrative',
+      source: 'default',
+    },
+    {
+      name: 'Sam K.',
+      text: `Clear pricing and careful work. Would recommend for anyone who wants ${phrase} without the runaround.`,
+      stars: 5,
+      kind: 'illustrative',
+      source: 'default',
+    },
+    {
+      name: 'Jordan P.',
+      text: `Booking took under a minute and the follow-up was quick. Exactly what we needed locally.`,
+      stars: 5,
+      kind: 'illustrative',
+      source: 'default',
+    },
+  ]
+}
+
+function defaultWhyUsFor(variant: CleaningVariant, city: string, phrase: string, benefits: PresentationBenefit[]): PresentationBenefit[] {
+  if (benefits.length >= 3) return benefits
+  const place = city || 'your area'
+  const extras: PresentationBenefit[] = [
+    { title: 'Local & responsive', description: `Fast replies for customers around ${place}.`, icon: 'MapPin' },
+    { title: 'Clear next steps', description: 'Request a quote, confirm details, and schedule with confidence.', icon: 'CheckCircle2' },
+    { title: `Focused on ${shortName(phrase) || 'the job'}`, description: 'We stick to the services listed on this page.', icon: 'Sparkles' },
+  ]
+  if (variant === 'air-duct') {
+    return [
+      ...benefits,
+      { title: 'Transparent quotes', description: 'Know what is included before we arrive.', icon: 'BadgeCheck' },
+      { title: 'Residential & commercial', description: 'Homes, offices, and dryer vents covered.', icon: 'Building2' },
+      { title: 'Same-week availability', description: `Often able to schedule quickly around ${place}.`, icon: 'Clock' },
+    ].slice(0, 6)
+  }
+  return [...benefits, ...extras].slice(0, 6)
+}
+
 export function resolveCleaningPresentation(config: PreviewConfig): CleaningPresentation {
   const profile = inferCleaningProfile(config)
   const names = serviceNames(config)
@@ -549,6 +626,11 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
   const bookingOptions = (names.length ? names : [phrase]).slice(0, 3).map(shortName)
   const genuineReviews = (config.sampleReviews || []).filter((review) => review.kind === 'genuine' || review.source === 'google')
   const illustrativeReviews = (config.sampleReviews || []).filter((review) => !genuineReviews.includes(review))
+  const reviews = genuineReviews.length
+    ? genuineReviews
+    : illustrativeReviews.length
+      ? illustrativeReviews
+      : defaultReviewsFor(variant, city, phrase)
   const rating = config.googleBusinessProfile?.rating ?? config.socialProof?.googleRating
   const reviewCount = config.googleBusinessProfile?.reviewCount ?? config.socialProof?.totalReviews
   const showRating = typeof rating === 'number' && rating >= 4
@@ -563,6 +645,9 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
     `Booking is simple: call us or send a quick request, and we'll get back to you to confirm the details and find a time that works.`,
   ]
   const titles = serviceTitleFor(variant, phrase)
+  const whyUs = config.content?.whyUsReasons?.length
+    ? config.content.whyUsReasons.map((reason) => ({ title: reason.title, description: reason.description, icon: reason.icon || 'CheckCircle2' }))
+    : defaultWhyUsFor(variant, city, phrase, pack.benefits)
 
   return {
     profile,
@@ -591,9 +676,7 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
       description: `Preview placeholder for ${name.toLowerCase()}. Your approved photos can replace this after onboarding.`,
       icon: pack.gallery[index % pack.gallery.length]?.icon || 'Camera',
     })),
-    whyUs: config.content?.whyUsReasons?.length
-      ? config.content.whyUsReasons.map((reason) => ({ title: reason.title, description: reason.description, icon: reason.icon || 'CheckCircle2' }))
-      : pack.benefits,
+    whyUs,
     formPlaceholder: pack.formPlaceholder,
     contactHeadline: pack.contactHeadline,
     areasIntro: pack.areasIntro,
@@ -601,13 +684,13 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
     showRating,
     rating: showRating ? rating : undefined,
     reviewCount: showRating ? reviewCount : undefined,
-    reviews: genuineReviews.length ? genuineReviews : illustrativeReviews,
+    reviews,
     reviewsAreGenuine: genuineReviews.length > 0,
     sections: {
       about: config.features?.showAbout ?? true,
       transformation: config.features?.showGallery ?? true,
       gallery: config.features?.showGallery ?? true,
-      reviews: (config.features?.showReviews ?? true) && (genuineReviews.length > 0 || illustrativeReviews.length > 0),
+      reviews: config.features?.showReviews ?? true,
       areas: (config.features?.showAreas ?? true) && (config.areasServed?.length || 0) > 0,
       whyUs: config.features?.showWhyUs ?? true,
       chat: config.mode !== 'production' || Boolean(config.features?.enableChat),

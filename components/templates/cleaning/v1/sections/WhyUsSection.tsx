@@ -1,48 +1,20 @@
 'use client'
 
-import { motion, useInView, useMotionValue, useTransform, animate } from 'framer-motion'
-import { useRef, useEffect, useState } from 'react'
+import { motion, useInView } from 'framer-motion'
+import { useRef, useState } from 'react'
 import { Container } from '@/components/site/Container'
 import { 
   CheckCircle2, 
-  Shield, 
-  Leaf, 
-  Clock, 
-  Award, 
-  Users,
-  Sparkles,
-  BadgeCheck,
-  HeartHandshake,
-  Zap,
   Phone,
   ArrowRight,
-  Star
+  Star,
+  Quote,
 } from 'lucide-react'
 import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveCleaningPresentation } from '@/lib/previews/cleaning-presentation'
 
 interface WhyUsSectionProps {
   config: PreviewConfig
-}
-
-// Animated number component
-function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
-  const [displayValue, setDisplayValue] = useState(0)
-  const ref = useRef<HTMLSpanElement>(null)
-  const isInView = useInView(ref, { once: true })
-  
-  useEffect(() => {
-    if (isInView) {
-      const controls = animate(0, value, {
-        duration: 2,
-        ease: 'easeOut',
-        onUpdate: (v) => setDisplayValue(Math.round(v)),
-      })
-      return () => controls.stop()
-    }
-  }, [isInView, value])
-  
-  return <span ref={ref}>{displayValue}{suffix}</span>
 }
 
 export function WhyUsSection({ config }: WhyUsSectionProps) {
@@ -52,94 +24,49 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
   
   const sectionRef = useRef(null)
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' })
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [activeReview, setActiveReview] = useState(0)
 
-  const whyUsReasons = presentation.whyUs.map((reason) => ({
-    icon: CheckCircle2,
-    title: reason.title,
-    description: reason.description,
-    highlight: presentation.servicePhrase,
-    stat: null as number | null,
-    statSuffix: '',
-  }))
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08 },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: [0.25, 0.4, 0.25, 1] },
-    },
-  }
+  const reasons = presentation.whyUs
+  const reviews = presentation.reviews.slice(0, 3)
+  const featured = reviews[activeReview] || reviews[0]
 
   return (
     <section 
       ref={sectionRef}
       className="py-20 md:py-28 relative overflow-hidden"
     >
-      {/* Background */}
       <div 
         className="absolute inset-0"
         style={{
           background: `
-            linear-gradient(180deg, white 0%, ${primaryColor}03 30%, ${accentColor}03 70%, white 100%),
-            radial-gradient(ellipse 100% 50% at 50% 100%, ${primaryColor}08 0%, transparent 50%)
+            linear-gradient(180deg, white 0%, ${primaryColor}04 40%, white 100%),
+            radial-gradient(ellipse 70% 50% at 0% 50%, ${primaryColor}08 0%, transparent 55%),
+            radial-gradient(ellipse 60% 40% at 100% 20%, ${accentColor}06 0%, transparent 50%)
           `,
         }}
       />
 
-      {/* Animated decorative elements */}
-      <motion.div
-        className="absolute top-1/4 -left-32 w-64 h-64 rounded-full blur-3xl opacity-25"
-        style={{ background: primaryColor }}
-        animate={{ 
-          x: [0, 50, 0],
-          scale: [1, 1.2, 1],
-        }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-1/4 -right-32 w-80 h-80 rounded-full blur-3xl opacity-20"
-        style={{ background: accentColor }}
-        animate={{ 
-          x: [0, -50, 0],
-          scale: [1.2, 1, 1.2],
-        }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
       <Container className="relative z-10">
-        {/* Section header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.55 }}
+          className="mb-12 md:mb-16 max-w-3xl"
         >
-          <motion.div
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6"
+          <div
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-5"
             style={{
-              backgroundColor: `${accentColor}15`,
+              backgroundColor: `${accentColor}12`,
               color: accentColor,
             }}
-            whileHover={{ scale: 1.05 }}
           >
-            <Star className="w-4 h-4" />
-            Why Choose Us
-          </motion.div>
+            <Star className="w-3.5 h-3.5 fill-current" />
+            Why homeowners choose us
+          </div>
           
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 text-slate-900">
-            The {config.business.name}
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
+            Real results from{' '}
             <span 
-              className="block mt-2"
               style={{
                 background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
                 WebkitBackgroundClip: 'text',
@@ -147,209 +74,163 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
                 backgroundClip: 'text',
               }}
             >
-              Difference
+              {config.business.name}
             </span>
           </h2>
           
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Here&apos;s what you can expect when you work with us.
+          <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed">
+            Reviews, clear quotes, and {presentation.servicePhrase} focused on {config.business.city || 'your area'}.
           </p>
         </motion.div>
 
-        {/* Reasons grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? 'visible' : 'hidden'}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {whyUsReasons.map((reason, index) => {
-            const Icon = reason.icon
-            const isHovered = hoveredIndex === index
-            
-            return (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                className="group"
-                onMouseEnter={() => setHoveredIndex(index)}
-                onMouseLeave={() => setHoveredIndex(null)}
-              >
-                <motion.div
-                  className="relative h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 overflow-hidden"
-                  style={{
-                    boxShadow: isHovered 
-                      ? `0 25px 50px -12px ${primaryColor}15, 0 0 0 1px ${primaryColor}15`
-                      : '0 4px 20px rgba(0, 0, 0, 0.03)',
-                  }}
-                  whileHover={{ y: -8 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {/* Highlight badge */}
-                  <motion.div
-                    className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-bold"
-                    style={{
-                      background: isHovered 
-                        ? `linear-gradient(135deg, ${primaryColor}, ${accentColor})`
-                        : `linear-gradient(135deg, ${primaryColor}15, ${accentColor}15)`,
-                      color: isHovered ? 'white' : primaryColor,
-                    }}
-                    animate={{ scale: isHovered ? 1.05 : 1 }}
-                  >
-                    {reason.highlight}
-                  </motion.div>
-
-                  {/* Icon */}
-                  <motion.div
-                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
-                    style={{
-                      background: isHovered 
-                        ? `linear-gradient(135deg, ${primaryColor}, ${accentColor})`
-                        : `linear-gradient(135deg, ${primaryColor}15, ${accentColor}10)`,
-                    }}
-                    animate={{
-                      scale: isHovered ? 1.1 : 1,
-                      rotate: isHovered ? 5 : 0,
-                    }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <Icon 
-                      className="w-8 h-8 transition-colors duration-300" 
-                      style={{ color: isHovered ? 'white' : primaryColor }} 
-                    />
-                  </motion.div>
-
-                  {/* Content */}
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">
-                    {reason.title}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed text-sm mb-4">
-                    {reason.description}
-                  </p>
-
-                  {/* Animated stat (if available) */}
-                  {reason.stat && (
-                    <div 
-                      className="text-3xl font-bold"
-                      style={{
-                        background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      <AnimatedNumber value={reason.stat} suffix={reason.statSuffix} />
-                    </div>
-                  )}
-
-                  {/* Bottom accent line */}
-                  <motion.div
-                    className="absolute bottom-0 left-0 right-0 h-1"
-                    style={{
-                      background: `linear-gradient(90deg, ${primaryColor}, ${accentColor})`,
-                    }}
-                    initial={{ scaleX: 0, originX: 0 }}
-                    animate={{ scaleX: isHovered ? 1 : 0 }}
-                    transition={{ duration: 0.3 }}
-                  />
-
-                  {/* Corner glow */}
-                  <motion.div
-                    className="absolute -top-20 -right-20 w-40 h-40 rounded-full"
-                    style={{
-                      background: `radial-gradient(circle, ${primaryColor}15, transparent 70%)`,
-                    }}
-                    animate={{ opacity: isHovered ? 1 : 0 }}
-                    transition={{ duration: 0.3 }}
-                  />
-                </motion.div>
-              </motion.div>
-            )
-          })}
-        </motion.div>
-
-        {/* Trust banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mt-16"
-        >
-          <div 
-            className="relative rounded-3xl p-8 sm:p-12 overflow-hidden"
-            style={{
-              background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
-            }}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12 items-start">
+          {/* Featured testimonials */}
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="relative"
           >
-            {/* Background pattern */}
-            <div 
-              className="absolute inset-0 opacity-10"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-              }}
-            />
-
-            {/* Floating elements */}
-            <motion.div
-              className="absolute top-10 left-10 w-20 h-20 rounded-full bg-white/10"
-              animate={{ 
-                y: [0, -15, 0],
-                scale: [1, 1.1, 1],
-              }}
-              transition={{ duration: 5, repeat: Infinity }}
-            />
-            <motion.div
-              className="absolute bottom-10 right-10 w-16 h-16 rounded-full bg-white/10"
-              animate={{ 
-                y: [0, 15, 0],
-                scale: [1.1, 1, 1.1],
-              }}
-              transition={{ duration: 6, repeat: Infinity }}
-            />
-
-            <div className="relative z-10 text-center text-white">
-              <motion.div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6 bg-white/20 backdrop-blur-sm"
-                whileHover={{ scale: 1.05 }}
-              >
-                <Zap className="w-4 h-4" />
-                Limited Time Offer
-              </motion.div>
-              
-              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
-                {presentation.contactHeadline}
-              </h3>
-              <p className="text-white/90 max-w-xl mx-auto mb-8 text-lg">
-                Request a quote for {presentation.servicePhrase} in {config.business.city}.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <motion.a
-                  href={`tel:${config.business.phone.replace(/\s/g, '')}`}
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold bg-white flex items-center justify-center gap-2 shadow-xl"
-                  style={{ color: primaryColor }}
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Phone className="w-5 h-5" />
-                  Call {config.business.phone}
-                </motion.a>
-                <motion.a
-                  href="#contact"
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl font-bold border-2 border-white/30 text-white hover:bg-white/10 transition-colors flex items-center justify-center gap-2"
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <CheckCircle2 className="w-5 h-5" />
-                  Get Free Quote
-                  <ArrowRight className="w-4 h-4" />
-                </motion.a>
+            <div className="rounded-[28px] border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.35)]">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center"
+                    style={{ background: `linear-gradient(135deg, ${primaryColor}18, ${accentColor}14)` }}
+                  >
+                    <Quote className="w-5 h-5" style={{ color: primaryColor }} />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900">Customer stories</div>
+                    <div className="text-xs text-slate-500">
+                      {presentation.reviewsAreGenuine ? 'Supplied reviews' : 'Example testimonials for this preview'}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
               </div>
+
+              {featured && (
+                <div>
+                  <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-medium">
+                    &ldquo;{featured.text}&rdquo;
+                  </p>
+                  <div className="mt-6 flex items-center gap-3">
+                    <div
+                      className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold"
+                      style={{ background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+                    >
+                      {featured.name.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="font-bold text-slate-900">{featured.name}</div>
+                      <div className="text-xs text-slate-500">
+                        {featured.service || presentation.servicePhrase}
+                        {!presentation.reviewsAreGenuine && ' · Example'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {reviews.length > 1 && (
+                <div className="mt-6 flex gap-2">
+                  {reviews.map((review, index) => (
+                    <button
+                      key={`${review.name}-${index}`}
+                      type="button"
+                      onClick={() => setActiveReview(index)}
+                      className="h-2.5 rounded-full transition-all"
+                      style={{
+                        width: activeReview === index ? 28 : 10,
+                        background: activeReview === index
+                          ? `linear-gradient(135deg, ${primaryColor}, ${accentColor})`
+                          : '#e2e8f0',
+                      }}
+                      aria-label={`Show review from ${review.name}`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
-        </motion.div>
+
+            {presentation.showRating && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                  <div className="text-2xl font-bold text-slate-900">{presentation.rating?.toFixed(1)}</div>
+                  <div className="text-xs text-slate-500">Google rating</div>
+                </div>
+                {presentation.reviewCount ? (
+                  <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                    <div className="text-2xl font-bold text-slate-900">{presentation.reviewCount}</div>
+                    <div className="text-xs text-slate-500">Reviews</div>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </motion.div>
+
+          {/* Reasons — list, not card grid */}
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.55, delay: 0.18 }}
+            className="space-y-3"
+          >
+            {reasons.map((reason, index) => (
+              <motion.div
+                key={reason.title}
+                initial={{ opacity: 0, x: 16 }}
+                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                transition={{ duration: 0.4, delay: 0.2 + index * 0.06 }}
+                className="group flex gap-4 rounded-2xl border border-slate-200/70 bg-white/80 px-4 py-4 sm:px-5 sm:py-5 transition-shadow hover:shadow-lg hover:shadow-slate-200/60"
+              >
+                <div
+                  className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
+                  style={{ background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900">{reason.title}</h3>
+                  <p className="mt-1 text-sm text-slate-600 leading-relaxed">{reason.description}</p>
+                </div>
+              </motion.div>
+            ))}
+
+            <div className="pt-3 flex flex-col sm:flex-row gap-3">
+              <motion.a
+                href={`tel:${config.business.phone.replace(/\s/g, '')}`}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold text-white shadow-lg"
+                style={{
+                  background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
+                  boxShadow: `0 12px 30px ${primaryColor}30`,
+                }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Phone className="w-4 h-4" />
+                Call {config.business.phone}
+              </motion.a>
+              <motion.a
+                href="#contact"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-5 py-3.5 text-sm font-bold bg-white"
+                style={{ borderColor: `${primaryColor}35`, color: primaryColor }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Get a free quote
+                <ArrowRight className="w-4 h-4" />
+              </motion.a>
+            </div>
+          </motion.div>
+        </div>
       </Container>
     </section>
   )
 }
-

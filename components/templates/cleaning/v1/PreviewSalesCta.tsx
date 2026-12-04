@@ -11,9 +11,11 @@ const INCLUDED = [
   'Quote forms with leads saved in your CRM',
   'Instant email alerts for new inquiries',
   'Google Maps, mobile-ready & local SEO basics',
+  'Mobile app to run leads from your phone',
+  'Live chat, missed-call text-back & review requests',
 ]
 
-const TERMS = 'No setup fee · Cancel anytime · Live in 3–7 days'
+const TERMS = 'No setup fee · Cancel anytime · Live in 3–7 days · This week only'
 
 export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
   const [href, setHref] = useState('/cleaning#pricing')
@@ -87,21 +89,23 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
   }
 
   const appUpsell = (
-    <div className="mb-5 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
-        <Smartphone className="h-4 w-4 text-cyan-300" />
+    <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] p-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-400/15">
+        <Smartphone className="h-4 w-4 text-emerald-300" />
       </span>
       <p className="text-xs leading-relaxed text-slate-300 md:text-sm">
-        <span className="font-semibold text-white">Run it all from your phone.</span>{' '}
-        Upgrade to Growth ($149/mo) for the mobile app: answer live chats, see every new lead and call or text them back, plus missed-call text-back and review requests.
+        <span className="font-semibold text-white">Everything included this week — normally $149/mo.</span>{' '}
+        Get the full package for <span className="font-semibold text-emerald-300">$99/mo</span>: mobile app, live chat, every new lead, call/text-back, missed-call text-back, and review requests. This week only.
       </p>
     </div>
   )
 
   const price = (
     <span className="whitespace-nowrap">
+      <span className="mr-2 text-base font-medium text-slate-500 line-through">$149</span>
       <span className="text-white">$99</span>
       <span className="text-slate-400">/month</span>
+      <span className="ml-2 align-middle text-[11px] font-semibold uppercase tracking-wide text-emerald-300">This week only</span>
     </span>
   )
 
@@ -144,7 +148,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-bold leading-tight">This website can be yours</span>
           <span className="block truncate text-[11px] leading-snug text-slate-400">
-            Customized &amp; managed · <span className="font-semibold text-emerald-300">$99/mo</span>
+            Was $149 · <span className="font-semibold text-emerald-300">$99/mo this week</span>
           </span>
         </span>
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-slate-950">
@@ -195,7 +199,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400">
             <Sparkles className="h-3.5 w-3.5 text-slate-950" />
           </span>
-          Make this website yours · <span className="text-emerald-300">$99/mo</span>
+          Full package · was $149 · <span className="text-emerald-300">$99/mo this week</span>
           <ChevronUp className="h-4 w-4 text-slate-400" />
         </button>
       ) : (

@@ -70,33 +70,91 @@ const aiSchema = z.object({
     city: z.string().max(100).default(''),
     state: z.string().max(32).default(''),
     phone: z.string().max(30).default(''),
-    email: z.string().max(200).optional(),
-    website: z.string().max(300).optional(),
+    email: z.string().max(200).optional().or(z.literal('')),
+    website: z.string().max(300).optional().or(z.literal('')),
   }),
   google: z.object({
-    placeId: z.string().max(200).optional(),
+    placeId: z.string().max(200).optional().or(z.literal('')),
     rating: z.number().min(1).max(5).optional(),
     reviewCount: z.number().min(0).max(1000000).optional(),
-    primaryCategory: z.string().max(120).optional(),
-    hours: z.string().max(300).optional(),
+    primaryCategory: z.string().max(120).optional().or(z.literal('')),
+    hours: z.string().max(300).optional().or(z.literal('')),
   }).optional(),
   services: z.array(z.object({
     name: z.string().min(1).max(100),
     description: z.string().max(500).default(''),
   })).max(8).default([]),
   areasServed: z.array(z.string().min(1).max(80)).max(15).default([]),
-  hours: z.string().max(300).optional(),
+  hours: z.string().max(300).optional().or(z.literal('')),
   reviews: z.array(z.object({
     name: z.string().min(1).max(100),
     text: z.string().min(1).max(1000),
     stars: z.number().min(1).max(5),
     source: z.enum(['google', 'operator']).default('google'),
   })).max(8).default([]),
-  heroHeadline: z.string().min(4).max(120),
-  heroSubheadline: z.string().min(8).max(280),
-  aboutParagraphs: z.array(z.string().min(8).max(600)).min(1).max(2),
-  offerText: z.string().max(160).optional(),
+  heroHeadline: z.string().max(120).default(''),
+  heroSubheadline: z.string().max(280).default(''),
+  aboutParagraphs: z.array(z.string().max(600)).max(2).default([]),
+  offerText: z.string().max(160).optional().or(z.literal('')),
 })
+
+/** Drop empty placeholder rows the model often copies from the example JSON. */
+function sanitizeAiDraft(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw
+  const data = { ...(raw as Record<string, unknown>) }
+
+  if (data.services && Array.isArray(data.services)) {
+    data.services = data.services.filter((service) => {
+      if (!service || typeof service !== 'object') return false
+      const name = String((service as { name?: unknown }).name || '').trim()
+      return name.length > 0
+    })
+  }
+
+  if (data.reviews && Array.isArray(data.reviews)) {
+    data.reviews = data.reviews.filter((review) => {
+      if (!review || typeof review !== 'object') return false
+      const name = String((review as { name?: unknown }).name || '').trim()
+      const text = String((review as { text?: unknown }).text || '').trim()
+      return name.length > 0 && text.length > 0
+    })
+  }
+
+  if (data.areasServed && Array.isArray(data.areasServed)) {
+    data.areasServed = data.areasServed
+      .map((area) => String(area || '').trim())
+      .filter((area) => area.length > 0)
+  }
+
+  if (data.secondaryCategories && Array.isArray(data.secondaryCategories)) {
+    data.secondaryCategories = data.secondaryCategories.filter(Boolean)
+  }
+
+  if (data.aboutParagraphs && Array.isArray(data.aboutParagraphs)) {
+    data.aboutParagraphs = data.aboutParagraphs
+      .map((paragraph) => String(paragraph || '').replace(/\s+/g, ' ').trim())
+      .filter((paragraph) => paragraph.length > 0)
+  }
+
+  if (typeof data.heroHeadline === 'string') data.heroHeadline = data.heroHeadline.trim()
+  if (typeof data.heroSubheadline === 'string') data.heroSubheadline = data.heroSubheadline.trim()
+  if (typeof data.offerText === 'string' && !data.offerText.trim()) delete data.offerText
+
+  return data
+}
+
+function fallbackHeadline(name: string, city: string, category: CleaningCategory): string {
+  const serviceLabel = category.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+  if (city) return `${serviceLabel} in ${city}`.slice(0, 120)
+  if (name) return `${name}`.slice(0, 120)
+  return 'Local Cleaning Services'
+}
+
+function fallbackSubheadline(city: string): string {
+  return city
+    ? `Request a free quote for cleaning services around ${city}.`
+    : 'Request a free quote for cleaning services in your area.'
+}
 
 function wordCount(value: string): number {
   return value.trim().split(/\s+/).filter(Boolean).length
@@ -141,32 +199,32 @@ Rules:
 - Add secondaryCategories only when the notes clearly support them.
 - audience is residential, commercial, or mixed. environment is interior, exterior, or specialized.
 - Extract the business name, city, state abbreviation, and phone only when present. Use empty strings when missing. Never invent a phone number, email, address, discount, guarantee, certification, insurance, years in business, or customer count.
-- services: only services explicitly mentioned or unmistakably implied by the business name. 1 to 6 items. Each description is one factual sentence, not a fabricated benefit claim.
-- areasServed: only cities or neighborhoods named in the notes. Include the primary city when known.
-- hours: only when stated.
-- reviews: only reviews written out in the notes. If none are written out, return an empty array. Never invent reviewer names or quotes. Mark source as "google" only when the note says the review is from Google.
-- google.rating and google.reviewCount only when numeric values are present.
+- services: only services explicitly mentioned or unmistakably implied by the business name. 1 to 6 items. Each description is one factual sentence, not a fabricated benefit claim. If none are clear, return [].
+- areasServed: only cities or neighborhoods named in the notes. Include the primary city when known. Use [] when none are named — never include empty strings.
+- hours: only when stated. Otherwise omit or use "".
+- reviews: only reviews written out in the notes. If none are written out, return []. Never invent reviewer names or quotes, and never return placeholder objects with empty name/text. Mark source as "google" only when the note says the review is from Google.
+- google.rating and google.reviewCount only when numeric values are present. Omit fields you do not know.
 - heroHeadline: specific service plus city, under 8 words, e.g. "Air Duct Cleaning in Kansas City". heroSubheadline: one sentence, under 25 words.
 - aboutParagraphs: exactly two short paragraphs totaling 60 to 100 words. No invented facts.
 - Voice: write like the owner of a small local business talking to a neighbor. Plain, warm, specific words. Use "we" and "you". Title Case for headlines and service names.
 - Avoid filler and template language such as "solutions", "transform your space", "elevate", "unparalleled", "tailored to your needs", "system-focused", "scoped", "listed services", "meticulous", or "every space tells a story".
 - offerText: only if the notes state a real promotion. Otherwise omit it.
 
-Return this shape:
+Return this shape (use empty arrays, not empty placeholder objects):
 {
   "primaryCategory": "residential-cleaning",
   "secondaryCategories": [],
   "audience": "residential",
   "environment": "interior",
-  "business": { "name": "", "city": "", "state": "", "phone": "", "email": "", "website": "" },
-  "google": { "placeId": "", "rating": 4.8, "reviewCount": 20, "primaryCategory": "", "hours": "" },
-  "services": [{ "name": "", "description": "" }],
-  "areasServed": [],
+  "business": { "name": "Acme Cleaning", "city": "Austin", "state": "TX", "phone": "", "email": "", "website": "" },
+  "google": { "placeId": "", "rating": 5, "reviewCount": 1, "primaryCategory": "House cleaning", "hours": "" },
+  "services": [{ "name": "House Cleaning", "description": "Recurring residential cleaning." }],
+  "areasServed": ["Austin"],
   "hours": "",
-  "reviews": [{ "name": "", "text": "", "stars": 5, "source": "google" }],
-  "heroHeadline": "",
-  "heroSubheadline": "",
-  "aboutParagraphs": ["", ""],
+  "reviews": [],
+  "heroHeadline": "House Cleaning in Austin",
+  "heroSubheadline": "Friendly local cleaning for homes around Austin.",
+  "aboutParagraphs": ["We clean homes in Austin with clear scheduling and careful attention.", "Call or send a request and we will get back with a quote."],
   "offerText": ""
 }`
 
@@ -175,7 +233,7 @@ Return this shape:
     messages: [
       {
         role: 'system',
-        content: 'You extract factual website drafts for cleaning businesses. Return valid JSON only. Do not invent reviews, ratings, discounts, credentials, or services.',
+        content: 'You extract factual website drafts for cleaning businesses. Return valid JSON only. Do not invent reviews, ratings, discounts, credentials, or services. Prefer empty arrays over placeholder objects with blank strings.',
       },
       { role: 'user', content: prompt },
     ],
@@ -187,13 +245,28 @@ Return this shape:
   const content = completion.choices[0]?.message?.content
   if (!content) throw new Error('No content generated from OpenAI')
 
-  const parsed = aiSchema.safeParse(JSON.parse(content))
+  let rawJson: unknown
+  try {
+    rawJson = JSON.parse(content)
+  } catch {
+    throw new Error('Generated draft was not valid JSON. Try again.')
+  }
+
+  const parsed = aiSchema.safeParse(sanitizeAiDraft(rawJson))
   if (!parsed.success) {
-    throw new Error(`Generated draft failed validation: ${parsed.error.issues.slice(0, 4).map((issue) => issue.message).join(', ')}`)
+    const details = parsed.error.issues.slice(0, 4).map((issue) => {
+      const path = issue.path.length ? issue.path.join('.') : 'root'
+      return `${path}: ${issue.message}`
+    }).join('; ')
+    throw new Error(`Generated draft failed validation: ${details}`)
   }
 
   const generated = parsed.data
   const colors = getColorPalettes('cleaning')[0] || { primary: '#0EA5E9', accent: '#10B981' }
+  const businessName = generated.business.name.trim()
+  if (!businessName) {
+    throw new Error('Generated draft was missing the business name. Add the company name in the description and try again.')
+  }
   const city = generated.business.city.trim()
   const services = generated.services.filter((service) => service.name.trim())
   const areas = Array.from(new Set(generated.areasServed.map((area) => area.trim()).filter(Boolean)))
@@ -201,7 +274,7 @@ Return this shape:
   if (areas.length === 1) areas.push(`${areas[0]} area`)
 
   const profile: CleaningProfile = inferCleaningProfile({
-    business: { name: generated.business.name, city, state: stateCode(generated.business.state), phone: generated.business.phone },
+    business: { name: businessName, city, state: stateCode(generated.business.state), phone: generated.business.phone },
     services,
     cleaningProfile: {
       primaryCategory: generated.primaryCategory,
@@ -213,19 +286,27 @@ Return this shape:
   })
 
   const rating = generated.google?.rating
-  const googleBusinessProfile: GoogleBusinessProfile | undefined = (input.placeId || generated.google?.placeId || rating || generated.google?.reviewCount)
+  const googlePlaceId = (input.placeId || generated.google?.placeId || '').trim() || undefined
+  const googleBusinessProfile: GoogleBusinessProfile | undefined = (googlePlaceId || rating || generated.google?.reviewCount)
     ? {
-        placeId: input.placeId || generated.google?.placeId || undefined,
+        placeId: googlePlaceId,
         rating: typeof rating === 'number' && rating >= 4 ? rating : undefined,
         reviewCount: generated.google?.reviewCount,
-        primaryCategory: generated.google?.primaryCategory,
+        primaryCategory: generated.google?.primaryCategory?.trim() || undefined,
       }
     : undefined
+
+  const heroHeadline = generated.heroHeadline.trim().length >= 4
+    ? generated.heroHeadline.trim()
+    : fallbackHeadline(businessName, city, generated.primaryCategory)
+  const heroSubheadline = generated.heroSubheadline.trim().length >= 8
+    ? generated.heroSubheadline.trim()
+    : fallbackSubheadline(city)
 
   return {
     niche: 'cleaning',
     business: {
-      name: generated.business.name.trim(),
+      name: businessName,
       city,
       state: stateCode(generated.business.state),
       phone: generated.business.phone.trim(),
@@ -241,14 +322,14 @@ Return this shape:
     },
     services: services.length ? services : [{ name: profile.primaryCategory.replace(/-/g, ' '), description: '' }],
     areasServed: areas.length ? areas.slice(0, 15) : ['Local area', 'Nearby communities'],
-    hours: generated.hours || generated.google?.hours || undefined,
+    hours: (generated.hours || generated.google?.hours || '').trim() || undefined,
     sampleReviews: generated.reviews.map((review) => ({
       ...review,
       kind: 'genuine' as const,
       source: review.source,
     })),
-    heroHeadline: generated.heroHeadline.trim(),
-    heroSubheadline: generated.heroSubheadline.trim(),
+    heroHeadline,
+    heroSubheadline,
     aboutStory: normalizeAbout(generated.aboutParagraphs),
     cleaningProfile: profile,
     googleBusinessProfile,

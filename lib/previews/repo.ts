@@ -94,16 +94,19 @@ export async function updatePreview(
 }
 
 /**
- * List all previews with optional search
+ * List previews with optional search.
+ * Default order is oldest → newest so the latest creations sit at the end.
  */
 export async function listPreviews(options?: {
   search?: string
   limit?: number
+  order?: 'asc' | 'desc'
 }): Promise<ClientPreviewRow[]> {
+  const ascending = options?.order !== 'desc'
   let query = supabaseServer
     .from('client_previews')
     .select('*')
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending })
 
   if (options?.search) {
     const searchTerm = `%${options.search.toLowerCase()}%`
@@ -114,9 +117,8 @@ export async function listPreviews(options?: {
     )
   }
 
-  if (options?.limit) {
-    query = query.limit(options.limit)
-  }
+  // Cap only when asked; otherwise return the full history (PostgREST-friendly ceiling).
+  query = query.limit(options?.limit && options.limit > 0 ? options.limit : 5000)
 
   const { data, error } = await query
 

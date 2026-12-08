@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -85,28 +85,37 @@ function OpsConsoleContent() {
     created_at: string
   }>>([])
   const [loadingRecent, setLoadingRecent] = useState(false)
+  const historyListRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
 
-  // Fetch recent previews on mount
+  const scrollHistoryToLatest = () => {
+    requestAnimationFrame(() => {
+      const el = historyListRef.current
+      if (el) el.scrollTop = el.scrollHeight
+    })
+  }
+
+  const fetchPreviewHistory = async (opts?: { silent?: boolean }) => {
+    if (!key) return
+    if (!opts?.silent) setLoadingRecent(true)
+    try {
+      // Full history, oldest → newest so the latest preview is last / easy to track
+      const response = await fetch(`/api/previews/list?order=asc&key=${encodeURIComponent(key)}`, {
+        cache: 'no-store',
+      })
+      const data = await response.json()
+      setRecentPreviews(Array.isArray(data) ? data : [])
+      scrollHistoryToLatest()
+    } catch (error) {
+      console.error('Failed to fetch preview history:', error)
+    } finally {
+      if (!opts?.silent) setLoadingRecent(false)
+    }
+  }
+
   useEffect(() => {
     if (!isAuthorized || !key) return
-    
-    const fetchRecent = async () => {
-      setLoadingRecent(true)
-      try {
-        const response = await fetch(`/api/previews/list?limit=20&key=${key}`, {
-          cache: 'no-store',
-        })
-        const data = await response.json()
-        setRecentPreviews(data)
-      } catch (error) {
-        console.error('Failed to fetch recent previews:', error)
-      } finally {
-        setLoadingRecent(false)
-      }
-    }
-    
-    fetchRecent()
+    fetchPreviewHistory()
   }, [isAuthorized, key])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -178,20 +187,9 @@ function OpsConsoleContent() {
 
       setResult(response)
       
-      // Refresh recent previews after successful creation
+      // Refresh full history after successful creation (newest lands at the bottom)
       if (response.success) {
-        const fetchRecent = async () => {
-          try {
-            const res = await fetch(`/api/previews/list?limit=20&key=${key}`, {
-              cache: 'no-store',
-            })
-            const data = await res.json()
-            setRecentPreviews(data)
-          } catch (error) {
-            console.error('Failed to refresh recent previews:', error)
-          }
-        }
-        fetchRecent()
+        fetchPreviewHistory({ silent: true })
       }
     } catch (error) {
       setResult({
@@ -935,14 +933,19 @@ function OpsConsoleContent() {
           </div>
         </div>
 
-        {/* Recent Previews Section - Moved below form cards */}
-        {recentPreviews.length > 0 && (
+        {/* Full preview history — oldest first, newest last */}
+        {(loadingRecent || recentPreviews.length > 0) && (
           <div className="mt-8">
             <div className="bg-[linear-gradient(160deg,#181116_0%,#0f0b0e_100%)] border border-[#FF6A55]/30 rounded-2xl shadow-lg shadow-[#FF6A55]/10 p-6">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-2 gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <Clock className="h-5 w-5 text-[#FF6A55]" />
-                  <h2 className="text-lg font-semibold text-white">Recent Previews</h2>
+                  <h2 className="text-lg font-semibold text-white">Preview History</h2>
+                  {!loadingRecent && (
+                    <span className="text-xs font-medium text-[#9A9A9A]">
+                      {recentPreviews.length} total · oldest → newest
+                    </span>
+                  )}
                 </div>
                 <Button
                   variant="outline"
@@ -951,30 +954,46 @@ function OpsConsoleContent() {
                   className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
                 >
                   <List className="h-4 w-4 mr-1" />
-                  View All
+                  Full list
                 </Button>
               </div>
+              <p className="text-xs text-[#9A9A9A] mb-4">
+                Complete history. New previews appear at the bottom.
+              </p>
               {loadingRecent ? (
                 <div className="text-center py-4 text-[#9A9A9A]">Loading...</div>
               ) : (
-                <div className="space-y-2">
-                  {recentPreviews.map((preview: any) => {
+                <div
+                  ref={historyListRef}
+                  className="space-y-2 max-h-[420px] overflow-y-auto pr-1"
+                >
+                  {recentPreviews.map((preview: any, index: number) => {
                     const previewUrl = `https://elevaris.app/p/${preview.slug}`
-                    const placeId = preview.config?.placeId || ''
-                    const reviewUrl = placeId ? `https://search.google.com/local/writereview?placeid=${placeId}` : ''
-                    const date = new Date(preview.created_at).toLocaleDateString()
+                    const date = new Date(preview.created_at).toLocaleString()
                     const businessName = preview.config?.business?.name || preview.slug
                     const city = preview.config?.business?.city || ''
                     const state = preview.config?.business?.state || ''
+                    const isLatest = index === recentPreviews.length - 1
                     
                     return (
                       <div
                         key={preview.id}
-                        className="flex items-center justify-between p-3 bg-[#111111] rounded-lg border border-[#FF6A55]/20 hover:border-[#FF6A55]/40 transition-all"
+                        className={`flex items-center justify-between p-3 bg-[#111111] rounded-lg border transition-all ${
+                          isLatest
+                            ? 'border-[#FF6A55]/60 shadow-[0_0_0_1px_rgba(255,106,85,0.15)]'
+                            : 'border-[#FF6A55]/20 hover:border-[#FF6A55]/40'
+                        }`}
                       >
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-white truncate">
-                            {businessName}
+                          <div className="flex items-center gap-2">
+                            <div className="font-medium text-white truncate">
+                              {businessName}
+                            </div>
+                            {isLatest && (
+                              <span className="shrink-0 rounded-full bg-[#FF6A55]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#FF6A55]">
+                                Latest
+                              </span>
+                            )}
                           </div>
                           <div className="text-sm text-[#9A9A9A]">
                             {city && state ? `${city}, ${state}` : preview.slug}

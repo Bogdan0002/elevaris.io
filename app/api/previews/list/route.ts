@@ -11,11 +11,16 @@ export async function GET(request: NextRequest) {
     await assertOpsRequest(request)
     const searchParams = request.nextUrl.searchParams
     const search = searchParams.get('search') || undefined
-    const limit = searchParams.get('limit')
-      ? parseInt(searchParams.get('limit')!)
-      : undefined
+    const limitParam = searchParams.get('limit')
+    const limit = limitParam ? parseInt(limitParam, 10) : undefined
+    const orderParam = searchParams.get('order')
+    const order = orderParam === 'desc' ? 'desc' : 'asc'
 
-    const previews = await listPreviews({ search, limit })
+    const previews = await listPreviews({
+      search,
+      limit: Number.isFinite(limit) ? limit : undefined,
+      order,
+    })
     const attributionOf = (config: unknown) => (config as { attributionId?: string } | null)?.attributionId || ''
     const funnels = await getFunnels(previews.map((preview) => attributionOf(preview.config)))
     const withFunnels = previews.map((preview) => ({ ...preview, funnel: funnels[attributionOf(preview.config)] || null }))

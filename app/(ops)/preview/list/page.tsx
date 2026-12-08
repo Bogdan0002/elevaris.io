@@ -84,13 +84,14 @@ function ListPreviewsContent() {
       try {
         const params = new URLSearchParams()
         if (search) params.set('search', search)
+        params.set('order', 'asc')
         params.set('key', key)
 
         const response = await fetch(`/api/previews/list?${params.toString()}`, {
           cache: 'no-store',
         })
         const data = await response.json()
-        setPreviews(data)
+        setPreviews(Array.isArray(data) ? data : [])
       } catch (error) {
         console.error('Failed to fetch previews:', error)
       } finally {
@@ -162,10 +163,11 @@ function ListPreviewsContent() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h1 className="text-3xl font-bold text-foreground mb-2">
-                Preview List
+                Preview History
               </h1>
               <p className="text-foreground-secondary">
-                View and manage all generated previews
+                Full history · oldest first, newest last
+                {!loading && previews.length > 0 ? ` · ${previews.length} total` : ''}
               </p>
             </div>
             <Button
@@ -243,8 +245,8 @@ function ListPreviewsContent() {
                         <td className="p-4 text-foreground-secondary">
                           {preview.config.business.city}, {preview.config.business.state}
                         </td>
-                        <td className="p-4 text-foreground-secondary text-sm">
-                          {new Date(preview.created_at).toLocaleDateString()}
+                        <td className="p-4 text-foreground-secondary text-sm whitespace-nowrap">
+                          {new Date(preview.created_at).toLocaleString()}
                         </td>
                         <td className="p-4">
                           <span

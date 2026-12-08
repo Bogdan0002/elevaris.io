@@ -95,14 +95,14 @@ export async function updatePreview(
 
 /**
  * List previews with optional search.
- * Default order is oldest → newest so the latest creations sit at the end.
+ * Default order is newest → oldest so recent previews sit at the top.
  */
 export async function listPreviews(options?: {
   search?: string
   limit?: number
   order?: 'asc' | 'desc'
 }): Promise<ClientPreviewRow[]> {
-  const ascending = options?.order !== 'desc'
+  const ascending = options?.order === 'asc'
   let query = supabaseServer
     .from('client_previews')
     .select('*')

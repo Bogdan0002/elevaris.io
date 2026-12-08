@@ -88,10 +88,10 @@ function OpsConsoleContent() {
   const historyListRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
 
-  const scrollHistoryToLatest = () => {
+  const scrollHistoryToTop = () => {
     requestAnimationFrame(() => {
       const el = historyListRef.current
-      if (el) el.scrollTop = el.scrollHeight
+      if (el) el.scrollTop = 0
     })
   }
 
@@ -99,13 +99,13 @@ function OpsConsoleContent() {
     if (!key) return
     if (!opts?.silent) setLoadingRecent(true)
     try {
-      // Full history, oldest → newest so the latest preview is last / easy to track
-      const response = await fetch(`/api/previews/list?order=asc&key=${encodeURIComponent(key)}`, {
+      // Full history, newest → oldest so recent previews stay at the top
+      const response = await fetch(`/api/previews/list?order=desc&key=${encodeURIComponent(key)}`, {
         cache: 'no-store',
       })
       const data = await response.json()
       setRecentPreviews(Array.isArray(data) ? data : [])
-      scrollHistoryToLatest()
+      scrollHistoryToTop()
     } catch (error) {
       console.error('Failed to fetch preview history:', error)
     } finally {
@@ -187,7 +187,7 @@ function OpsConsoleContent() {
 
       setResult(response)
       
-      // Refresh full history after successful creation (newest lands at the bottom)
+      // Refresh full history after successful creation (newest lands at the top)
       if (response.success) {
         fetchPreviewHistory({ silent: true })
       }
@@ -933,7 +933,7 @@ function OpsConsoleContent() {
           </div>
         </div>
 
-        {/* Full preview history — oldest first, newest last */}
+        {/* Full preview history — newest first */}
         {(loadingRecent || recentPreviews.length > 0) && (
           <div className="mt-8">
             <div className="bg-[linear-gradient(160deg,#181116_0%,#0f0b0e_100%)] border border-[#FF6A55]/30 rounded-2xl shadow-lg shadow-[#FF6A55]/10 p-6">
@@ -943,7 +943,7 @@ function OpsConsoleContent() {
                   <h2 className="text-lg font-semibold text-white">Preview History</h2>
                   {!loadingRecent && (
                     <span className="text-xs font-medium text-[#9A9A9A]">
-                      {recentPreviews.length} total · oldest → newest
+                      {recentPreviews.length} total · newest first
                     </span>
                   )}
                 </div>
@@ -958,7 +958,7 @@ function OpsConsoleContent() {
                 </Button>
               </div>
               <p className="text-xs text-[#9A9A9A] mb-4">
-                Complete history. New previews appear at the bottom.
+                Complete history. Newest previews appear at the top.
               </p>
               {loadingRecent ? (
                 <div className="text-center py-4 text-[#9A9A9A]">Loading...</div>
@@ -973,7 +973,7 @@ function OpsConsoleContent() {
                     const businessName = preview.config?.business?.name || preview.slug
                     const city = preview.config?.business?.city || ''
                     const state = preview.config?.business?.state || ''
-                    const isLatest = index === recentPreviews.length - 1
+                    const isLatest = index === 0
                     
                     return (
                       <div

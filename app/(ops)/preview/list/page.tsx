@@ -84,7 +84,7 @@ function ListPreviewsContent() {
       try {
         const params = new URLSearchParams()
         if (search) params.set('search', search)
-        params.set('order', 'asc')
+        params.set('order', 'desc')
         params.set('key', key)
 
         const response = await fetch(`/api/previews/list?${params.toString()}`, {
@@ -166,7 +166,7 @@ function ListPreviewsContent() {
                 Preview History
               </h1>
               <p className="text-foreground-secondary">
-                Full history · oldest first, newest last
+                Full history · newest first
                 {!loading && previews.length > 0 ? ` · ${previews.length} total` : ''}
               </p>
             </div>
@@ -187,6 +187,21 @@ function ListPreviewsContent() {
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10 bg-[linear-gradient(160deg,#181116_0%,#0f0b0e_100%)] border-[#FF6A55]/30 text-white placeholder:text-[#9A9A9A] focus:border-[#FF6A55] focus:ring-[#FF6A55]/50 focus-visible:ring-[#FF6A55]/50"
             />
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <p className="text-sm font-semibold text-foreground mb-2">Funnel steps</p>
+            <p className="text-xs text-foreground-muted mb-3">
+              Unique visitors only (one count per browser). Your own ops sessions are not counted.
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {FUNNEL_STEPS.map((step) => (
+                <div key={step.key} className="rounded-xl border border-white/5 bg-black/20 px-3 py-2">
+                  <div className="text-xs font-semibold text-cyan-300">{step.label}</div>
+                  <div className="mt-0.5 text-[11px] leading-snug text-foreground-muted">{step.title}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

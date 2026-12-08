@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const limitParam = searchParams.get('limit')
     const limit = limitParam ? parseInt(limitParam, 10) : undefined
     const orderParam = searchParams.get('order')
-    const order = orderParam === 'desc' ? 'desc' : 'asc'
+    const order = orderParam === 'asc' ? 'asc' : 'desc'
 
     const previews = await listPreviews({
       search,

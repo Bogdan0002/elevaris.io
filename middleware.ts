@@ -28,12 +28,23 @@ export async function middleware(request: NextRequest) {
     const cookie = request.cookies.get('elevaris_ops')?.value
     const validCookie = await verifyOpsSession(cookie)
     if (!validCookie && opsKeyMatches(key)) {
+      // Scope to /preview so ops auth is not sent to /api/preview-events or /p/*
+      // (same-site ops cookie was silently dropping prospect funnel counts).
+      const token = await signOpsSession()
       const response = NextResponse.next()
-      response.cookies.set('elevaris_ops', await signOpsSession(), {
+      // Clear any legacy path=/ ops cookie that would still be sent to /api/*
+      response.cookies.set('elevaris_ops', '', {
         httpOnly: true,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
         path: '/',
+        maxAge: 0,
+      })
+      response.cookies.set('elevaris_ops', token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/preview',
         maxAge: 60 * 60 * 24 * 14,
       })
       return response

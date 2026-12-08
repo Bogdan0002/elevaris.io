@@ -36,36 +36,8 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
       reveal()
       cleanupReveal = () => window.removeEventListener('scroll', reveal)
     }
-    if (!ref) return cleanupReveal
-
-    // Link-preview crawlers that execute JS rarely stay visible for 3 seconds.
-    let visibleMs = 0
-    let viewed = false
-    let engaged = false
-    const markEngaged = () => {
-      if (engaged || !viewed) return
-      engaged = true
-      trackPreviewEvent('preview_engaged', ref)
-    }
-    const tick = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return
-      visibleMs += 1000
-      if (!viewed && visibleMs >= 3000) {
-        viewed = true
-        trackPreviewEvent('preview_viewed', ref)
-      }
-      if (visibleMs >= 30000) markEngaged()
-    }, 1000)
-    const onScroll = () => {
-      const depth = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight
-      if (depth >= 0.5) markEngaged()
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.clearInterval(tick)
-      window.removeEventListener('scroll', onScroll)
-      cleanupReveal()
-    }
+    // View/engage tracking lives in PreviewAnalytics so CTA UI state cannot block counts.
+    return cleanupReveal
   }, [attributionId])
 
   useEffect(() => {

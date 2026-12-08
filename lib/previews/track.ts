@@ -3,16 +3,31 @@
 type ClientEvent = 'preview_viewed' | 'preview_engaged' | 'offer_opened' | 'cta_clicked' | 'sales_page_viewed' | 'sales_inquiry'
 
 const VISITOR_KEY = 'elevaris_vid'
+let memoryVisitorId = ''
 
 export function getVisitorId(): string {
+  if (memoryVisitorId) return memoryVisitorId
   try {
-    const existing = window.localStorage.getItem(VISITOR_KEY)
-    if (existing) return existing
+    const existing = window.localStorage.getItem(VISITOR_KEY) || window.sessionStorage.getItem(VISITOR_KEY)
+    if (existing) {
+      memoryVisitorId = existing
+      return existing
+    }
     const id = crypto.randomUUID()
-    window.localStorage.setItem(VISITOR_KEY, id)
+    memoryVisitorId = id
+    try {
+      window.localStorage.setItem(VISITOR_KEY, id)
+    } catch {
+      try {
+        window.sessionStorage.setItem(VISITOR_KEY, id)
+      } catch {
+        // memory-only fallback still keeps this tab unique
+      }
+    }
     return id
   } catch {
-    return ''
+    memoryVisitorId = memoryVisitorId || crypto.randomUUID()
+    return memoryVisitorId
   }
 }
 

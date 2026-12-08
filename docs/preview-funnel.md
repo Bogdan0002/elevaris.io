@@ -17,7 +17,9 @@ Each event is stored once per attribution id and browser (`elevaris_vid` in loca
 | `checkout_started` | `/api/checkout` redirect |
 | `payment_succeeded` | Stripe webhook |
 
-Visits from a browser holding a valid `elevaris_ops` cookie are not recorded.
+Visits from a browser holding a valid `elevaris_ops` cookie are not recorded for non-preview paths.
+Prospect preview pages (`/p/...`) are always counted so ops testing does not zero out funnel stats.
+The ops session cookie is scoped to `/preview` only (not `/`), so it is not sent to `/api/preview-events`.
 
 ## Environment
 

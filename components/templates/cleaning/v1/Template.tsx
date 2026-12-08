@@ -5,6 +5,7 @@ import Script from 'next/script'
 import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveCleaningPresentation } from '@/lib/previews/cleaning-presentation'
 import { PreviewSalesCta } from './PreviewSalesCta'
+import { PreviewAnalytics } from './PreviewAnalytics'
 import { HeroSection } from './sections/HeroSection'
 import { AboutSection } from './sections/AboutSection'
 import { ServicesSection } from './sections/ServicesSection'
@@ -64,6 +65,9 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
       {presentation.sections.reviews && <ReviewsSection config={config} />}
       {presentation.sections.booking && <ContactSection config={config} />}
       <FooterSection config={config} />
+      {config.mode !== 'production' && config.attributionId && (
+        <PreviewAnalytics attributionId={config.attributionId} />
+      )}
       {config.mode !== 'production' && <PreviewSalesCta attributionId={config.attributionId} />}
       
       {showTemplateChat && (

@@ -33,17 +33,24 @@ export async function POST(request: Request) {
   }
 
   const isOperator = await verifyOpsSession(cookies().get('elevaris_ops')?.value)
+  const path = typeof body.path === 'string' ? body.path : ''
+  // Never suppress prospect preview traffic (/p/...). Ops cookies on elevaris.app
+  // previously zeroed out real test opens of personalized previews.
+  const onProspectPreview = path.startsWith('/p/')
+  const internal =
+    request.headers.get('x-elevaris-test') === '1' ||
+    (isOperator && !onProspectPreview)
 
   await recordPreviewEvent({
     event: body.event as PreviewEventName,
     attributionId: body.attributionId,
     visitorId: body.visitorId,
-    path: body.path,
+    path,
     userAgent: request.headers.get('user-agent'),
-    internal: isOperator || request.headers.get('x-elevaris-test') === '1',
+    internal,
   })
 
-  const response = NextResponse.json({ ok: true })
+  const response = NextResponse.json({ ok: true, recorded: !internal })
   response.cookies.set('elevaris_ref', body.attributionId, {
     httpOnly: false,
     sameSite: 'lax',

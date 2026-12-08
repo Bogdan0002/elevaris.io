@@ -16,11 +16,18 @@ export const PREVIEW_EVENTS = [
 
 export type PreviewEventName = typeof PREVIEW_EVENTS[number]
 
-const BOT_PATTERN = /bot|spider|crawler|preview|facebookexternalhit|slackbot|whatsapp|telegrambot|discordbot|embedly|quora|headless|lighthouse|pingdom|uptime/i
+// Only block known crawlers / link-unfurl bots — not real in-app browsers.
+// Do NOT match the substring "preview" (false-positives) or bare "whatsapp"
+// (blocks real prospects who open SMS/WA links in the WhatsApp browser).
+const BOT_PATTERN =
+  /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|discordbot|embedly|quora link preview|rogerbot|showyoubot|outbrain|pinterest\/0\.|applebot|semrushbot|ahrefsbot|dotbot|petalbot|bytespider|gptbot|claudebot|headlesschrome|lighthouse|pingdom|uptimerobot|phantomjs|crawl|spider/i
 const VISITOR_PATTERN = /^[A-Za-z0-9-]{8,64}$/
 
 export function isLikelyBot(userAgent: string | null): boolean {
-  return !userAgent || BOT_PATTERN.test(userAgent)
+  if (!userAgent) return true
+  // WhatsApp/iMessage unfurlers are short UA strings without a normal browser engine.
+  if (/^WhatsApp\//i.test(userAgent) && !/AppleWebKit|Chrome|Safari|Mobile/i.test(userAgent)) return true
+  return BOT_PATTERN.test(userAgent)
 }
 
 export function isValidVisitorId(value: unknown): value is string {

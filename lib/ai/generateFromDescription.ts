@@ -75,8 +75,8 @@ const aiSchema = z.object({
   }),
   google: z.object({
     placeId: z.string().max(200).optional().or(z.literal('')),
-    rating: z.number().min(1).max(5).optional(),
-    reviewCount: z.number().min(0).max(1000000).optional(),
+    rating: z.coerce.number().min(1).max(5).optional(),
+    reviewCount: z.coerce.number().min(0).max(1000000).optional(),
     primaryCategory: z.string().max(120).optional().or(z.literal('')),
     hours: z.string().max(300).optional().or(z.literal('')),
   }).optional(),
@@ -89,7 +89,7 @@ const aiSchema = z.object({
   reviews: z.array(z.object({
     name: z.string().min(1).max(100),
     text: z.string().min(1).max(1000),
-    stars: z.number().min(1).max(5),
+    stars: z.coerce.number().min(1).max(5),
     source: z.enum(['google', 'operator']).default('google'),
   })).max(8).default([]),
   heroHeadline: z.string().max(120).default(''),
@@ -97,6 +97,19 @@ const aiSchema = z.object({
   aboutParagraphs: z.array(z.string().max(600)).max(2).default([]),
   offerText: z.string().max(160).optional().or(z.literal('')),
 })
+
+/** Parse AI numeric fields that often arrive as "", "4.9", or null. */
+function coerceOptionalNumber(value: unknown): number | undefined {
+  if (value === null || value === undefined) return undefined
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (!trimmed || /^(n\/a|na|none|null|unknown|-)$/i.test(trimmed)) return undefined
+    const parsed = Number(trimmed)
+    return Number.isFinite(parsed) ? parsed : undefined
+  }
+  return undefined
+}
 
 /** Drop empty placeholder rows the model often copies from the example JSON. */
 function sanitizeAiDraft(raw: unknown): unknown {
@@ -112,12 +125,21 @@ function sanitizeAiDraft(raw: unknown): unknown {
   }
 
   if (data.reviews && Array.isArray(data.reviews)) {
-    data.reviews = data.reviews.filter((review) => {
-      if (!review || typeof review !== 'object') return false
-      const name = String((review as { name?: unknown }).name || '').trim()
-      const text = String((review as { text?: unknown }).text || '').trim()
-      return name.length > 0 && text.length > 0
-    })
+    data.reviews = data.reviews
+      .map((review) => {
+        if (!review || typeof review !== 'object') return null
+        const item = { ...(review as Record<string, unknown>) }
+        const stars = coerceOptionalNumber(item.stars)
+        if (stars === undefined) return null
+        item.stars = stars
+        return item
+      })
+      .filter((review) => {
+        if (!review) return false
+        const name = String(review.name || '').trim()
+        const text = String(review.text || '').trim()
+        return name.length > 0 && text.length > 0
+      })
   }
 
   if (data.areasServed && Array.isArray(data.areasServed)) {
@@ -134,6 +156,17 @@ function sanitizeAiDraft(raw: unknown): unknown {
     data.aboutParagraphs = data.aboutParagraphs
       .map((paragraph) => String(paragraph || '').replace(/\s+/g, ' ').trim())
       .filter((paragraph) => paragraph.length > 0)
+  }
+
+  if (data.google && typeof data.google === 'object' && !Array.isArray(data.google)) {
+    const google = { ...(data.google as Record<string, unknown>) }
+    const rating = coerceOptionalNumber(google.rating)
+    const reviewCount = coerceOptionalNumber(google.reviewCount)
+    if (rating === undefined) delete google.rating
+    else google.rating = rating
+    if (reviewCount === undefined) delete google.reviewCount
+    else google.reviewCount = reviewCount
+    data.google = google
   }
 
   if (typeof data.heroHeadline === 'string') data.heroHeadline = data.heroHeadline.trim()

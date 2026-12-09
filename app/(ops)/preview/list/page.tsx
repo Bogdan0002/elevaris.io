@@ -86,12 +86,18 @@ function ListPreviewsContent() {
         if (search) params.set('search', search)
         params.set('order', 'desc')
         params.set('key', key)
+        params.set('_', String(Date.now()))
 
         const response = await fetch(`/api/previews/list?${params.toString()}`, {
           cache: 'no-store',
         })
         const data = await response.json()
-        setPreviews(Array.isArray(data) ? data : [])
+        if (!response.ok || !Array.isArray(data)) {
+          console.error('Failed to fetch previews:', data)
+          setPreviews([])
+          return
+        }
+        setPreviews(data)
       } catch (error) {
         console.error('Failed to fetch previews:', error)
       } finally {

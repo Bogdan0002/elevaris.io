@@ -24,6 +24,13 @@ function getSupabaseServer(): SupabaseClient {
       autoRefreshToken: false,
       persistSession: false,
     },
+    // Next.js patches global fetch and caches GETs by default. That made
+    // /api/previews/list and funnel counts stick on a stale Supabase snapshot
+    // (new previews missing, visitor counts frozen) until the cache key changed.
+    global: {
+      fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+        fetch(input, { ...init, cache: 'no-store' }),
+    },
   })
 
   return _supabaseServer

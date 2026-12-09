@@ -100,11 +100,16 @@ function OpsConsoleContent() {
     if (!opts?.silent) setLoadingRecent(true)
     try {
       // Full history, newest → oldest so recent previews stay at the top
-      const response = await fetch(`/api/previews/list?order=desc&key=${encodeURIComponent(key)}`, {
-        cache: 'no-store',
-      })
+      const response = await fetch(
+        `/api/previews/list?order=desc&key=${encodeURIComponent(key)}&_=${Date.now()}`,
+        { cache: 'no-store' },
+      )
       const data = await response.json()
-      setRecentPreviews(Array.isArray(data) ? data : [])
+      if (!response.ok || !Array.isArray(data)) {
+        console.error('Failed to fetch preview history:', data)
+        return
+      }
+      setRecentPreviews(data)
       scrollHistoryToTop()
     } catch (error) {
       console.error('Failed to fetch preview history:', error)

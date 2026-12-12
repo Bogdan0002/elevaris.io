@@ -22,7 +22,7 @@ export async function generateFromDescriptionAction(
 ): Promise<GenerateFromDescriptionResult> {
   try {
     await assertOpsAccess()
-    const allowed = await consumeRateLimit('ai-generate', 20, 60 * 60 * 1000)
+    const allowed = await consumeRateLimit('ai-generate', 100, 60 * 60 * 1000)
     if (!allowed) return { success: false, error: 'Too many generation requests. Try again later.' }
     const generated = await generateFromDescription({
       description: input.description,

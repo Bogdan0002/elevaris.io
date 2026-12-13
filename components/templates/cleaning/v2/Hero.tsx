@@ -31,7 +31,7 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-[var(--preview-bar,0px)] z-40 transition-all duration-300 ${
         scrolled ? 'bg-white/95 shadow-[0_8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md' : 'bg-white/85 backdrop-blur-md'
       }`}
     >

@@ -48,7 +48,7 @@ export function Header({ config }: HeaderProps) {
   ]
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header className="fixed inset-x-0 top-[var(--preview-bar,0px)] z-40">
       <div className={`hidden border-b border-white/10 bg-black/80 text-xs text-white/70 backdrop-blur transition-all md:block ${scrolled ? 'h-0 overflow-hidden border-transparent' : 'h-9'}`}>
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-6">
           <span className="flex items-center gap-2">

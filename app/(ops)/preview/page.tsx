@@ -13,6 +13,7 @@ import { Copy, ExternalLink, CheckCircle2, AlertCircle, Sparkles, Loader2, Clock
 import type { BusinessNiche, CleaningAudience, CleaningCategory, CleaningEnvironment } from '@/lib/previews/types'
 import { CLEANING_CATEGORIES } from '@/lib/previews/cleaning-presentation'
 import { AUTO_GOOGLE_CATEGORIES } from '@/lib/previews/auto-presentation'
+import { CLEAN_GOOGLE_CATEGORY_LABELS } from '@/lib/previews/clean-presentation'
 import { useRouter } from 'next/navigation'
 
 type OpsNiche = 'cleaning' | 'auto-repair'
@@ -20,8 +21,8 @@ type OpsNiche = 'cleaning' | 'auto-repair'
 const OPS_NICHES: Record<OpsNiche, { label: string; templateId: string; placeholder: string }> = {
   cleaning: {
     label: 'Cleaning',
-    templateId: 'cleaning-v1',
-    placeholder: "Example: Mako Bros Window Cleaning is a professional window cleaning company in Orlando, FL. We specialize in residential window cleaning, pressure washing, and soft washing. We serve Orlando, Winter Park, Maitland, and surrounding areas. Phone: +1 407-883-2877. We're locally trusted and professionally driven. Hours: Mon-Sat 8am-7pm.",
+    templateId: 'cleaning-v2',
+    placeholder: 'Example: Mako Bros Window Cleaning, Window cleaning service, Orlando, FL. Phone +1 407-883-2877. 4.9 stars, 86 Google reviews. Residential window cleaning, pressure washing, soft washing, gutter cleaning. Serving Orlando, Winter Park, Maitland. Mon-Sat 8am-7pm. Paste the Google listing, categories, and any reviews here.',
   },
   'auto-repair': {
     label: 'Auto Repair / Mechanic',
@@ -49,7 +50,7 @@ function OpsConsoleContent() {
   const [companyDescription, setCompanyDescription] = useState('')
   const [selectedNiche, setSelectedNiche] = useState<OpsNiche>('cleaning')
   const [formData, setFormData] = useState({
-    templateId: 'cleaning-v1',
+    templateId: 'cleaning-v2',
     niche: 'cleaning' as BusinessNiche,
     businessName: '',
     city: '',
@@ -412,6 +413,11 @@ function OpsConsoleContent() {
                       </button>
                     ))}
                   </div>
+                  {selectedNiche === 'cleaning' && (
+                    <p className="text-xs text-[#9A9A9A] mt-1.5">
+                      Covers house, commercial, carpet, upholstery, tile, floors, pressure washing, windows, gutters, graffiti, ducts, dryer vents, chimneys, restoration, blasting, tanks, junk, pools, laundry, dry cleaning, car detailing, car washes, and boats. Include the Google category for the best hero photo.
+                    </p>
+                  )}
                   {selectedNiche === 'auto-repair' && (
                     <p className="text-xs text-[#9A9A9A] mt-1.5">
                       Covers mechanics, auto repair, brakes, transmission, diesel, A/C, electrical, tune-up, body, radiator, muffler, oil change, alignment, and tire shops. Include the Google category for the best hero photo.
@@ -724,13 +730,19 @@ function OpsConsoleContent() {
                 <div className="grid gap-4 md:grid-cols-3">
                   <Input value={formData.googleRating} onChange={(e) => setFormData({ ...formData, googleRating: e.target.value })} placeholder="Google rating" className="bg-[#111111] border-[#FF6A55]/30 text-white" />
                   <Input value={formData.googleReviewCount} onChange={(e) => setFormData({ ...formData, googleReviewCount: e.target.value })} placeholder="Google review count" className="bg-[#111111] border-[#FF6A55]/30 text-white" />
-                  <Input value={formData.gbpCategory} onChange={(e) => setFormData({ ...formData, gbpCategory: e.target.value })} placeholder="Google category" list={formData.niche === 'auto-repair' ? 'auto-google-categories' : undefined} className="bg-[#111111] border-[#FF6A55]/30 text-white" />
+                  <Input value={formData.gbpCategory} onChange={(e) => setFormData({ ...formData, gbpCategory: e.target.value })} placeholder="Google category" list={formData.niche === 'auto-repair' ? 'auto-google-categories' : formData.niche === 'cleaning' ? 'clean-google-categories' : undefined} className="bg-[#111111] border-[#FF6A55]/30 text-white" />
                   <datalist id="auto-google-categories">
                     {Object.values(AUTO_GOOGLE_CATEGORIES).flat().map((label) => <option key={label} value={label} />)}
+                  </datalist>
+                  <datalist id="clean-google-categories">
+                    {CLEAN_GOOGLE_CATEGORY_LABELS.map((label) => <option key={label} value={label} />)}
                   </datalist>
                 </div>
                 {formData.niche === 'auto-repair' && (
                   <p className="text-xs text-[#9A9A9A]">Google category picks the hero photo and headline style (e.g. Brake shop, Transmission shop, Tire shop).</p>
+                )}
+                {formData.niche === 'cleaning' && formData.templateId === 'cleaning-v2' && (
+                  <p className="text-xs text-[#9A9A9A]">Google category picks the hero photo, quote questions, and layout (e.g. Carpet cleaning service, Chimney sweep, Laundromat).</p>
                 )}
                 <label className="block text-sm text-white">Supplied reviews
                   <Textarea value={formData.reviewsText} onChange={(e) => setFormData({ ...formData, reviewsText: e.target.value })} rows={4} placeholder="Name | 5 | Review text | google" className="mt-2 bg-[#111111] border-[#FF6A55]/30 text-white font-mono text-sm" />

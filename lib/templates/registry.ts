@@ -42,6 +42,19 @@ export const TEMPLATE_REGISTRY: Template[] = [
     ],
   },
   {
+    id: 'cleaning-v2',
+    niche: 'cleaning',
+    name: 'Cleaning — Premium V2',
+    description: 'Quote-first landing for 35 cleaning, restoration, laundry and detailing categories',
+    features: [
+      '3-step quote wizard',
+      'Service matcher',
+      'Photo per service',
+      'Category-aware hero',
+      'Before/after slider',
+    ],
+  },
+  {
     id: 'auto-repair-v1',
     niche: 'auto-repair',
     name: 'Auto Repair — Premium V1',

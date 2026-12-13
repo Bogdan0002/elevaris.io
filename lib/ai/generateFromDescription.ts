@@ -4,6 +4,7 @@ import type { BusinessNiche, CleaningCategory, CleaningProfile, GoogleBusinessPr
 import { getColorPalettes } from '@/lib/previews/niche-defaults'
 import { CLEANING_CATEGORIES, inferCleaningProfile } from '@/lib/previews/cleaning-presentation'
 import { AUTO_GOOGLE_CATEGORIES, autoCategoryFromText } from '@/lib/previews/auto-presentation'
+import { CLEAN_GOOGLE_CATEGORIES, CLEAN_GOOGLE_CATEGORY_LABELS, cleanCategoryFromText } from '@/lib/previews/clean-presentation'
 
 function getOpenAIClient(): OpenAI {
   if (!process.env.OPENAI_API_KEY) {
@@ -67,6 +68,7 @@ const aiSchema = z.object({
   secondaryCategories: z.array(categorySchema).max(6).default([]),
   audience: z.enum(['residential', 'commercial', 'mixed']),
   environment: z.enum(['interior', 'exterior', 'specialized']),
+  googleCategory: z.string().max(120).default(''),
   business: z.object({
     name: z.string().min(1).max(200),
     city: z.string().max(100).default(''),
@@ -365,16 +367,17 @@ ${description}
 ${input.placeId ? `KNOWN PLACE ID: ${input.placeId}` : ''}
 
 Rules:
+- googleCategory: the single best Google Business category, exactly one of: ${CLEAN_GOOGLE_CATEGORY_LABELS.join(', ')}. Use the category stated in the notes when there is one.
 - Classify primaryCategory as one of: ${CLEANING_CATEGORIES.join(', ')}.
 - Add secondaryCategories only when the notes clearly support them.
 - audience is residential, commercial, or mixed. environment is interior, exterior, or specialized.
-- Extract the business name, city, state abbreviation, and phone only when present. Use empty strings when missing. Never invent a phone number, email, address, discount, guarantee, certification, insurance, years in business, or customer count.
-- services: only services explicitly mentioned or unmistakably implied by the business name. 1 to 6 items. Each description is one factual sentence, not a fabricated benefit claim. If none are clear, return [].
+- Extract the business name, city, state abbreviation, phone, email, website, and street address only when present. Use empty strings when missing. Never invent a phone number, email, address, discount, guarantee, certification, insurance, years in business, or customer count.
+- services: 3 to 8 items, named the way customers search (e.g. "Deep Cleaning", "Carpet Cleaning", "Driveway Pressure Washing", "Dryer Vent Cleaning", "Wash & Fold"). Use services named in the notes first. If fewer than 3 are named, you may add standard core services for that exact category only (e.g. a carpet cleaner: Carpet Cleaning, Upholstery Cleaning, Pet Stain & Odor Removal). Each description is one short, plain sentence about what the service covers, with no invented guarantees.
 - areasServed: only cities or neighborhoods named in the notes. Include the primary city when known. Use [] when none are named — never include empty strings.
 - hours: only when stated. Otherwise omit or use "".
-- reviews: only reviews written out in the notes. If none are written out, return []. Never invent reviewer names or quotes, and never return placeholder objects with empty name/text. Mark source as "google" only when the note says the review is from Google.
+- reviews: extract every customer review quoted in the notes, in any format (e.g. "Maria G. - 5 stars - Spotless kitchen"). Each item is { "name", "stars", "text", "source" }. Keep the reviewer name and wording as written. If none are quoted, return []. Never invent reviewer names or quotes. Mark source as "google" only when the note says the reviews are from Google.
 - google.rating and google.reviewCount only when numeric values are present. Omit fields you do not know.
-- heroHeadline: specific service plus city, under 8 words, e.g. "Air Duct Cleaning in Kansas City". heroSubheadline: one sentence, under 25 words.
+- heroHeadline: short and specific, under 7 words, service plus city, e.g. "Air Duct Cleaning in Kansas City" or "A Spotless Home in Austin". heroSubheadline: one sentence under 22 words, speaking to the customer's problem.
 - aboutParagraphs: exactly two short paragraphs totaling 60 to 100 words. No invented facts.
 - Voice: write like the owner of a small local business talking to a neighbor. Plain, warm, specific words. Use "we" and "you". Title Case for headlines and service names.
 - Avoid filler and template language such as "solutions", "transform your space", "elevate", "unparalleled", "tailored to your needs", "system-focused", "scoped", "listed services", "meticulous", or "every space tells a story".
@@ -386,8 +389,9 @@ Return this shape (use empty arrays, not empty placeholder objects):
   "secondaryCategories": [],
   "audience": "residential",
   "environment": "interior",
-  "business": { "name": "Acme Cleaning", "city": "Austin", "state": "TX", "phone": "", "email": "", "website": "" },
-  "google": { "placeId": "", "rating": 5, "reviewCount": 1, "primaryCategory": "House cleaning", "hours": "" },
+  "googleCategory": "House cleaning service",
+  "business": { "name": "Acme Cleaning", "city": "Austin", "state": "TX", "phone": "", "email": "", "website": "", "address": "" },
+  "google": { "placeId": "", "rating": 4.9, "reviewCount": 48, "primaryCategory": "House cleaning service", "hours": "" },
   "services": [{ "name": "House Cleaning", "description": "Recurring residential cleaning." }],
   "areasServed": ["Austin"],
   "hours": "",
@@ -429,14 +433,19 @@ Return this shape (use empty arrays, not empty placeholder objects):
 
   const rating = generated.google?.rating
   const googlePlaceId = (input.placeId || generated.google?.placeId || '').trim() || undefined
-  const googleBusinessProfile: GoogleBusinessProfile | undefined = (googlePlaceId || rating || generated.google?.reviewCount)
-    ? {
-        placeId: googlePlaceId,
-        rating: typeof rating === 'number' && rating >= 4 ? rating : undefined,
-        reviewCount: generated.google?.reviewCount,
-        primaryCategory: generated.google?.primaryCategory?.trim() || undefined,
-      }
-    : undefined
+  const statedCategory = [generated.googleCategory, generated.google?.primaryCategory]
+    .map((value) => (value || '').trim().toLowerCase())
+    .map((value) => CLEAN_GOOGLE_CATEGORY_LABELS.find((label) => label.toLowerCase() === value))
+    .find(Boolean)
+  const inferredCategory = cleanCategoryFromText(generated.google?.primaryCategory || '')
+    || cleanCategoryFromText(businessName)
+    || cleanCategoryFromText(services.map((service) => service.name).join(' '))
+  const googleBusinessProfile: GoogleBusinessProfile = {
+    placeId: googlePlaceId,
+    rating: typeof rating === 'number' && rating >= 4 ? rating : undefined,
+    reviewCount: generated.google?.reviewCount,
+    primaryCategory: statedCategory || (inferredCategory ? CLEAN_GOOGLE_CATEGORIES[inferredCategory][0] : undefined),
+  }
 
   const heroHeadline = generated.heroHeadline.trim().length >= 4
     ? generated.heroHeadline.trim()
@@ -454,6 +463,7 @@ Return this shape (use empty arrays, not empty placeholder objects):
       phone: generated.business.phone.trim(),
       email: generated.business.email?.includes('@') ? generated.business.email : undefined,
       website: generated.business.website?.startsWith('http') ? generated.business.website : undefined,
+      address: generated.business.address?.trim() || undefined,
     },
     offer: {
       shortText: generated.offerText?.trim() || 'Request a free quote',

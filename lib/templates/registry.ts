@@ -41,6 +41,18 @@ export const TEMPLATE_REGISTRY: Template[] = [
       'Review carousel',
     ],
   },
+  {
+    id: 'auto-repair-v1',
+    niche: 'auto-repair',
+    name: 'Auto Repair — Premium V1',
+    description: 'Booking-first landing for mechanics, auto repair and specialty shops',
+    features: [
+      '3-step booking wizard',
+      'Symptom checker',
+      'Photo per service',
+      'Category-aware hero',
+    ],
+  },
 ]
 
 /**

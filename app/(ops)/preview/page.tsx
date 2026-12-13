@@ -12,7 +12,23 @@ import { TEMPLATE_REGISTRY } from '@/lib/templates/registry'
 import { Copy, ExternalLink, CheckCircle2, AlertCircle, Sparkles, Loader2, Clock, List, Building2 } from 'lucide-react'
 import type { BusinessNiche, CleaningAudience, CleaningCategory, CleaningEnvironment } from '@/lib/previews/types'
 import { CLEANING_CATEGORIES } from '@/lib/previews/cleaning-presentation'
+import { AUTO_GOOGLE_CATEGORIES } from '@/lib/previews/auto-presentation'
 import { useRouter } from 'next/navigation'
+
+type OpsNiche = 'cleaning' | 'auto-repair'
+
+const OPS_NICHES: Record<OpsNiche, { label: string; templateId: string; placeholder: string }> = {
+  cleaning: {
+    label: 'Cleaning',
+    templateId: 'cleaning-v1',
+    placeholder: "Example: Mako Bros Window Cleaning is a professional window cleaning company in Orlando, FL. We specialize in residential window cleaning, pressure washing, and soft washing. We serve Orlando, Winter Park, Maitland, and surrounding areas. Phone: +1 407-883-2877. We're locally trusted and professionally driven. Hours: Mon-Sat 8am-7pm.",
+  },
+  'auto-repair': {
+    label: 'Auto Repair / Mechanic',
+    templateId: 'auto-repair-v1',
+    placeholder: 'Example: Ace Auto Repair, Auto repair shop, 1420 W Main St, Mesa, AZ. Phone (480) 555-0142. 4.8 stars, 212 Google reviews. Brakes, check engine diagnostics, A/C repair, transmission service, oil changes. Serving Mesa, Gilbert, Chandler. Mon-Fri 7:30am-6pm, Sat 8am-2pm. Paste the Google listing, categories, and any reviews here.',
+  },
+}
 
 function OpsConsoleContent() {
   const searchParams = useSearchParams()
@@ -31,7 +47,7 @@ function OpsConsoleContent() {
   const isOpsSubdomain = hostname.startsWith('ops.')
 
   const [companyDescription, setCompanyDescription] = useState('')
-  const [selectedNiche] = useState<BusinessNiche>('cleaning')
+  const [selectedNiche, setSelectedNiche] = useState<OpsNiche>('cleaning')
   const [formData, setFormData] = useState({
     templateId: 'cleaning-v1',
     niche: 'cleaning' as BusinessNiche,
@@ -39,6 +55,7 @@ function OpsConsoleContent() {
     city: '',
     state: '',
     phone: '',
+    address: '',
     placeId: '',
     offerText: '',
     offerBadge: '',
@@ -147,6 +164,7 @@ function OpsConsoleContent() {
         city: formData.city,
         state: formData.state,
         phone: formData.phone,
+        address: formData.address || undefined,
         placeId: formData.placeId,
         offerText: formData.offerText,
         offerBadge: formData.offerBadge || undefined,
@@ -174,7 +192,7 @@ function OpsConsoleContent() {
         heroHeadline: formData.heroHeadline || undefined,
         heroSubheadline: formData.heroSubheadline || undefined,
         aboutStory: formData.aboutStory || undefined,
-        cleaningProfile: {
+        cleaningProfile: formData.niche !== 'cleaning' ? undefined : {
           primaryCategory: formData.primaryCategory,
           secondaryCategories: formData.secondaryCategories.split(',').map((item) => item.trim()).filter((item): item is CleaningCategory => CLEANING_CATEGORIES.includes(item as CleaningCategory)),
           audience: formData.audience,
@@ -226,7 +244,7 @@ function OpsConsoleContent() {
         const aiResult = await generateFromDescriptionAction({
         description: companyDescription,
         placeId: formData.placeId || undefined,
-          niche: 'cleaning',
+          niche: selectedNiche,
       })
 
       if (aiResult.success && aiResult.data) {
@@ -234,12 +252,13 @@ function OpsConsoleContent() {
         // Auto-fill form with generated data (now includes more fields)
         setFormData({
           ...formData,
-          niche: 'cleaning',
-          templateId: 'cleaning-v1',
+          niche: data.niche,
+          templateId: OPS_NICHES[selectedNiche].templateId,
           businessName: data.business.name,
           city: data.business.city,
           state: data.business.state,
           phone: data.business.phone,
+          address: data.business.address || '',
           offerText: data.offer.shortText,
           offerBadge: data.offer.badge || '',
           primaryColor: data.branding.primaryColor,
@@ -250,10 +269,10 @@ function OpsConsoleContent() {
           heroHeadline: data.heroHeadline || '',
           heroSubheadline: data.heroSubheadline || '',
           aboutStory: data.aboutStory || '',
-          primaryCategory: data.cleaningProfile.primaryCategory,
-          secondaryCategories: (data.cleaningProfile.secondaryCategories || []).join(', '),
-          audience: data.cleaningProfile.audience,
-          environment: data.cleaningProfile.environment,
+          primaryCategory: data.cleaningProfile?.primaryCategory || formData.primaryCategory,
+          secondaryCategories: (data.cleaningProfile?.secondaryCategories || []).join(', '),
+          audience: data.cleaningProfile?.audience || formData.audience,
+          environment: data.cleaningProfile?.environment || formData.environment,
           reviewsText: (data.sampleReviews || []).map((review) => `${review.name} | ${review.stars} | ${review.text} | ${review.source}`).join('\n'),
           googleRating: data.googleBusinessProfile?.rating ? String(data.googleBusinessProfile.rating) : '',
           googleReviewCount: data.googleBusinessProfile?.reviewCount ? String(data.googleBusinessProfile.reviewCount) : '',
@@ -365,24 +384,45 @@ function OpsConsoleContent() {
                   </div>
                 </div>
 
-                {/* Niche (locked to cleaning) */}
                 <div>
                   <label className="block text-sm font-medium text-white mb-2 flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-[#FF6A55]" />
                     Industry / Niche
                   </label>
-                  <div className="h-11 w-full rounded-lg border border-[#FF6A55]/30 bg-[#111111] text-white px-4 py-2 text-sm flex items-center">
-                    Cleaning
+                  <div className="grid grid-cols-2 gap-2">
+                    {(Object.keys(OPS_NICHES) as OpsNiche[]).map((niche) => (
+                      <button
+                        key={niche}
+                        type="button"
+                        onClick={() => {
+                          setSelectedNiche(niche)
+                          setFormData((current) => ({
+                            ...current,
+                            niche,
+                            templateId: OPS_NICHES[niche].templateId,
+                          }))
+                        }}
+                        className={`h-11 rounded-lg border px-4 text-sm font-semibold transition ${
+                          selectedNiche === niche
+                            ? 'border-[#FF6A55] bg-[#FF6A55]/15 text-white'
+                            : 'border-[#FF6A55]/20 bg-[#111111] text-[#9A9A9A] hover:text-white'
+                        }`}
+                      >
+                        {OPS_NICHES[niche].label}
+                      </button>
+                    ))}
                   </div>
-                  <p className="text-xs text-[#9A9A9A] mt-1.5">
-                    Locked to cleaning for now. We can re-enable niche switching later.
-                  </p>
+                  {selectedNiche === 'auto-repair' && (
+                    <p className="text-xs text-[#9A9A9A] mt-1.5">
+                      Covers mechanics, auto repair, brakes, transmission, diesel, A/C, electrical, tune-up, body, radiator, muffler, oil change, alignment, and tire shops. Include the Google category for the best hero photo.
+                    </p>
+                  )}
                 </div>
 
                 <Textarea
                   value={companyDescription}
                   onChange={(e) => setCompanyDescription(e.target.value)}
-                  placeholder="Example: Mako Bros Window Cleaning is a professional window cleaning company in Orlando, FL. We specialize in residential window cleaning, pressure washing, and soft washing. We serve Orlando, Winter Park, Maitland, and surrounding areas. Phone: +1 407-883-2877. We're locally trusted and professionally driven. Hours: Mon-Sat 8am-7pm."
+                  placeholder={OPS_NICHES[selectedNiche].placeholder}
                   rows={12}
                   className="bg-[#111111] border-[#FF6A55]/30 text-white placeholder:text-[#9A9A9A] focus:border-[#FF6A55] focus:ring-[#FF6A55]/50"
                 />
@@ -539,6 +579,19 @@ function OpsConsoleContent() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-white mb-2">
+                    Street Address
+                  </label>
+                  <Input
+                    value={formData.address}
+                    onChange={(e) =>
+                      setFormData({ ...formData, address: e.target.value })
+                    }
+                    placeholder="1420 W Main St, Mesa, AZ 85201"
+                    className="bg-[#111111] border-[#FF6A55]/30 text-white placeholder:text-[#9A9A9A] focus:border-[#FF6A55] focus:ring-[#FF6A55]/50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-white mb-2">
                     Google Place ID *
                   </label>
                   <Input
@@ -642,6 +695,7 @@ function OpsConsoleContent() {
 
               <div className="bg-[linear-gradient(160deg,#181116_0%,#0f0b0e_100%)] border border-[#FF6A55]/30 rounded-2xl shadow-lg shadow-[#FF6A55]/10 p-6 space-y-4">
                 <h2 className="text-xl font-semibold text-white">Classification</h2>
+                {formData.niche === 'cleaning' && (<>
                 <div className="grid gap-4 md:grid-cols-3">
                   <label className="text-sm text-white">Primary category
                     <select className="mt-2 w-full rounded-lg border border-[#FF6A55]/30 bg-[#111111] p-2" value={formData.primaryCategory} onChange={(e) => setFormData({ ...formData, primaryCategory: e.target.value as CleaningCategory })}>
@@ -666,11 +720,18 @@ function OpsConsoleContent() {
                 <label className="block text-sm text-white">Secondary categories
                   <Input value={formData.secondaryCategories} onChange={(e) => setFormData({ ...formData, secondaryCategories: e.target.value })} placeholder="window-cleaning, exterior-cleaning" className="mt-2 bg-[#111111] border-[#FF6A55]/30 text-white" />
                 </label>
+                </>)}
                 <div className="grid gap-4 md:grid-cols-3">
                   <Input value={formData.googleRating} onChange={(e) => setFormData({ ...formData, googleRating: e.target.value })} placeholder="Google rating" className="bg-[#111111] border-[#FF6A55]/30 text-white" />
                   <Input value={formData.googleReviewCount} onChange={(e) => setFormData({ ...formData, googleReviewCount: e.target.value })} placeholder="Google review count" className="bg-[#111111] border-[#FF6A55]/30 text-white" />
-                  <Input value={formData.gbpCategory} onChange={(e) => setFormData({ ...formData, gbpCategory: e.target.value })} placeholder="Google category" className="bg-[#111111] border-[#FF6A55]/30 text-white" />
+                  <Input value={formData.gbpCategory} onChange={(e) => setFormData({ ...formData, gbpCategory: e.target.value })} placeholder="Google category" list={formData.niche === 'auto-repair' ? 'auto-google-categories' : undefined} className="bg-[#111111] border-[#FF6A55]/30 text-white" />
+                  <datalist id="auto-google-categories">
+                    {Object.values(AUTO_GOOGLE_CATEGORIES).flat().map((label) => <option key={label} value={label} />)}
+                  </datalist>
                 </div>
+                {formData.niche === 'auto-repair' && (
+                  <p className="text-xs text-[#9A9A9A]">Google category picks the hero photo and headline style (e.g. Brake shop, Transmission shop, Tire shop).</p>
+                )}
                 <label className="block text-sm text-white">Supplied reviews
                   <Textarea value={formData.reviewsText} onChange={(e) => setFormData({ ...formData, reviewsText: e.target.value })} rows={4} placeholder="Name | 5 | Review text | google" className="mt-2 bg-[#111111] border-[#FF6A55]/30 text-white font-mono text-sm" />
                 </label>

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { BusinessNiche, CleaningCategory, CleaningProfile, GoogleBusinessProfile, ServiceItem } from '@/lib/previews/types'
 import { getColorPalettes } from '@/lib/previews/niche-defaults'
 import { CLEANING_CATEGORIES, inferCleaningProfile } from '@/lib/previews/cleaning-presentation'
+import { AUTO_GOOGLE_CATEGORIES, autoCategoryFromText } from '@/lib/previews/auto-presentation'
 
 function getOpenAIClient(): OpenAI {
   if (!process.env.OPENAI_API_KEY) {
@@ -26,6 +27,7 @@ export interface StructuredCompanyData {
     phone: string
     email?: string
     website?: string
+    address?: string
   }
   offer: {
     shortText: string
@@ -54,7 +56,7 @@ export interface StructuredCompanyData {
     description: string
     highlight?: string
   }>
-  cleaningProfile: CleaningProfile
+  cleaningProfile?: CleaningProfile
   googleBusinessProfile?: GoogleBusinessProfile
 }
 
@@ -72,6 +74,7 @@ const aiSchema = z.object({
     phone: z.string().max(30).default(''),
     email: z.string().max(200).optional().or(z.literal('')),
     website: z.string().max(300).optional().or(z.literal('')),
+    address: z.string().max(200).optional().or(z.literal('')),
   }),
   google: z.object({
     placeId: z.string().max(200).optional().or(z.literal('')),
@@ -106,7 +109,9 @@ function coerceOptionalNumber(value: unknown): number | undefined {
     const trimmed = value.trim()
     if (!trimmed || /^(n\/a|na|none|null|unknown|-)$/i.test(trimmed)) return undefined
     const parsed = Number(trimmed)
-    return Number.isFinite(parsed) ? parsed : undefined
+    if (Number.isFinite(parsed)) return parsed
+    const leading = trimmed.match(/^\d+(\.\d+)?/)
+    return leading ? Number(leading[0]) : undefined
   }
   return undefined
 }
@@ -129,9 +134,10 @@ function sanitizeAiDraft(raw: unknown): unknown {
       .map((review) => {
         if (!review || typeof review !== 'object') return null
         const item = { ...(review as Record<string, unknown>) }
-        const stars = coerceOptionalNumber(item.stars)
-        if (stars === undefined) return null
-        item.stars = stars
+        item.name = item.name || item.reviewer || item.author
+        item.text = item.text || item.review || item.quote
+        const stars = coerceOptionalNumber(item.stars ?? item.rating)
+        item.stars = stars === undefined ? 5 : stars
         return item
       })
       .filter((review) => {
@@ -214,13 +220,144 @@ function validateHexColor(color?: string): string | null {
   return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color) ? color : null
 }
 
+const autoAiSchema = aiSchema
+  .omit({ primaryCategory: true, secondaryCategories: true, audience: true, environment: true })
+  .extend({ googleCategory: z.string().max(120).default('') })
+
+const AUTO_CATEGORY_LABELS = Object.values(AUTO_GOOGLE_CATEGORIES).flat()
+
+function parseDraft<T extends z.ZodTypeAny>(schema: T, content: string | null | undefined): z.infer<T> {
+  if (!content) throw new Error('No content generated from OpenAI')
+  let rawJson: unknown
+  try {
+    rawJson = JSON.parse(content)
+  } catch {
+    throw new Error('Generated draft was not valid JSON. Try again.')
+  }
+  const parsed = schema.safeParse(sanitizeAiDraft(rawJson))
+  if (!parsed.success) {
+    const details = parsed.error.issues.slice(0, 4).map((issue) => {
+      const path = issue.path.length ? issue.path.join('.') : 'root'
+      return `${path}: ${issue.message}`
+    }).join('; ')
+    throw new Error(`Generated draft failed validation: ${details}`)
+  }
+  return parsed.data
+}
+
+async function requestDraft(system: string, prompt: string, temperature: number): Promise<string | null | undefined> {
+  const completion = await getOpenAIClient().chat.completions.create({
+    model: 'gpt-4o-mini',
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: prompt },
+    ],
+    response_format: { type: 'json_object' },
+    temperature,
+    max_tokens: 1800,
+  })
+  return completion.choices[0]?.message?.content
+}
+
+async function generateAutoRepairDraft(description: string, placeId?: string): Promise<StructuredCompanyData> {
+  const prompt = `Extract an auto repair shop website draft from the notes below. Return JSON only.
+
+NOTES:
+${description}
+${placeId ? `KNOWN PLACE ID: ${placeId}` : ''}
+
+Rules:
+- googleCategory: the single best Google Business category, exactly one of: ${AUTO_CATEGORY_LABELS.join(', ')}.
+- Extract the business name, city, state abbreviation, phone, email, website, and street address only when present. Use empty strings when missing. Never invent a phone number, email, address, discount, warranty, certification (ASE etc.), years in business, or customer count.
+- services: 3 to 8 items, named the way drivers search (e.g. "Brake Repair", "Check Engine Diagnostics", "Transmission Repair", "A/C Repair", "Oil Change"). Use services named in the notes first. For a general mechanic or auto repair shop with fewer than 3 named services, you may add standard core services (Check Engine Diagnostics, Brake Repair, Oil Change, Scheduled Maintenance). For a specialty shop, only add services within that specialty. Each description is one short, plain sentence about what the service fixes, no invented guarantees.
+- areasServed: only cities or neighborhoods named in the notes. Include the primary city when known. Use [] when none are named.
+- hours: only when stated.
+- reviews: extract every customer review quoted in the notes, in any format (e.g. "Carlos L. - 5 stars - Great work"). Each item is { "name", "stars", "text", "source" }. Keep the reviewer name and wording as written. If none are quoted, return []. Never invent reviewer names or quotes. Mark source as "google" when the note says the reviews are from Google.
+- google.rating and google.reviewCount only when numeric values are present.
+- heroHeadline: short and punchy, under 7 words, service plus city, e.g. "Auto Repair in Mesa, Done Right" or "Brake Repair in Tulsa". heroSubheadline: one sentence under 22 words speaking to a driver with a problem car.
+- aboutParagraphs: exactly two short paragraphs totaling 50 to 90 words, in the owner's voice ("we", "you"). No invented facts.
+- Voice: plain, confident, local. Avoid "solutions", "elevate", "unparalleled", "tailored", "meticulous", "state-of-the-art", "top-notch".
+- offerText: only if the notes state a real promotion. Otherwise omit it.
+
+Return this shape (use empty arrays, not placeholder objects):
+{
+  "googleCategory": "Auto repair shop",
+  "business": { "name": "Ace Auto Repair", "city": "Mesa", "state": "AZ", "phone": "", "email": "", "website": "", "address": "" },
+  "google": { "placeId": "", "rating": 4.8, "reviewCount": 120, "primaryCategory": "Auto repair shop", "hours": "" },
+  "services": [{ "name": "Brake Repair", "description": "Pads, rotors, and calipers checked and replaced when worn." }],
+  "areasServed": ["Mesa"],
+  "hours": "",
+  "reviews": [],
+  "heroHeadline": "Auto Repair in Mesa, Done Right",
+  "heroSubheadline": "Tell us what your car is doing. We find the cause and quote it before we start.",
+  "aboutParagraphs": ["We fix cars and trucks for drivers around Mesa.", "Call or book online and we will get you back on the road."],
+  "offerText": ""
+}`
+
+  const content = await requestDraft(
+    'You extract factual website drafts for auto repair shops. Return valid JSON only. Do not invent reviews, ratings, discounts, warranties, or credentials. Prefer empty arrays over placeholder objects with blank strings.',
+    prompt,
+    0.3,
+  )
+  const generated = parseDraft(autoAiSchema, content)
+  const businessName = generated.business.name.trim()
+  if (!businessName) {
+    throw new Error('Generated draft was missing the business name. Add the shop name in the description and try again.')
+  }
+  const city = generated.business.city.trim()
+  const category = autoCategoryFromText(generated.googleCategory || generated.google?.primaryCategory || businessName)
+  const googleCategory = AUTO_CATEGORY_LABELS.find(
+    (label) => label.toLowerCase() === (generated.googleCategory || '').trim().toLowerCase(),
+  ) || AUTO_GOOGLE_CATEGORIES[category][0]
+  const colors = getColorPalettes('auto-repair')[0] || { primary: '#E5322D', accent: '#FBBF24' }
+  const areas = Array.from(new Set(generated.areasServed.map((area) => area.trim()).filter(Boolean)))
+  if (city && !areas.some((area) => area.toLowerCase() === city.toLowerCase())) areas.unshift(city)
+  if (areas.length === 1) areas.push(`${areas[0]} area`)
+
+  const rating = generated.google?.rating
+  const googlePlaceId = (placeId || generated.google?.placeId || '').trim() || undefined
+  const about = generated.aboutParagraphs.map((part) => part.trim()).filter(Boolean).slice(0, 2)
+
+  return {
+    niche: 'auto-repair',
+    business: {
+      name: businessName,
+      city,
+      state: stateCode(generated.business.state),
+      phone: generated.business.phone.trim(),
+      email: generated.business.email?.includes('@') ? generated.business.email : undefined,
+      website: generated.business.website?.startsWith('http') ? generated.business.website : undefined,
+      address: generated.business.address?.trim() || undefined,
+    },
+    offer: { shortText: generated.offerText?.trim() || 'Book online and get a clear estimate before any work' },
+    branding: {
+      primaryColor: validateHexColor(colors.primary) || '#E5322D',
+      accentColor: validateHexColor(colors.accent) || '#FBBF24',
+    },
+    services: generated.services.filter((service) => service.name.trim()),
+    areasServed: areas.length ? areas.slice(0, 15) : ['Local area', 'Nearby communities'],
+    hours: (generated.hours || generated.google?.hours || '').trim() || undefined,
+    sampleReviews: generated.reviews.map((review) => ({ ...review, kind: 'genuine' as const })),
+    heroHeadline: generated.heroHeadline.trim().length >= 4 ? generated.heroHeadline.trim() : undefined,
+    heroSubheadline: generated.heroSubheadline.trim().length >= 8 ? generated.heroSubheadline.trim() : undefined,
+    aboutStory: about.length ? about.join('\n\n') : undefined,
+    googleBusinessProfile: {
+      placeId: googlePlaceId,
+      rating: typeof rating === 'number' && rating >= 4 ? rating : undefined,
+      reviewCount: generated.google?.reviewCount,
+      primaryCategory: googleCategory,
+    },
+  }
+}
+
 export async function generateFromDescription(input: CompanyDescription): Promise<StructuredCompanyData> {
   const description = input.description.trim().slice(0, 8000)
   if (description.length < 20) {
     throw new Error('Add a longer company description before generating.')
   }
 
-  const client = getOpenAIClient()
+  if (input.niche === 'auto-repair') return generateAutoRepairDraft(description, input.placeId)
+
   const prompt = `Extract a cleaning-business website draft from the notes below. Return JSON only.
 
 NOTES:
@@ -261,40 +398,12 @@ Return this shape (use empty arrays, not empty placeholder objects):
   "offerText": ""
 }`
 
-  const completion = await client.chat.completions.create({
-    model: 'gpt-4o-mini',
-    messages: [
-      {
-        role: 'system',
-        content: 'You extract factual website drafts for cleaning businesses. Return valid JSON only. Do not invent reviews, ratings, discounts, credentials, or services. Prefer empty arrays over placeholder objects with blank strings.',
-      },
-      { role: 'user', content: prompt },
-    ],
-    response_format: { type: 'json_object' },
-    temperature: 0.2,
-    max_tokens: 1800,
-  })
-
-  const content = completion.choices[0]?.message?.content
-  if (!content) throw new Error('No content generated from OpenAI')
-
-  let rawJson: unknown
-  try {
-    rawJson = JSON.parse(content)
-  } catch {
-    throw new Error('Generated draft was not valid JSON. Try again.')
-  }
-
-  const parsed = aiSchema.safeParse(sanitizeAiDraft(rawJson))
-  if (!parsed.success) {
-    const details = parsed.error.issues.slice(0, 4).map((issue) => {
-      const path = issue.path.length ? issue.path.join('.') : 'root'
-      return `${path}: ${issue.message}`
-    }).join('; ')
-    throw new Error(`Generated draft failed validation: ${details}`)
-  }
-
-  const generated = parsed.data
+  const content = await requestDraft(
+    'You extract factual website drafts for cleaning businesses. Return valid JSON only. Do not invent reviews, ratings, discounts, credentials, or services. Prefer empty arrays over placeholder objects with blank strings.',
+    prompt,
+    0.2,
+  )
+  const generated = parseDraft(aiSchema, content)
   const colors = getColorPalettes('cleaning')[0] || { primary: '#0EA5E9', accent: '#10B981' }
   const businessName = generated.business.name.trim()
   if (!businessName) {

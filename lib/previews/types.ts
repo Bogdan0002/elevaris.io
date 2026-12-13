@@ -15,6 +15,7 @@ export type BusinessNiche =
   | 'plumbing'
   | 'hvac'
   | 'auto-detailing'
+  | 'auto-repair'
   | 'painting'
   | 'moving'
   | 'pest-control'

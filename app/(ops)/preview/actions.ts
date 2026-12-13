@@ -18,6 +18,7 @@ interface CreatePreviewInput {
   city: string
   state: string
   phone: string
+  address?: string
   placeId: string
   offerText: string
   offerBadge?: string
@@ -78,6 +79,7 @@ export async function createPreviewAction(input: CreatePreviewInput) {
         city: input.city,
         state: input.state,
         phone: input.phone,
+        address: input.address?.trim() || undefined,
       },
       placeId: input.placeId,
       offer: {

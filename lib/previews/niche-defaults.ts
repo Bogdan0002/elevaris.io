@@ -16,6 +16,7 @@ export const NICHE_DISPLAY_NAMES: Record<BusinessNiche, string> = {
   'plumbing': 'Plumbing',
   'hvac': 'HVAC',
   'auto-detailing': 'Auto Detailing',
+  'auto-repair': 'Auto Repair',
   'painting': 'Painting',
   'moving': 'Moving Services',
   'pest-control': 'Pest Control',
@@ -82,6 +83,13 @@ export const NICHE_SERVICES: Record<BusinessNiche, ServiceItem[]> = {
     { name: 'Paint Correction', description: 'Professional paint correction to remove swirls, scratches, and oxidation.', icon: 'Sparkles', features: ['Multi-stage polish', 'Scratch removal', 'Gloss enhancement'] },
     { name: 'Ceramic Coating', description: 'Long-lasting ceramic coating protection for your vehicle\'s paint and surfaces.', icon: 'Shield', features: ['5+ year protection', 'Hydrophobic finish', 'UV protection'] },
     { name: 'Interior Detailing', description: 'Deep cleaning and conditioning of all interior surfaces, seats, and carpets.', icon: 'Armchair', features: ['Leather conditioning', 'Odor elimination', 'Stain removal'] },
+  ],
+
+  'auto-repair': [
+    { name: 'Engine Diagnostics', description: 'Check engine light on? We scan it, find the cause, and explain the fix before any work starts.', icon: 'Gauge' },
+    { name: 'Brake Repair', description: 'Pads, rotors, calipers, and brake fluid checked and replaced when they need it.', icon: 'Disc' },
+    { name: 'Oil Change', description: 'Oil and filter change with a quick look over fluids, belts, and tires.', icon: 'Droplets' },
+    { name: 'General Auto Repair', description: 'Everyday repairs and scheduled maintenance for cars, trucks, and SUVs.', icon: 'Wrench' },
   ],
   
   'painting': [
@@ -286,6 +294,15 @@ export const NICHE_CONTENT: Record<BusinessNiche, NicheContent> = {
     whyUsHeadline: 'The Detail Difference',
     ctaText: 'Book Appointment',
     ctaSecondaryText: 'Get Quote',
+  },
+  'auto-repair': {
+    heroHeadline: 'Auto Repair You Can Trust',
+    heroSubheadline: 'Straight answers, clear estimates, and repairs done right the first time.',
+    servicesHeadline: 'Auto Repair Services',
+    aboutHeadline: 'Your Local Shop',
+    whyUsHeadline: 'Why Drivers Choose Us',
+    ctaText: 'Book Service',
+    ctaSecondaryText: 'Call Now',
   },
   'painting': {
     heroHeadline: 'Transform Your Space with Color',
@@ -527,6 +544,19 @@ export const NICHE_STOCK_IMAGES: Record<BusinessNiche, NicheImages> = {
     ],
     about: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&q=80',
   },
+  'auto-repair': {
+    hero: 'https://images.pexels.com/photos/8986070/pexels-photo-8986070.jpeg?auto=compress&cs=tinysrgb&w=1920',
+    services: [
+      'https://images.pexels.com/photos/4116193/pexels-photo-4116193.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/3642618/pexels-photo-3642618.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/13065700/pexels-photo-13065700.jpeg?auto=compress&cs=tinysrgb&w=800',
+    ],
+    gallery: [
+      'https://images.pexels.com/photos/4489732/pexels-photo-4489732.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/3807277/pexels-photo-3807277.jpeg?auto=compress&cs=tinysrgb&w=800',
+    ],
+    about: 'https://images.pexels.com/photos/4489794/pexels-photo-4489794.jpeg?auto=compress&cs=tinysrgb&w=800',
+  },
   'painting': {
     hero: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=1920&q=80',
     services: [],
@@ -688,6 +718,12 @@ export const NICHE_TRUST_BADGES: Record<BusinessNiche, TrustBadge[]> = {
     { icon: '⭐', label: '5-Star Rated', description: 'Top reviews' },
     { icon: '🛡️', label: 'Insured', description: 'Your car protected' },
   ],
+  'auto-repair': [
+    { icon: '📋', label: 'Estimate First', description: 'Approve before we start' },
+    { icon: '🔧', label: 'Cars & Trucks', description: 'Everyday repairs' },
+    { icon: '💬', label: 'Plain English', description: 'No upsell pressure' },
+    { icon: '📅', label: 'Easy Booking', description: 'Book online fast' },
+  ],
   'painting': [
     { icon: '🎨', label: 'Color Expert', description: 'Free consultation' },
     { icon: '✓', label: 'Licensed', description: 'Fully certified' },
@@ -844,6 +880,11 @@ export const NICHE_COLOR_PALETTES: Record<BusinessNiche, ColorPalette[]> = {
     { primary: '#0F172A', accent: '#EAB308', name: 'Luxury Dark' },
     { primary: '#1E293B', accent: '#F43F5E', name: 'Premium Slate' },
     { primary: '#18181B', accent: '#22D3EE', name: 'Midnight Shine' },
+  ],
+  'auto-repair': [
+    { primary: '#E5322D', accent: '#FBBF24', name: 'Garage Red' },
+    { primary: '#F97316', accent: '#FACC15', name: 'Shop Orange' },
+    { primary: '#2563EB', accent: '#F59E0B', name: 'Service Blue' },
   ],
   'painting': [
     { primary: '#7C3AED', accent: '#EC4899', name: 'Creative Purple' },

@@ -17,15 +17,15 @@ const INCLUDED = [
 
 const TERMS = 'No setup fee · Cancel anytime · Live in 3–7 days · This week only'
 
-export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
-  const [href, setHref] = useState('/cleaning#pricing')
+export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { attributionId?: string; salesPath?: string }) {
+  const [href, setHref] = useState(`${salesPath}#pricing`)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [minimized, setMinimized] = useState(true)
 
   useEffect(() => {
     const ref = attributionId || ''
     let cleanupReveal = () => {}
-    setHref(ref ? `/cleaning?ref=${encodeURIComponent(ref)}#pricing` : '/cleaning#pricing')
+    setHref(ref ? `${salesPath}?ref=${encodeURIComponent(ref)}#pricing` : `${salesPath}#pricing`)
     if (window.sessionStorage.getItem('elevaris_cta_minimized') !== '1') {
       const reveal = () => {
         if (window.scrollY < window.innerHeight * 0.6) return
@@ -38,7 +38,7 @@ export function PreviewSalesCta({ attributionId }: { attributionId?: string }) {
     }
     // View/engage tracking lives in PreviewAnalytics so CTA UI state cannot block counts.
     return cleanupReveal
-  }, [attributionId])
+  }, [attributionId, salesPath])
 
   useEffect(() => {
     if (!sheetOpen) return

@@ -41,6 +41,9 @@ export const NICHE_DEFAULT_OFFERS: Record<BusinessNiche, DefaultOffer[]> = {
     { shortText: 'Free Interior Cleaning with Exterior Detail', badge: 'LIMITED TIME' },
     { shortText: '$50 Off Ceramic Coating', badge: 'SPECIAL OFFER' },
   ],
+  'auto-repair': [
+    { shortText: 'Book online and get a clear estimate before any work', badge: 'BOOK ONLINE' },
+  ],
   'painting': [
     { shortText: 'Free Color Consultation + 15% Off', badge: 'NEW CUSTOMER' },
     { shortText: '10% Off Whole House Painting', badge: 'LIMITED TIME' },

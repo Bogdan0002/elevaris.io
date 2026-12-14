@@ -12,13 +12,14 @@ import { Header, Hero } from './Hero'
 import { About, Area, BeforeAfter, FinalCta, Footer, IssuePicker, Process, PromiseStrip, Reviews, Services } from './Sections'
 import { scrollToQuote } from './shared'
 
-export default function CleaningTemplateV2({ config }: { config: PreviewConfig }) {
+// `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
+export default function CleaningTemplateV2({ config, embedded = false }: { config: PreviewConfig; embedded?: boolean }) {
   const presentation = useMemo(() => resolveCleanPresentation(config), [config])
   const [selectedService, setSelectedService] = useState('')
   const primary = config.branding.primaryColor || '#0EA5E9'
   const accent = config.branding.accentColor || '#10B981'
   const isPreview = config.mode !== 'production'
-  const showChat = isPreview || Boolean(config.features?.enableChat)
+  const showChat = !embedded && (isPreview || Boolean(config.features?.enableChat))
 
   const book = useCallback((service: string) => {
     setSelectedService(service)
@@ -69,8 +70,8 @@ export default function CleaningTemplateV2({ config }: { config: PreviewConfig }
         </div>
       )}
 
-      {isPreview && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-      {isPreview && <PreviewSalesCta attributionId={config.attributionId} />}
+      {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
+      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} />}
 
       {showChat && (
         <Script

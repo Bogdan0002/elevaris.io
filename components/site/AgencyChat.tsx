@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Script from 'next/script'
 
-const HIDDEN_PREFIXES = ['/p/', '/preview', '/dev/']
+const HIDDEN_PREFIXES = ['/p/', '/preview', '/dev/', '/demo/']
 
 export function AgencyChat() {
   const [visible, setVisible] = useState(false)

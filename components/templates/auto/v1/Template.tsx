@@ -12,13 +12,14 @@ import { Header, Hero } from './Hero'
 import { FinalCta, Footer, Process, Reviews, Services, SymptomChecker, TrustStrip, Visit, WhyUs } from './Sections'
 import { scrollToBooking } from './shared'
 
-export default function AutoRepairTemplate({ config }: { config: PreviewConfig }) {
+// `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
+export default function AutoRepairTemplate({ config, embedded = false }: { config: PreviewConfig; embedded?: boolean }) {
   const presentation = useMemo(() => resolveAutoPresentation(config), [config])
   const [selectedService, setSelectedService] = useState('')
   const primary = config.branding.primaryColor || '#E5322D'
   const accent = config.branding.accentColor || '#FBBF24'
   const isPreview = config.mode !== 'production'
-  const showChat = isPreview || Boolean(config.features?.enableChat)
+  const showChat = !embedded && (isPreview || Boolean(config.features?.enableChat))
 
   const book = useCallback((service: string) => {
     setSelectedService(service)
@@ -68,8 +69,8 @@ export default function AutoRepairTemplate({ config }: { config: PreviewConfig }
         </div>
       )}
 
-      {isPreview && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-      {isPreview && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" />}
+      {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
+      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" />}
 
       {showChat && (
         <Script

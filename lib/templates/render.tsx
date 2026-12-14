@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import type { PreviewConfig } from '@/lib/previews/types'
 
 // Dynamic imports for templates
-const templateComponents: Record<string, () => Promise<{ default: React.ComponentType<{ config: PreviewConfig }> }>> = {
+const templateComponents: Record<string, () => Promise<{ default: React.ComponentType<{ config: PreviewConfig; embedded?: boolean }> }>> = {
   'cleaning-v1': () => import('@/components/templates/cleaning/v1/Template'),
   'cleaning-v2': () => import('@/components/templates/cleaning/v2/Template'),
   'auto-repair-v1': () => import('@/components/templates/auto/v1/Template'),
@@ -15,7 +15,8 @@ const templateComponents: Record<string, () => Promise<{ default: React.Componen
  */
 export async function renderTemplate(
   templateId: string,
-  config: PreviewConfig
+  config: PreviewConfig,
+  options: { embedded?: boolean } = {}
 ) {
   const templateLoader = templateComponents[templateId]
 
@@ -27,7 +28,7 @@ export async function renderTemplate(
   try {
     const TemplateModule = await templateLoader()
     const Template = TemplateModule.default
-    return <Template config={config} />
+    return <Template config={config} embedded={options.embedded} />
   } catch (error) {
     console.error(`Failed to load template ${templateId}:`, error)
     notFound()

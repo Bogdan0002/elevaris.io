@@ -10,10 +10,12 @@ export const revalidate = 0
 
 interface PreviewPageProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ embed?: string }>
 }
 
-export default async function PreviewPage({ params }: PreviewPageProps) {
+export default async function PreviewPage({ params, searchParams }: PreviewPageProps) {
   const { slug } = await params
+  const embedded = (await searchParams).embed === '1'
   
   console.log('[PreviewPage] Attempting to load preview with slug:', slug)
   console.log('[PreviewPage] Environment check - SUPABASE_URL exists:', !!process.env.SUPABASE_URL)
@@ -55,6 +57,6 @@ export default async function PreviewPage({ params }: PreviewPageProps) {
   }
 
   // Render template by templateId
-  return renderTemplate(config.templateId, config)
+  return renderTemplate(config.templateId, config, { embedded })
 }
 

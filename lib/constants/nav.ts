@@ -19,6 +19,7 @@ export const navLinks: NavLink[] = [
   {
     label: "Industries",
     children: [
+      { label: "Auto Repair & Mechanics", href: "/auto-repair" },
       { label: "Car Detailing", href: "/car-detailing" },
       { label: "Cleaning Services", href: "/cleaning" },
       { label: "Construction", href: "/construction" },

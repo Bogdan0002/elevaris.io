@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/advertising',
     '/ongoing-support',
     '/cleaning',
+    '/auto-repair',
     '/contact-us',
     '/schedule-a-call',
     '/privacy-policy',

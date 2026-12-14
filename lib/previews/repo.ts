@@ -50,6 +50,30 @@ export async function getPreviewBySlug(slug: string): Promise<ClientPreviewRow |
   return data as ClientPreviewRow
 }
 
+export interface PreviewSummary {
+  slug: string
+  name: string
+  city: string
+}
+
+/**
+ * Public-safe summary of the preview a sales-page visitor came from (via ?ref=attributionId)
+ */
+export async function getPreviewSummaryByAttribution(ref: string): Promise<PreviewSummary | null> {
+  if (!/^[\w-]{8,80}$/.test(ref)) return null
+  const { data, error } = await supabaseServer
+    .from('client_previews')
+    .select('slug, config')
+    .eq('config->>attributionId', ref)
+    .limit(1)
+    .maybeSingle()
+
+  if (error || !data) return null
+  const business = (data.config as { business?: { name?: string; city?: string } } | null)?.business
+  if (!business?.name) return null
+  return { slug: data.slug as string, name: business.name, city: business.city || '' }
+}
+
 /**
  * Update preview configuration
  */

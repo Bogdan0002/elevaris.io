@@ -20,9 +20,11 @@ import { Navbar } from './sections/Navbar'
 
 interface CleaningTemplateProps {
   config: PreviewConfig
+  // Renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
+  embedded?: boolean
 }
 
-export default function CleaningTemplate({ config }: CleaningTemplateProps) {
+export default function CleaningTemplate({ config, embedded = false }: CleaningTemplateProps) {
   const [mounted, setMounted] = useState(false)
   
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
   const primaryColor = config.branding.primaryColor || '#0EA5E9'
   const accentColor = config.branding.accentColor || '#10B981'
   const presentation = resolveCleaningPresentation(config)
-  const showTemplateChat = config.mode !== 'production' || Boolean(config.features?.enableChat)
+  const showTemplateChat = !embedded && (config.mode !== 'production' || Boolean(config.features?.enableChat))
 
   return (
     <div 
@@ -65,10 +67,10 @@ export default function CleaningTemplate({ config }: CleaningTemplateProps) {
       {presentation.sections.reviews && <ReviewsSection config={config} />}
       {presentation.sections.booking && <ContactSection config={config} />}
       <FooterSection config={config} />
-      {config.mode !== 'production' && config.attributionId && (
+      {config.mode !== 'production' && !embedded && config.attributionId && (
         <PreviewAnalytics attributionId={config.attributionId} />
       )}
-      {config.mode !== 'production' && <PreviewSalesCta attributionId={config.attributionId} />}
+      {config.mode !== 'production' && !embedded && <PreviewSalesCta attributionId={config.attributionId} />}
       
       {showTemplateChat && (
         <Script

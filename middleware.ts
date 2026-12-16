@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { opsKeyMatches, signOpsSession, verifyOpsSession } from '@/lib/ops/session'
+import {
+  INTERNAL_MARKER_COOKIE,
+  opsKeyMatches,
+  signInternalMarker,
+  signOpsSession,
+  verifyInternalMarker,
+  verifyOpsSession,
+} from '@/lib/ops/session'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -27,11 +34,23 @@ export async function middleware(request: NextRequest) {
     const key = request.nextUrl.searchParams.get('key')
     const cookie = request.cookies.get('elevaris_ops')?.value
     const validCookie = await verifyOpsSession(cookie)
-    if (!validCookie && opsKeyMatches(key)) {
+    const keyMatches = opsKeyMatches(key)
+    const response = NextResponse.next()
+    if ((validCookie || keyMatches) && !(await verifyInternalMarker(request.cookies.get(INTERNAL_MARKER_COOKIE)?.value))) {
+      response.cookies.set(INTERNAL_MARKER_COOKIE, await signInternalMarker(), {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 180,
+        // Shared with elevaris.app so previews and /api/checkout can recognise the operator's browser.
+        domain: hostname.split(':')[0].endsWith('elevaris.app') ? '.elevaris.app' : undefined,
+      })
+    }
+    if (!validCookie && keyMatches) {
       // Scope to /preview so ops auth is not sent to /api/preview-events or /p/*
       // (same-site ops cookie was silently dropping prospect funnel counts).
       const token = await signOpsSession()
-      const response = NextResponse.next()
       // Clear any legacy path=/ ops cookie that would still be sent to /api/*
       response.cookies.set('elevaris_ops', '', {
         httpOnly: true,
@@ -47,8 +66,9 @@ export async function middleware(request: NextRequest) {
         path: '/preview',
         maxAge: 60 * 60 * 24 * 14,
       })
-      return response
     }
+    const opsRootRedirect = pathname === '/' && (hostname.startsWith('ops.') || hostname.includes('ops.elevaris.app'))
+    if (response.cookies.getAll().length && !opsRootRedirect) return response
   }
 
   // Handle ops. subdomain - ensure routes work correctly

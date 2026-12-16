@@ -1,5 +1,7 @@
 const encoder = new TextEncoder()
 
+export const INTERNAL_MARKER_COOKIE = 'elevaris_internal'
+
 export function opsSecret(): string {
   return process.env.OPS_SESSION_SECRET || process.env.OPS_ACCESS_KEY || process.env.NEXT_PUBLIC_OPS_KEY || ''
 }
@@ -21,16 +23,16 @@ async function hmac(payload: string): Promise<string> {
   return Buffer.from(signature).toString('base64url')
 }
 
-export async function signOpsSession(): Promise<string> {
-  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + 1000 * 60 * 60 * 24 * 14 })).toString('base64url')
-  return `${payload}.${await hmac(payload)}`
+async function signToken(scope: string, ttlMs: number): Promise<string> {
+  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + ttlMs })).toString('base64url')
+  return `${payload}.${await hmac(scope + payload)}`
 }
 
-export async function verifyOpsSession(token?: string | null): Promise<boolean> {
+async function verifyToken(scope: string, token?: string | null): Promise<boolean> {
   if (!token || !opsSecret()) return false
   const [payload, signature] = token.split('.')
   if (!payload || !signature) return false
-  const expected = await hmac(payload)
+  const expected = await hmac(scope + payload)
   if (expected.length !== signature.length) return false
   let mismatch = 0
   for (let i = 0; i < expected.length; i += 1) mismatch |= expected.charCodeAt(i) ^ signature.charCodeAt(i)
@@ -41,4 +43,22 @@ export async function verifyOpsSession(token?: string | null): Promise<boolean> 
   } catch {
     return false
   }
+}
+
+export function signOpsSession(): Promise<string> {
+  return signToken('', 1000 * 60 * 60 * 24 * 14)
+}
+
+export function verifyOpsSession(token?: string | null): Promise<boolean> {
+  return verifyToken('', token)
+}
+
+// Marks an operator's browser as internal on every elevaris.app path so QA visits and checkout
+// tests are excluded from funnel analytics. It never grants ops access (separate signing scope).
+export function signInternalMarker(): Promise<string> {
+  return signToken('internal:', 1000 * 60 * 60 * 24 * 180)
+}
+
+export function verifyInternalMarker(token?: string | null): Promise<boolean> {
+  return verifyToken('internal:', token)
 }

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackPreviewEvent } from '@/lib/previews/track'
+import { OFFER_UI_VERSION } from '@/lib/constants/offer'
 
 /**
  * Always-on preview funnel tracker (independent of the sales CTA UI).
@@ -19,7 +20,7 @@ export function PreviewAnalytics({ attributionId }: { attributionId?: string }) 
     const markEngaged = () => {
       if (engaged || !viewed) return
       engaged = true
-      trackPreviewEvent('preview_engaged', ref)
+      trackPreviewEvent('preview_engaged', ref, { uiVersion: OFFER_UI_VERSION })
     }
 
     const tick = window.setInterval(() => {
@@ -27,7 +28,7 @@ export function PreviewAnalytics({ attributionId }: { attributionId?: string }) 
       visibleMs += 1000
       if (!viewed && visibleMs >= 2000) {
         viewed = true
-        trackPreviewEvent('preview_viewed', ref)
+        trackPreviewEvent('preview_viewed', ref, { uiVersion: OFFER_UI_VERSION })
       }
       if (visibleMs >= 30000) markEngaged()
     }, 1000)

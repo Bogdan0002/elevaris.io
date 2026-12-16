@@ -5,6 +5,7 @@ export const PREVIEW_EVENTS = [
   'preview_sent',
   'preview_viewed',
   'preview_engaged',
+  'offer_impression',
   'offer_opened',
   'cta_clicked',
   'sales_page_viewed',
@@ -16,12 +17,18 @@ export const PREVIEW_EVENTS = [
 
 export type PreviewEventName = typeof PREVIEW_EVENTS[number]
 
+export interface PreviewEventMetadata {
+  source?: string
+  offer_ui_version?: string
+}
+
 // Only block known crawlers / link-unfurl bots — not real in-app browsers.
 // Do NOT match the substring "preview" (false-positives) or bare "whatsapp"
 // (blocks real prospects who open SMS/WA links in the WhatsApp browser).
 const BOT_PATTERN =
   /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|discordbot|embedly|quora link preview|rogerbot|showyoubot|outbrain|pinterest\/0\.|applebot|semrushbot|ahrefsbot|dotbot|petalbot|bytespider|gptbot|claudebot|headlesschrome|lighthouse|pingdom|uptimerobot|phantomjs|crawl|spider/i
 const VISITOR_PATTERN = /^[A-Za-z0-9-]{8,64}$/
+const VERSION_PATTERN = /^v\d{1,2}$/
 
 export function isLikelyBot(userAgent: string | null): boolean {
   if (!userAgent) return true
@@ -34,6 +41,15 @@ export function isValidVisitorId(value: unknown): value is string {
   return typeof value === 'string' && VISITOR_PATTERN.test(value)
 }
 
+export function isValidUiVersion(value: unknown): value is string {
+  return typeof value === 'string' && VERSION_PATTERN.test(value)
+}
+
+/** Event keys are `attribution:event[:visitor][:version]`; the version suffix lets a v1-era visitor be re-recorded under v2. */
+export function baseEventKey(eventKey: string): string {
+  return eventKey.replace(/:v\d{1,2}$/, '')
+}
+
 export async function recordPreviewEvent(input: {
   event: PreviewEventName
   attributionId: string
@@ -42,13 +58,19 @@ export async function recordPreviewEvent(input: {
   visitorId?: string
   userAgent?: string | null
   internal?: boolean
+  metadata?: PreviewEventMetadata
 }): Promise<void> {
   if (!input.attributionId || input.attributionId.length < 8 || input.attributionId.length > 80) return
   if (input.internal || input.attributionId.startsWith('test_')) return
   const serverSide = ['preview_generated', 'preview_sent', 'payment_succeeded', 'onboarding_completed'].includes(input.event)
   if (!serverSide && isLikelyBot(input.userAgent || null)) return
   const visitorId = isValidVisitorId(input.visitorId) ? input.visitorId : undefined
-  const eventKey = (input.eventKey || [input.attributionId, input.event, visitorId].filter(Boolean).join(':')).slice(0, 180)
+  const version = isValidUiVersion(input.metadata?.offer_ui_version) ? input.metadata?.offer_ui_version : undefined
+  const eventKey = (
+    input.eventKey ||
+    [input.attributionId, input.event, visitorId, version].filter(Boolean).join(':')
+  ).slice(0, 180)
+  const metadata = input.metadata && Object.keys(input.metadata).length ? input.metadata : undefined
   const row = {
     attribution_id: input.attributionId,
     event: input.event,
@@ -57,11 +79,16 @@ export async function recordPreviewEvent(input: {
   }
   try {
     let { error } = await supabaseServer.from('preview_events')
-      .upsert({ ...row, visitor_id: visitorId }, { onConflict: 'event_key', ignoreDuplicates: true })
+      .upsert({ ...row, visitor_id: visitorId, metadata }, { onConflict: 'event_key', ignoreDuplicates: true })
+    // Tolerate databases where migration 004 (metadata) or 003 (visitor_id) has not run yet.
+    if (error?.message.includes('metadata')) {
+      ({ error } = await supabaseServer.from('preview_events')
+        .upsert({ ...row, visitor_id: visitorId }, { onConflict: 'event_key', ignoreDuplicates: true }))
+    }
     if (error?.message.includes('visitor_id')) {
       ({ error } = await supabaseServer.from('preview_events').upsert(row, { onConflict: 'event_key', ignoreDuplicates: true }))
     }
-    if (error) console.error('[preview-events]', error.message)
+    if (error) console.error('[preview-events]', input.event, error.message)
   } catch (error) {
     console.error('[preview-events]', error)
   }

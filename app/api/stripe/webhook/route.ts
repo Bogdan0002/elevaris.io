@@ -36,15 +36,19 @@ export async function POST(request: Request) {
   const event = JSON.parse(payload) as {
     id?: string
     type?: string
-    data?: { object?: { client_reference_id?: string; metadata?: { attributionId?: string } } }
+    livemode?: boolean
+    data?: { object?: { id?: string; client_reference_id?: string; metadata?: { attributionId?: string } } }
   }
-  if (event.type === 'checkout.session.completed') {
-    const attributionId = event.data?.object?.client_reference_id || event.data?.object?.metadata?.attributionId
+  // Test-mode payments (shared endpoint or Stripe CLI) must never count as real subscriptions.
+  if (event.type === 'checkout.session.completed' && event.livemode === true) {
+    const session = event.data?.object
+    const attributionId = session?.client_reference_id || session?.metadata?.attributionId
     if (attributionId) {
+      // Keyed by checkout session so Stripe retries and duplicate deliveries record one payment.
       await recordPreviewEvent({
         event: 'payment_succeeded',
         attributionId,
-        eventKey: `${attributionId}:payment_succeeded:${event.id || 'stripe'}`,
+        eventKey: `${attributionId}:payment_succeeded:${session?.id || event.id || 'stripe'}`,
       })
     }
   }

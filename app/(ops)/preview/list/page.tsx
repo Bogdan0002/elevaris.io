@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Copy, ExternalLink, CheckCircle2, AlertCircle, Search, Trash2, X } from 'lucide-react'
 import { getGoogleReviewUrl } from '@/lib/previews/helpers'
 import type { PreviewFunnel } from '@/lib/previews/funnel'
+import { checkPreviewFit } from '@/lib/previews/template-fit'
+import { MismatchPill, TemplateFamilyBadge } from '../TemplateFitPanel'
 
 interface PreviewRow {
   id: string
@@ -15,8 +17,11 @@ interface PreviewRow {
   status: string
   created_at: string
   config: {
+    templateId?: string
     business: { name: string; city: string; state: string }
     placeId: string
+    googleBusinessProfile?: { primaryCategory?: string }
+    services?: Array<string | { name?: string; description?: string }>
   }
   funnel: PreviewFunnel | null
 }
@@ -24,8 +29,9 @@ interface PreviewRow {
 const FUNNEL_STEPS: { key: keyof Omit<PreviewFunnel, 'lastSeenAt'>; label: string; title: string }[] = [
   { key: 'visitors', label: 'Visitors', title: 'Unique visitors who stayed at least 3 seconds' },
   { key: 'engaged', label: 'Engaged', title: 'Stayed 30+ seconds or scrolled halfway' },
-  { key: 'offerOpens', label: 'Offer', title: 'Opened the $99 offer panel' },
-  { key: 'ctaClicks', label: 'CTA', title: 'Clicked "Get my website live"' },
+  { key: 'offerImpressions', label: 'Seen', title: 'Sales bar / card was on screen for 1.5+ seconds (offer UI v2+)' },
+  { key: 'offerOpens', label: 'Offer', title: 'Opened the detailed offer panel' },
+  { key: 'ctaClicks', label: 'CTA', title: 'Clicked "Get my website live" (purchase CTA)' },
   { key: 'inquiries', label: 'Inquiry', title: 'Booked a call or sent the contact form' },
   { key: 'checkouts', label: 'Checkout', title: 'Started Stripe checkout' },
   { key: 'subscriptions', label: 'Paid', title: 'Completed subscription' },
@@ -198,7 +204,7 @@ function ListPreviewsContent() {
           <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <p className="text-sm font-semibold text-foreground mb-2">Funnel steps</p>
             <p className="text-xs text-foreground-muted mb-3">
-              Unique visitors only (one count per browser). Your own ops sessions are not counted.
+              Unique visitors only (one count per browser). Browsers that have opened the ops console are marked internal and not counted.
             </p>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {FUNNEL_STEPS.map((step) => (
@@ -250,6 +256,7 @@ function ListPreviewsContent() {
                   {previews.map((preview) => {
                     const previewUrl = getPreviewUrl(preview.slug)
                     const reviewUrl = getReviewUrl(preview.config.placeId)
+                    const fit = checkPreviewFit(preview.config)
                     return (
                       <tr
                         key={preview.id}
@@ -258,6 +265,10 @@ function ListPreviewsContent() {
                         <td className="p-4">
                           <div className="font-medium text-foreground">
                             {preview.config.business.name}
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-1.5">
+                            <TemplateFamilyBadge templateId={preview.config.templateId} />
+                            <MismatchPill fit={fit} />
                           </div>
                           <div className="text-xs text-foreground-muted mt-1">
                             {preview.slug}
@@ -296,9 +307,11 @@ function ListPreviewsContent() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() =>
+                              onClick={() => {
+                                const mismatch = fit.issues.find((issue) => issue.level === 'error')
+                                if (mismatch && !window.confirm(`${mismatch.message}\n\nCopy the link anyway?`)) return
                                 copyToClipboard(previewUrl, `preview-${preview.id}`)
-                              }
+                              }}
                               title="Copy Preview Link"
                             >
                               {copied === `preview-${preview.id}` ? (

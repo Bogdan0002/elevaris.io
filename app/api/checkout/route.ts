@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 import { STRIPE_CHECKOUT_URLS } from '@/lib/constants/pricing'
-import { recordPreviewEvent } from '@/lib/previews/events'
+import { OFFER_SOURCES, type OfferSource } from '@/lib/constants/offer'
+import { isValidUiVersion, recordPreviewEvent } from '@/lib/previews/events'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
+import { INTERNAL_MARKER_COOKIE, verifyInternalMarker } from '@/lib/ops/session'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -22,11 +25,17 @@ export async function GET(request: Request) {
   if (!plan || !PLANS[plan]) return NextResponse.json({ error: 'Unknown plan' }, { status: 400 })
 
   if (ref) {
+    const source = url.searchParams.get('src')
+    const uiVersion = url.searchParams.get('ui')
+    const validSource = OFFER_SOURCES.includes(source as OfferSource) ? source as string : undefined
+    const validVersion = isValidUiVersion(uiVersion) ? uiVersion : undefined
     await recordPreviewEvent({
       event: 'checkout_started',
       attributionId: ref,
       path: `/api/checkout?plan=${plan}`,
       userAgent: request.headers.get('user-agent'),
+      internal: await verifyInternalMarker(cookies().get(INTERNAL_MARKER_COOKIE)?.value),
+      metadata: validSource || validVersion ? { source: validSource, offer_ui_version: validVersion } : undefined,
     })
   }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,27 +8,51 @@ import { Textarea } from '@/components/ui/textarea'
 import { createPreviewAction } from './actions'
 import { generateContentAction } from './ai-actions'
 import { generateFromDescriptionAction } from './ai-description-action'
-import { TEMPLATE_REGISTRY } from '@/lib/templates/registry'
+import { getTemplateById, TEMPLATE_REGISTRY } from '@/lib/templates/registry'
 import { Copy, ExternalLink, CheckCircle2, AlertCircle, Sparkles, Loader2, Clock, List, Building2 } from 'lucide-react'
 import type { BusinessNiche, CleaningAudience, CleaningCategory, CleaningEnvironment } from '@/lib/previews/types'
 import { CLEANING_CATEGORIES } from '@/lib/previews/cleaning-presentation'
 import { AUTO_GOOGLE_CATEGORIES } from '@/lib/previews/auto-presentation'
 import { CLEAN_GOOGLE_CATEGORY_LABELS } from '@/lib/previews/clean-presentation'
+import { checkPreviewFit, checkTemplateFit, FAMILY_LABEL, TEMPLATE_FAMILY, type TemplateFamily, type TemplateFit } from '@/lib/previews/template-fit'
+import { MismatchPill, TemplateFamilyBadge, TemplateFitPanel } from './TemplateFitPanel'
 import { useRouter } from 'next/navigation'
 
-type OpsNiche = 'cleaning' | 'auto-repair'
+type OpsNiche = 'cleaning' | 'auto-repair' | 'heavy-equipment'
 
-const OPS_NICHES: Record<OpsNiche, { label: string; templateId: string; placeholder: string }> = {
+const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-repair'; family: TemplateFamily; templateId: string; placeholder: string }> = {
   cleaning: {
     label: 'Cleaning',
+    niche: 'cleaning',
+    family: 'cleaning',
     templateId: 'cleaning-v2',
     placeholder: 'Example: Mako Bros Window Cleaning, Window cleaning service, Orlando, FL. Phone +1 407-883-2877. 4.9 stars, 86 Google reviews. Residential window cleaning, pressure washing, soft washing, gutter cleaning. Serving Orlando, Winter Park, Maitland. Mon-Sat 8am-7pm. Paste the Google listing, categories, and any reviews here.',
   },
   'auto-repair': {
     label: 'Auto Repair / Mechanic',
+    niche: 'auto-repair',
+    family: 'auto',
     templateId: 'auto-repair-v1',
     placeholder: 'Example: Ace Auto Repair, Auto repair shop, 1420 W Main St, Mesa, AZ. Phone (480) 555-0142. 4.8 stars, 212 Google reviews. Brakes, check engine diagnostics, A/C repair, transmission service, oil changes. Serving Mesa, Gilbert, Chandler. Mon-Fri 7:30am-6pm, Sat 8am-2pm. Paste the Google listing, categories, and any reviews here.',
   },
+  'heavy-equipment': {
+    label: 'Heavy Equipment / Diesel',
+    niche: 'auto-repair',
+    family: 'heavy',
+    templateId: 'heavy-equipment-v1',
+    placeholder: 'Example: D&E Equipment Repair LLC, Heavy equipment repair, 235 Greenleaf St, Gladewater, TX. Phone (903) 316-1996. 4.9 stars, 35 Google reviews. Heavy-duty equipment repair, diesel engines, mobile repair, truck, tractor and excavator repair. Serving Gladewater, Longview, Tyler. Paste the Google listing, categories, and any reviews here.',
+  },
+}
+
+const NICHE_FOR_FAMILY: Record<TemplateFamily, OpsNiche> = {
+  cleaning: 'cleaning',
+  auto: 'auto-repair',
+  heavy: 'heavy-equipment',
+}
+
+const confirmMismatch = (fit: TemplateFit | null | undefined, action: string) => {
+  const error = fit?.issues.find((issue) => issue.level === 'error')
+  return !error || window.confirm(`${error.message}\n\n${action} anyway?`)
 }
 
 function OpsConsoleContent() {
@@ -96,6 +120,7 @@ function OpsConsoleContent() {
     conflict?: boolean
   } | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  const [submittedFit, setSubmittedFit] = useState<TemplateFit | null>(null)
   const [recentPreviews, setRecentPreviews] = useState<Array<{
     id: string
     slug: string
@@ -141,8 +166,50 @@ function OpsConsoleContent() {
     fetchPreviewHistory()
   }, [isAuthorized, key])
 
+  const descriptionFit = useMemo(
+    () => companyDescription.trim().length > 40
+      ? checkTemplateFit({ templateId: OPS_NICHES[selectedNiche].templateId, description: companyDescription })
+      : null,
+    [companyDescription, selectedNiche],
+  )
+
+  const formFit = useMemo(
+    () => formGenerated
+      ? checkTemplateFit({
+          templateId: formData.templateId,
+          businessName: formData.businessName,
+          gbpCategory: formData.gbpCategory,
+          services: formData.services.split(/\n\s*\n/).map((block) => block.split('\n')[0]?.trim() || '').filter(Boolean),
+          description: companyDescription,
+          city: formData.city,
+          phone: formData.phone,
+          placeId: formData.placeId,
+        })
+      : null,
+    [formGenerated, formData, companyDescription],
+  )
+
+  const selectNiche = (niche: OpsNiche) => {
+    setSelectedNiche(niche)
+    setFormData((current) => ({ ...current, niche: OPS_NICHES[niche].niche, templateId: OPS_NICHES[niche].templateId }))
+  }
+
+  const fixFormTemplate = (templateId: string) => {
+    const family = TEMPLATE_FAMILY[templateId]?.family
+    if (!family) return
+    const crossFamily = (family === 'cleaning') !== (TEMPLATE_FAMILY[formData.templateId]?.family === 'cleaning')
+    if (crossFamily) {
+      // Copy was generated for the wrong niche: switch and send the operator back to regenerate.
+      selectNiche(NICHE_FOR_FAMILY[family])
+      setFormGenerated(false)
+      return
+    }
+    setFormData((current) => ({ ...current, templateId, niche: getTemplateById(templateId)?.niche || current.niche }))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!confirmMismatch(formFit, 'Create the preview')) return
     setLoading(true)
     setResult(null)
 
@@ -210,6 +277,7 @@ function OpsConsoleContent() {
       })
 
       setResult(response)
+      setSubmittedFit(response.success ? formFit : null)
       
       // Refresh full history after successful creation (newest lands at the top)
       if (response.success) {
@@ -230,6 +298,7 @@ function OpsConsoleContent() {
       alert('Please enter a company description.')
       return
     }
+    if (!confirmMismatch(descriptionFit, 'Generate')) return
 
     setAiGenerating(true)
     setResult(null)
@@ -245,7 +314,7 @@ function OpsConsoleContent() {
         const aiResult = await generateFromDescriptionAction({
         description: companyDescription,
         placeId: formData.placeId || undefined,
-          niche: selectedNiche,
+          niche: OPS_NICHES[selectedNiche].niche,
       })
 
       if (aiResult.success && aiResult.data) {
@@ -390,19 +459,12 @@ function OpsConsoleContent() {
                     <Building2 className="w-4 h-4 text-[#FF6A55]" />
                     Industry / Niche
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     {(Object.keys(OPS_NICHES) as OpsNiche[]).map((niche) => (
                       <button
                         key={niche}
                         type="button"
-                        onClick={() => {
-                          setSelectedNiche(niche)
-                          setFormData((current) => ({
-                            ...current,
-                            niche,
-                            templateId: OPS_NICHES[niche].templateId,
-                          }))
-                        }}
+                        onClick={() => selectNiche(niche)}
                         className={`h-11 rounded-lg border px-4 text-sm font-semibold transition ${
                           selectedNiche === niche
                             ? 'border-[#FF6A55] bg-[#FF6A55]/15 text-white'
@@ -423,6 +485,11 @@ function OpsConsoleContent() {
                       Covers mechanics, auto repair, brakes, transmission, diesel, A/C, electrical, tune-up, body, radiator, muffler, oil change, alignment, and tire shops. Include the Google category for the best hero photo.
                     </p>
                   )}
+                  {selectedNiche === 'heavy-equipment' && (
+                    <p className="text-xs text-[#9A9A9A] mt-1.5">
+                      Industrial layout for heavy equipment, diesel, truck, farm/tractor, construction equipment and mobile field repair.
+                    </p>
+                  )}
                 </div>
 
                 <Textarea
@@ -432,6 +499,25 @@ function OpsConsoleContent() {
                   rows={12}
                   className="bg-[#111111] border-[#FF6A55]/30 text-white placeholder:text-[#9A9A9A] focus:border-[#FF6A55] focus:ring-[#FF6A55]/50"
                 />
+                {descriptionFit && (
+                  descriptionFit.issues.some((issue) => issue.fixTemplateId)
+                    ? (
+                      <TemplateFitPanel
+                        fit={descriptionFit}
+                        templateId={OPS_NICHES[selectedNiche].templateId}
+                        onFixTemplate={(templateId) => {
+                          const family = TEMPLATE_FAMILY[templateId]?.family
+                          if (family) selectNiche(NICHE_FOR_FAMILY[family])
+                        }}
+                      />
+                    )
+                    : (
+                      <p className="text-xs text-[#9A9A9A]">
+                        Detected: <span className="font-semibold text-white">{descriptionFit.detectedFamily ? FAMILY_LABEL[descriptionFit.detectedFamily] : 'unclear'}</span>
+                        {descriptionFit.detectedFamily && OPS_NICHES[selectedNiche].family === descriptionFit.detectedFamily && ' · matches the selected niche'}
+                      </p>
+                    )
+                )}
                 <Button
                   type="button"
                   onClick={handleGenerateFromDescription}
@@ -471,14 +557,18 @@ function OpsConsoleContent() {
                     required
                     value={formData.templateId}
                     onChange={(e) =>
-                      setFormData({ ...formData, templateId: e.target.value })
+                      setFormData({ ...formData, templateId: e.target.value, niche: getTemplateById(e.target.value)?.niche || formData.niche })
                     }
                     className="appearance-none flex h-12 w-full rounded-md border border-[#FF6A55]/30 bg-[#111111] text-white px-4 py-2 pr-10 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A55]/50 focus-visible:border-[#FF6A55] disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:border-[#FF6A55]/50 cursor-pointer"
                   >
-                    {TEMPLATE_REGISTRY.map((template) => (
-                      <option key={template.id} value={template.id} className="bg-[#111111] text-white">
-                        {template.name}
-                      </option>
+                    {(Object.keys(FAMILY_LABEL) as TemplateFamily[]).map((family) => (
+                      <optgroup key={family} label={FAMILY_LABEL[family]} className="bg-[#111111] text-[#9A9A9A]">
+                        {TEMPLATE_REGISTRY.filter((template) => TEMPLATE_FAMILY[template.id]?.family === family).map((template) => (
+                          <option key={template.id} value={template.id} className="bg-[#111111] text-white">
+                            {template.id === 'universal-v1' ? 'Universal V1 (legacy, renders Cleaning V1)' : template.name}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
@@ -496,9 +586,16 @@ function OpsConsoleContent() {
                     </svg>
                   </div>
                 </div>
-                <p className="text-xs text-[#9A9A9A] mt-1.5">
-                  Choose the template design for your preview
-                </p>
+                {formFit && (
+                  <div className="mt-4">
+                    <TemplateFitPanel
+                      fit={formFit}
+                      templateId={formData.templateId}
+                      onFixTemplate={fixFormTemplate}
+                      onFixGbpCategory={(category) => setFormData((current) => ({ ...current, gbpCategory: category }))}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Business Info */}
@@ -897,8 +994,14 @@ function OpsConsoleContent() {
                   {result.templateName && (
                     <div className="p-3 bg-[#111111] rounded-lg border border-[#FF6A55]/20">
                       <div className="text-xs text-[#9A9A9A] mb-1">Template</div>
-                      <div className="text-sm font-semibold text-white">{result.templateName}</div>
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+                        <TemplateFamilyBadge templateId={formData.templateId} />
+                        {result.templateName}
+                      </div>
                     </div>
+                  )}
+                  {submittedFit && submittedFit.issues.length > 0 && (
+                    <TemplateFitPanel fit={submittedFit} templateId={formData.templateId} />
                   )}
 
                   <div className="space-y-4">
@@ -936,7 +1039,7 @@ function OpsConsoleContent() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => copyToClipboard(result.previewUrl!, 'preview')}
+                          onClick={() => confirmMismatch(submittedFit, 'Copy the link') && copyToClipboard(result.previewUrl!, 'preview')}
                           className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55] flex-shrink-0"
                         >
                           {copied === 'preview' ? (
@@ -1052,6 +1155,7 @@ function OpsConsoleContent() {
                     const city = preview.config?.business?.city || ''
                     const state = preview.config?.business?.state || ''
                     const isLatest = index === 0
+                    const fit = checkPreviewFit(preview.config || {})
                     
                     return (
                       <div
@@ -1072,6 +1176,8 @@ function OpsConsoleContent() {
                                 Latest
                               </span>
                             )}
+                            <TemplateFamilyBadge templateId={preview.config?.templateId} />
+                            <MismatchPill fit={fit} />
                           </div>
                           <div className="text-sm text-[#9A9A9A]">
                             {city && state ? `${city}, ${state}` : preview.slug}
@@ -1093,7 +1199,7 @@ function OpsConsoleContent() {
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              copyToClipboard(previewUrl, `preview-${preview.id}`)
+                              if (confirmMismatch(fit, 'Copy the link')) copyToClipboard(previewUrl, `preview-${preview.id}`)
                             }}
                             className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
                           >

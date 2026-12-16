@@ -142,7 +142,7 @@ export async function createPreviewAction(input: CreatePreviewInput) {
           const updated = await updatePreview(slug, {
             ...configWithDefaults,
             attributionId: ('attributionId' in existing.config ? existing.config.attributionId : undefined) || configWithDefaults.attributionId,
-          })
+          }, { allowTemplateChange: true })
           return {
             success: true,
             slug,

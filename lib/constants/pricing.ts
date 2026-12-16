@@ -7,6 +7,9 @@ export const STRIPE_CHECKOUT_URLS = {
   accelerator: "https://buy.stripe.com/6oUdR9cAv2pA22kaFebII04",
 }
 
+// Must match the amount configured on the Stripe Launch payment link.
+export const LAUNCH_MONTHLY_PRICE = 99
+
 // Base pricing tiers (can be customized per industry)
 export function getBasePricingTiers(customization?: {
   industryName?: string
@@ -21,7 +24,7 @@ export function getBasePricingTiers(customization?: {
       name: "Launch",
       tagline: `Professional online presence for your ${industryName}.`,
       setupPrice: "",
-      monthlyPrice: "$99",
+      monthlyPrice: `$${LAUNCH_MONTHLY_PRICE}`,
       popular: false,
       included: customization?.launchServices || [
         `Custom ${industryName} website design`,

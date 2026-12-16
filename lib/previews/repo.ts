@@ -79,7 +79,8 @@ export async function getPreviewSummaryByAttribution(ref: string): Promise<Previ
  */
 export async function updatePreview(
   slug: string,
-  partialConfig: Partial<PreviewConfig>
+  partialConfig: Partial<PreviewConfig>,
+  options: { allowTemplateChange?: boolean } = {}
 ): Promise<ClientPreviewRow> {
   // Get existing config
   const existing = await getPreviewBySlug(slug)
@@ -87,14 +88,14 @@ export async function updatePreview(
     throw new Error(`Preview with slug "${slug}" not found`)
   }
 
-  // Merge with existing config
+  // Slug never changes; niche/template only when the operator explicitly regenerates the preview
+  // (used to correct a wrong template without changing the link already sent to the prospect).
   const mergedConfig = {
     ...existing.config,
     ...partialConfig,
-    // Ensure slug, niche, and templateId don't change
     slug: existing.config.slug,
-    niche: existing.config.niche,
-    templateId: existing.config.templateId,
+    niche: options.allowTemplateChange && partialConfig.niche ? partialConfig.niche : existing.config.niche,
+    templateId: options.allowTemplateChange && partialConfig.templateId ? partialConfig.templateId : existing.config.templateId,
   }
 
   // Validate merged config
@@ -104,6 +105,7 @@ export async function updatePreview(
     .from('client_previews')
     .update({
       config: validated,
+      niche: validated.niche,
       updated_at: new Date().toISOString(),
     })
     .eq('slug', slug)

@@ -1,6 +1,7 @@
 # Preview funnel hooks outside this repository
 
-Apply `supabase/migrations/002_preview_events.sql` and `003_funnel_events.sql` before using attribution.
+Apply `supabase/migrations/002_preview_events.sql`, `003_funnel_events.sql` and `004_offer_impressions.sql` before using attribution.
+Until 004 runs, `offer_impression` rows are rejected by the old check constraint and `source` metadata is dropped; everything else keeps working.
 
 ## Funnel events
 
@@ -10,16 +11,25 @@ Each event is stored once per attribution id and browser (`elevaris_vid` in loca
 | --- | --- |
 | `preview_viewed` | The preview stayed visible for 3 seconds (filters link-unfurl bots) |
 | `preview_engaged` | 30 seconds visible or scrolled halfway |
-| `offer_opened` | The visitor opened the $99 offer panel (mobile sheet or desktop pill) |
-| `cta_clicked` | "Get my website live" clicked |
+| `offer_impression` | The sticky sales bar (mobile) or offer card (desktop) was ≥60% on screen for 1.5s with the tab visible (offer UI v2+) |
+| `offer_opened` | The visitor opened the detailed offer panel (not a purchase click) |
+| `cta_clicked` | "Get my website live — $99/mo" clicked inside the offer panel (purchase CTA) |
 | `sales_page_viewed` | `/cleaning` pricing loaded with the attribution id |
 | `sales_inquiry` | GoHighLevel booking or form completed on `/schedule-a-call` or `/contact-us` (relies on GHL's undocumented `postMessage`) |
 | `checkout_started` | `/api/checkout` redirect |
 | `payment_succeeded` | Stripe webhook |
 
-Visits from a browser holding a valid `elevaris_ops` cookie are not recorded for non-preview paths.
-Prospect preview pages (`/p/...`) are always counted so ops testing does not zero out funnel stats.
-The ops session cookie is scoped to `/preview` only (not `/`), so it is not sent to `/api/preview-events`.
+## Offer UI version and source
+
+Events from the preview carry `metadata.offer_ui_version` (`OFFER_UI_VERSION` in `lib/constants/offer.ts`, currently `v2`) and, for offer interactions, `metadata.source`: `mobile_bar`, `desktop_card`, `end_section` or `offer_panel`. Rows recorded before the v2 deploy have no metadata and are the v1 widget. `checkout_started` gets the same fields from the `ui`/`src` query params.
+
+Versioned events use the key `attribution:event:visitor:v2`, so a visitor first seen under v1 is recorded again under v2. The ops funnel strips the suffix and still counts each visitor once.
+
+## Internal traffic
+
+Opening the ops console (with a valid session or `?key=`) sets a signed, HttpOnly `elevaris_internal` cookie on `.elevaris.app` for 180 days. Preview events and `/api/checkout` from that browser are not recorded, including on `/p/...`. The marker grants no ops access. To exclude a phone, open the ops console on it once.
+
+The ops session cookie itself is scoped to `/preview` only (not `/`), so it is not sent to `/api/preview-events`.
 
 ## Environment
 
@@ -31,6 +41,7 @@ The ops session cookie is scoped to `/preview` only (not `/`), so it is not sent
 ## Stripe
 
 Register a webhook endpoint at `https://elevaris.app/api/stripe/webhook` for `checkout.session.completed`.
+Only live-mode events (`livemode: true`) are recorded, once per Checkout Session id.
 
 Checkout buttons now go through `https://elevaris.app/api/checkout?plan=launch|growth|accelerator&ref=<attribution-id>`, which stores `checkout_started` and forwards `client_reference_id` to the existing Stripe payment link.
 

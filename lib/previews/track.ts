@@ -1,6 +1,13 @@
 'use client'
 
-type ClientEvent = 'preview_viewed' | 'preview_engaged' | 'offer_opened' | 'cta_clicked' | 'sales_page_viewed' | 'sales_inquiry'
+type ClientEvent =
+  | 'preview_viewed'
+  | 'preview_engaged'
+  | 'offer_impression'
+  | 'offer_opened'
+  | 'cta_clicked'
+  | 'sales_page_viewed'
+  | 'sales_inquiry'
 
 const VISITOR_KEY = 'elevaris_vid'
 let memoryVisitorId = ''
@@ -36,13 +43,19 @@ export function readAttributionCookie(): string {
   return match ? decodeURIComponent(match[1]) : ''
 }
 
-export function trackPreviewEvent(event: ClientEvent, attributionId: string | undefined, options: { beacon?: boolean } = {}) {
+export function trackPreviewEvent(
+  event: ClientEvent,
+  attributionId: string | undefined,
+  options: { beacon?: boolean; source?: string; uiVersion?: string } = {},
+) {
   if (!attributionId || navigator.webdriver) return
   const body = JSON.stringify({
     event,
     attributionId,
     visitorId: getVisitorId(),
     path: window.location.pathname,
+    source: options.source,
+    uiVersion: options.uiVersion,
   })
   if (options.beacon && navigator.sendBeacon) {
     navigator.sendBeacon('/api/preview-events', new Blob([body], { type: 'application/json' }))

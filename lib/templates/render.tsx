@@ -6,6 +6,7 @@ const templateComponents: Record<string, () => Promise<{ default: React.Componen
   'cleaning-v1': () => import('@/components/templates/cleaning/v1/Template'),
   'cleaning-v2': () => import('@/components/templates/cleaning/v2/Template'),
   'auto-repair-v1': () => import('@/components/templates/auto/v1/Template'),
+  'heavy-equipment-v1': () => import('@/components/templates/heavy/v1/Template'),
   // Universal template currently maps to cleaning template (dynamic content drives niche)
   'universal-v1': () => import('@/components/templates/cleaning/v1/Template'),
 }

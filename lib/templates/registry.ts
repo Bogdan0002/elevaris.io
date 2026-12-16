@@ -66,6 +66,18 @@ export const TEMPLATE_REGISTRY: Template[] = [
       'Category-aware hero',
     ],
   },
+  {
+    id: 'heavy-equipment-v1',
+    niche: 'auto-repair',
+    name: 'Heavy Equipment & Diesel — Industrial V1',
+    description: 'Rugged industrial landing for heavy equipment, diesel, truck, farm and mobile repair',
+    features: [
+      'Equipment-type repair request',
+      'Mobile vs. shop service',
+      'Photo per service',
+      'Review themes + Google links',
+    ],
+  },
 ]
 
 /**

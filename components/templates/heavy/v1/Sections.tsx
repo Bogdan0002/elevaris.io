@@ -103,26 +103,26 @@ export function Services({ presentation }: SectionProps) {
         </div>
 
         {rest.length > 0 && (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 flex flex-wrap justify-center gap-4">
             {rest.map((service, index) => (
-              <Reveal key={service.name} delay={index * 0.05}>
+              <Reveal key={service.name} delay={index * 0.05} className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]">
                 <button
                   type="button"
                   onClick={scrollToRequest}
-                  className="group flex h-full w-full flex-col overflow-hidden border border-white/10 bg-[#141416] text-left transition hover:border-[var(--brand)]/60"
+                  className="group flex h-full w-full overflow-hidden border border-white/10 bg-[#141416] text-left transition hover:border-[var(--brand)]/60 sm:flex-col"
                 >
-                  <div className="relative h-36 overflow-hidden">
+                  <div className="relative w-28 shrink-0 overflow-hidden sm:h-36 sm:w-auto">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={service.image} alt={service.name} loading="lazy" className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105 group-hover:opacity-100" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent" />
-                    <span className="absolute bottom-3 left-4 flex h-10 w-10 items-center justify-center bg-[var(--brand)]">
-                      <HeavyIcon name={service.icon} className="h-5 w-5 text-black" />
+                    <div className="absolute inset-0 hidden bg-gradient-to-t from-[#141416] to-transparent sm:block" />
+                    <span className="absolute bottom-2 left-2 flex h-8 w-8 items-center justify-center bg-[var(--brand)] sm:bottom-3 sm:left-4 sm:h-10 sm:w-10">
+                      <HeavyIcon name={service.icon} className="h-4 w-4 text-black sm:h-5 sm:w-5" />
                     </span>
                   </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-base font-black uppercase leading-snug text-white">{service.name}</h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-zinc-400">{service.description}</p>
-                    <ArrowUpRight className="mt-4 h-5 w-5 text-zinc-600 transition group-hover:text-[var(--brand)]" />
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <h3 className="text-sm font-black uppercase leading-snug text-white sm:text-base">{service.name}</h3>
+                    <p className="mt-1.5 flex-1 text-[13px] leading-relaxed text-zinc-400 sm:mt-2 sm:text-sm">{service.description}</p>
+                    <ArrowUpRight className="mt-4 hidden h-5 w-5 text-zinc-600 transition group-hover:text-[var(--brand)] sm:block" />
                   </div>
                 </button>
               </Reveal>
@@ -315,7 +315,7 @@ export function Reviews({ config, presentation }: SectionProps) {
                   ))}
                 </div>
               )}
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <div className="mt-6 flex flex-wrap gap-2 [&>a]:whitespace-nowrap">
                 {profileUrl && (
                   <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 border border-white/20 px-5 text-xs font-black uppercase tracking-wider text-white transition hover:border-[var(--brand)]">
                     Read reviews on Google
@@ -435,12 +435,12 @@ export function FinalCta({ config, presentation }: SectionProps) {
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           {phone && (
-            <a href={`tel:${formatPhoneLink(phone)}`} className="inline-flex h-14 items-center justify-center gap-2 bg-black px-7 text-sm font-black uppercase tracking-wider text-white transition hover:bg-zinc-800">
+            <a href={`tel:${formatPhoneLink(phone)}`} className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap bg-black px-7 text-sm font-black uppercase tracking-wider text-white transition hover:bg-zinc-800">
               <Phone className="h-4 w-4" />
               {formatPhoneDisplay(phone)}
             </a>
           )}
-          <button type="button" onClick={scrollToRequest} className="inline-flex h-14 items-center justify-center gap-2 border-2 border-black px-7 text-sm font-black uppercase tracking-wider transition hover:bg-black hover:text-white">
+          <button type="button" onClick={scrollToRequest} className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap border-2 border-black px-7 text-sm font-black uppercase tracking-wider transition hover:bg-black hover:text-white">
             Request a repair
             <ArrowRight className="h-4 w-4" strokeWidth={3} />
           </button>

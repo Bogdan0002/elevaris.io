@@ -101,9 +101,9 @@ export function Hero({ config, presentation, equipment, onEquipment }: HeroProps
   return (
     <section id="top" className="relative overflow-hidden bg-[#0b0b0c] pt-16 md:pt-20">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={presentation.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0c] via-[#0b0b0c]/85 to-[#0b0b0c]/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-transparent to-black/40" />
+      <img src={presentation.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0c]/95 via-[#0b0b0c]/70 to-[#0b0b0c]/10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-transparent to-black/50" />
       <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:56px_56px]" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 md:px-6 md:pb-24 md:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">

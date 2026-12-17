@@ -3,6 +3,8 @@
 import { createContext, useContext } from 'react'
 import { motion } from 'framer-motion'
 import {
+  Activity,
+  AlertOctagon,
   BadgeCheck,
   Brush,
   CalendarCheck,
@@ -12,10 +14,12 @@ import {
   Cog,
   Construction,
   Disc,
+  Droplet,
   Factory,
   Gauge,
   Headphones,
   HelpCircle,
+  MapPin,
   MoveVertical,
   Package,
   PaintBucket,
@@ -32,9 +36,11 @@ import {
   Sparkles,
   Sun,
   Thermometer,
+  Timer,
   Tractor,
   Triangle,
   Truck,
+  Volume2,
   Wind,
   Wrench,
   Zap,
@@ -45,6 +51,8 @@ import type { SpecialtyPresentation } from '@/lib/previews/specialty/presentatio
 import type { SpecialtyProfile } from '@/lib/previews/specialty/types'
 
 const ICONS: Record<string, LucideIcon> = {
+  Activity,
+  AlertOctagon,
   BadgeCheck,
   Brush,
   CalendarCheck,
@@ -54,10 +62,12 @@ const ICONS: Record<string, LucideIcon> = {
   Cog,
   Construction,
   Disc,
+  Droplet,
   Factory,
   Gauge,
   Headphones,
   HelpCircle,
+  MapPin,
   MoveVertical,
   Package,
   PaintBucket,
@@ -74,9 +84,11 @@ const ICONS: Record<string, LucideIcon> = {
   Sparkles,
   Sun,
   Thermometer,
+  Timer,
   Tractor,
   Triangle,
   Truck,
+  Volume2,
   Wind,
   Wrench,
   Zap,
@@ -122,6 +134,7 @@ export interface QuoteRequest {
   option?: string
   note?: string
   panels?: string[]
+  values?: Record<string, string>
   nonce: number
 }
 
@@ -131,7 +144,7 @@ interface SpecialtyContextValue {
   presentation: SpecialtyPresentation
   isPreview: boolean
   request: QuoteRequest
-  requestQuote: (option?: string, note?: string, panels?: string[]) => void
+  requestQuote: (option?: string, note?: string, panels?: string[], values?: Record<string, string>) => void
 }
 
 export const SpecialtyContext = createContext<SpecialtyContextValue | null>(null)

@@ -11,6 +11,9 @@ assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair
 assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
+assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
+assert.equal(family('AAMCO of Monroe', 'Transmission shop', ['Transmission repair']), 'transmission')
+assert.equal(family('Alpha Engines, LLC', 'Industrial powertrain dealer', ['FPT industrial engines']), 'diesel-engine')
 
 // Existing niches keep their templates.
 assert.equal(family('D&E Equipment Repair LLC', 'Heavy-Duty Equipment and Diesel Engine Repair', ['Diesel engines', 'Excavator repair', 'Tractor repair']), 'heavy')
@@ -27,6 +30,7 @@ assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repa
 assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
+assert.equal(pasted('Dead Clutch Powertrain, LLC is a specialized transmission and powertrain repair business located in Rayville, Louisiana.'), 'transmission')
 
 // A mechanic template on a glass shop gets a soft fix pointing at the specialty template.
 const glassOnAuto = checkTemplateFit({ templateId: 'auto-repair-v1', businessName: 'M&M Glassworks LLC', gbpCategory: 'Auto glass shop' })
@@ -50,7 +54,12 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.industries?.items.map((item) => item.option) || []),
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
+    ...(profile.drivetrain?.components.flatMap((item) => [item.option, ...(item.manual ? [item.manual.option] : [])]) || []),
   ]
+  if (profile.drivetrain) {
+    const parts = new Set(profile.drivetrain.components.map((item) => item.id))
+    for (const symptom of profile.drivetrain.symptoms) for (const part of symptom.parts) assert.ok(parts.has(part), `${profile.key}: symptom ${symptom.id} points at unknown part ${part}`)
+  }
   for (const option of referenced) assert.ok(options.has(option), `${profile.key}: quote option "${option}" is missing`)
   for (const field of profile.quote.fields) {
     for (const option of field.showFor || []) assert.ok(options.has(option), `${profile.key}: field ${field.key} shows for unknown option ${option}`)
@@ -121,5 +130,28 @@ assert.equal(withPhotos.beforeAfter.isExample, false)
 assert.equal(withPhotos.beforeAfter.pairs[0].before, 'https://example.com/d1.jpg')
 assert.equal(withPhotos.badge, 'Family owned')
 assert.deepEqual(withPhotos.hours?.map((row) => row.hours), ['9 AM – 4:30 PM', '9 AM – 4:30 PM', '9 AM – 4:30 PM', '9 AM – 4:30 PM', '9 AM – 3 PM', '9 AM – 12 PM', 'Closed'])
+
+const transmission = specialtyProfileFor('transmission-v1')!
+const deadClutch = resolveSpecialtyPresentation(
+  base('transmission-v1', {
+    business: { name: 'Dead Clutch Powertrain, LLC', city: 'Rayville', state: 'LA', phone: '+13183349817' },
+    hours: 'Monday–Saturday 8 AM–6 PM, Sunday Closed',
+    features: { mobileService: true },
+    services: [
+      { name: 'Transmission Repair', description: '' },
+      { name: 'Clutch Repair & Replacement', description: '' },
+      { name: 'Transfer Case Repair Inquiries', description: '' },
+      { name: 'Differential Repair Inquiries', description: '' },
+      { name: 'Mobile Truck Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Rayville', 'Monroe', 'West Monroe', 'Northeast Louisiana'],
+  }),
+  transmission,
+)
+assert.deepEqual(deadClutch.services.map((service) => service.option), ['transmission', 'clutch', 'drivetrain', 'drivetrain', 'truck'])
+assert.deepEqual(deadClutch.modules, ['drivetrain', 'mobile'])
+assert.deepEqual(deadClutch.hours?.map((row) => row.hours), ['8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', 'Closed'])
+assert.deepEqual(deadClutch.areas.map((area) => area.slug), ['monroe-la', 'west-monroe-la', 'northeast-louisiana'])
+assert.equal(areaView('Arkansas Delta', 'AR').label, 'Arkansas Delta')
 
 console.log('specialty tests passed')

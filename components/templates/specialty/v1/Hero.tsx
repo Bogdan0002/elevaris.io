@@ -16,6 +16,7 @@ const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, pa
 
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'damage-selector': { href: '#damage', label: 'Damage check' },
+  drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
   parts: { href: '#parts', label: 'Parts' },
@@ -236,7 +237,7 @@ function QuoteForm() {
     if (request.nonce === lastNonce.current) return
     lastNonce.current = request.nonce
     setOption(request.option || null)
-    setValues((current) => ({ ...current, notes: request.note || '' }))
+    setValues((current) => ({ ...current, ...request.values, notes: request.note || '' }))
     if (request.panels) setPanels(request.panels)
     setStep(request.option ? 1 : 0)
   }, [request])

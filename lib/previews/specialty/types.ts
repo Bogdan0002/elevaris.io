@@ -2,10 +2,11 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission'
 
 export type ModuleKey =
   | 'damage-selector'
+  | 'drivetrain'
   | 'repair-vs-replace'
   | 'panel-selector'
   | 'before-after'
@@ -67,6 +68,17 @@ export interface BeforeAfterPair {
   before: number
   after: number
   label: string
+}
+
+export type DrivetrainPart = 'coupling' | 'transmission' | 'transfer-case' | 'driveshaft' | 'differential' | 'axles'
+
+export interface DrivetrainComponent {
+  id: DrivetrainPart
+  label: string
+  text: string
+  option: string
+  /** The coupling is a torque converter on automatics and a clutch on manuals. */
+  manual?: { label: string; text: string; option: string }
 }
 
 export interface GalleryItem {
@@ -145,6 +157,15 @@ export interface SpecialtyProfile {
     title: [string, string]
     intro: string
     damageTypes: Array<{ label: string; option: string }>
+  }
+  drivetrain?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    components: DrivetrainComponent[]
+    /** `parts` are ranked most to least likely. `manual` flips the diagram to a manual gearbox. */
+    symptoms: Array<{ id: string; label: string; parts: DrivetrainPart[]; manual?: boolean }>
+    note: string
   }
   paint?: { kicker: string; title: [string, string]; intro: string; image: number; steps: Array<{ title: string; text: string }> }
   paths?: Array<{ key: string; kicker: string; title: string; image: number; points: string[]; option: string; cta: string }>

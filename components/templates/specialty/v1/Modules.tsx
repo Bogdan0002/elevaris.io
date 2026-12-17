@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, BadgeCheck, Check, ChevronsLeftRight, FileText, MapPin, Truck } from 'lucide-react'
 import { pexels } from '@/lib/previews/specialty/presentation'
+import type { DrivetrainPart } from '@/lib/previews/specialty/types'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
+import { DrivetrainDiagram } from './DrivetrainDiagram'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useSpecialty } from './shared'
 
 const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, panel.label]))
@@ -165,6 +167,137 @@ export function DamageSelector() {
               ) : (
                 <p className="text-sm text-white/55">Pick the glass and the type of damage to see what it usually needs.</p>
               )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Drivetrain() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.drivetrain
+  const [manual, setManual] = useState(false)
+  // Start with one symptom picked so the diagram shows what it does before anyone touches it.
+  const [selected, setSelected] = useState<string[]>(() => (data?.symptoms[0] ? [data.symptoms[0].id] : []))
+  const [focus, setFocus] = useState<DrivetrainPart | null>(null)
+  if (!data) return null
+
+  const component = (id: DrivetrainPart) => {
+    const item = data.components.find((entry) => entry.id === id)!
+    return manual && item.manual ? { ...item, ...item.manual } : item
+  }
+  const labels = Object.fromEntries(data.components.map((item) => [item.id, component(item.id).label])) as Record<DrivetrainPart, string>
+  const symptoms = data.symptoms.filter((symptom) => selected.includes(symptom.id))
+  const scores: Partial<Record<DrivetrainPart, number>> = {}
+  symptoms.forEach((symptom) => symptom.parts.forEach((part, rank) => (scores[part] = (scores[part] || 0) + Math.max(3 - rank, 1))))
+  const top = Math.max(0, ...Object.values(scores).map((score) => score || 0))
+  const levels = Object.fromEntries(Object.entries(scores).map(([part, score]) => [part, (score || 0) / top])) as Partial<Record<DrivetrainPart, number>>
+  const ranked = (Object.keys(scores) as DrivetrainPart[]).sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
+  const likely = ranked[0] ? component(ranked[0]) : null
+  const shown = focus ? component(focus) : likely
+
+  const toggleSymptom = (id: string) => {
+    const symptom = data.symptoms.find((item) => item.id === id)
+    if (symptom?.manual && !selected.includes(id)) setManual(true)
+    setSelected((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
+    setFocus(null)
+  }
+  const gearbox = manual ? 'Manual' : 'Automatic'
+  const note = [symptoms.map((symptom) => symptom.label).join(', '), likely ? `likely ${likely.label.toLowerCase()}` : ''].filter(Boolean).join(' · ')
+
+  return (
+    <section id="drivetrain" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <Reveal className={`${radius} relative overflow-hidden border border-white/10 bg-[var(--bg)] p-4 md:p-6`}>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(var(--brand-rgb),0.12),transparent_60%)]" />
+            <div className="relative flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/45">Transmission type</p>
+              <div className={`${radius} flex border border-white/15 p-1`}>
+                {['Automatic', 'Manual'].map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setManual(label === 'Manual')}
+                    className={`${radius} px-3 py-1.5 text-xs font-bold transition ${gearbox === label ? 'bg-[var(--brand)] text-[var(--on-brand)]' : 'text-white/60 hover:text-white'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <DrivetrainDiagram levels={levels} focus={focus} labels={labels} onSelect={setFocus} className="relative mt-4 w-full" />
+            <div className="relative mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {data.components.map((item) => {
+                const level = levels[item.id] || 0
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setFocus(item.id)}
+                    className={`${radius} flex items-center gap-2 border px-2.5 py-2 text-left text-[11px] font-semibold transition ${focus === item.id ? 'border-white/60 text-white' : 'border-white/10 text-white/65 hover:border-white/30'}`}
+                  >
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: level ? `rgba(var(--brand-rgb), ${0.35 + level * 0.65})` : 'rgba(255,255,255,0.15)' }} />
+                    {labels[item.id]}
+                  </button>
+                )
+              })}
+            </div>
+          </Reveal>
+          <div className="flex flex-col gap-6">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">What do you notice?</p>
+              <div className="flex flex-wrap gap-2">
+                {data.symptoms.map((symptom) => (
+                  <button
+                    key={symptom.id}
+                    type="button"
+                    onClick={() => toggleSymptom(symptom.id)}
+                    className={`${radius} border px-3 py-2 text-xs font-bold transition ${selected.includes(symptom.id) ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}
+                  >
+                    {symptom.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
+              <AnimatePresence mode="wait">
+                {shown ? (
+                  <motion.div key={`${shown.id}-${manual}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this part' : 'Most likely starting point'}</p>
+                    <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
+                    {!focus && ranked.length > 1 && (
+                      <p className="mt-4 text-sm text-white/55">
+                        Also worth checking: <span className="font-semibold text-white/80">{ranked.slice(1, 3).map((part) => labels[part]).join(', ')}</span>
+                      </p>
+                    )}
+                  </motion.div>
+                ) : (
+                  <motion.p key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-white/55">
+                    Pick one or more symptoms, or tap a part of the drivetrain to see what it does.
+                  </motion.p>
+                )}
+              </AnimatePresence>
+              <div className="mt-auto pt-6">
+                <button
+                  type="button"
+                  onClick={() => requestQuote((shown || likely)?.option || profile.quote.options[0].key, note, undefined, { gearbox })}
+                  className={`${brandButton} h-12 w-full px-6 text-xs sm:w-auto`}
+                >
+                  {symptoms.length ? 'Get an estimate for this' : profile.hero.primaryCta}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+                <p className="mt-4 text-[11px] leading-relaxed text-white/40">{data.note}</p>
+              </div>
             </div>
           </div>
         </div>

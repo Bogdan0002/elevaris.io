@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { PreviewConfig } from '@/lib/previews/types'
+import { SPECIALTY_PROFILES } from '@/lib/previews/specialty'
 
 type TemplateProps = { config: PreviewConfig; embedded?: boolean; area?: string }
 
@@ -13,10 +14,7 @@ const templateComponents: Record<string, () => Promise<{ default: React.Componen
   'heavy-equipment-v1': () => import('@/components/templates/heavy/v1/Template'),
   'tire-wheel-v1': () => import('@/components/templates/tire/v1/Template'),
   // Specialty niches share one engine; the profile is picked from config.templateId.
-  'auto-glass-v1': specialty,
-  'auto-body-v1': specialty,
-  'performance-v1': specialty,
-  'diesel-engine-v1': specialty,
+  ...Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.templateId, specialty])),
   // Universal template currently maps to cleaning template (dynamic content drives niche)
   'universal-v1': () => import('@/components/templates/cleaning/v1/Template'),
 }

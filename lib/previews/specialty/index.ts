@@ -2,10 +2,11 @@ import { bodyProfile } from './profiles/body'
 import { engineProfile } from './profiles/engine'
 import { glassProfile } from './profiles/glass'
 import { performanceProfile } from './profiles/performance'
+import { transmissionProfile } from './profiles/transmission'
 import type { SpecialtyProfile } from './types'
 
 /** Adding a niche = writing one profile file and listing it here. Order is detection priority. */
-export const SPECIALTY_PROFILES: SpecialtyProfile[] = [glassProfile, bodyProfile, engineProfile, performanceProfile]
+export const SPECIALTY_PROFILES: SpecialtyProfile[] = [glassProfile, bodyProfile, transmissionProfile, engineProfile, performanceProfile]
 
 export function specialtyProfileFor(templateId?: string): SpecialtyProfile | undefined {
   return SPECIALTY_PROFILES.find((profile) => profile.templateId === templateId)

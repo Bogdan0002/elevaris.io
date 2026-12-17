@@ -1,10 +1,11 @@
 /**
  * Creates (or refreshes) the first previews on the specialty templates:
  * M&M Glassworks (auto-glass-v1), Colars Body Shop (auto-body-v1),
- * P.P.F. Motorsports (performance-v1) and Alpha Engines (diesel-engine-v1).
+ * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
+ * Dead Clutch Powertrain (transmission-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
- *   npx -y tsx scripts/create-specialty-previews.ts
+ *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
  */
 
 import { randomUUID } from 'crypto'
@@ -128,6 +129,34 @@ const DRAFTS: Draft[] = [
       ].join('\n\n'),
     },
   },
+  {
+    templateId: 'transmission-v1',
+    business: { name: 'Dead Clutch Powertrain, LLC', city: 'Rayville', state: 'LA', phone: '+1 (318) 334-9817', address: '467 Overland Stage, Rayville, LA 71269' },
+    placeId: 'ChIJabDOPM1XLoYRLjk-sZ6Rd8o',
+    googleBusinessProfile: { placeId: 'ChIJabDOPM1XLoYRLjk-sZ6Rd8o', primaryCategory: 'Transmission shop', additionalCategories: ['Truck repair shop'] },
+    offer: { shortText: 'Tell us the symptoms for a straight repair estimate' },
+    services: [
+      { name: 'Transmission Repair', description: 'Transmission repair for slipping, hard shifting, leaks and noises.' },
+      { name: 'Transmission Diagnostics', description: 'Road test, scan and inspection so you know what is wrong before you pay for a repair.' },
+      { name: 'Transmission Rebuilding Inquiries', description: 'Rebuild options explained when repair is not enough.' },
+      { name: 'Automatic & Manual Transmission Repair Inquiries', description: 'Automatics that slip or shift hard, and manual gearboxes that grind or pop out of gear.' },
+      { name: 'Clutch Repair & Replacement', description: 'Clutches that slip, drag, chatter or feel soft, repaired or replaced.' },
+      { name: 'Powertrain Diagnostics', description: 'Loss of power, vibrations and drivetrain noises traced to the source.' },
+      { name: 'Drivetrain Repairs', description: 'Driveshafts, U-joints and drivetrain vibration and noise.' },
+      { name: 'Transfer Case & Differential Repair Inquiries', description: '4WD that will not engage or pops out, and differentials that whine, howl or leak.' },
+      { name: 'Pickup Truck Powertrain Repairs', description: 'Transmission and drivetrain work for pickups that carry and tow.' },
+      { name: 'Mobile Truck Repair Inquiries', description: 'Truck broke down? Ask whether we can come to you.' },
+    ],
+    areasServed: ['Rayville', 'Monroe', 'West Monroe', 'Delhi', 'Mangham', 'Winnsboro', 'Bastrop', 'Sterlington', 'Northeast Louisiana'],
+    hours: 'Monday–Saturday 8 AM–6 PM, Sunday Closed',
+    features: { mobileService: true, insuranceHelp: false },
+    about: {
+      story: [
+        'Dead Clutch Powertrain, LLC is a transmission and powertrain repair shop on Overland Stage in Rayville. We focus on what sits between the engine and the wheels: transmissions, clutches, transfer cases, differentials and drivetrains.',
+        'Slipping, hard shifts, strange noises, vibrations, leaks or a truck that will not move? Tell us what it is doing and we will tell you the next step. We work on cars, pickups and work trucks from Monroe, West Monroe, Delhi, Mangham, Winnsboro, Bastrop, Sterlington and across northeast Louisiana.',
+      ].join('\n\n'),
+    },
+  },
 ]
 
 async function upsert(draft: Draft) {
@@ -144,7 +173,7 @@ async function upsert(draft: Draft) {
     slug,
     niche: 'auto-repair',
     branding: { primaryColor: profile.theme.brand, accentColor: profile.theme.accent },
-    features: { mobileService: false, insuranceHelp: false },
+    features: { mobileService: false, insuranceHelp: false, ...draft.features },
   } as PreviewConfig)
 
   const row = existing ? await updatePreview(slug, config, { allowTemplateChange: true }) : await createPreview(config)
@@ -159,7 +188,8 @@ async function upsert(draft: Draft) {
 }
 
 async function main() {
-  for (const draft of DRAFTS) await upsert(draft)
+  const only = process.argv.slice(2)
+  for (const draft of DRAFTS) if (!only.length || only.includes(draft.templateId)) await upsert(draft)
 }
 
 main().catch((error) => {

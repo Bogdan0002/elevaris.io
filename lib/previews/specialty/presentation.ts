@@ -65,9 +65,13 @@ const slugPart = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
+const STATE_NAMES =
+  /\b(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming)\b/i
+
 export function areaView(area: string, state: string): AreaView {
   const name = area.trim()
-  const hasState = /,\s*[A-Za-z]{2}$/.test(name) || !state
+  // "Northeast Louisiana" or "Arkansas Delta" already name the state.
+  const hasState = /,\s*[A-Za-z]{2}$/.test(name) || STATE_NAMES.test(name) || !state
   const label = hasState ? name : `${name}, ${state.toUpperCase()}`
   return { name: name.replace(/,\s*[A-Za-z]{2}$/, ''), slug: slugPart(label), label }
 }

@@ -5,18 +5,20 @@ import type { PreviewConfig } from './types'
 // Deterministic pre-send check: does the selected template family fit the business we were given?
 // Built on the existing Google-category taxonomy plus a few keyword signals; it warns, never blocks.
 
-export type TemplateFamily = 'cleaning' | 'auto' | 'heavy'
+export type TemplateFamily = 'cleaning' | 'auto' | 'heavy' | 'tire'
 
 export const FAMILY_LABEL: Record<TemplateFamily, string> = {
   cleaning: 'Cleaning',
   auto: 'Auto repair / mechanic',
   heavy: 'Heavy equipment & diesel',
+  tire: 'Tire & wheel shop',
 }
 
 export const RECOMMENDED_TEMPLATE: Record<TemplateFamily, string> = {
   cleaning: 'cleaning-v2',
   auto: 'auto-repair-v1',
   heavy: 'heavy-equipment-v1',
+  tire: 'tire-wheel-v1',
 }
 
 // cleaning-v1 (and universal-v1, which renders it) only has variants for its legacy categories.
@@ -26,6 +28,7 @@ export const TEMPLATE_FAMILY: Record<string, { family: TemplateFamily; legacyCle
   'cleaning-v2': { family: 'cleaning' },
   'auto-repair-v1': { family: 'auto' },
   'heavy-equipment-v1': { family: 'heavy' },
+  'tire-wheel-v1': { family: 'tire' },
 }
 
 const SIGNALS: Record<TemplateFamily, RegExp[]> = {
@@ -43,7 +46,13 @@ const SIGNALS: Record<TemplateFamily, RegExp[]> = {
     /engine|transmission|brakes?\b|suspension|alignment|oil change|tune[- ]?up|muffler|exhaust|radiator|diagnostic/,
     /diesel/,
     /truck (repair|service)/,
+  ],
+  tire: [
     /\btires?\b|\btyres?\b/,
+    /\bwheels?\b|\brims?\b/,
+    /tire (shop|dealer|store|center|sales)|used tires?|wheel (shop|store)|rim shop/,
+    /aftermarket|custom wheels?|wheel upgrade|tire and wheel package/,
+    /mount(ing)?|balanc|rotation|flat|puncture/,
   ],
   cleaning: [
     /clean/,
@@ -57,6 +66,7 @@ const SIGNALS: Record<TemplateFamily, RegExp[]> = {
 
 const CLEAN_TAXONOMY = new Set(Object.values(CLEAN_GOOGLE_CATEGORIES).flat().map((label) => label.toLowerCase()))
 const AUTO_TAXONOMY = new Set(Object.values(AUTO_GOOGLE_CATEGORIES).flat().map((label) => label.toLowerCase()))
+const TIRE_CATEGORY = /^(used )?(tire|tyre|wheel|rim)\b|^(tire|wheel) (shop|store|dealer|repair shop)$/
 const HOUSE_CATEGORIES = new Set<CleanCategory>(['house-cleaning', 'commercial-cleaning'])
 const LEGACY_COVERED = new Set<CleanCategory>([
   'house-cleaning',
@@ -105,21 +115,24 @@ function scoreText(text: string, weight: number, scores: Record<TemplateFamily, 
 }
 
 function familyOf(scores: Record<TemplateFamily, number>): TemplateFamily | undefined {
-  const autoTotal = scores.auto + scores.heavy
+  const autoTotal = scores.auto + scores.heavy + scores.tire
   if (Math.max(scores.cleaning, autoTotal) < 2) return undefined
   if (scores.cleaning >= autoTotal * 2) return 'cleaning'
-  if (autoTotal >= scores.cleaning * 2) return scores.heavy >= 3 && scores.heavy >= scores.auto * 0.6 ? 'heavy' : 'auto'
-  return undefined
+  if (autoTotal < scores.cleaning * 2) return undefined
+  // A mechanic that also rotates tires stays auto; a shop whose identity is tires and wheels is tire.
+  if (scores.tire >= 5 && scores.tire >= (scores.auto + scores.heavy) * 1.5) return 'tire'
+  return scores.heavy >= 3 && scores.heavy >= scores.auto * 0.6 ? 'heavy' : 'auto'
 }
 
 const pretty = (slug: string) => slug.replace(/-/g, ' ').replace(/^\w/, (char) => char.toUpperCase())
 const normalize = (value: string) => value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '')
 
 export function detectFamily(input: Omit<TemplateFitInput, 'templateId'>): { family?: TemplateFamily; scores: Record<TemplateFamily, number> } {
-  const scores: Record<TemplateFamily, number> = { cleaning: 0, auto: 0, heavy: 0 }
+  const scores: Record<TemplateFamily, number> = { cleaning: 0, auto: 0, heavy: 0, tire: 0 }
   const gbp = (input.gbpCategory || '').trim().toLowerCase()
   if (CLEAN_TAXONOMY.has(gbp)) scores.cleaning += 5
-  if (AUTO_TAXONOMY.has(gbp)) scores.auto += 5
+  if (TIRE_CATEGORY.test(gbp)) scores.tire += 5
+  else if (AUTO_TAXONOMY.has(gbp)) scores.auto += 5
   scoreText(gbp, 3, scores)
   scoreText(input.businessName || '', 2, scores)
   for (const service of input.services || []) scoreText(service, 1, scores)
@@ -141,6 +154,7 @@ export function checkTemplateFit(input: TemplateFitInput): TemplateFit {
   if (detected === 'cleaning' && cleanCategory) detectedCategory = pretty(cleanCategory)
   if (detected === 'auto') detectedCategory = pretty(autoCategoryFromText(input.gbpCategory || input.businessName || ''))
   if (detected === 'heavy') detectedCategory = 'Heavy equipment & diesel repair'
+  if (detected === 'tire') detectedCategory = 'Tire dealer, wheels & tire service'
 
   let primaryService: string | undefined
   if (services[0]) {
@@ -163,7 +177,9 @@ export function checkTemplateFit(input: TemplateFitInput): TemplateFit {
         level: 'warning',
         message: detected === 'heavy'
           ? 'Heavy equipment / diesel signals found — the Heavy Equipment template usually fits better.'
-          : 'No heavy equipment signals — the Auto Repair template usually fits a car repair shop better.',
+          : detected === 'tire'
+            ? 'This looks like a tire and wheel shop — the Tire & Wheel template has tire, wheel and package sections built for it.'
+            : 'This looks like a general repair shop — the Auto Repair template usually fits better.',
         fixTemplateId: RECOMMENDED_TEMPLATE[detected],
       })
     }

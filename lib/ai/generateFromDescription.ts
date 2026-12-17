@@ -17,6 +17,7 @@ export interface CompanyDescription {
   description: string
   placeId?: string
   niche?: BusinessNiche
+  templateId?: string
 }
 
 export interface StructuredCompanyData {
@@ -261,28 +262,24 @@ async function requestDraft(system: string, prompt: string, temperature: number)
   return completion.choices[0]?.message?.content
 }
 
-async function generateAutoRepairDraft(description: string, placeId?: string): Promise<StructuredCompanyData> {
-  const prompt = `Extract an auto repair shop website draft from the notes below. Return JSON only.
+interface ShopDraftProfile {
+  subject: string
+  categories: string[]
+  fallbackCategory: (text: string) => string
+  serviceRules: string
+  headlineRules: string
+  example: string
+  offer: string
+  colors?: { primary: string; accent: string }
+}
 
-NOTES:
-${description}
-${placeId ? `KNOWN PLACE ID: ${placeId}` : ''}
-
-Rules:
-- googleCategory: the single best Google Business category, exactly one of: ${AUTO_CATEGORY_LABELS.join(', ')}.
-- Extract the business name, city, state abbreviation, phone, email, website, and street address only when present. Use empty strings when missing. Never invent a phone number, email, address, discount, warranty, certification (ASE etc.), years in business, or customer count.
-- services: 3 to 8 items, named the way drivers search (e.g. "Brake Repair", "Check Engine Diagnostics", "Transmission Repair", "A/C Repair", "Oil Change"). Use services named in the notes first. For a general mechanic or auto repair shop with fewer than 3 named services, you may add standard core services (Check Engine Diagnostics, Brake Repair, Oil Change, Scheduled Maintenance). For a specialty shop, only add services within that specialty. Each description is one short, plain sentence about what the service fixes, no invented guarantees.
-- areasServed: only cities or neighborhoods named in the notes. Include the primary city when known. Use [] when none are named.
-- hours: only when stated.
-- reviews: extract every customer review quoted in the notes, in any format (e.g. "Carlos L. - 5 stars - Great work"). Each item is { "name", "stars", "text", "source" }. Keep the reviewer name and wording as written. If none are quoted, return []. Never invent reviewer names or quotes. Mark source as "google" when the note says the reviews are from Google.
-- google.rating and google.reviewCount only when numeric values are present.
-- heroHeadline: short and punchy, under 7 words, service plus city, e.g. "Auto Repair in Mesa, Done Right" or "Brake Repair in Tulsa". heroSubheadline: one sentence under 22 words speaking to a driver with a problem car.
-- aboutParagraphs: exactly two short paragraphs totaling 50 to 90 words, in the owner's voice ("we", "you"). No invented facts.
-- Voice: plain, confident, local. Avoid "solutions", "elevate", "unparalleled", "tailored", "meticulous", "state-of-the-art", "top-notch".
-- offerText: only if the notes state a real promotion. Otherwise omit it.
-
-Return this shape (use empty arrays, not placeholder objects):
-{
+const AUTO_PROFILE: ShopDraftProfile = {
+  subject: 'auto repair shop',
+  categories: AUTO_CATEGORY_LABELS,
+  fallbackCategory: (text) => AUTO_GOOGLE_CATEGORIES[autoCategoryFromText(text)][0],
+  serviceRules: '- services: 3 to 8 items, named the way drivers search (e.g. "Brake Repair", "Check Engine Diagnostics", "Transmission Repair", "A/C Repair", "Oil Change"). Use services named in the notes first. For a general mechanic or auto repair shop with fewer than 3 named services, you may add standard core services (Check Engine Diagnostics, Brake Repair, Oil Change, Scheduled Maintenance). For a specialty shop, only add services within that specialty. Each description is one short, plain sentence about what the service fixes, no invented guarantees.',
+  headlineRules: '- heroHeadline: short and punchy, under 7 words, service plus city, e.g. "Auto Repair in Mesa, Done Right" or "Brake Repair in Tulsa". heroSubheadline: one sentence under 22 words speaking to a driver with a problem car.',
+  example: `{
   "googleCategory": "Auto repair shop",
   "business": { "name": "Ace Auto Repair", "city": "Mesa", "state": "AZ", "phone": "", "email": "", "website": "", "address": "" },
   "google": { "placeId": "", "rating": 4.8, "reviewCount": 120, "primaryCategory": "Auto repair shop", "hours": "" },
@@ -294,10 +291,60 @@ Return this shape (use empty arrays, not placeholder objects):
   "heroSubheadline": "Tell us what your car is doing. We find the cause and quote it before we start.",
   "aboutParagraphs": ["We fix cars and trucks for drivers around Mesa.", "Call or book online and we will get you back on the road."],
   "offerText": ""
-}`
+}`,
+  offer: 'Book online and get a clear estimate before any work',
+}
+
+const TIRE_CATEGORY_LABELS = ['Tire shop', 'Used tire shop', 'Wheel store', 'Tire repair shop', 'Wheel alignment service']
+
+const TIRE_PROFILE: ShopDraftProfile = {
+  subject: 'tire and wheel shop',
+  categories: TIRE_CATEGORY_LABELS,
+  fallbackCategory: (text) => (/used/i.test(text) ? 'Used tire shop' : /wheel|rim/i.test(text) && !/tire/i.test(text) ? 'Wheel store' : 'Tire shop'),
+  serviceRules: '- services: 4 to 8 items, named the way drivers search (e.g. "New Tires", "Used Tires", "Custom Wheels & Rims", "Tire Mounting & Balancing", "Flat Tire Repair", "Tire Rotation", "Tire & Wheel Packages", "Brake Service"). Use services named in the notes first and merge near-duplicates (e.g. mounting + installation, flat repair + puncture patching). Only add a service that is not named when it is standard for every tire shop (mounting & balancing, flat repair). Never add used tires, wheels, brakes or alignment unless the notes mention them. Each description is one short, plain sentence, no invented guarantees or brands.',
+  headlineRules: '- heroHeadline: short and bold, under 7 words, tires/wheels plus city, e.g. "Tires & Wheels in Sulphur, LA" or "New & Used Tires in Tulsa". heroSubheadline: one sentence under 24 words that speaks to both a driver with a tire problem and one who wants a wheel upgrade. Mention same-day installation only when the notes say so.',
+  example: `{
+  "googleCategory": "Tire shop",
+  "business": { "name": "Main Street Tire & Wheel", "city": "Tulsa", "state": "OK", "phone": "", "email": "", "website": "", "address": "" },
+  "google": { "placeId": "", "rating": 4.7, "reviewCount": 80, "primaryCategory": "Tire shop", "hours": "" },
+  "services": [{ "name": "Used Tires", "description": "Affordable used tires in popular sizes for cars, trucks and SUVs." }],
+  "areasServed": ["Tulsa"],
+  "hours": "",
+  "reviews": [],
+  "heroHeadline": "New & Used Tires in Tulsa",
+  "heroSubheadline": "Flat, worn or ready for new wheels? Tell us your vehicle and tire size and we quote it fast.",
+  "aboutParagraphs": ["We sell and install tires and wheels for drivers around Tulsa.", "Call or send a quote request and we will find a set that fits your vehicle and budget."],
+  "offerText": ""
+}`,
+  offer: 'Tell us your vehicle and tire size for a fast quote',
+  colors: { primary: '#E3262F', accent: '#D4D4D8' },
+}
+
+async function generateAutoRepairDraft(description: string, placeId?: string, profile: ShopDraftProfile = AUTO_PROFILE): Promise<StructuredCompanyData> {
+  const prompt = `Extract a ${profile.subject} website draft from the notes below. Return JSON only.
+
+NOTES:
+${description}
+${placeId ? `KNOWN PLACE ID: ${placeId}` : ''}
+
+Rules:
+- googleCategory: the single best Google Business category, exactly one of: ${profile.categories.join(', ')}.
+- Extract the business name, city, state abbreviation, phone, email, website, and street address only when present. Keep the business name, phone and address exactly as written. Use empty strings when missing. Never invent a phone number, email, address, discount, warranty, certification (ASE etc.), years in business, or customer count.
+${profile.serviceRules}
+- areasServed: only cities or neighborhoods named in the notes. Include the primary city when known. Use [] when none are named.
+- hours: only when stated.
+- reviews: extract every customer review quoted in the notes, in any format (e.g. "Carlos L. - 5 stars - Great work"). Each item is { "name", "stars", "text", "source" }. Keep the reviewer name and wording as written. If none are quoted, return []. Never invent reviewer names or quotes. Mark source as "google" when the note says the reviews are from Google.
+- google.rating and google.reviewCount only when numeric values are present.
+${profile.headlineRules}
+- aboutParagraphs: exactly two short paragraphs totaling 50 to 90 words, in the owner's voice ("we", "you"). No invented facts.
+- Voice: plain, confident, local. Avoid "solutions", "elevate", "unparalleled", "tailored", "meticulous", "state-of-the-art", "top-notch".
+- offerText: only if the notes state a real promotion. Otherwise omit it.
+
+Return this shape (use empty arrays, not placeholder objects):
+${profile.example}`
 
   const content = await requestDraft(
-    'You extract factual website drafts for auto repair shops. Return valid JSON only. Do not invent reviews, ratings, discounts, warranties, or credentials. Prefer empty arrays over placeholder objects with blank strings.',
+    `You extract factual website drafts for a ${profile.subject}. Return valid JSON only. Do not invent reviews, ratings, discounts, warranties, or credentials. Prefer empty arrays over placeholder objects with blank strings.`,
     prompt,
     0.3,
   )
@@ -307,11 +354,10 @@ Return this shape (use empty arrays, not placeholder objects):
     throw new Error('Generated draft was missing the business name. Add the shop name in the description and try again.')
   }
   const city = generated.business.city.trim()
-  const category = autoCategoryFromText(generated.googleCategory || generated.google?.primaryCategory || businessName)
-  const googleCategory = AUTO_CATEGORY_LABELS.find(
+  const googleCategory = profile.categories.find(
     (label) => label.toLowerCase() === (generated.googleCategory || '').trim().toLowerCase(),
-  ) || AUTO_GOOGLE_CATEGORIES[category][0]
-  const colors = getColorPalettes('auto-repair')[0] || { primary: '#E5322D', accent: '#FBBF24' }
+  ) || profile.fallbackCategory(generated.googleCategory || generated.google?.primaryCategory || businessName)
+  const colors = profile.colors || getColorPalettes('auto-repair')[0] || { primary: '#E5322D', accent: '#FBBF24' }
   const areas = Array.from(new Set(generated.areasServed.map((area) => area.trim()).filter(Boolean)))
   if (city && !areas.some((area) => area.toLowerCase() === city.toLowerCase())) areas.unshift(city)
   if (areas.length === 1) areas.push(`${areas[0]} area`)
@@ -331,7 +377,7 @@ Return this shape (use empty arrays, not placeholder objects):
       website: generated.business.website?.startsWith('http') ? generated.business.website : undefined,
       address: generated.business.address?.trim() || undefined,
     },
-    offer: { shortText: generated.offerText?.trim() || 'Book online and get a clear estimate before any work' },
+    offer: { shortText: generated.offerText?.trim() || profile.offer },
     branding: {
       primaryColor: validateHexColor(colors.primary) || '#E5322D',
       accentColor: validateHexColor(colors.accent) || '#FBBF24',
@@ -358,6 +404,7 @@ export async function generateFromDescription(input: CompanyDescription): Promis
     throw new Error('Add a longer company description before generating.')
   }
 
+  if (input.templateId === 'tire-wheel-v1') return generateAutoRepairDraft(description, input.placeId, TIRE_PROFILE)
   if (input.niche === 'auto-repair') return generateAutoRepairDraft(description, input.placeId)
 
   const prompt = `Extract a cleaning-business website draft from the notes below. Return JSON only.

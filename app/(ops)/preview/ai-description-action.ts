@@ -9,6 +9,7 @@ export interface GenerateFromDescriptionInput {
   description: string
   placeId?: string
   niche?: BusinessNiche
+  templateId?: string
 }
 
 export interface GenerateFromDescriptionResult {
@@ -28,6 +29,7 @@ export async function generateFromDescriptionAction(
       description: input.description,
       placeId: input.placeId,
       niche: input.niche,
+      templateId: input.templateId,
     })
 
     return {

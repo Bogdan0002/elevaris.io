@@ -78,6 +78,19 @@ export const TEMPLATE_REGISTRY: Template[] = [
       'Review themes + Google links',
     ],
   },
+  {
+    id: 'tire-wheel-v1',
+    niche: 'auto-repair',
+    name: 'Tire & Wheel Shop — V1',
+    description: 'Sales-first landing for tire dealers, used tire shops, wheel retailers and rim customization',
+    features: [
+      'Vehicle & tire-size quote form',
+      'New vs. used tire sections',
+      'Filterable wheel & rim gallery',
+      'Tire & wheel package inquiries',
+      'Quick service matching',
+    ],
+  },
 ]
 
 /**

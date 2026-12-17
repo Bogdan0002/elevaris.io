@@ -18,7 +18,7 @@ import { checkPreviewFit, checkTemplateFit, FAMILY_LABEL, TEMPLATE_FAMILY, type 
 import { MismatchPill, TemplateFamilyBadge, TemplateFitPanel } from './TemplateFitPanel'
 import { useRouter } from 'next/navigation'
 
-type OpsNiche = 'cleaning' | 'auto-repair' | 'heavy-equipment'
+type OpsNiche = 'cleaning' | 'auto-repair' | 'heavy-equipment' | 'tire-wheel'
 
 const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-repair'; family: TemplateFamily; templateId: string; placeholder: string }> = {
   cleaning: {
@@ -42,12 +42,20 @@ const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-re
     templateId: 'heavy-equipment-v1',
     placeholder: 'Example: D&E Equipment Repair LLC, Heavy equipment repair, 235 Greenleaf St, Gladewater, TX. Phone (903) 316-1996. 4.9 stars, 35 Google reviews. Heavy-duty equipment repair, diesel engines, mobile repair, truck, tractor and excavator repair. Serving Gladewater, Longview, Tyler. Paste the Google listing, categories, and any reviews here.',
   },
+  'tire-wheel': {
+    label: 'Tire & Wheel Shop',
+    niche: 'auto-repair',
+    family: 'tire',
+    templateId: 'tire-wheel-v1',
+    placeholder: 'Example: Sulphur Tires and Wheels, Tire shop, 136 S Cities Service Hwy, Sulphur, LA 70663. Phone (337) 313-3562. New and used tires, aftermarket wheels and rims, mounting and balancing, flat repair, rotation, brakes. Same-day installation. Serving Sulphur, Lake Charles, Westlake. Mon-Sat 8 AM-7 PM, Sun 9 AM-6 PM. Paste the Google listing, categories, and any reviews here.',
+  },
 }
 
 const NICHE_FOR_FAMILY: Record<TemplateFamily, OpsNiche> = {
   cleaning: 'cleaning',
   auto: 'auto-repair',
   heavy: 'heavy-equipment',
+  tire: 'tire-wheel',
 }
 
 const confirmMismatch = (fit: TemplateFit | null | undefined, action: string) => {
@@ -315,6 +323,7 @@ function OpsConsoleContent() {
         description: companyDescription,
         placeId: formData.placeId || undefined,
           niche: OPS_NICHES[selectedNiche].niche,
+          templateId: OPS_NICHES[selectedNiche].templateId,
       })
 
       if (aiResult.success && aiResult.data) {
@@ -459,7 +468,7 @@ function OpsConsoleContent() {
                     <Building2 className="w-4 h-4 text-[#FF6A55]" />
                     Industry / Niche
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {(Object.keys(OPS_NICHES) as OpsNiche[]).map((niche) => (
                       <button
                         key={niche}
@@ -488,6 +497,11 @@ function OpsConsoleContent() {
                   {selectedNiche === 'heavy-equipment' && (
                     <p className="text-xs text-[#9A9A9A] mt-1.5">
                       Industrial layout for heavy equipment, diesel, truck, farm/tractor, construction equipment and mobile field repair.
+                    </p>
+                  )}
+                  {selectedNiche === 'tire-wheel' && (
+                    <p className="text-xs text-[#9A9A9A] mt-1.5">
+                      Sales layout for tire dealers, used tire shops, wheel and rim stores and custom wheel shops: vehicle and tire-size quotes, new vs. used tires, wheel gallery and packages. Mention same-day installation only if the business offers it.
                     </p>
                   )}
                 </div>

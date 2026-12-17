@@ -1,0 +1,29 @@
+import { bodyProfile } from './profiles/body'
+import { engineProfile } from './profiles/engine'
+import { glassProfile } from './profiles/glass'
+import { performanceProfile } from './profiles/performance'
+import type { SpecialtyProfile } from './types'
+
+/** Adding a niche = writing one profile file and listing it here. Order is detection priority. */
+export const SPECIALTY_PROFILES: SpecialtyProfile[] = [glassProfile, bodyProfile, engineProfile, performanceProfile]
+
+export function specialtyProfileFor(templateId?: string): SpecialtyProfile | undefined {
+  return SPECIALTY_PROFILES.find((profile) => profile.templateId === templateId)
+}
+
+export function isSpecialtyTemplate(templateId?: string): boolean {
+  return Boolean(specialtyProfileFor(templateId))
+}
+
+/** Matches on what the business *is* (name + Google category), not on every service it mentions. */
+export function detectSpecialty(identity: string, context = identity): SpecialtyProfile | undefined {
+  if (!identity.trim()) return undefined
+  return SPECIALTY_PROFILES.find(
+    (profile) =>
+      profile.detect.identity.test(identity) &&
+      !profile.detect.exclude?.test(identity) &&
+      (!profile.detect.context || profile.detect.context.test(`${identity} ${context}`)),
+  )
+}
+
+export type { SpecialtyProfile } from './types'

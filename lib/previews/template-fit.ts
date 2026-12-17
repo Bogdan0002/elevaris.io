@@ -1,17 +1,21 @@
 import { CLEAN_GOOGLE_CATEGORIES, cleanCategoryFromText, inferCleanCategory, type CleanCategory } from './clean-presentation'
 import { AUTO_GOOGLE_CATEGORIES, autoCategoryFromText } from './auto-presentation'
 import type { PreviewConfig } from './types'
+import { SPECIALTY_PROFILES, detectSpecialty } from './specialty'
+import type { SpecialtyKey } from './specialty/types'
 
 // Deterministic pre-send check: does the selected template family fit the business we were given?
 // Built on the existing Google-category taxonomy plus a few keyword signals; it warns, never blocks.
 
-export type TemplateFamily = 'cleaning' | 'auto' | 'heavy' | 'tire'
+export type TemplateFamily = 'cleaning' | 'auto' | 'heavy' | 'tire' | SpecialtyKey
+type BaseFamily = 'cleaning' | 'auto' | 'heavy' | 'tire'
 
 export const FAMILY_LABEL: Record<TemplateFamily, string> = {
   cleaning: 'Cleaning',
   auto: 'Auto repair / mechanic',
   heavy: 'Heavy equipment & diesel',
   tire: 'Tire & wheel shop',
+  ...(Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.key, profile.industry])) as Record<SpecialtyKey, string>),
 }
 
 export const RECOMMENDED_TEMPLATE: Record<TemplateFamily, string> = {
@@ -19,6 +23,7 @@ export const RECOMMENDED_TEMPLATE: Record<TemplateFamily, string> = {
   auto: 'auto-repair-v1',
   heavy: 'heavy-equipment-v1',
   tire: 'tire-wheel-v1',
+  ...(Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.key, profile.templateId])) as Record<SpecialtyKey, string>),
 }
 
 // cleaning-v1 (and universal-v1, which renders it) only has variants for its legacy categories.
@@ -29,9 +34,10 @@ export const TEMPLATE_FAMILY: Record<string, { family: TemplateFamily; legacyCle
   'auto-repair-v1': { family: 'auto' },
   'heavy-equipment-v1': { family: 'heavy' },
   'tire-wheel-v1': { family: 'tire' },
+  ...Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.templateId, { family: profile.key }])),
 }
 
-const SIGNALS: Record<TemplateFamily, RegExp[]> = {
+const SIGNALS: Record<BaseFamily, RegExp[]> = {
   heavy: [
     /heavy[- ]?(duty|equipment)|equipment repair/,
     /excavator|bulldozer|\bdozers?\b|backhoe|skid[- ]?steer|bobcat|forklift|\bloaders?\b/,
@@ -106,15 +112,15 @@ export interface TemplateFit {
   issues: TemplateFitIssue[]
 }
 
-function scoreText(text: string, weight: number, scores: Record<TemplateFamily, number>) {
+function scoreText(text: string, weight: number, scores: Record<BaseFamily, number>) {
   const value = text.toLowerCase()
   if (!value.trim()) return
-  for (const family of Object.keys(SIGNALS) as TemplateFamily[]) {
+  for (const family of Object.keys(SIGNALS) as BaseFamily[]) {
     for (const pattern of SIGNALS[family]) if (pattern.test(value)) scores[family] += weight
   }
 }
 
-function familyOf(scores: Record<TemplateFamily, number>): TemplateFamily | undefined {
+function familyOf(scores: Record<BaseFamily, number>): BaseFamily | undefined {
   const autoTotal = scores.auto + scores.heavy + scores.tire
   if (Math.max(scores.cleaning, autoTotal) < 2) return undefined
   if (scores.cleaning >= autoTotal * 2) return 'cleaning'
@@ -127,8 +133,23 @@ function familyOf(scores: Record<TemplateFamily, number>): TemplateFamily | unde
 const pretty = (slug: string) => slug.replace(/-/g, ' ').replace(/^\w/, (char) => char.toUpperCase())
 const normalize = (value: string) => value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '')
 
-export function detectFamily(input: Omit<TemplateFitInput, 'templateId'>): { family?: TemplateFamily; scores: Record<TemplateFamily, number> } {
-  const scores: Record<TemplateFamily, number> = { cleaning: 0, auto: 0, heavy: 0, tire: 0 }
+export function detectFamily(input: Omit<TemplateFitInput, 'templateId'>): { family?: TemplateFamily; scores: Record<BaseFamily, number> } {
+  const { family, scores } = detectBaseFamily(input)
+  if (family === 'cleaning' || family === 'tire') return { family, scores }
+  // Specialty niches are about what the business *is*: its name and Google category, with services as context.
+  const identity = [input.businessName, input.gbpCategory].filter(Boolean).join(' ')
+  const context = [...(input.services || []), input.description || ''].join(' ')
+  const specialty = detectSpecialty(identity, context) || (!identity && input.description ? detectSpecialty(leadOf(input.description), context) : undefined)
+  return { family: specialty?.key || family, scores }
+}
+
+// Pasted descriptions start with the business name and category, so the opening line stands in for identity.
+function leadOf(description: string): string {
+  return description.trim().split(/\n/)[0].slice(0, 220)
+}
+
+function detectBaseFamily(input: Omit<TemplateFitInput, 'templateId'>): { family?: BaseFamily; scores: Record<BaseFamily, number> } {
+  const scores: Record<BaseFamily, number> = { cleaning: 0, auto: 0, heavy: 0, tire: 0 }
   const gbp = (input.gbpCategory || '').trim().toLowerCase()
   if (CLEAN_TAXONOMY.has(gbp)) scores.cleaning += 5
   if (TIRE_CATEGORY.test(gbp)) scores.tire += 5
@@ -155,6 +176,8 @@ export function checkTemplateFit(input: TemplateFitInput): TemplateFit {
   if (detected === 'auto') detectedCategory = pretty(autoCategoryFromText(input.gbpCategory || input.businessName || ''))
   if (detected === 'heavy') detectedCategory = 'Heavy equipment & diesel repair'
   if (detected === 'tire') detectedCategory = 'Tire dealer, wheels & tire service'
+  const detectedProfile = SPECIALTY_PROFILES.find((profile) => profile.key === detected)
+  if (detectedProfile) detectedCategory = detectedProfile.industry
 
   let primaryService: string | undefined
   if (services[0]) {
@@ -175,7 +198,9 @@ export function checkTemplateFit(input: TemplateFitInput): TemplateFit {
     } else if (selected.family !== detected) {
       issues.push({
         level: 'warning',
-        message: detected === 'heavy'
+        message: detectedProfile
+          ? `This looks like a ${detectedProfile.industry.toLowerCase()} business — the ${detectedProfile.name.replace(/ — V\d+$/, '')} template is built for it.`
+          : detected === 'heavy'
           ? 'Heavy equipment / diesel signals found — the Heavy Equipment template usually fits better.'
           : detected === 'tire'
             ? 'This looks like a tire and wheel shop — the Tire & Wheel template has tire, wheel and package sections built for it.'

@@ -5,6 +5,7 @@ import { getColorPalettes } from '@/lib/previews/niche-defaults'
 import { CLEANING_CATEGORIES, inferCleaningProfile } from '@/lib/previews/cleaning-presentation'
 import { AUTO_GOOGLE_CATEGORIES, autoCategoryFromText } from '@/lib/previews/auto-presentation'
 import { CLEAN_GOOGLE_CATEGORIES, CLEAN_GOOGLE_CATEGORY_LABELS, cleanCategoryFromText } from '@/lib/previews/clean-presentation'
+import { specialtyProfileFor, type SpecialtyProfile } from '@/lib/previews/specialty'
 
 function getOpenAIClient(): OpenAI {
   if (!process.env.OPENAI_API_KEY) {
@@ -53,6 +54,7 @@ export interface StructuredCompanyData {
   heroHeadline?: string
   heroSubheadline?: string
   aboutStory?: string
+  features?: { mobileService?: boolean; insuranceHelp?: boolean }
   whyUsReasons?: Array<{
     title: string
     description: string
@@ -225,7 +227,11 @@ function validateHexColor(color?: string): string | null {
 
 const autoAiSchema = aiSchema
   .omit({ primaryCategory: true, secondaryCategories: true, audience: true, environment: true })
-  .extend({ googleCategory: z.string().max(120).default('') })
+  .extend({
+    googleCategory: z.string().max(120).default(''),
+    mobileService: z.boolean().optional(),
+    insuranceHelp: z.boolean().optional(),
+  })
 
 const AUTO_CATEGORY_LABELS = Object.values(AUTO_GOOGLE_CATEGORIES).flat()
 
@@ -271,6 +277,7 @@ interface ShopDraftProfile {
   example: string
   offer: string
   colors?: { primary: string; accent: string }
+  extractFlags?: boolean
 }
 
 const AUTO_PROFILE: ShopDraftProfile = {
@@ -339,7 +346,7 @@ ${profile.headlineRules}
 - aboutParagraphs: exactly two short paragraphs totaling 50 to 90 words, in the owner's voice ("we", "you"). No invented facts.
 - Voice: plain, confident, local. Avoid "solutions", "elevate", "unparalleled", "tailored", "meticulous", "state-of-the-art", "top-notch".
 - offerText: only if the notes state a real promotion. Otherwise omit it.
-
+${profile.extractFlags ? '- mobileService: true only when the notes say the business comes to the customer (mobile or on-site service). Otherwise false.\n- insuranceHelp: true only when the notes say the business works with insurance or helps with claims. Otherwise false.\n' : ''}
 Return this shape (use empty arrays, not placeholder objects):
 ${profile.example}`
 
@@ -395,6 +402,16 @@ ${profile.example}`
       reviewCount: generated.google?.reviewCount,
       primaryCategory: googleCategory,
     },
+    features: profile.extractFlags ? { mobileService: generated.mobileService === true, insuranceHelp: generated.insuranceHelp === true } : undefined,
+  }
+}
+
+function specialtyDraftProfile(profile: SpecialtyProfile): ShopDraftProfile {
+  return {
+    ...profile.ai,
+    fallbackCategory: () => profile.ai.categories[0],
+    colors: { primary: profile.theme.brand, accent: profile.theme.accent },
+    extractFlags: true,
   }
 }
 
@@ -405,6 +422,8 @@ export async function generateFromDescription(input: CompanyDescription): Promis
   }
 
   if (input.templateId === 'tire-wheel-v1') return generateAutoRepairDraft(description, input.placeId, TIRE_PROFILE)
+  const specialty = specialtyProfileFor(input.templateId)
+  if (specialty) return generateAutoRepairDraft(description, input.placeId, specialtyDraftProfile(specialty))
   if (input.niche === 'auto-repair') return generateAutoRepairDraft(description, input.placeId)
 
   const prompt = `Extract a cleaning-business website draft from the notes below. Return JSON only.

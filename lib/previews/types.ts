@@ -326,6 +326,8 @@ export interface PreviewConfig {
     showWhyUs?: boolean
     enableChat?: boolean
     enableBooking?: boolean
+    mobileService?: boolean
+    insuranceHelp?: boolean
   }
 }
 

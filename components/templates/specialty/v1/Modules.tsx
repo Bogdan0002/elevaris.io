@@ -1,0 +1,642 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, BadgeCheck, Check, ChevronsLeftRight, FileText, MapPin, Truck } from 'lucide-react'
+import { pexels } from '@/lib/previews/specialty/presentation'
+import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
+import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useSpecialty } from './shared'
+
+const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, panel.label]))
+
+function ExampleNote({ children }: { children: React.ReactNode }) {
+  const { isPreview } = useSpecialty()
+  if (!isPreview) return null
+  return <p className="mt-4 text-xs text-white/45">{children}</p>
+}
+
+export function QuickMatch() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const { quickMatch } = profile
+  const [activeId, setActiveId] = useState(quickMatch.items[0].id)
+  const active = quickMatch.items.find((item) => item.id === activeId) || quickMatch.items[0]
+
+  return (
+    <section className="relative bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{quickMatch.kicker}</Kicker>
+          <Title parts={quickMatch.title} />
+          <p className="mt-4 text-white/60">{quickMatch.intro}</p>
+        </Reveal>
+        <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="grid content-start gap-2">
+            {quickMatch.items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveId(item.id)}
+                className={`${radius} flex items-center gap-4 border p-4 text-left transition ${item.id === active.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
+              >
+                <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center ${item.id === active.id ? 'bg-[var(--brand)] text-[var(--on-brand)]' : 'bg-white/5 text-[var(--brand)]'}`}>
+                  <Icon name={item.icon} className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold text-white">{item.problem}</span>
+                  <span className="block text-sm text-white/50">{item.detail}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div key={active.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }} className={`${surface} overflow-hidden`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={pexels(active.image, 1200)} alt="" loading="lazy" className="h-56 w-full object-cover md:h-72" />
+              <div className="p-6 md:p-8">
+                <p className={`${heading} text-2xl text-white md:text-3xl`}>{active.problem}</p>
+                <p className="mt-3 leading-relaxed text-white/70">{active.answer}</p>
+                <button type="button" onClick={() => requestQuote(active.option, active.problem)} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
+                  {profile.hero.primaryCta}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const VERDICTS = {
+  repair: { title: 'Likely repairable', tone: 'text-emerald-300' },
+  assess: { title: 'Could go either way', tone: 'text-amber-300' },
+  replace: { title: 'Likely needs replacement', tone: 'text-rose-300' },
+}
+
+export function DamageSelector() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const damage = profile.damage
+  const [partId, setPartId] = useState(damage?.parts[0].id || '')
+  const [typeId, setTypeId] = useState<string | null>(null)
+  const labels = useMemo(() => Object.fromEntries((damage?.parts || []).map((part) => [part.id, part.label])), [damage])
+  if (!damage) return null
+
+  const part = damage.parts.find((item) => item.id === partId) || damage.parts[0]
+  const type = damage.types.find((item) => item.id === typeId)
+  // Only the windshield is laminated; side, rear and roof glass is tempered and shatters instead of cracking.
+  const tempered = part.id !== 'windshield'
+  const verdict = type ? (tempered ? 'replace' : type.verdict) : null
+  const explanation = !type
+    ? ''
+    : tempered
+      ? `The ${part.label.toLowerCase()} is usually tempered glass. It breaks into small pieces instead of cracking, so it is normally replaced rather than repaired.`
+      : verdict === 'repair'
+        ? 'Damage like this can often be repaired, so you keep your original windshield. Keep it clean and dry until it is fixed.'
+        : verdict === 'assess'
+          ? 'It depends on the length and where the damage sits. A quick photo tells us if it can be repaired.'
+          : 'Long, spreading or line-of-sight damage usually means a new windshield for a safe, clear view.'
+
+  return (
+    <section id="damage" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{damage.kicker}</Kicker>
+          <Title parts={damage.title} />
+          <p className="mt-4 text-white/60">{damage.intro}</p>
+        </Reveal>
+        <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal className={`${radius} relative flex flex-col items-center border border-white/10 bg-[var(--bg)] p-6`}>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(var(--brand-rgb),0.14),transparent_65%)]" />
+            <VehicleDiagram mode="glass" selected={[part.id]} labels={labels} onToggle={setPartId} className="relative h-[340px] w-auto md:h-[420px]" />
+            <p className="relative mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Tap the damaged glass</p>
+          </Reveal>
+          <div className="space-y-6">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">1 · {damage.partLabel}</p>
+              <div className="flex flex-wrap gap-2">
+                {damage.parts.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setPartId(item.id)}
+                    className={`${radius} border px-3 py-2 text-xs font-bold transition ${item.id === part.id ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">2 · What does it look like?</p>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {damage.types.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTypeId(item.id)}
+                    className={`${radius} group overflow-hidden border text-left transition ${item.id === typeId ? 'border-[var(--brand)] ring-1 ring-[var(--brand)]' : 'border-white/10 hover:border-white/30'}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={pexels(item.image, 500)} alt="" loading="lazy" className="h-24 w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <span className="block bg-[var(--bg)] p-3">
+                      <span className="block text-sm font-bold text-white">{item.label}</span>
+                      <span className="mt-1 block text-[11px] leading-snug text-white/50">{item.detail}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={`${radius} border border-white/10 bg-[var(--bg)] p-6`}>
+              {verdict && type ? (
+                <>
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/45">
+                    {part.label} · {type.label}
+                  </p>
+                  <p className={`${heading} mt-2 text-2xl md:text-3xl ${VERDICTS[verdict].tone}`}>{VERDICTS[verdict].title}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-white/70">{explanation}</p>
+                  <button type="button" onClick={() => requestQuote(part.option, `${part.label}: ${type.label}`)} className={`${brandButton} mt-5 h-12 px-6 text-xs`}>
+                    Get an estimate for this
+                    <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                  </button>
+                </>
+              ) : (
+                <p className="text-sm text-white/55">Pick the glass and the type of damage to see what it usually needs.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function RepairVsReplace() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.repairVsReplace
+  if (!data) return null
+  return (
+    <section className="bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mx-auto mb-12 max-w-2xl text-center">
+          <Kicker center>Repair vs. replace</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="relative grid gap-4 md:grid-cols-2">
+          {data.sides.map((side, index) => (
+            <Reveal key={side.title} delay={index * 0.08} className={`${surface} flex flex-col overflow-hidden`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={pexels(side.image, 1000)} alt="" loading="lazy" className="h-52 w-full object-cover md:h-64" />
+              <div className="flex flex-1 flex-col p-6 md:p-8">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{side.kicker}</p>
+                <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{side.title}</p>
+                <ul className="mt-5 flex-1 space-y-2.5">
+                  {side.points.map((point) => (
+                    <li key={point} className="flex items-start gap-3 text-sm text-white/75">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={() => requestQuote(side.option, side.title)} className={`${index === 0 ? ghostButton : brandButton} mt-6 h-12 px-6 text-xs`}>
+                  {side.cta}
+                </button>
+              </div>
+            </Reveal>
+          ))}
+          <span className={`${heading} absolute left-1/2 top-[13rem] hidden h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-4 border-[var(--bg)] bg-[var(--brand)] text-sm text-[var(--on-brand)] md:flex md:top-[14.25rem]`}>VS</span>
+        </div>
+        <p className="mt-6 text-center text-sm text-white/55">{data.note}</p>
+      </div>
+    </section>
+  )
+}
+
+export function PanelSelector() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.panels
+  const [panels, setPanels] = useState<string[]>([])
+  const [types, setTypes] = useState<string[]>([])
+  if (!data) return null
+
+  const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value])
+  const option = data.damageTypes.find((item) => item.label === types[0])?.option
+  const note = [types.join(', '), panels.map((id) => PANEL_LABELS[id]).join(', ')].filter(Boolean).join(' on ')
+
+  return (
+    <section id="panels" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal className={`${radius} relative flex flex-col items-center border border-white/10 bg-[var(--bg)] p-6`}>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(var(--brand-rgb),0.12),transparent_65%)]" />
+            <VehicleDiagram mode="body" selected={panels} labels={PANEL_LABELS} onToggle={(id) => setPanels((current) => toggle(current, id))} className="relative h-[340px] w-auto md:h-[420px]" />
+            <p className="relative mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Tap every damaged panel</p>
+          </Reveal>
+          <div className={`${radius} flex flex-col border border-white/10 bg-[var(--bg)] p-6 md:p-8`}>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/45">Selected panels</p>
+            <div className="mt-3 flex min-h-[3rem] flex-wrap content-start gap-2">
+              {panels.length ? (
+                panels.map((id) => (
+                  <button key={id} type="button" onClick={() => setPanels((current) => toggle(current, id))} className={`${radius} border border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)] px-3 py-1.5 text-xs font-bold text-white`}>
+                    {PANEL_LABELS[id]} ×
+                  </button>
+                ))
+              ) : (
+                <p className="text-sm text-white/45">None yet. Tap the car, or pick from the list.</p>
+              )}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {BODY_PANELS.filter((panel) => !panels.includes(panel.id)).map((panel) => (
+                <button key={panel.id} type="button" onClick={() => setPanels((current) => [...current, panel.id])} className={`${radius} border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/55 transition hover:border-white/30 hover:text-white`}>
+                  + {panel.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-white/45">Type of damage</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {data.damageTypes.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => setTypes((current) => toggle(current, item.label))}
+                  className={`${radius} border px-3 py-2 text-xs font-bold transition ${types.includes(item.label) ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-auto pt-8">
+              <p className={`${heading} text-2xl text-white`}>
+                {panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'} selected` : 'Start with the damage'}
+              </p>
+              <button type="button" onClick={() => requestQuote(option || profile.quote.options[0].key, note, panels)} className={`${brandButton} mt-4 h-12 w-full px-6 text-xs sm:w-auto`}>
+                Get my bodywork estimate
+                <ArrowRight className="h-4 w-4" strokeWidth={3} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function BeforeAfter() {
+  const { presentation } = useSpecialty()
+  const { pairs, isExample } = presentation.beforeAfter
+  const [index, setIndex] = useState(0)
+  const [position, setPosition] = useState(50)
+  const pair = pairs[index] || pairs[0]
+  if (!pair) return null
+
+  return (
+    <section className="bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 md:px-6">
+        <Reveal className="mx-auto mb-10 max-w-2xl text-center">
+          <Kicker center>Before & after</Kicker>
+          <Title parts={['Drag to see', 'the difference']} />
+        </Reveal>
+        <Reveal>
+          <div className={`${radius} relative aspect-[4/3] select-none overflow-hidden border border-white/10 md:aspect-[16/9]`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pair.after} alt={`${pair.label}, after`} className="absolute inset-0 h-full w-full object-cover" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pair.before} alt={`${pair.label}, before`} className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} />
+            <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_20px_rgba(0,0,0,0.6)]" style={{ left: `${position}%` }}>
+              <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[var(--brand)] text-[var(--on-brand)] shadow-xl">
+                <ChevronsLeftRight className="h-5 w-5" strokeWidth={2.5} />
+              </span>
+            </div>
+            <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white">Before</span>
+            <span className="absolute right-4 top-4 rounded-full bg-[var(--brand)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--on-brand)]">After</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={position}
+              onChange={(event) => setPosition(Number(event.target.value))}
+              aria-label="Compare before and after"
+              className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+            />
+          </div>
+        </Reveal>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          {pairs.map((item, itemIndex) => (
+            <button
+              key={item.label + itemIndex}
+              type="button"
+              onClick={() => {
+                setIndex(itemIndex)
+                setPosition(50)
+              }}
+              className={`${radius} border px-4 py-2 text-xs font-bold transition ${itemIndex === index ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {isExample && <ExampleNote>Example photos. The shop’s own before & after work goes here on the live site.</ExampleNote>}
+      </div>
+    </section>
+  )
+}
+
+export function Paint() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.paint
+  if (!data) return null
+  return (
+    <section className="bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
+        <Reveal className={`${radius} relative overflow-hidden border border-white/10`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={pexels(data.image, 1400)} alt="" loading="lazy" className="h-[360px] w-full object-cover md:h-[520px]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+        </Reveal>
+        <div>
+          <Reveal>
+            <Kicker>{data.kicker}</Kicker>
+            <Title parts={data.title} />
+            <p className="mt-4 text-white/60">{data.intro}</p>
+          </Reveal>
+          <ol className="mt-8 space-y-3">
+            {data.steps.map((step, index) => (
+              <Reveal key={step.title} delay={index * 0.06}>
+                <li className={`${radius} flex gap-4 border border-white/10 bg-[var(--bg)] p-5`}>
+                  <span className={`${heading} text-3xl text-[var(--brand)]`}>{String(index + 1).padStart(2, '0')}</span>
+                  <span>
+                    <span className="block font-bold text-white">{step.title}</span>
+                    <span className="mt-1 block text-sm text-white/60">{step.text}</span>
+                  </span>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+          <button type="button" onClick={() => requestQuote('paint')} className={`${brandButton} mt-7 h-12 px-6 text-xs`}>
+            Get a paint estimate
+            <ArrowRight className="h-4 w-4" strokeWidth={3} />
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Paths() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  if (!profile.paths) return null
+  return (
+    <section id="paths" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mx-auto mb-12 max-w-2xl text-center">
+          <Kicker center>Two sides of one shop</Kicker>
+          <Title parts={['Fix it.', 'Build it.']} />
+        </Reveal>
+        <div className="grid gap-4 md:grid-cols-2">
+          {profile.paths.map((path, index) => (
+            <Reveal key={path.key} delay={index * 0.08}>
+              <div className={`${radius} group relative flex min-h-[520px] flex-col justify-end overflow-hidden border border-white/10`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pexels(path.image, 1200)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />
+                {index === 1 && <div className="absolute inset-x-0 top-0 h-1 bg-[var(--brand)]" />}
+                <div className="relative p-6 md:p-9">
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--brand)]">{path.kicker}</p>
+                  <p className={`${heading} mt-2 text-3xl text-white md:text-4xl`}>{path.title}</p>
+                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {path.points.map((point) => (
+                      <li key={point} className="flex items-start gap-2 text-sm text-white/80">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" onClick={() => requestQuote(path.option, path.title)} className={`${index === 1 ? brandButton : ghostButton} mt-6 h-12 px-6 text-xs`}>
+                    {path.cta}
+                    <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                  </button>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Gallery() {
+  const { presentation, profile } = useSpecialty()
+  const heading = useHeading()
+  const { items, isExample } = presentation.gallery
+  const filters = isExample ? profile.gallery?.filters || [] : ['All', ...Array.from(new Set(items.map((item) => item.tag).filter(Boolean) as string[]))]
+  const [filter, setFilter] = useState('All')
+  const visible = filter === 'All' ? items : items.filter((item) => item.tag === filter)
+
+  return (
+    <section id="gallery" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <Kicker>{profile.gallery?.kicker || 'Our work'}</Kicker>
+            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || 'Recent projects'}</h2>
+            {profile.gallery?.intro && <p className="mt-4 text-white/60">{profile.gallery.intro}</p>}
+          </div>
+          {filters.length > 2 && (
+            <div className="flex flex-wrap gap-2">
+              {filters.map((item) => (
+                <button key={item} type="button" onClick={() => setFilter(item)} className={`${radius} border px-4 py-2 text-xs font-bold transition ${item === filter ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}>
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
+        </Reveal>
+        <motion.div layout className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <AnimatePresence>
+            {visible.map((item, index) => (
+              <motion.figure
+                key={item.image}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                className={`${radius} group relative overflow-hidden border border-white/10 ${index === 0 && filter === 'All' ? 'col-span-2 row-span-2' : ''}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.image} alt={item.title} loading="lazy" className="aspect-square h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 md:p-4">
+                  {item.tag && <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{item.tag}</span>}
+                  <span className="block text-sm font-bold text-white">{item.title}</span>
+                </figcaption>
+              </motion.figure>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+        {isExample && <ExampleNote>Example photos. The shop’s own completed projects go here on the live site.</ExampleNote>}
+      </div>
+    </section>
+  )
+}
+
+export function Parts() {
+  const { profile, presentation, requestQuote } = useSpecialty()
+  const data = profile.parts
+  if (!data) return null
+  return (
+    <section id="parts" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <Reveal>
+            <Kicker>{data.kicker}</Kicker>
+            <Title parts={data.title} />
+            <p className="mt-4 text-white/60">{data.intro}</p>
+          </Reveal>
+          {presentation.badge && (
+            <Reveal className={`${radius} mt-6 flex items-center gap-4 border border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.08)] p-4`}>
+              <BadgeCheck className="h-8 w-8 shrink-0 text-[var(--brand)]" />
+              <p className="font-bold text-white">{presentation.badge}</p>
+            </Reveal>
+          )}
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {data.points.map((point) => (
+              <li key={point} className={`${radius} flex items-start gap-3 border border-white/10 bg-[var(--surface)] p-4 text-sm text-white/80`}>
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                {point}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={() => requestQuote(data.option)} className={`${brandButton} h-12 px-6 text-xs`}>
+              {data.cta}
+              <ArrowRight className="h-4 w-4" strokeWidth={3} />
+            </button>
+            <button type="button" onClick={() => requestQuote('support')} className={`${ghostButton} h-12 px-6 text-xs`}>
+              Ask for technical support
+            </button>
+          </div>
+        </div>
+        <Reveal className={`${radius} relative overflow-hidden border border-white/10`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={pexels(data.image, 1400)} alt="" loading="lazy" className="h-[360px] w-full object-cover md:h-[520px]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 grid grid-cols-2 gap-2 p-4 md:p-6">
+            {['Engine model', 'Serial number'].map((label) => (
+              <div key={label} className={`${radius} border border-white/15 bg-black/70 p-3 backdrop-blur`}>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">{label}</p>
+                <p className="mt-1 font-mono text-sm text-white">{label === 'Engine model' ? 'e.g. N67 · F5C' : 'On the engine tag'}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+export function Industries() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.industries
+  if (!data) return null
+  return (
+    <section id="industries" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+        </Reveal>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {data.items.map((item, index) => (
+            <Reveal key={item.label} delay={index * 0.05}>
+              <button type="button" onClick={() => requestQuote(item.option, item.label)} className={`${radius} group relative block h-64 w-full overflow-hidden border border-white/10 text-left md:h-80`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pexels(item.image, 900)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-4 md:p-5">
+                  <Icon name={item.icon} className="h-6 w-6 text-[var(--brand)]" />
+                  <span className={`${heading} mt-2 block text-lg text-white md:text-xl`}>{item.label}</span>
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-white/60 transition group-hover:text-[var(--brand)]">
+                    Send a request <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </span>
+              </button>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Mobile() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.mobile
+  if (!data) return null
+  return (
+    <section className="bg-[var(--bg)] px-4 py-16 md:px-6 md:py-20">
+      <div className={`${surface} mx-auto grid max-w-7xl overflow-hidden md:grid-cols-2`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={pexels(data.image, 1200)} alt="" loading="lazy" className="h-64 w-full object-cover md:h-full" />
+        <div className="p-6 md:p-10">
+          <Truck className="h-8 w-8 text-[var(--brand)]" />
+          <p className={`${heading} mt-3 text-3xl text-white md:text-4xl`}>{data.title}</p>
+          <p className="mt-3 text-white/65">{data.text}</p>
+          <ul className="mt-5 space-y-2">
+            {data.points.map((point) => (
+              <li key={point} className="flex items-start gap-2 text-sm text-white/80">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+                {point}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => requestQuote(undefined, 'Mobile service request')} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
+            Request mobile service
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Insurance() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.insurance
+  if (!data) return null
+  return (
+    <section className="bg-[var(--bg)] px-4 py-16 md:px-6 md:py-20">
+      <div className={`${radius} mx-auto flex max-w-7xl flex-col gap-6 border border-white/10 bg-gradient-to-r from-[rgba(var(--brand-rgb),0.16)] to-transparent p-6 md:flex-row md:items-center md:justify-between md:p-10`}>
+        <div className="max-w-2xl">
+          <FileText className="h-8 w-8 text-[var(--brand)]" />
+          <p className={`${heading} mt-3 text-3xl text-white md:text-4xl`}>{data.title}</p>
+          <p className="mt-3 text-white/65">{data.text}</p>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {data.points.map((point) => (
+              <li key={point} className="flex items-center gap-2 text-sm text-white/80">
+                <Check className="h-4 w-4 text-[var(--brand)]" strokeWidth={3} />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <button type="button" onClick={() => requestQuote(undefined, 'Insurance claim')} className={`${brandButton} h-12 shrink-0 px-6 text-xs`}>
+          Start a claim estimate
+        </button>
+      </div>
+    </section>
+  )
+}

@@ -194,6 +194,8 @@ export function applyPreviewDefaults(config: Partial<PreviewConfig>): PreviewCon
       showWhyUs: config.features?.showWhyUs ?? true,
       enableChat: config.features?.enableChat ?? false,
       enableBooking: config.features?.enableBooking ?? false,
+      mobileService: config.features?.mobileService ?? false,
+      insuranceHelp: config.features?.insuranceHelp ?? false,
     },
   }
 }

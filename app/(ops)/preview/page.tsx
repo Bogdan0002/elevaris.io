@@ -14,19 +14,22 @@ import type { BusinessNiche, CleaningAudience, CleaningCategory, CleaningEnviron
 import { CLEANING_CATEGORIES } from '@/lib/previews/cleaning-presentation'
 import { AUTO_GOOGLE_CATEGORIES } from '@/lib/previews/auto-presentation'
 import { CLEAN_GOOGLE_CATEGORY_LABELS } from '@/lib/previews/clean-presentation'
-import { checkPreviewFit, checkTemplateFit, FAMILY_LABEL, TEMPLATE_FAMILY, type TemplateFamily, type TemplateFit } from '@/lib/previews/template-fit'
+import { checkPreviewFit, checkTemplateFit, detectFamily, FAMILY_LABEL, TEMPLATE_FAMILY, type TemplateFamily, type TemplateFit } from '@/lib/previews/template-fit'
+import { SPECIALTY_PROFILES, specialtyProfileFor } from '@/lib/previews/specialty'
+import type { SpecialtyKey } from '@/lib/previews/specialty/types'
 import { MismatchPill, TemplateFamilyBadge, TemplateFitPanel } from './TemplateFitPanel'
 import { useRouter } from 'next/navigation'
 
-type OpsNiche = 'cleaning' | 'auto-repair' | 'heavy-equipment' | 'tire-wheel'
+type OpsNiche = 'cleaning' | 'auto-repair' | 'heavy-equipment' | 'tire-wheel' | SpecialtyKey
 
-const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-repair'; family: TemplateFamily; templateId: string; placeholder: string }> = {
+const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-repair'; family: TemplateFamily; templateId: string; placeholder: string; hint: string }> = {
   cleaning: {
     label: 'Cleaning',
     niche: 'cleaning',
     family: 'cleaning',
     templateId: 'cleaning-v2',
     placeholder: 'Example: Mako Bros Window Cleaning, Window cleaning service, Orlando, FL. Phone +1 407-883-2877. 4.9 stars, 86 Google reviews. Residential window cleaning, pressure washing, soft washing, gutter cleaning. Serving Orlando, Winter Park, Maitland. Mon-Sat 8am-7pm. Paste the Google listing, categories, and any reviews here.',
+    hint: 'Covers house, commercial, carpet, upholstery, tile, floors, pressure washing, windows, gutters, graffiti, ducts, dryer vents, chimneys, restoration, blasting, tanks, junk, pools, laundry, dry cleaning, car detailing, car washes, and boats. Include the Google category for the best hero photo.',
   },
   'auto-repair': {
     label: 'Auto Repair / Mechanic',
@@ -34,6 +37,7 @@ const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-re
     family: 'auto',
     templateId: 'auto-repair-v1',
     placeholder: 'Example: Ace Auto Repair, Auto repair shop, 1420 W Main St, Mesa, AZ. Phone (480) 555-0142. 4.8 stars, 212 Google reviews. Brakes, check engine diagnostics, A/C repair, transmission service, oil changes. Serving Mesa, Gilbert, Chandler. Mon-Fri 7:30am-6pm, Sat 8am-2pm. Paste the Google listing, categories, and any reviews here.',
+    hint: 'Covers mechanics, auto repair, brakes, transmission, diesel, A/C, electrical, tune-up, radiator, muffler, oil change and alignment. Include the Google category for the best hero photo.',
   },
   'heavy-equipment': {
     label: 'Heavy Equipment / Diesel',
@@ -41,6 +45,7 @@ const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-re
     family: 'heavy',
     templateId: 'heavy-equipment-v1',
     placeholder: 'Example: D&E Equipment Repair LLC, Heavy equipment repair, 235 Greenleaf St, Gladewater, TX. Phone (903) 316-1996. 4.9 stars, 35 Google reviews. Heavy-duty equipment repair, diesel engines, mobile repair, truck, tractor and excavator repair. Serving Gladewater, Longview, Tyler. Paste the Google listing, categories, and any reviews here.',
+    hint: 'Industrial layout for heavy equipment, diesel, truck, farm/tractor, construction equipment and mobile field repair.',
   },
   'tire-wheel': {
     label: 'Tire & Wheel Shop',
@@ -48,7 +53,21 @@ const OPS_NICHES: Record<OpsNiche, { label: string; niche: 'cleaning' | 'auto-re
     family: 'tire',
     templateId: 'tire-wheel-v1',
     placeholder: 'Example: Sulphur Tires and Wheels, Tire shop, 136 S Cities Service Hwy, Sulphur, LA 70663. Phone (337) 313-3562. New and used tires, aftermarket wheels and rims, mounting and balancing, flat repair, rotation, brakes. Same-day installation. Serving Sulphur, Lake Charles, Westlake. Mon-Sat 8 AM-7 PM, Sun 9 AM-6 PM. Paste the Google listing, categories, and any reviews here.',
+    hint: 'Sales layout for tire dealers, used tire shops, wheel and rim stores and custom wheel shops: vehicle and tire-size quotes, new vs. used tires, wheel gallery and packages. Mention same-day installation only if the business offers it.',
   },
+  ...(Object.fromEntries(
+    SPECIALTY_PROFILES.map((profile) => [
+      profile.key,
+      {
+        label: profile.industry,
+        niche: 'auto-repair',
+        family: profile.key,
+        templateId: profile.templateId,
+        placeholder: 'Paste the Google listing: business name, Google category, address, phone, services, areas served, hours and any reviews.',
+        hint: `${profile.description}. Mention mobile service or insurance help only if the business offers it.`,
+      },
+    ]),
+  ) as Record<SpecialtyKey, (typeof OPS_NICHES)['cleaning']>),
 }
 
 const NICHE_FOR_FAMILY: Record<TemplateFamily, OpsNiche> = {
@@ -56,7 +75,11 @@ const NICHE_FOR_FAMILY: Record<TemplateFamily, OpsNiche> = {
   auto: 'auto-repair',
   heavy: 'heavy-equipment',
   tire: 'tire-wheel',
+  ...(Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.key, profile.key])) as Record<SpecialtyKey, OpsNiche>),
 }
+
+const AUTO_PLACEHOLDER =
+  'Paste the Google listing: business name, Google category, address, phone, services, areas served, hours and any reviews. The template is picked automatically from what the business is (cleaning, mechanic, heavy equipment, tires, auto glass, body shop, performance, diesel engines).'
 
 const confirmMismatch = (fit: TemplateFit | null | undefined, action: string) => {
   const error = fit?.issues.find((issue) => issue.level === 'error')
@@ -80,7 +103,14 @@ function OpsConsoleContent() {
   const isOpsSubdomain = hostname.startsWith('ops.')
 
   const [companyDescription, setCompanyDescription] = useState('')
-  const [selectedNiche, setSelectedNiche] = useState<OpsNiche>('cleaning')
+  const [nicheChoice, setNicheChoice] = useState<OpsNiche | 'auto'>('auto')
+  const detectedNiche = useMemo(() => {
+    if (companyDescription.trim().length <= 40) return undefined
+    const family = detectFamily({ description: companyDescription }).family
+    return family ? NICHE_FOR_FAMILY[family] : undefined
+  }, [companyDescription])
+  const selectedNiche: OpsNiche = nicheChoice === 'auto' ? detectedNiche || 'cleaning' : nicheChoice
+  const nicheUndecided = nicheChoice === 'auto' && !detectedNiche
   const [formData, setFormData] = useState({
     templateId: 'cleaning-v2',
     niche: 'cleaning' as BusinessNiche,
@@ -112,6 +142,8 @@ function OpsConsoleContent() {
     googleRating: '',
     googleReviewCount: '',
     gbpCategory: '',
+    mobileService: false,
+    insuranceHelp: false,
     updateExisting: false,
   })
 
@@ -175,10 +207,10 @@ function OpsConsoleContent() {
   }, [isAuthorized, key])
 
   const descriptionFit = useMemo(
-    () => companyDescription.trim().length > 40
+    () => companyDescription.trim().length > 40 && !nicheUndecided
       ? checkTemplateFit({ templateId: OPS_NICHES[selectedNiche].templateId, description: companyDescription })
       : null,
-    [companyDescription, selectedNiche],
+    [companyDescription, selectedNiche, nicheUndecided],
   )
 
   const formFit = useMemo(
@@ -198,7 +230,7 @@ function OpsConsoleContent() {
   )
 
   const selectNiche = (niche: OpsNiche) => {
-    setSelectedNiche(niche)
+    setNicheChoice(niche)
     setFormData((current) => ({ ...current, niche: OPS_NICHES[niche].niche, templateId: OPS_NICHES[niche].templateId }))
   }
 
@@ -281,6 +313,7 @@ function OpsConsoleContent() {
           reviewCount: formData.googleReviewCount ? Number(formData.googleReviewCount) : undefined,
           primaryCategory: formData.gbpCategory || undefined,
         },
+        features: { mobileService: formData.mobileService, insuranceHelp: formData.insuranceHelp },
         updateExisting: formData.updateExisting,
       })
 
@@ -304,6 +337,10 @@ function OpsConsoleContent() {
   const handleGenerateFromDescription = async () => {
     if (!companyDescription.trim()) {
       alert('Please enter a company description.')
+      return
+    }
+    if (nicheUndecided) {
+      alert('Could not tell the industry from the description. Pick the niche manually.')
       return
     }
     if (!confirmMismatch(descriptionFit, 'Generate')) return
@@ -357,6 +394,8 @@ function OpsConsoleContent() {
           googleReviewCount: data.googleBusinessProfile?.reviewCount ? String(data.googleBusinessProfile.reviewCount) : '',
           gbpCategory: data.googleBusinessProfile?.primaryCategory || '',
           placeId: data.googleBusinessProfile?.placeId || formData.placeId,
+          mobileService: data.features?.mobileService === true,
+          insuranceHelp: data.features?.insuranceHelp === true,
           updateExisting: false,
         })
         setFormGenerated(true)
@@ -468,48 +507,43 @@ function OpsConsoleContent() {
                     <Building2 className="w-4 h-4 text-[#FF6A55]" />
                     Industry / Niche
                   </label>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <select
+                    value={nicheChoice}
+                    onChange={(event) => {
+                      const value = event.target.value as OpsNiche | 'auto'
+                      if (value === 'auto') setNicheChoice('auto')
+                      else selectNiche(value)
+                    }}
+                    className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#FF6A55]/30 bg-[#111111] px-4 text-sm font-semibold text-white focus:border-[#FF6A55] focus:outline-none"
+                  >
+                    <option value="auto">Auto-detect from description (recommended)</option>
                     {(Object.keys(OPS_NICHES) as OpsNiche[]).map((niche) => (
-                      <button
-                        key={niche}
-                        type="button"
-                        onClick={() => selectNiche(niche)}
-                        className={`h-11 rounded-lg border px-4 text-sm font-semibold transition ${
-                          selectedNiche === niche
-                            ? 'border-[#FF6A55] bg-[#FF6A55]/15 text-white'
-                            : 'border-[#FF6A55]/20 bg-[#111111] text-[#9A9A9A] hover:text-white'
-                        }`}
-                      >
+                      <option key={niche} value={niche}>
                         {OPS_NICHES[niche].label}
-                      </button>
+                      </option>
                     ))}
-                  </div>
-                  {selectedNiche === 'cleaning' && (
-                    <p className="text-xs text-[#9A9A9A] mt-1.5">
-                      Covers house, commercial, carpet, upholstery, tile, floors, pressure washing, windows, gutters, graffiti, ducts, dryer vents, chimneys, restoration, blasting, tanks, junk, pools, laundry, dry cleaning, car detailing, car washes, and boats. Include the Google category for the best hero photo.
-                    </p>
-                  )}
-                  {selectedNiche === 'auto-repair' && (
-                    <p className="text-xs text-[#9A9A9A] mt-1.5">
-                      Covers mechanics, auto repair, brakes, transmission, diesel, A/C, electrical, tune-up, body, radiator, muffler, oil change, alignment, and tire shops. Include the Google category for the best hero photo.
-                    </p>
-                  )}
-                  {selectedNiche === 'heavy-equipment' && (
-                    <p className="text-xs text-[#9A9A9A] mt-1.5">
-                      Industrial layout for heavy equipment, diesel, truck, farm/tractor, construction equipment and mobile field repair.
-                    </p>
-                  )}
-                  {selectedNiche === 'tire-wheel' && (
-                    <p className="text-xs text-[#9A9A9A] mt-1.5">
-                      Sales layout for tire dealers, used tire shops, wheel and rim stores and custom wheel shops: vehicle and tire-size quotes, new vs. used tires, wheel gallery and packages. Mention same-day installation only if the business offers it.
-                    </p>
-                  )}
+                  </select>
+                  <p className="text-xs text-[#9A9A9A] mt-1.5">
+                    {nicheChoice === 'auto' ? (
+                      companyDescription.trim().length <= 40 ? (
+                        'Paste the description. The right template is picked from what the business is; override it here only if the guess is wrong.'
+                      ) : detectedNiche ? (
+                        <>
+                          Detected <span className="font-semibold text-white">{OPS_NICHES[detectedNiche].label}</span> · uses {getTemplateById(OPS_NICHES[detectedNiche].templateId)?.name || OPS_NICHES[detectedNiche].templateId}. {OPS_NICHES[detectedNiche].hint}
+                        </>
+                      ) : (
+                        <span className="text-amber-300">Could not tell the industry from this description. Pick the niche from the list.</span>
+                      )
+                    ) : (
+                      OPS_NICHES[nicheChoice].hint
+                    )}
+                  </p>
                 </div>
 
                 <Textarea
                   value={companyDescription}
                   onChange={(e) => setCompanyDescription(e.target.value)}
-                  placeholder={OPS_NICHES[selectedNiche].placeholder}
+                  placeholder={nicheChoice === 'auto' ? AUTO_PLACEHOLDER : OPS_NICHES[nicheChoice].placeholder}
                   rows={12}
                   className="bg-[#111111] border-[#FF6A55]/30 text-white placeholder:text-[#9A9A9A] focus:border-[#FF6A55] focus:ring-[#FF6A55]/50"
                 />
@@ -535,7 +569,7 @@ function OpsConsoleContent() {
                 <Button
                   type="button"
                   onClick={handleGenerateFromDescription}
-                  disabled={aiGenerating || !companyDescription.trim()}
+                  disabled={aiGenerating || !companyDescription.trim() || nicheUndecided}
                   className="w-full h-12 text-base font-semibold bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] hover:from-[#FF7A65] hover:to-[#8B73FF] text-white shadow-lg shadow-[#FF6A55]/30 hover:shadow-xl hover:shadow-[#FF6A55]/40 transition-all"
                 >
                   {aiGenerating ? (
@@ -608,6 +642,19 @@ function OpsConsoleContent() {
                       onFixTemplate={fixFormTemplate}
                       onFixGbpCategory={(category) => setFormData((current) => ({ ...current, gbpCategory: category }))}
                     />
+                  </div>
+                )}
+                {specialtyProfileFor(formData.templateId) && (
+                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#CFCFCF]">
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={formData.mobileService} onChange={(e) => setFormData({ ...formData, mobileService: e.target.checked })} className="accent-[#FF6A55]" />
+                      Offers mobile / on-site service
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={formData.insuranceHelp} onChange={(e) => setFormData({ ...formData, insuranceHelp: e.target.checked })} className="accent-[#FF6A55]" />
+                      Helps with insurance claims
+                    </label>
+                    <p className="w-full text-xs text-[#9A9A9A]">Only tick what the business actually offers. Each one adds its own section.</p>
                   </div>
                 )}
               </div>

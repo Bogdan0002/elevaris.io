@@ -1,0 +1,128 @@
+'use client'
+
+import { useCallback, useMemo, useState } from 'react'
+import Script from 'next/script'
+import { notFound } from 'next/navigation'
+import { Phone, Tag } from 'lucide-react'
+import type { PreviewConfig } from '@/lib/previews/types'
+import type { ModuleKey } from '@/lib/previews/specialty/types'
+import { specialtyProfileFor } from '@/lib/previews/specialty'
+import { resolveSpecialtyPresentation } from '@/lib/previews/specialty/presentation'
+import { formatPhoneLink } from '@/lib/previews/helpers'
+import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
+import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
+import { Header, Hero } from './Hero'
+import { BeforeAfter, DamageSelector, Gallery, Industries, Insurance, Mobile, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace } from './Modules'
+import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
+import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
+
+const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
+  'damage-selector': DamageSelector,
+  'repair-vs-replace': RepairVsReplace,
+  'panel-selector': PanelSelector,
+  'before-after': BeforeAfter,
+  paint: Paint,
+  paths: Paths,
+  gallery: Gallery,
+  parts: Parts,
+  industries: Industries,
+  mobile: Mobile,
+  insurance: Insurance,
+}
+
+// Modules that sell the niche go above the service list; supporting ones follow it.
+const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'repair-vs-replace', 'panel-selector', 'paths', 'industries'])
+
+// `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
+export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
+  const profile = specialtyProfileFor(config.templateId)
+  if (!profile) notFound()
+  const presentation = useMemo(() => resolveSpecialtyPresentation(config, profile, area), [config, profile, area])
+  const [request, setRequest] = useState<QuoteRequest>({ nonce: 0 })
+  const requestQuote = useCallback((option?: string, note?: string, panels?: string[]) => {
+    setRequest((current) => ({ option, note, panels, nonce: current.nonce + 1 }))
+    scrollToQuote()
+  }, [])
+  const isPreview = config.mode !== 'production'
+  const value = useMemo(() => ({ config, profile, presentation, isPreview, request, requestQuote }), [config, profile, presentation, isPreview, request, requestQuote])
+  const showChat = !embedded && (isPreview || Boolean(config.features?.enableChat))
+  const { theme } = profile
+  // Example imagery is a sales aid; a live site never shows stock photos as the shop's own work.
+  const modules = presentation.modules.filter(
+    (module) => isPreview || !((module === 'gallery' && presentation.gallery.isExample) || (module === 'before-after' && presentation.beforeAfter.isExample)),
+  )
+  const lead = modules.filter((module) => LEAD_MODULES.has(module))
+  const rest = modules.filter((module) => !LEAD_MODULES.has(module))
+  const render = (module: ModuleKey) => {
+    const Module = MODULES[module]
+    return <Module key={module} />
+  }
+
+  return (
+    <SpecialtyContext.Provider value={value}>
+      <div
+        className="min-h-screen overflow-x-hidden bg-[var(--bg)] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-[var(--on-brand)]"
+        style={{
+          ['--bg' as string]: theme.bg,
+          ['--bg-rgb' as string]: hexToRgb(theme.bg),
+          ['--surface' as string]: theme.surface,
+          ['--surface-rgb' as string]: hexToRgb(theme.surface),
+          ['--surface2' as string]: theme.surface2,
+          ['--brand' as string]: theme.brand,
+          ['--brand-rgb' as string]: hexToRgb(theme.brand),
+          ['--on-brand' as string]: theme.onBrand,
+          ['--accent' as string]: theme.accent,
+          ['--radius' as string]: theme.radius,
+        }}
+      >
+        <Header />
+        <Hero />
+        <ProofStrip />
+        <QuickMatch />
+        {lead.map(render)}
+        <Services />
+        {rest.map(render)}
+        <WhyUs />
+        {config.features?.showReviews !== false && <Reviews />}
+        <Visit />
+        <FinalCta />
+        <Footer />
+
+        {!isPreview && (
+          <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-white/10 bg-[rgba(var(--bg-rgb),0.95)] p-3 backdrop-blur md:hidden">
+            {config.business.phone && (
+              <a href={`tel:${formatPhoneLink(config.business.phone)}`} className={`${radius} flex h-12 items-center justify-center gap-2 border border-white/25 font-bold uppercase`}>
+                <Phone className="h-4 w-4" />
+                Call
+              </a>
+            )}
+            <button type="button" onClick={() => requestQuote()} className={`${radius} flex h-12 items-center justify-center gap-2 bg-[var(--brand)] font-bold uppercase text-[var(--on-brand)]`}>
+              <Tag className="h-4 w-4" />
+              Estimate
+            </button>
+          </div>
+        )}
+
+        {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" />}
+
+        {showChat && (
+          <Script
+            src="https://widgets.leadconnectorhq.com/loader.js"
+            data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
+            data-widget-id="6968f420d66fc3d0a314aa9e"
+            strategy="lazyOnload"
+          />
+        )}
+      </div>
+    </SpecialtyContext.Provider>
+  )
+}
+
+function hexToRgb(hex: string): string {
+  const value = hex.replace('#', '')
+  const full = value.length === 3 ? value.split('').map((char) => char + char).join('') : value
+  const match = /^([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(full)
+  if (!match) return '255, 255, 255'
+  return `${parseInt(match[1], 16)}, ${parseInt(match[2], 16)}, ${parseInt(match[3], 16)}`
+}

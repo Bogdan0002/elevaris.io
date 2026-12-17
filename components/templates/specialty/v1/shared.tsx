@@ -1,0 +1,161 @@
+'use client'
+
+import { createContext, useContext } from 'react'
+import { motion } from 'framer-motion'
+import {
+  BadgeCheck,
+  Brush,
+  CalendarCheck,
+  Car,
+  CircleDot,
+  ClipboardCheck,
+  Cog,
+  Construction,
+  Disc,
+  Factory,
+  Gauge,
+  Headphones,
+  HelpCircle,
+  MoveVertical,
+  Package,
+  PaintBucket,
+  PanelsTopLeft,
+  RectangleHorizontal,
+  RefreshCw,
+  Ruler,
+  ScanLine,
+  Search,
+  Settings,
+  ShieldCheck,
+  Snowflake,
+  Sparkle,
+  Sparkles,
+  Sun,
+  Thermometer,
+  Tractor,
+  Triangle,
+  Truck,
+  Wind,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
+import type { PreviewConfig } from '@/lib/previews/types'
+import type { SpecialtyPresentation } from '@/lib/previews/specialty/presentation'
+import type { SpecialtyProfile } from '@/lib/previews/specialty/types'
+
+const ICONS: Record<string, LucideIcon> = {
+  BadgeCheck,
+  Brush,
+  CalendarCheck,
+  Car,
+  CircleDot,
+  ClipboardCheck,
+  Cog,
+  Construction,
+  Disc,
+  Factory,
+  Gauge,
+  Headphones,
+  HelpCircle,
+  MoveVertical,
+  Package,
+  PaintBucket,
+  PanelsTopLeft,
+  RectangleHorizontal,
+  RefreshCw,
+  Ruler,
+  ScanLine,
+  Search,
+  Settings,
+  ShieldCheck,
+  Snowflake,
+  Sparkle,
+  Sparkles,
+  Sun,
+  Thermometer,
+  Tractor,
+  Triangle,
+  Truck,
+  Wind,
+  Wrench,
+  Zap,
+}
+
+export function Icon({ name, className, strokeWidth }: { name: string; className?: string; strokeWidth?: number }) {
+  const Component = ICONS[name] || Wrench
+  return <Component className={className} strokeWidth={strokeWidth} />
+}
+
+export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+export function Kicker({ children, center = false }: { children: React.ReactNode; center?: boolean }) {
+  return (
+    <p className={`mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--brand)] ${center ? 'justify-center' : ''}`}>
+      <span className="h-px w-8 bg-gradient-to-r from-transparent to-[var(--brand)]" />
+      {children}
+      {center && <span className="h-px w-8 bg-gradient-to-l from-transparent to-[var(--brand)]" />}
+    </p>
+  )
+}
+
+// Italic glyphs overhang their box; the padding keeps bg-clip-text from cutting off the last letter.
+export const metal = 'bg-gradient-to-b from-white via-[var(--accent)] to-white/55 bg-clip-text pr-[0.12em] text-transparent [box-decoration-break:clone]'
+export const radius = 'rounded-[var(--radius)]'
+export const surface = `${radius} border border-white/10 bg-[var(--surface)]`
+export const brandButton = `${radius} inline-flex items-center justify-center gap-2 bg-[var(--brand)] font-bold uppercase tracking-wider text-[var(--on-brand)] shadow-[0_18px_40px_-14px_rgba(var(--brand-rgb),0.8)] transition hover:brightness-110 active:scale-[0.98]`
+export const ghostButton = `${radius} inline-flex items-center justify-center gap-2 border border-white/25 bg-white/[0.03] font-bold uppercase tracking-wider text-white backdrop-blur transition hover:border-white/60`
+
+export interface QuoteRequest {
+  option?: string
+  note?: string
+  panels?: string[]
+  nonce: number
+}
+
+interface SpecialtyContextValue {
+  config: PreviewConfig
+  profile: SpecialtyProfile
+  presentation: SpecialtyPresentation
+  isPreview: boolean
+  request: QuoteRequest
+  requestQuote: (option?: string, note?: string, panels?: string[]) => void
+}
+
+export const SpecialtyContext = createContext<SpecialtyContextValue | null>(null)
+
+export function useSpecialty() {
+  const value = useContext(SpecialtyContext)
+  if (!value) throw new Error('useSpecialty must be used inside the specialty template')
+  return value
+}
+
+/** Theme heading classes plus tight leading. */
+export function useHeading() {
+  return `${useSpecialty().profile.theme.heading} leading-[0.98]`
+}
+
+export function Title({ parts, className = '' }: { parts: [string, string]; className?: string }) {
+  const heading = useHeading()
+  return (
+    <h2 className={`${heading} text-[2.15rem] sm:text-5xl md:text-6xl ${className}`}>
+      <span className={metal}>{parts[0]}</span> <span className="text-[var(--brand)]">{parts[1]}</span>
+    </h2>
+  )
+}
+
+export function scrollToQuote() {
+  document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}

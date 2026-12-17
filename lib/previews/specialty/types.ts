@@ -1,0 +1,169 @@
+// A specialty profile is everything that makes one niche's site distinct, as data.
+// The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
+// means adding a profile file instead of a new template.
+
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine'
+
+export type ModuleKey =
+  | 'damage-selector'
+  | 'repair-vs-replace'
+  | 'panel-selector'
+  | 'before-after'
+  | 'paint'
+  | 'paths'
+  | 'gallery'
+  | 'parts'
+  | 'industries'
+  | 'mobile'
+  | 'insurance'
+
+export interface ServiceSpec {
+  key: string
+  icon: string
+  images: number[]
+  match: RegExp
+  blurb: string
+  option: string
+}
+
+export interface QuoteOption {
+  key: string
+  label: string
+  icon: string
+}
+
+export interface FormField {
+  key: string
+  label: string
+  type: 'text' | 'select' | 'chips' | 'textarea' | 'year' | 'make' | 'location' | 'panels'
+  placeholder?: string
+  options?: string[]
+  showFor?: string[]
+  half?: boolean
+}
+
+export interface QuickMatchItem {
+  id: string
+  problem: string
+  detail: string
+  icon: string
+  option: string
+  answer: string
+  image: number
+}
+
+export interface Theme {
+  bg: string
+  surface: string
+  surface2: string
+  brand: string
+  onBrand: string
+  radius: string
+  heading: string
+  accent: string
+}
+
+export interface BeforeAfterPair {
+  before: number
+  after: number
+  label: string
+}
+
+export interface GalleryItem {
+  image: number
+  title: string
+  tag: string
+}
+
+export interface SpecialtyProfile {
+  key: SpecialtyKey
+  templateId: string
+  name: string
+  description: string
+  features: string[]
+  industry: string
+  theme: Theme
+  hero: {
+    image: number
+    headline: (city: string) => string
+    subheadline: (location: string) => string
+    primaryCta: string
+    secondaryCta: string
+    secondaryHref: string
+  }
+  areaService: string
+  services: ServiceSpec[]
+  generalService: Omit<ServiceSpec, 'match'>
+  quote: {
+    title: string
+    subtitle: string
+    optionsTitle: string
+    options: QuoteOption[]
+    fields: FormField[]
+    photo: boolean
+    photoLabel: string
+    submit: string
+    summaryNoun: string
+  }
+  quickMatch: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    items: QuickMatchItem[]
+  }
+  modules: ModuleKey[]
+  copy: {
+    servicesKicker: string
+    servicesTitle: [string, string]
+    whyTitle: [string, string]
+    reviewsTitle: [string, string]
+    finalKicker: string
+    finalTitle: string
+    slogan: string
+    aboutFallback: (name: string, location: string) => string
+    facts: string[]
+  }
+  images: { about: number; process: number }
+  beforeAfter?: BeforeAfterPair[]
+  gallery?: { kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
+  damage?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    parts: Array<{ id: string; label: string; option: string }>
+    types: Array<{ id: string; label: string; detail: string; verdict: 'repair' | 'replace' | 'assess'; image: number }>
+    partLabel: string
+  }
+  repairVsReplace?: {
+    title: [string, string]
+    intro: string
+    sides: Array<{ title: string; kicker: string; image: number; points: string[]; option: string; cta: string }>
+    note: string
+  }
+  panels?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    damageTypes: Array<{ label: string; option: string }>
+  }
+  paint?: { kicker: string; title: [string, string]; intro: string; image: number; steps: Array<{ title: string; text: string }> }
+  paths?: Array<{ key: string; kicker: string; title: string; image: number; points: string[]; option: string; cta: string }>
+  parts?: { kicker: string; title: [string, string]; intro: string; image: number; points: string[]; option: string; cta: string }
+  industries?: { kicker: string; title: [string, string]; items: Array<{ label: string; icon: string; image: number; option: string }> }
+  mobile?: { title: string; text: string; points: string[]; image: number }
+  insurance?: { title: string; text: string; points: string[] }
+  ai: {
+    subject: string
+    categories: string[]
+    serviceRules: string
+    headlineRules: string
+    example: string
+    offer: string
+  }
+  detect: {
+    identity: RegExp
+    context?: RegExp
+    /** Identity words that mean a neighbouring template fits better. */
+    exclude?: RegExp
+  }
+}

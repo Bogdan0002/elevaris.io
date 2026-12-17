@@ -174,6 +174,8 @@ const featuresSchema = z.object({
   showWhyUs: z.boolean().optional(),
   enableChat: z.boolean().optional(),
   enableBooking: z.boolean().optional(),
+  mobileService: z.boolean().optional(),
+  insuranceHelp: z.boolean().optional(),
 }).optional()
 
 /**

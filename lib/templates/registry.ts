@@ -1,5 +1,6 @@
 import type { BusinessNiche } from '@/lib/previews/types'
 import { NICHE_DISPLAY_NAMES } from '@/lib/previews/niche-defaults'
+import { SPECIALTY_PROFILES } from '@/lib/previews/specialty'
 
 export interface Template {
   id: string
@@ -91,6 +92,14 @@ export const TEMPLATE_REGISTRY: Template[] = [
       'Quick service matching',
     ],
   },
+  // Specialty niches: one shared engine, one profile file per niche.
+  ...SPECIALTY_PROFILES.map((profile): Template => ({
+    id: profile.templateId,
+    niche: 'auto-repair',
+    name: profile.name,
+    description: profile.description,
+    features: profile.features,
+  })),
 ]
 
 /**

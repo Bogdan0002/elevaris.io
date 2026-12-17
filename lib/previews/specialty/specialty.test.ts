@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import { checkTemplateFit, detectFamily } from '../template-fit'
+import type { PreviewConfig } from '../types'
+import { SPECIALTY_PROFILES, specialtyProfileFor } from '.'
+import { areaView, findArea, resolveSpecialtyPresentation } from './presentation'
+
+// Detection: what the business *is* picks the template.
+const family = (businessName: string, gbpCategory: string, services: string[] = []) => detectFamily({ businessName, gbpCategory, services }).family
+
+assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair', 'Chip repair']), 'auto-glass')
+assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
+assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
+assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
+
+// Existing niches keep their templates.
+assert.equal(family('D&E Equipment Repair LLC', 'Heavy-Duty Equipment and Diesel Engine Repair', ['Diesel engines', 'Excavator repair', 'Tractor repair']), 'heavy')
+assert.equal(family('Sulphur Tires and Wheels', 'Tire shop', ['New tires', 'Used tires', 'Custom wheels', 'Mounting and balancing']), 'tire')
+assert.equal(family('Custom Wheels & Tires', 'Tire shop', ['Used tires', 'Custom wheels and rims', 'Flat repair']), 'tire')
+assert.equal(family('Ace Auto Repair', 'Auto repair shop', ['Brake repair', 'Oil change']), 'auto')
+assert.equal(family('Crystal Clear Glass Cleaning', 'Window cleaning service', ['Window cleaning', 'Pressure washing']), 'cleaning')
+assert.equal(family('Precision Engine & Transmission', 'Auto repair shop', ['Engine rebuild', 'Transmission repair']), 'auto')
+assert.equal(family('Michell Diesel Repair', 'Diesel engine repair service', ['Diesel Engine Repair', 'General Mechanical Repairs']), 'auto')
+
+// Pasted descriptions with no separate name field still resolve from the opening line.
+const pasted = (text: string) => detectFamily({ description: text }).family
+assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repair business in Church Point, LA. Windshield repair, chip repair.'), 'auto-glass')
+assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
+assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
+assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
+
+// A mechanic template on a glass shop gets a soft fix pointing at the specialty template.
+const glassOnAuto = checkTemplateFit({ templateId: 'auto-repair-v1', businessName: 'M&M Glassworks LLC', gbpCategory: 'Auto glass shop' })
+assert.equal(glassOnAuto.detectedFamily, 'auto-glass')
+assert.equal(glassOnAuto.issues[0]?.level, 'warning')
+assert.equal(glassOnAuto.issues[0]?.fixTemplateId, 'auto-glass-v1')
+assert.equal(checkTemplateFit({ templateId: 'auto-glass-v1', businessName: 'M&M Glassworks LLC', gbpCategory: 'Auto glass shop' }).issues.length, 0)
+
+// Profiles are internally consistent: every option a module points to exists in the quote form.
+assert.equal(new Set(SPECIALTY_PROFILES.map((profile) => profile.templateId)).size, SPECIALTY_PROFILES.length)
+for (const profile of SPECIALTY_PROFILES) {
+  const options = new Set(profile.quote.options.map((option) => option.key))
+  const referenced = [
+    ...profile.services.map((spec) => spec.option),
+    profile.generalService.option,
+    ...profile.quickMatch.items.map((item) => item.option),
+    ...(profile.damage?.parts.map((part) => part.option) || []),
+    ...(profile.panels?.damageTypes.map((item) => item.option) || []),
+    ...(profile.repairVsReplace?.sides.map((side) => side.option) || []),
+    ...(profile.paths?.map((path) => path.option) || []),
+    ...(profile.industries?.items.map((item) => item.option) || []),
+    ...(profile.parts ? [profile.parts.option, 'support'] : []),
+    ...(profile.paint ? ['paint'] : []),
+  ]
+  for (const option of referenced) assert.ok(options.has(option), `${profile.key}: quote option "${option}" is missing`)
+  for (const field of profile.quote.fields) {
+    for (const option of field.showFor || []) assert.ok(options.has(option), `${profile.key}: field ${field.key} shows for unknown option ${option}`)
+  }
+}
+
+const base = (templateId: string, overrides: Partial<PreviewConfig> = {}): PreviewConfig => ({
+  slug: 'demo',
+  niche: 'auto-repair',
+  templateId,
+  business: { name: 'M&M Glassworks LLC', city: 'Church Point', state: 'LA', phone: '+13372551777', address: '577 Par Rd 6-120, Church Point, LA 70525' },
+  placeId: 'ChIJfQRq_Re5JIYRtlx1_akC9kw',
+  offer: { shortText: '' },
+  branding: {},
+  services: [
+    { name: 'Windshield Repair', description: '' },
+    { name: 'Windshield Chip Repair', description: '' },
+    { name: 'Cracked Windshield Assessments', description: '' },
+    { name: 'Windshield Replacement Inquiries', description: '' },
+    { name: 'Side Window & Rear Windshield Inquiries', description: '' },
+    { name: 'General Glass Damage Assessments', description: '' },
+  ],
+  areasServed: ['Church Point', 'Rayne', 'Crowley', 'Acadiana'],
+  ...overrides,
+})
+
+const glass = specialtyProfileFor('auto-glass-v1')!
+const glassView = resolveSpecialtyPresentation(base('auto-glass-v1'), glass)
+assert.deepEqual(glassView.services.map((service) => service.option), ['windshield', 'windshield', 'windshield', 'windshield', 'side-front', 'unsure'])
+assert.equal(new Set(glassView.services.map((service) => service.image)).size, glassView.services.length, 'service photos repeat')
+assert.deepEqual(glassView.areas.map((area) => area.slug), ['rayne-la', 'crowley-la', 'acadiana-la'])
+assert.equal(glassView.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJfQRq_Re5JIYRtlx1_akC9kw')
+assert.ok(!glassView.modules.includes('mobile') && !glassView.modules.includes('insurance'), 'mobile/insurance only when enabled')
+assert.ok(glassView.beforeAfter.isExample)
+const glassMobile = resolveSpecialtyPresentation(base('auto-glass-v1', { features: { mobileService: true } }), glass)
+assert.ok(glassMobile.modules.includes('mobile') && !glassMobile.modules.includes('insurance'))
+
+// Area pages: only areas the preview actually lists resolve.
+assert.equal(findArea(base('auto-glass-v1'), 'rayne-la')?.label, 'Rayne, LA')
+assert.equal(findArea(base('auto-glass-v1'), 'lafayette-la'), undefined)
+assert.equal(findArea(base('auto-glass-v1'), 'church-point-la'), undefined)
+const rayne = resolveSpecialtyPresentation(base('auto-glass-v1'), glass, 'rayne-la')
+assert.equal(rayne.headline, 'Windshield & Auto Glass Repair in Rayne, LA')
+assert.match(rayne.subheadline, /from M&M Glassworks LLC in Church Point, LA/)
+assert.equal(areaView('Lafayette, LA', 'LA').slug, 'lafayette-la')
+assert.equal(areaView('St. Mary Parish', 'LA').slug, 'st-mary-parish-la')
+
+// Real gallery and before/after photos replace the examples.
+const body = specialtyProfileFor('auto-body-v1')!
+const withPhotos = resolveSpecialtyPresentation(
+  base('auto-body-v1', {
+    hours: 'Monday-Thursday 9 AM-4:30 PM, Friday 9 AM-3 PM, Saturday 9 AM-12 PM, Sunday Closed',
+    offer: { shortText: '', badge: 'Family owned' },
+    gallery: {
+      images: [
+        { url: 'https://example.com/a.jpg', alt: 'Truck', category: 'Paint' },
+        { url: 'https://example.com/b.jpg', alt: 'Sedan', category: 'Collision' },
+        { url: 'https://example.com/c.jpg', alt: 'Coupe', category: 'Paint' },
+        { url: 'https://example.com/d.jpg', alt: 'Bumper', beforeAfter: { before: 'https://example.com/d1.jpg', after: 'https://example.com/d2.jpg' } },
+      ],
+    },
+  }),
+  body,
+)
+assert.equal(withPhotos.gallery.isExample, false)
+assert.equal(withPhotos.gallery.items.length, 3)
+assert.equal(withPhotos.beforeAfter.isExample, false)
+assert.equal(withPhotos.beforeAfter.pairs[0].before, 'https://example.com/d1.jpg')
+assert.equal(withPhotos.badge, 'Family owned')
+assert.deepEqual(withPhotos.hours?.map((row) => row.hours), ['9 AM – 4:30 PM', '9 AM – 4:30 PM', '9 AM – 4:30 PM', '9 AM – 4:30 PM', '9 AM – 3 PM', '9 AM – 12 PM', 'Closed'])
+
+console.log('specialty tests passed')

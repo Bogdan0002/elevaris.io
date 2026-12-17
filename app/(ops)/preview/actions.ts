@@ -36,6 +36,7 @@ interface CreatePreviewInput {
   sampleReviews?: ReviewItem[]
   cleaningProfile?: CleaningProfile
   googleBusinessProfile?: GoogleBusinessProfile
+  features?: { mobileService?: boolean; insuranceHelp?: boolean }
   updateExisting?: boolean
 }
 
@@ -113,6 +114,10 @@ export async function createPreviewAction(input: CreatePreviewInput) {
       },
       about: {
         story: input.aboutStory,
+      },
+      features: {
+        mobileService: input.features?.mobileService === true,
+        insuranceHelp: input.features?.insuranceHelp === true,
       },
     }
 

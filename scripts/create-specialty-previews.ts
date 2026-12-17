@@ -1,0 +1,168 @@
+/**
+ * Creates (or refreshes) the first previews on the specialty templates:
+ * M&M Glassworks (auto-glass-v1), Colars Body Shop (auto-body-v1),
+ * P.P.F. Motorsports (performance-v1) and Alpha Engines (diesel-engine-v1).
+ * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
+ *
+ *   npx -y tsx scripts/create-specialty-previews.ts
+ */
+
+import { randomUUID } from 'crypto'
+import { config as loadEnv } from 'dotenv'
+import { applyPreviewDefaults } from '@/lib/previews/helpers'
+import { createPreview, getPreviewBySlug, updatePreview } from '@/lib/previews/repo'
+import { recordPreviewEvent } from '@/lib/previews/events'
+import { specialtyProfileFor } from '@/lib/previews/specialty'
+import { slugify } from '@/lib/utils/slugify'
+import type { PreviewConfig } from '@/lib/previews/types'
+
+loadEnv({ path: '.env.local' })
+
+type Draft = Omit<Partial<PreviewConfig>, 'business'> & {
+  templateId: string
+  business: PreviewConfig['business']
+  placeId: string
+}
+
+const DRAFTS: Draft[] = [
+  {
+    templateId: 'auto-glass-v1',
+    business: { name: 'M&M Glassworks LLC', city: 'Church Point', state: 'LA', phone: '+1 (337) 255-1777', address: '577 Par Rd 6-120, Church Point, LA 70525' },
+    placeId: 'ChIJfQRq_Re5JIYRtlx1_akC9kw',
+    googleBusinessProfile: { placeId: 'ChIJfQRq_Re5JIYRtlx1_akC9kw', primaryCategory: 'Auto glass shop', additionalCategories: ['Windshield repair service'] },
+    offer: { shortText: 'Send a photo of the damage for a fast estimate' },
+    services: [
+      { name: 'Windshield Repair', description: 'Windshield damage repaired when it can be, so you keep your original glass.' },
+      { name: 'Windshield Chip Repair', description: 'Rock chips filled and sealed before they spread into a crack.' },
+      { name: 'Cracked Windshield Assessments', description: 'Cracks checked for length and location so you know whether repair or replacement makes sense.' },
+      { name: 'Windshield Replacement', description: 'Windshield replacement inquiries for cars, trucks and SUVs.' },
+      { name: 'Auto Glass Replacement', description: 'Automotive glass replacement inquiries for your exact vehicle.' },
+      { name: 'Side & Rear Window Glass', description: 'Side windows and rear windshields replaced when they break.' },
+      { name: 'Glass Damage Assessments', description: 'Not sure how bad it is? Send a photo and we tell you what your glass needs.' },
+    ],
+    areasServed: ['Church Point', 'Rayne', 'Crowley', 'Opelousas', 'Eunice', 'Sunset', 'Carencro', 'Lafayette', 'Acadiana'],
+    about: {
+      story: [
+        'M&M Glassworks LLC is an automotive glass and windshield repair business in Church Point. We repair rock chips and cracks, and help drivers with windshield, side window and rear glass replacement.',
+        'Got a chip, a crack that keeps spreading or a broken window? Call or send a photo with your estimate request. We serve drivers across Rayne, Crowley, Opelousas, Eunice, Sunset, Carencro, Lafayette and Acadiana.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'auto-body-v1',
+    business: { name: 'Colars Body Shop', city: 'Baldwin', state: 'LA', phone: '+1 (337) 940-0357', address: '110 W Railroad St, Baldwin, LA 70514' },
+    placeId: 'ChIJuVoRR_qUI4YRFBRN_4V_-f0',
+    googleBusinessProfile: { placeId: 'ChIJuVoRR_qUI4YRFBRN_4V_-f0', primaryCategory: 'Auto body shop', additionalCategories: ['Auto painting'] },
+    offer: { shortText: 'Send photos of the damage for a fast estimate' },
+    services: [
+      { name: 'Automotive Body Repairs', description: 'Body damage repaired so panels fit and look right again.' },
+      { name: 'Automotive Painting', description: 'Panel respray to full paint jobs, color matched to your vehicle.' },
+      { name: 'Collision Repair', description: 'Collision damage inquiries, from minor accidents to bigger repairs.' },
+      { name: 'Dent & Ding Repair', description: 'Door dings, dents and creases pulled and smoothed.' },
+      { name: 'Scratch & Paint Damage Repair', description: 'Scratches and paint damage repaired and blended into the original finish.' },
+      { name: 'Bumper Repair', description: 'Cracked, scuffed or pushed-in bumpers repaired and refinished.' },
+      { name: 'Exterior Panel Repairs', description: 'Fenders, doors, hoods and quarter panels repaired.' },
+      { name: 'Paint Refinishing', description: 'Tired or damaged paint refinished for a clean, even look.' },
+      { name: 'Cosmetic Vehicle Restoration', description: 'Cosmetic restoration that brings paint and panels back to life.' },
+      { name: 'Bodywork Estimates', description: 'Bodywork of every size, with an estimate before work starts.' },
+    ],
+    areasServed: ['Baldwin', 'Franklin', 'Charenton', 'Jeanerette', 'New Iberia', 'Patterson', 'St. Mary Parish'],
+    hours: 'Monday–Thursday 9 AM–4:30 PM, Friday 9 AM–3 PM, Saturday 9 AM–12 PM, Sunday Closed',
+    about: {
+      story: [
+        'Colars Body Shop is an auto body and paint shop on W Railroad St in Baldwin. We repair collision damage, dents, scratches and bumpers, and refinish paint so your vehicle looks right again.',
+        'Send photos of the damage with your estimate request, or stop by the shop. We serve drivers across Franklin, Charenton, Jeanerette, New Iberia, Patterson and St. Mary Parish.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'performance-v1',
+    business: { name: 'P.P.F. Motorsports', city: 'New Orleans', state: 'LA', phone: '+1 (504) 421-4974', address: '2600 S Derbigny St, New Orleans, LA 70125' },
+    placeId: 'ChIJNQTrprilIIYRsYSLr2g7H-w',
+    googleBusinessProfile: { placeId: 'ChIJNQTrprilIIYRsYSLr2g7H-w', primaryCategory: 'Auto repair shop', additionalCategories: ['Performance parts supplier', 'Car customization'] },
+    offer: { shortText: 'Tell us about your car for a free quote' },
+    services: [
+      { name: 'General Repair & Maintenance', description: 'Everyday repair and scheduled maintenance for your daily driver.' },
+      { name: 'Engine Diagnostics & Repair', description: 'Check engine lights, misfires and engine problems traced to the real cause.' },
+      { name: 'Brake Repair', description: 'Pads, rotors and calipers inspected and replaced when needed.' },
+      { name: 'Transmission & Clutch', description: 'Slipping, hard shifts and worn clutches diagnosed and repaired.' },
+      { name: 'A/C Repair', description: 'A/C tested, leaks found and the system repaired.' },
+      { name: 'Bodywork & Paint', description: 'Bodywork and paint, from repairs to custom finishes.' },
+      { name: 'Performance Tuning', description: 'Tuning and performance upgrades built around how you drive.' },
+      { name: 'Aftermarket Exhaust', description: 'Aftermarket exhaust systems for more sound, flow and style.' },
+      { name: 'Suspension Upgrades', description: 'Suspension upgrades set up for the look and ride you want.' },
+      { name: 'Custom Modifications & Detailing', description: 'Custom modifications and detailing for a car that is truly yours.' },
+    ],
+    areasServed: ['New Orleans', 'Metairie', 'Kenner', 'Gretna', 'Harvey', 'Marrero', 'Chalmette'],
+    about: {
+      story: [
+        'P.P.F. Motorsports is an auto repair, maintenance and customization shop on S Derbigny St in New Orleans. We keep daily drivers running with engine, brake, transmission and A/C repair.',
+        'We also build cars: performance tuning, aftermarket exhaust, suspension upgrades, bodywork, paint and custom modifications. Tell us what you need. We serve drivers across Metairie, Kenner, Gretna, Harvey, Marrero and Chalmette.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'diesel-engine-v1',
+    business: { name: 'Alpha Engines, LLC', city: 'McGehee', state: 'AR', phone: '+1 (870) 866-0750', address: '6207 US-65, McGehee, AR 71654' },
+    placeId: 'ChIJJbQyM6dlLIYRmPzdYp9t0wo',
+    googleBusinessProfile: { placeId: 'ChIJJbQyM6dlLIYRmPzdYp9t0wo', primaryCategory: 'Diesel engine repair service', additionalCategories: ['Engine rebuilding service'] },
+    offer: { shortText: 'Send your engine model and serial for a fast answer', badge: 'Full-service FPT Powertrain dealer' },
+    services: [
+      { name: 'Diesel Engine Repair', description: 'Diesel engine repair, from troubleshooting to major work.' },
+      { name: 'Engine Diagnostics', description: 'Power loss, smoke, hard starts and fault codes traced to the cause.' },
+      { name: 'FPT Industrial Engines', description: 'FPT industrial engines sold, serviced and supported as a full-service FPT Powertrain dealer.' },
+      { name: 'Engine Maintenance & Service', description: 'Scheduled maintenance that keeps engines running through the busy season.' },
+      { name: 'Engine Parts & Components', description: 'Diesel engine parts and components, matched by engine model and serial number.' },
+      { name: 'Engine Replacement & Rebuilds', description: 'Replacement engines and rebuilds when repair no longer makes sense.' },
+      { name: 'Industrial Powertrain Solutions', description: 'Industrial powertrain solutions matched to your equipment.' },
+      { name: 'Agricultural Engines', description: 'Engine inquiries for tractors, combines and farm equipment.' },
+      { name: 'Heavy Equipment Engines', description: 'Engine repair inquiries for construction and heavy equipment.' },
+      { name: 'Industrial Power Units', description: 'Industrial power unit inquiries for irrigation, pumps and commercial diesel equipment.' },
+    ],
+    areasServed: ['McGehee', 'Dumas', 'Monticello', 'Lake Village', 'Dermott', 'Pine Bluff', 'Arkansas Delta'],
+    hours: 'Monday–Friday 7 AM–5 PM, Saturday 7 AM–12 PM, Sunday Closed',
+    about: {
+      story: [
+        'Alpha Engines, LLC is a diesel engine repair and industrial powertrain business on US-65 in McGehee, and a full-service FPT Powertrain dealer through M&L Engine.',
+        'We repair, maintain and supply diesel engines for agricultural, heavy and commercial equipment, with parts, replacement engines and technical support. Send the engine model and serial number with your request. We serve Dumas, Monticello, Lake Village, Dermott, Pine Bluff and the Arkansas Delta.',
+      ].join('\n\n'),
+    },
+  },
+]
+
+async function upsert(draft: Draft) {
+  const profile = specialtyProfileFor(draft.templateId)
+  if (!profile) throw new Error(`Unknown specialty template ${draft.templateId}`)
+  const slug = slugify(draft.business.name, draft.business.city, draft.business.state)
+  const existing = await getPreviewBySlug(slug)
+  const existingAttribution = existing && 'attributionId' in existing.config ? existing.config.attributionId : undefined
+
+  const config = applyPreviewDefaults({
+    ...draft,
+    mode: 'preview',
+    attributionId: existingAttribution || randomUUID(),
+    slug,
+    niche: 'auto-repair',
+    branding: { primaryColor: profile.theme.brand, accentColor: profile.theme.accent },
+    features: { mobileService: false, insuranceHelp: false },
+  } as PreviewConfig)
+
+  const row = existing ? await updatePreview(slug, config, { allowTemplateChange: true }) : await createPreview(config)
+  if (!existing && config.attributionId) {
+    await recordPreviewEvent({
+      event: 'preview_generated',
+      attributionId: config.attributionId,
+      eventKey: `${config.attributionId}:preview_generated`,
+    })
+  }
+  console.log(`${existing ? 'Updated' : 'Created'} https://elevaris.app/p/${row.slug}`)
+}
+
+async function main() {
+  for (const draft of DRAFTS) await upsert(draft)
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})

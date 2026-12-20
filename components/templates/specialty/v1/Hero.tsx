@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Phone, ShoppingCart, Star, Wrench, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Phone, ShoppingCart, Star, X } from 'lucide-react'
 import type { HoursRow } from '@/lib/previews/tire-presentation'
 import type { FormField } from '@/lib/previews/specialty/types'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
@@ -17,6 +17,7 @@ const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, pa
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
+  'tire-finder': { href: '#tire-finder', label: 'Find tires' },
   'tire-size': { href: '#tire-size', label: 'Tire sizes' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
@@ -175,7 +176,7 @@ export function Hero() {
             </button>
             {profile.hero.secondaryOption ? (
               <button type="button" onClick={() => requestQuote(profile.hero.secondaryOption)} className={`${ghostButton} h-14 px-7 text-sm`}>
-                <Wrench className="h-4 w-4" />
+                <Icon name={profile.quote.options.find((item) => item.key === profile.hero.secondaryOption)?.icon || 'Wrench'} className="h-4 w-4" />
                 {profile.hero.secondaryCta}
               </button>
             ) : phone ? (
@@ -189,12 +190,20 @@ export function Hero() {
               </a>
             )}
           </div>
-          {shopUrl && (
+          {shopUrl ? (
             <a href={shopUrl} target="_blank" rel="noopener noreferrer" className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
               <ShoppingCart className="h-4 w-4 text-[var(--brand)]" />
               {shopLabel}
               <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
             </a>
+          ) : (
+            profile.hero.secondaryOption &&
+            phone && (
+              <a href={`tel:${formatPhoneLink(phone)}`} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
+                <Phone className="h-4 w-4 text-[var(--brand)]" />
+                Or call the shop: {formatPhoneDisplay(phone)}
+              </a>
+            )
           )}
 
           <div className="mt-9">

@@ -20,6 +20,9 @@ assert.equal(family('Firestone Complete Auto Care', 'Tire shop', ['Tires', 'Brak
 assert.equal(family('Smith Tire & Auto', 'Auto repair shop', ['Brake repair', 'Tire rotation']), 'tire-auto')
 assert.equal(family('Joe’s Tire Service', 'Tire shop', ['Used tires', 'Flat repair']), 'tire')
 assert.equal(family('Bob’s Tires', 'Tire repair shop', ['Flat repair', 'Mounting and balancing']), 'tire')
+assert.equal(family('East Texas Tire & Trailer', 'Tire shop', ['Trailer tires', 'Used tires']), 'tire-trailer')
+// Selling trailer tires doesn't make a plain tire shop a trailer specialist; ops picks that template by hand.
+assert.equal(family('Jefferson Tire Center', 'Tire shop', ['Tire sales', 'Trailer tires', 'Horse trailer tires']), 'tire')
 
 // Existing niches keep their templates.
 assert.equal(family('D&E Equipment Repair LLC', 'Heavy-Duty Equipment and Diesel Engine Repair', ['Diesel engines', 'Excavator repair', 'Tractor repair']), 'heavy')
@@ -59,6 +62,7 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.repairVsReplace?.sides.map((side) => side.option) || []),
     ...(profile.paths?.flatMap((path) => [path.option, ...(path.alt?.option ? [path.alt.option] : [])]) || []),
     ...(profile.tireSize ? [profile.tireSize.option] : []),
+    ...(profile.tireFinder?.vehicles.map((item) => item.option) || []),
     ...(profile.hero.primaryOption ? [profile.hero.primaryOption] : []),
     ...(profile.hero.secondaryOption ? [profile.hero.secondaryOption] : []),
     ...(profile.industries?.items.map((item) => item.option) || []),
@@ -71,6 +75,15 @@ for (const profile of SPECIALTY_PROFILES) {
     for (const symptom of profile.drivetrain.symptoms) for (const part of symptom.parts) assert.ok(parts.has(part), `${profile.key}: symptom ${symptom.id} points at unknown part ${part}`)
   }
   for (const option of referenced) assert.ok(options.has(option), `${profile.key}: quote option "${option}" is missing`)
+  // The finder prefills form chips by value, so every choice must be a chip option in the matching field.
+  if (profile.tireFinder) {
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.tireFinder.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
+    for (const item of profile.tireFinder.conditions) assert.ok(chips('condition').has(item.label), `${profile.key}: condition ${item.label} is not a form chip`)
+    for (const count of profile.tireFinder.counts) assert.ok(chips('count').has(count), `${profile.key}: count ${count} is not a form chip`)
+    for (const item of profile.tireFinder.vehicles) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
+  }
+  for (const item of profile.tireSize?.examples || []) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
   for (const field of profile.quote.fields) {
     for (const option of field.showFor || []) assert.ok(options.has(option), `${profile.key}: field ${field.key} shows for unknown option ${option}`)
   }
@@ -192,9 +205,39 @@ assert.deepEqual(pokeys.modules, ['paths', 'tire-size'])
 assert.ok(pokeys.hours?.every((row) => row.hours === 'Open 24 hours'))
 assert.deepEqual(pokeys.areas.map((area) => area.slug), ['ponchatoula-la', 'tangipahoa-parish-la'])
 
-assert.deepEqual(parseTireSize('225/65R17 102H'), { width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
+// Tire & trailer: trailer and horse trailer work lands on the trailer request, not a generic tire quote.
+const jefferson = resolveSpecialtyPresentation(
+  base('tire-trailer-v1', {
+    business: { name: 'Jefferson Tire Center', city: 'Jefferson', state: 'TX', phone: '+19039267088' },
+    hours: 'Monday–Friday 7 AM–6 PM, Saturday 7 AM–4 PM, Sunday Closed',
+    googleBusinessProfile: { rating: 4.9, reviewCount: 33 },
+    services: [
+      { name: 'Tire Sales', description: '' },
+      { name: 'Tire Installation & Replacement', description: '' },
+      { name: 'Tire Repair Inquiries', description: '' },
+      { name: 'Used Tire Availability', description: '' },
+      { name: 'Spare Tire Replacement', description: '' },
+      { name: 'Trailer Tires', description: '' },
+      { name: 'Horse Trailer Tires', description: '' },
+      { name: 'Tire Pricing & Availability', description: '' },
+    ],
+    areasServed: ['Jefferson', 'Marshall', 'Marion County', 'East Texas'],
+  }),
+  specialtyProfileFor('tire-trailer-v1')!,
+)
+assert.deepEqual(jefferson.services.map((service) => service.option), ['quote', 'install', 'repair', 'availability', 'spare', 'trailer', 'trailer', 'availability'])
+assert.equal(new Set(jefferson.services.map((service) => service.image)).size, jefferson.services.length, 'service photos repeat')
+assert.deepEqual(jefferson.modules, ['tire-finder', 'paths', 'tire-size', 'reputation'])
+assert.equal(jefferson.rating, 4.9)
+assert.deepEqual(jefferson.hours?.map((row) => row.hours), ['7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 4 PM', 'Closed'])
+assert.deepEqual(jefferson.areas.map((area) => area.slug), ['marshall-tx', 'marion-county-tx', 'east-texas'])
+
+assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')
-assert.equal(parseTireSize('LT275/65R18 123/120S')?.text, '275/65R18 123S')
+assert.equal(parseTireSize('p265/70 r17')?.type, 'P')
+assert.equal(parseTireSize('LT275/65R18 123/120S')?.text, 'LT275/65R18 123S')
+assert.equal(parseTireSize('st225/75r15 117/112m')?.text, 'ST225/75R15 117M')
+assert.match(explainTirePart('type', parseTireSize('ST225/75R15')!).text, /trailer/)
 assert.equal(parseTireSize('225/65'), null)
 assert.equal(parseTireSize('999/65R17'), null)
 assert.match(explainTirePart('speed', parseTireSize('225/65R17 102H')!).text, /130 mph/)

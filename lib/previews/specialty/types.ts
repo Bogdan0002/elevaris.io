@@ -2,12 +2,14 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission' | 'tire-auto'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer'
 
 export type ModuleKey =
   | 'damage-selector'
   | 'drivetrain'
+  | 'tire-finder'
   | 'tire-size'
+  | 'reputation'
   | 'repair-vs-replace'
   | 'panel-selector'
   | 'before-after'
@@ -189,7 +191,20 @@ export interface SpecialtyProfile {
     /** Second button: another quote option, or the shop's online store when `shop` is set. */
     alt?: { label: string; option?: string; shop?: boolean }
   }>
-  tireSize?: { kicker: string; title: [string, string]; intro: string; example: string; option: string }
+  /** `examples` adds tabs (e.g. car, pickup, trailer); without it `example` is the only size shown. */
+  tireSize?: { kicker: string; title: [string, string]; intro: string; example: string; option: string; examples?: Array<{ label: string; size: string }> }
+  /** Builds a tire request from vehicle, condition and quantity; the values prefill the quote form fields with the same keys. */
+  tireFinder?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number; tip: string; size: string; option: string }>
+    conditions: Array<{ label: string; text: string }>
+    counts: string[]
+    cta: string
+  }
+  /** Rating band; its highlights come from config.content.whyUsReasons, falling back to copy.facts. */
+  reputation?: { kicker: string; title: [string, string]; highlightsTitle: string; areasTitle: string }
   parts?: { kicker: string; title: [string, string]; intro: string; image: number; points: string[]; option: string; cta: string }
   industries?: { kicker: string; title: [string, string]; items: Array<{ label: string; icon: string; image: number; option: string }> }
   mobile?: { title: string; text: string; points: string[]; image: number }

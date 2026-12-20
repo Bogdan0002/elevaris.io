@@ -2,7 +2,8 @@
  * Creates (or refreshes) the first previews on the specialty templates:
  * M&M Glassworks (auto-glass-v1), Colars Body Shop (auto-body-v1),
  * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
- * Dead Clutch Powertrain (transmission-v1) and Pokeys Tire And Auto Care (tire-auto-v1).
+ * Dead Clutch Powertrain (transmission-v1), Pokeys Tire And Auto Care (tire-auto-v1) and
+ * Jefferson Tire Center (tire-trailer-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -185,6 +186,39 @@ const DRAFTS: Draft[] = [
       story: [
         'Pokeys Tire And Auto Care is a tire and auto care shop on N Morrison Blvd in Hammond. We sell new and used tires and handle installation, flat repairs, rotations, balancing and alignments, plus brakes, oil changes, suspension and steering work and general repairs.',
         'Shop tires online by year, make and model, or tell us what your vehicle needs. We serve drivers from Ponchatoula, Tickfaw, Natalbany, Albany, Robert and across Tangipahoa Parish.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'tire-trailer-v1',
+    business: { name: 'Jefferson Tire Center', city: 'Jefferson', state: 'TX', phone: '+1 (903) 926-7088', address: '206 St John St, Jefferson, TX 75657' },
+    placeId: 'ChIJEU72xOOJNoYRoCy3MpZnL_Y',
+    googleBusinessProfile: { placeId: 'ChIJEU72xOOJNoYRoCy3MpZnL_Y', primaryCategory: 'Tire shop', rating: 4.9, reviewCount: 33 },
+    offer: { shortText: 'Tell us your size or vehicle for a fast tire quote' },
+    services: [
+      { name: 'Tire Sales', description: 'New tires for cars, trucks and SUVs at prices that make sense.' },
+      { name: 'Tire Installation & Replacement', description: 'Tires mounted, balanced and installed so you are back on the road quickly.' },
+      { name: 'Tire Repair Inquiries', description: 'Flats and slow leaks checked, and repaired when the tire can be saved.' },
+      { name: 'Used Tire Availability', description: 'Used tires in popular sizes when you need a safe set on a budget.' },
+      { name: 'Spare Tire Replacement', description: 'A spare you can count on, for your vehicle or your trailer.' },
+      { name: 'Trailer Tires', description: 'ST trailer tires for utility, boat, camper and equipment trailers.' },
+      { name: 'Horse Trailer Tires', description: 'Tires for horse trailers, matched to the size and load range your trailer needs.' },
+      { name: 'Tire Pricing & Availability', description: 'Ask what is in stock in your size and what it costs, before you drive over.' },
+    ],
+    areasServed: ['Jefferson', 'Marshall', 'Harleton', 'Avinger', 'Linden', 'Hughes Springs', 'Marion County', 'East Texas'],
+    hours: 'Monday–Friday 7 AM–6 PM, Saturday 7 AM–4 PM, Sunday Closed',
+    content: {
+      whyUsReasons: [
+        { icon: 'Timer', title: 'Quick turnaround', description: 'In and out fast, so you are back on the road without losing the day.' },
+        { icon: 'Tag', title: 'Transparent pricing', description: 'Straightforward prices you hear up front.' },
+        { icon: 'ThumbsUp', title: 'Honest recommendations', description: 'Told what your tires actually need, and nothing more.' },
+        { icon: 'Sparkles', title: 'Professional staff, clean shop', description: 'A friendly crew and a clean, organized shop.' },
+      ],
+    },
+    about: {
+      story: [
+        'Jefferson Tire Center is a tire shop on St John St in Jefferson, Texas. We sell new and used tires and handle installation, replacement, repairs and spare tires for cars, pickups and SUVs.',
+        'We also carry tires for trailers and horse trailers. Call or send a request with your size, or your year, make and model, and whether you want new or used. Drivers come to us from Marshall, Harleton, Avinger, Linden, Hughes Springs and across Marion County and East Texas.',
       ].join('\n\n'),
     },
   },

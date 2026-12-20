@@ -37,6 +37,7 @@ interface CreatePreviewInput {
   cleaningProfile?: CleaningProfile
   googleBusinessProfile?: GoogleBusinessProfile
   features?: { mobileService?: boolean; insuranceHelp?: boolean }
+  shop?: { url?: string; brands?: string[] }
   updateExisting?: boolean
 }
 
@@ -119,6 +120,9 @@ export async function createPreviewAction(input: CreatePreviewInput) {
         mobileService: input.features?.mobileService === true,
         insuranceHelp: input.features?.insuranceHelp === true,
       },
+      shop: input.shop?.url?.trim()
+        ? { url: input.shop.url.trim(), brands: input.shop.brands?.map((brand) => brand.trim()).filter(Boolean).slice(0, 16) }
+        : undefined,
     }
 
     // Apply defaults

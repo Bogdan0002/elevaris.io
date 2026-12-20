@@ -302,6 +302,13 @@ export interface PreviewConfig {
     radiusMiles?: number
   }
   
+  // The business's own online store (e.g. a TireTutor tire shop), linked from "Shop" buttons
+  shop?: {
+    url?: string
+    label?: string
+    brands?: string[]
+  }
+
   // Reviews
   sampleReviews?: ReviewItem[]
   

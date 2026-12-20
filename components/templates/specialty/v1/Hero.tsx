@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Phone, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Phone, ShoppingCart, Star, Wrench, X } from 'lucide-react'
 import type { HoursRow } from '@/lib/previews/tire-presentation'
 import type { FormField } from '@/lib/previews/specialty/types'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
-import { Icon, brandButton, ghostButton, metal, radius, useHeading, useSpecialty } from './shared'
+import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
 
 const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
 const MAKES = ['Chevrolet', 'Ford', 'GMC', 'Ram', 'Toyota', 'Nissan', 'Honda', 'Jeep', 'Dodge', 'Hyundai', 'Kia', 'Subaru', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Tesla']
@@ -17,6 +17,7 @@ const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, pa
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
+  'tire-size': { href: '#tire-size', label: 'Tire sizes' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
   parts: { href: '#parts', label: 'Parts' },
@@ -39,6 +40,7 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const phone = config.business.phone
   const today = useOpenStatus(presentation.hours)
+  const shop = useShopLink()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -49,10 +51,14 @@ export function Header() {
 
   const links = [
     { href: '#services', label: 'Services' },
-    ...presentation.modules.map((module) => MODULE_LINKS[module]).filter(Boolean).slice(0, 2),
+    ...presentation.modules
+      .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : MODULE_LINKS[module]))
+      .filter(Boolean)
+      .slice(0, shop.url ? 1 : 2),
     { href: '#reviews', label: 'Reviews' },
     { href: '#visit', label: 'Visit' },
-  ]
+    ...(shop.url ? [{ href: shop.url, label: shop.label, external: true }] : []),
+  ] as Array<{ href: string; label: string; external?: boolean }>
 
   return (
     <header className="fixed inset-x-0 top-[var(--preview-bar,0px)] z-40">
@@ -65,7 +71,7 @@ export function Header() {
             ) : (
               <span className={`${radius} flex h-10 w-10 shrink-0 items-center justify-center bg-gradient-to-br from-white/25 via-white/5 to-white/20 p-px`}>
                 <span className={`${radius} flex h-full w-full items-center justify-center bg-[var(--bg)]`}>
-                  <Icon name={profile.services[0]?.icon || 'Wrench'} className="h-5 w-5 text-[var(--brand)]" strokeWidth={2.25} />
+                  <Icon name={profile.logoIcon || profile.services[0]?.icon || 'Wrench'} className="h-5 w-5 text-[var(--brand)]" strokeWidth={2.25} />
                 </span>
               </span>
             )}
@@ -73,7 +79,7 @@ export function Header() {
           </a>
           <div className="hidden items-center gap-7 lg:flex">
             {links.map((link) => (
-              <a key={link.href} href={link.href} className="text-xs font-bold uppercase tracking-[0.15em] text-white/70 transition hover:text-white">
+              <a key={link.href} href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.15em] text-white/70 transition hover:text-white">
                 {link.label}
               </a>
             ))}
@@ -105,7 +111,7 @@ export function Header() {
         {open && (
           <div className="border-t border-white/10 bg-[var(--bg)] px-4 py-3 lg:hidden">
             {links.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="block py-3 text-sm font-bold uppercase tracking-[0.15em] text-white/80">
+              <a key={link.href} href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={() => setOpen(false)} className="block py-3 text-sm font-bold uppercase tracking-[0.15em] text-white/80">
                 {link.label}
               </a>
             ))}
@@ -130,6 +136,7 @@ export function Hero() {
   const heading = useHeading()
   const phone = config.business.phone
   const lines = headlineLines(presentation.headline)
+  const { url: shopUrl, label: shopLabel } = useShopLink()
 
   return (
     <section id="top" className="relative overflow-hidden bg-[var(--bg)] pt-16 md:pt-20">
@@ -162,11 +169,16 @@ export function Hero() {
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">{presentation.subheadline}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={() => requestQuote()} className={`${brandButton} group h-14 px-7 text-sm`}>
+            <button type="button" onClick={() => requestQuote(profile.hero.primaryOption)} className={`${brandButton} group h-14 px-7 text-sm`}>
               {profile.hero.primaryCta}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} />
             </button>
-            {phone ? (
+            {profile.hero.secondaryOption ? (
+              <button type="button" onClick={() => requestQuote(profile.hero.secondaryOption)} className={`${ghostButton} h-14 px-7 text-sm`}>
+                <Wrench className="h-4 w-4" />
+                {profile.hero.secondaryCta}
+              </button>
+            ) : phone ? (
               <a href={`tel:${formatPhoneLink(phone)}`} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Phone className="h-4 w-4" />
                 Call {formatPhoneDisplay(phone)}
@@ -177,6 +189,13 @@ export function Hero() {
               </a>
             )}
           </div>
+          {shopUrl && (
+            <a href={shopUrl} target="_blank" rel="noopener noreferrer" className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
+              <ShoppingCart className="h-4 w-4 text-[var(--brand)]" />
+              {shopLabel}
+              <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+            </a>
+          )}
 
           <div className="mt-9">
             <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">{profile.quickMatch.kicker}</p>

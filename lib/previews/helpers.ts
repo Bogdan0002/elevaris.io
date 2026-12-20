@@ -177,6 +177,7 @@ export function applyPreviewDefaults(config: Partial<PreviewConfig>): PreviewCon
         : ['Local Area'],
     hours: config.hours,
     map: config.map || { radiusMiles: 15 },
+    shop: config.shop,
     sampleReviews: normalizeReviews(config.sampleReviews),
     hero: config.hero,
     about: config.about,

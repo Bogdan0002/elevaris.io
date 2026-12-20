@@ -135,11 +135,12 @@ const normalize = (value: string) => value.toLowerCase().replace(/&/g, 'and').re
 
 export function detectFamily(input: Omit<TemplateFitInput, 'templateId'>): { family?: TemplateFamily; scores: Record<BaseFamily, number> } {
   const { family, scores } = detectBaseFamily(input)
-  if (family === 'cleaning' || family === 'tire') return { family, scores }
+  if (family === 'cleaning') return { family, scores }
   // Specialty niches are about what the business *is*: its name and Google category, with services as context.
   const identity = [input.businessName, input.gbpCategory].filter(Boolean).join(' ')
   const context = [...(input.services || []), input.description || ''].join(' ')
   const specialty = detectSpecialty(identity, context) || (!identity && input.description ? detectSpecialty(leadOf(input.description), context) : undefined)
+  if (family === 'tire' && !specialty?.detect.claimsTireShops) return { family, scores }
   return { family: specialty?.key || family, scores }
 }
 

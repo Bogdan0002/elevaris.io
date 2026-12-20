@@ -144,6 +144,8 @@ function OpsConsoleContent() {
     gbpCategory: '',
     mobileService: false,
     insuranceHelp: false,
+    shopUrl: '',
+    shopBrands: '',
     updateExisting: false,
   })
 
@@ -314,6 +316,9 @@ function OpsConsoleContent() {
           primaryCategory: formData.gbpCategory || undefined,
         },
         features: { mobileService: formData.mobileService, insuranceHelp: formData.insuranceHelp },
+        shop: specialtyProfileFor(formData.templateId)?.hero.shopCta && formData.shopUrl.trim()
+          ? { url: formData.shopUrl.trim(), brands: formData.shopBrands.split(',') }
+          : undefined,
         updateExisting: formData.updateExisting,
       })
 
@@ -655,6 +660,30 @@ function OpsConsoleContent() {
                       Helps with insurance claims
                     </label>
                     <p className="w-full text-xs text-[#9A9A9A]">Only tick what the business actually offers. Each one adds its own section.</p>
+                  </div>
+                )}
+                {specialtyProfileFor(formData.templateId)?.hero.shopCta && (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <label className="block text-sm text-[#CFCFCF]">
+                      Online store link (optional)
+                      <input
+                        type="url"
+                        value={formData.shopUrl}
+                        onChange={(e) => setFormData({ ...formData, shopUrl: e.target.value })}
+                        placeholder="https://… (e.g. their TireTutor shop)"
+                        className="mt-1 w-full rounded-lg border border-[#FF6A55]/30 bg-[#0f0b0e] px-3 py-2 text-white placeholder:text-[#6b6b6b] focus:border-[#FF6A55] focus:outline-none"
+                      />
+                    </label>
+                    <label className="block text-sm text-[#CFCFCF]">
+                      Brands they carry (comma-separated)
+                      <input
+                        value={formData.shopBrands}
+                        onChange={(e) => setFormData({ ...formData, shopBrands: e.target.value })}
+                        placeholder="Michelin, Goodyear, Bridgestone"
+                        className="mt-1 w-full rounded-lg border border-[#FF6A55]/30 bg-[#0f0b0e] px-3 py-2 text-white placeholder:text-[#6b6b6b] focus:border-[#FF6A55] focus:outline-none"
+                      />
+                    </label>
+                    <p className="text-xs text-[#9A9A9A] sm:col-span-2">Adds &ldquo;{specialtyProfileFor(formData.templateId)?.hero.shopCta}&rdquo; buttons that open their existing store in a new tab. Must be an https link.</p>
                   </div>
                 )}
               </div>

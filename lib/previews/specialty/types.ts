@@ -2,11 +2,12 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission' | 'tire-auto'
 
 export type ModuleKey =
   | 'damage-selector'
   | 'drivetrain'
+  | 'tire-size'
   | 'repair-vs-replace'
   | 'panel-selector'
   | 'before-after'
@@ -94,6 +95,8 @@ export interface SpecialtyProfile {
   description: string
   features: string[]
   industry: string
+  /** Placeholder logo icon when the shop has no logo; defaults to the first service's icon. */
+  logoIcon?: string
   theme: Theme
   hero: {
     image: number
@@ -102,6 +105,12 @@ export interface SpecialtyProfile {
     primaryCta: string
     secondaryCta: string
     secondaryHref: string
+    /** Quote option the primary button opens; without it the form starts at "what do you need". */
+    primaryOption?: string
+    /** Makes the secondary button a second request type instead of a call button. */
+    secondaryOption?: string
+    /** Label for a link to the shop's own online store (config.shop.url), shown only when one is set. */
+    shopCta?: string
   }
   areaService: string
   services: ServiceSpec[]
@@ -168,7 +177,19 @@ export interface SpecialtyProfile {
     note: string
   }
   paint?: { kicker: string; title: [string, string]; intro: string; image: number; steps: Array<{ title: string; text: string }> }
-  paths?: Array<{ key: string; kicker: string; title: string; image: number; points: string[]; option: string; cta: string }>
+  pathsCopy?: { kicker: string; title: [string, string]; nav?: string }
+  paths?: Array<{
+    key: string
+    kicker: string
+    title: string
+    image: number
+    points: string[]
+    option: string
+    cta: string
+    /** Second button: another quote option, or the shop's online store when `shop` is set. */
+    alt?: { label: string; option?: string; shop?: boolean }
+  }>
+  tireSize?: { kicker: string; title: [string, string]; intro: string; example: string; option: string }
   parts?: { kicker: string; title: [string, string]; intro: string; image: number; points: string[]; option: string; cta: string }
   industries?: { kicker: string; title: [string, string]; items: Array<{ label: string; icon: string; image: number; option: string }> }
   mobile?: { title: string; text: string; points: string[]; image: number }
@@ -186,5 +207,7 @@ export interface SpecialtyProfile {
     context?: RegExp
     /** Identity words that mean a neighbouring template fits better. */
     exclude?: RegExp
+    /** May take over businesses already classed as tire shops (only hybrids should). */
+    claimsTireShops?: boolean
   }
 }

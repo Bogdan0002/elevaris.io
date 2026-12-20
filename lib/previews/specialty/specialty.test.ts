@@ -3,6 +3,7 @@ import { checkTemplateFit, detectFamily } from '../template-fit'
 import type { PreviewConfig } from '../types'
 import { SPECIALTY_PROFILES, specialtyProfileFor } from '.'
 import { areaView, findArea, resolveSpecialtyPresentation } from './presentation'
+import { explainTirePart, parseTireSize } from './tire-size'
 
 // Detection: what the business *is* picks the template.
 const family = (businessName: string, gbpCategory: string, services: string[] = []) => detectFamily({ businessName, gbpCategory, services }).family
@@ -14,6 +15,11 @@ assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT 
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
 assert.equal(family('AAMCO of Monroe', 'Transmission shop', ['Transmission repair']), 'transmission')
 assert.equal(family('Alpha Engines, LLC', 'Industrial powertrain dealer', ['FPT industrial engines']), 'diesel-engine')
+assert.equal(family('Pokeys Tire And Auto Care', 'Tire shop', ['New tires', 'Used tires', 'Brake services', 'Oil changes']), 'tire-auto')
+assert.equal(family('Firestone Complete Auto Care', 'Tire shop', ['Tires', 'Brakes']), 'tire-auto')
+assert.equal(family('Smith Tire & Auto', 'Auto repair shop', ['Brake repair', 'Tire rotation']), 'tire-auto')
+assert.equal(family('Joe’s Tire Service', 'Tire shop', ['Used tires', 'Flat repair']), 'tire')
+assert.equal(family('Bob’s Tires', 'Tire repair shop', ['Flat repair', 'Mounting and balancing']), 'tire')
 
 // Existing niches keep their templates.
 assert.equal(family('D&E Equipment Repair LLC', 'Heavy-Duty Equipment and Diesel Engine Repair', ['Diesel engines', 'Excavator repair', 'Tractor repair']), 'heavy')
@@ -31,6 +37,7 @@ assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted('Dead Clutch Powertrain, LLC is a specialized transmission and powertrain repair business located in Rayville, Louisiana.'), 'transmission')
+assert.equal(pasted('Pokeys Tire And Auto Care is a local tire sales, automotive maintenance and auto repair business located at 1607 N Morrison Blvd, Suite B, Hammond, LA 70401.'), 'tire-auto')
 
 // A mechanic template on a glass shop gets a soft fix pointing at the specialty template.
 const glassOnAuto = checkTemplateFit({ templateId: 'auto-repair-v1', businessName: 'M&M Glassworks LLC', gbpCategory: 'Auto glass shop' })
@@ -50,7 +57,10 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.damage?.parts.map((part) => part.option) || []),
     ...(profile.panels?.damageTypes.map((item) => item.option) || []),
     ...(profile.repairVsReplace?.sides.map((side) => side.option) || []),
-    ...(profile.paths?.map((path) => path.option) || []),
+    ...(profile.paths?.flatMap((path) => [path.option, ...(path.alt?.option ? [path.alt.option] : [])]) || []),
+    ...(profile.tireSize ? [profile.tireSize.option] : []),
+    ...(profile.hero.primaryOption ? [profile.hero.primaryOption] : []),
+    ...(profile.hero.secondaryOption ? [profile.hero.secondaryOption] : []),
     ...(profile.industries?.items.map((item) => item.option) || []),
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
@@ -153,5 +163,40 @@ assert.deepEqual(deadClutch.modules, ['drivetrain', 'mobile'])
 assert.deepEqual(deadClutch.hours?.map((row) => row.hours), ['8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', 'Closed'])
 assert.deepEqual(deadClutch.areas.map((area) => area.slug), ['monroe-la', 'west-monroe-la', 'northeast-louisiana'])
 assert.equal(areaView('Arkansas Delta', 'AR').label, 'Arkansas Delta')
+
+// Tire & auto hybrid: both sides of the business resolve to their own request types.
+const tireAuto = specialtyProfileFor('tire-auto-v1')!
+const pokeys = resolveSpecialtyPresentation(
+  base('tire-auto-v1', {
+    business: { name: 'Pokeys Tire And Auto Care', city: 'Hammond', state: 'LA', phone: '+19853647160' },
+    hours: 'Monday–Sunday Open 24 hours',
+    services: [
+      { name: 'New Tire Sales', description: '' },
+      { name: 'Used Tires', description: '' },
+      { name: 'Tire Installation', description: '' },
+      { name: 'Flat Tire Repair', description: '' },
+      { name: 'Tire Rotation & Wheel Balancing', description: '' },
+      { name: 'Wheel Alignment', description: '' },
+      { name: 'Brake Services', description: '' },
+      { name: 'Oil Changes & Routine Maintenance', description: '' },
+      { name: 'Suspension & Steering', description: '' },
+      { name: 'General Auto Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Hammond', 'Ponchatoula', 'Tangipahoa Parish'],
+  }),
+  tireAuto,
+)
+assert.deepEqual(pokeys.services.map((service) => service.option), ['tires', 'used', 'tires', 'flat', 'wheel', 'wheel', 'brakes', 'oil', 'suspension', 'repair'])
+assert.equal(new Set(pokeys.services.map((service) => service.image)).size, pokeys.services.length, 'service photos repeat')
+assert.deepEqual(pokeys.modules, ['paths', 'tire-size'])
+assert.ok(pokeys.hours?.every((row) => row.hours === 'Open 24 hours'))
+assert.deepEqual(pokeys.areas.map((area) => area.slug), ['ponchatoula-la', 'tangipahoa-parish-la'])
+
+assert.deepEqual(parseTireSize('225/65R17 102H'), { width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
+assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')
+assert.equal(parseTireSize('LT275/65R18 123/120S')?.text, '275/65R18 123S')
+assert.equal(parseTireSize('225/65'), null)
+assert.equal(parseTireSize('999/65R17'), null)
+assert.match(explainTirePart('speed', parseTireSize('225/65R17 102H')!).text, /130 mph/)
 
 console.log('specialty tests passed')

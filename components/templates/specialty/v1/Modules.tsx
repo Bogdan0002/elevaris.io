@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, BadgeCheck, Check, ChevronsLeftRight, FileText, MapPin, Truck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronsLeftRight, FileText, MapPin, ShoppingCart, Truck } from 'lucide-react'
 import { pexels } from '@/lib/previews/specialty/presentation'
 import type { DrivetrainPart } from '@/lib/previews/specialty/types'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { DrivetrainDiagram } from './DrivetrainDiagram'
-import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useSpecialty } from './shared'
+import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
+import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
+import { TireSidewall } from './TireSidewall'
 
 const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, panel.label]))
 
@@ -306,6 +308,107 @@ export function Drivetrain() {
   )
 }
 
+export function TireSize() {
+  const { config, profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const shop = useShopLink()
+  const data = profile.tireSize
+  const [active, setActive] = useState<TireSizePart>('width')
+  const [typed, setTyped] = useState('')
+  if (!data) return null
+
+  const example = parseTireSize(data.example)!
+  const mine = typed.trim() ? parseTireSize(typed) : null
+  const size = mine || example
+  const part = active === 'load' || active === 'speed' ? (size.load && size.speed ? active : 'rim') : active
+  const info = explainTirePart(part, size)
+  const order: TireSizePart[] = ['width', 'ratio', 'construction', 'rim', ...(size.load && size.speed ? (['load', 'speed'] as TireSizePart[]) : [])]
+  const brands = config.shop?.brands || []
+
+  return (
+    <section id="tire-size" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+          <Reveal className="relative mx-auto w-full max-w-[460px]">
+            <div className="absolute inset-6 rounded-full bg-[rgba(var(--brand-rgb),0.18)] blur-3xl" />
+            <TireSidewall size={size} active={part} onSelect={setActive} className="relative w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]" />
+          </Reveal>
+          <div>
+            <div className="flex flex-wrap gap-1.5">
+              {order.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setActive(item)}
+                  className={`${radius} border px-3 py-2 text-xs font-bold transition ${item === part ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/70 hover:border-white/40'}`}
+                >
+                  {explainTirePart(item, size).label}
+                </button>
+              ))}
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div key={`${part}-${size.text}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className={`${radius} mt-4 border border-white/10 bg-[var(--bg)] p-6`}>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{info.label}</p>
+                <p className={`${heading} mt-2 text-4xl text-white md:text-5xl`}>{info.value}</p>
+                <p className="mt-3 text-sm leading-relaxed text-white/70">{info.text}</p>
+              </motion.div>
+            </AnimatePresence>
+            <div className={`${radius} mt-4 border border-white/10 bg-[var(--bg)] p-5`}>
+              <label htmlFor="tire-size-input" className="text-xs font-bold uppercase tracking-[0.2em] text-white/45">
+                Know your size? Type it in
+              </label>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="tire-size-input"
+                  value={typed}
+                  onChange={(event) => setTyped(event.target.value.toUpperCase())}
+                  placeholder={`e.g. ${example.text.split(' ')[0]}`}
+                  className={`${radius} h-12 flex-1 border bg-black/40 px-4 font-mono text-sm text-white outline-none transition placeholder:text-white/35 ${typed && !mine ? 'border-rose-400/60' : 'border-white/15 focus:border-[var(--brand)]'}`}
+                />
+                <button type="button" onClick={() => requestQuote(data.option, undefined, undefined, mine ? { size: mine.text } : undefined)} className={`${brandButton} h-12 px-5 text-xs`}>
+                  {mine ? `Quote ${mine.text.split(' ')[0]}` : 'Get a tire quote'}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-white/45">
+                {typed && !mine ? 'That doesn’t look like a full size yet. It reads like 225/65R17.' : 'Not sure? Year, make and model are enough. We look up the size for you.'}
+              </p>
+            </div>
+            {(brands.length > 0 || shop.url) && (
+              <div className="mt-6">
+                {brands.length > 0 && (
+                  <>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/45">Brands you can shop</p>
+                    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                      {brands.map((brand) => (
+                        <span key={brand} className={`${heading} text-lg text-white/70`}>
+                          {brand}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {shop.url && (
+                  <a href={shop.url} target="_blank" rel="noopener noreferrer" className={`${ghostButton} mt-5 h-12 px-6 text-xs`}>
+                    <ShoppingCart className="h-4 w-4" />
+                    {shop.label}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function RepairVsReplace() {
   const { profile, requestQuote } = useSpecialty()
   const heading = useHeading()
@@ -529,13 +632,15 @@ export function Paint() {
 export function Paths() {
   const { profile, requestQuote } = useSpecialty()
   const heading = useHeading()
+  const shop = useShopLink()
   if (!profile.paths) return null
+  const copy = profile.pathsCopy || { kicker: 'Two sides of one shop', title: ['Fix it.', 'Build it.'] as [string, string] }
   return (
     <section id="paths" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-          <Kicker center>Two sides of one shop</Kicker>
-          <Title parts={['Fix it.', 'Build it.']} />
+          <Kicker center>{copy.kicker}</Kicker>
+          <Title parts={copy.title} />
         </Reveal>
         <div className="grid gap-4 md:grid-cols-2">
           {profile.paths.map((path, index) => (
@@ -556,10 +661,23 @@ export function Paths() {
                       </li>
                     ))}
                   </ul>
-                  <button type="button" onClick={() => requestQuote(path.option, path.title)} className={`${index === 1 ? brandButton : ghostButton} mt-6 h-12 px-6 text-xs`}>
-                    {path.cta}
-                    <ArrowRight className="h-4 w-4" strokeWidth={3} />
-                  </button>
+                  <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                    <button type="button" onClick={() => requestQuote(path.option, path.alt ? undefined : path.title)} className={`${index === 1 || path.alt ? brandButton : ghostButton} h-12 px-6 text-xs`}>
+                      {path.cta}
+                      <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                    </button>
+                    {path.alt?.shop && shop.url ? (
+                      <a href={shop.url} target="_blank" rel="noopener noreferrer" className={`${ghostButton} h-12 px-6 text-xs`}>
+                        <ShoppingCart className="h-4 w-4" />
+                        {path.alt.label}
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    ) : path.alt?.option ? (
+                      <button type="button" onClick={() => requestQuote(path.alt?.option)} className={`${ghostButton} h-12 px-6 text-xs`}>
+                        {path.alt.label}
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             </Reveal>

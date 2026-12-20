@@ -2,7 +2,7 @@
  * Creates (or refreshes) the first previews on the specialty templates:
  * M&M Glassworks (auto-glass-v1), Colars Body Shop (auto-body-v1),
  * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
- * Dead Clutch Powertrain (transmission-v1).
+ * Dead Clutch Powertrain (transmission-v1) and Pokeys Tire And Auto Care (tire-auto-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -154,6 +154,37 @@ const DRAFTS: Draft[] = [
       story: [
         'Dead Clutch Powertrain, LLC is a transmission and powertrain repair shop on Overland Stage in Rayville. We focus on what sits between the engine and the wheels: transmissions, clutches, transfer cases, differentials and drivetrains.',
         'Slipping, hard shifts, strange noises, vibrations, leaks or a truck that will not move? Tell us what it is doing and we will tell you the next step. We work on cars, pickups and work trucks from Monroe, West Monroe, Delhi, Mangham, Winnsboro, Bastrop, Sterlington and across northeast Louisiana.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'tire-auto-v1',
+    business: { name: 'Pokeys Tire And Auto Care', city: 'Hammond', state: 'LA', phone: '+1 (985) 364-7160', address: '1607 N Morrison Blvd, Suite B, Hammond, LA 70401' },
+    placeId: 'ChIJHY6tHXsjJ4YRUAhPvoCajIs',
+    googleBusinessProfile: { placeId: 'ChIJHY6tHXsjJ4YRUAhPvoCajIs', primaryCategory: 'Tire shop', additionalCategories: ['Auto repair shop'] },
+    offer: { shortText: 'Tell us your vehicle for a fast tire or repair quote', badge: 'Open 24 hours, 7 days' },
+    services: [
+      { name: 'New Tire Sales', description: 'New tires for cars, trucks and SUVs from major brands.' },
+      { name: 'Used Tires', description: 'Quality used tires in popular sizes for drivers on a budget.' },
+      { name: 'Tire Installation', description: 'Tires mounted, balanced and installed with the right equipment.' },
+      { name: 'Flat Tire Repair', description: 'Nails, screws and slow leaks patched when the tire can be saved.' },
+      { name: 'Tire Rotation & Wheel Balancing', description: 'Rotation and balancing that stop the shake and spread the wear.' },
+      { name: 'Wheel Alignment', description: 'Pulling or uneven wear corrected so your tires last longer.' },
+      { name: 'Brake Services', description: 'Brake inspections, repairs and replacements.' },
+      { name: 'Oil Changes & Routine Maintenance', description: 'Oil changes and routine maintenance that keep your vehicle running right.' },
+      { name: 'Suspension & Steering', description: 'Suspension and steering service that restores ride comfort and control.' },
+      { name: 'General Auto Repair Inquiries', description: 'Something not right with your vehicle? Describe it and we will take a look.' },
+    ],
+    areasServed: ['Hammond', 'Ponchatoula', 'Tickfaw', 'Natalbany', 'Albany', 'Robert', 'Tangipahoa Parish'],
+    hours: 'Monday–Sunday Open 24 hours',
+    shop: {
+      url: 'https://pokeys-tire-auto-care-9471.tiretutor.co/tt-search/shop-for-tires',
+      brands: ['Michelin', 'Goodyear', 'Bridgestone', 'Continental', 'BFGoodrich', 'Uniroyal', 'General Tire'],
+    },
+    about: {
+      story: [
+        'Pokeys Tire And Auto Care is a tire and auto care shop on N Morrison Blvd in Hammond. We sell new and used tires and handle installation, flat repairs, rotations, balancing and alignments, plus brakes, oil changes, suspension and steering work and general repairs.',
+        'Shop tires online by year, make and model, or tell us what your vehicle needs. We serve drivers from Ponchatoula, Tickfaw, Natalbany, Albany, Robert and across Tangipahoa Parish.',
       ].join('\n\n'),
     },
   },

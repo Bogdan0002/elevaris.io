@@ -9,27 +9,33 @@ import {
   Brush,
   CalendarCheck,
   Car,
+  Circle,
   CircleDot,
   ClipboardCheck,
+  Crosshair,
   Cog,
   Construction,
   Disc,
   Droplet,
+  Droplets,
   Factory,
   Gauge,
   Headphones,
   HelpCircle,
+  LifeBuoy,
   MapPin,
   MoveVertical,
   Package,
   PaintBucket,
   PanelsTopLeft,
+  Recycle,
   RectangleHorizontal,
   RefreshCw,
   Ruler,
   ScanLine,
   Search,
   Settings,
+  ShoppingCart,
   ShieldCheck,
   Snowflake,
   Sparkle,
@@ -57,27 +63,33 @@ const ICONS: Record<string, LucideIcon> = {
   Brush,
   CalendarCheck,
   Car,
+  Circle,
   CircleDot,
   ClipboardCheck,
+  Crosshair,
   Cog,
   Construction,
   Disc,
   Droplet,
+  Droplets,
   Factory,
   Gauge,
   Headphones,
   HelpCircle,
+  LifeBuoy,
   MapPin,
   MoveVertical,
   Package,
   PaintBucket,
   PanelsTopLeft,
+  Recycle,
   RectangleHorizontal,
   RefreshCw,
   Ruler,
   ScanLine,
   Search,
   Settings,
+  ShoppingCart,
   ShieldCheck,
   Snowflake,
   Sparkle,
@@ -153,6 +165,14 @@ export function useSpecialty() {
   const value = useContext(SpecialtyContext)
   if (!value) throw new Error('useSpecialty must be used inside the specialty template')
   return value
+}
+
+/** The shop's own online store, when the profile offers one and the preview has an https link. */
+export function useShopLink(): { url?: string; label: string } {
+  const { config, profile } = useSpecialty()
+  const label = config.shop?.label || profile.hero.shopCta || 'Shop online'
+  const url = config.shop?.url
+  return { url: profile.hero.shopCta && url?.startsWith('https://') ? url : undefined, label }
 }
 
 /** Theme heading classes plus tight leading. */

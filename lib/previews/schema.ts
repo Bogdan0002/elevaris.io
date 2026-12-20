@@ -242,6 +242,11 @@ export const previewConfigSchema = z.object({
     lng: z.number().min(-180).max(180).optional(),
     radiusMiles: z.number().min(1).max(100).optional(),
   }).optional(),
+  shop: z.object({
+    url: z.string().url().refine((value) => value.startsWith('https://'), 'Shop link must use https').optional(),
+    label: z.string().max(40).optional(),
+    brands: z.array(z.string().max(40)).max(16).optional(),
+  }).optional(),
   sampleReviews: z.array(reviewItemSchema).optional(),
   hero: heroConfigSchema,
   about: aboutConfigSchema,

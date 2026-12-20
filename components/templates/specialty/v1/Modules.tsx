@@ -431,6 +431,158 @@ export function TireSize() {
   )
 }
 
+export function Build() {
+  const { config, profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.build
+  const [vehicleIndex, setVehicleIndex] = useState(0)
+  const [goal, setGoal] = useState('')
+  const [focuses, setFocuses] = useState<string[]>([])
+  if (!data) return null
+
+  const vehicle = data.vehicles[vehicleIndex]
+  const picked = data.goals.find((item) => item.label === goal)
+  const phone = config.business.phone
+  const rows: Array<[string, string, boolean]> = [
+    ['Vehicle', vehicle.label, true],
+    ['Goal', goal || 'Pick one', Boolean(goal)],
+    ['Focus', focuses.length ? focuses.join(', ') : 'Optional', focuses.length > 0],
+  ]
+  const step = (label: string) => <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{label}</p>
+  const toggle = (label: string) => setFocuses((current) => (current.includes(label) ? current.filter((item) => item !== label) : [...current, label]))
+  const send = () =>
+    requestQuote(picked?.option, undefined, undefined, {
+      vehicle: vehicle.label,
+      ...(goal && { goal }),
+      ...(focuses.length && { focus: focuses.join(', ') }),
+    })
+
+  return (
+    <section id="build" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:gap-8">
+          <div className="space-y-8">
+            <div>
+              {step('1 · What are you bringing in?')}
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {data.vehicles.map((item, index) => {
+                  const selected = index === vehicleIndex
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => setVehicleIndex(index)}
+                      aria-pressed={selected}
+                      className={`${radius} group relative h-36 overflow-hidden border text-left transition md:h-44 ${selected ? 'border-[var(--brand)] ring-2 ring-[var(--brand)]' : 'border-white/10 hover:border-white/40'}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={pexels(item.image, 600)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${selected ? '' : 'opacity-70 grayscale-[40%]'}`} />
+                      <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                      {selected && (
+                        <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--on-brand)]">
+                          <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+                        </span>
+                      )}
+                      <span className="absolute inset-x-0 bottom-0 p-3">
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <span className={`${heading} mt-1 block text-base text-white md:text-lg`}>{item.label}</span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={vehicle.label}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                  className={`${radius} mt-3 flex items-start gap-3 border border-[rgba(var(--brand-rgb),0.35)] bg-[rgba(var(--brand-rgb),0.07)] p-4 text-sm leading-relaxed text-white/80`}
+                >
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+                  {vehicle.tip}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+            <div>
+              {step('2 · What do you want done?')}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.goals.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => setGoal(goal === item.label ? '' : item.label)}
+                    aria-pressed={goal === item.label}
+                    className={`${radius} border p-4 text-left transition ${goal === item.label ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)]' : 'border-white/10 bg-[var(--bg)] hover:border-white/30'}`}
+                  >
+                    <span className={`${heading} block text-xl ${goal === item.label ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              {step('3 · Where should we focus?')}
+              <div className="flex flex-wrap gap-2">
+                {data.focuses.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => toggle(item.label)}
+                    aria-pressed={focuses.includes(item.label)}
+                    className={`${radius} inline-flex h-11 items-center gap-2 border px-3.5 text-xs font-bold transition ${focuses.includes(item.label) ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}
+                  >
+                    <Icon name={item.icon} className="h-3.5 w-3.5" />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Reveal className="lg:sticky lg:top-28">
+            <div className={`${radius} relative overflow-hidden border border-white/15 bg-[var(--bg)] shadow-2xl shadow-black/60`}>
+              <div className="flex items-center justify-between bg-[var(--brand)] px-5 py-3 text-[var(--on-brand)]">
+                <span className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em]">
+                  <Ticket className="h-4 w-4" />
+                  Project brief
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-wider opacity-70">{config.business.city}</span>
+              </div>
+              <dl className="px-5 pt-4">
+                {rows.map(([label, value, done]) => (
+                  <div key={label} className="flex items-start justify-between gap-4 border-b border-dashed border-white/15 py-3 text-sm">
+                    <dt className="shrink-0 text-white/50">{label}</dt>
+                    <dd className={`text-right font-bold ${done ? 'text-white' : 'text-white/35'}`}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="px-5 pb-5 pt-4">
+                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                  {data.cta}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+                {phone && (
+                  <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
+                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    Or call {formatPhoneDisplay(phone)}
+                  </a>
+                )}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function TireFinder() {
   const { config, profile, requestQuote } = useSpecialty()
   const heading = useHeading()
@@ -907,10 +1059,10 @@ export function Paths() {
           <Kicker center>{copy.kicker}</Kicker>
           <Title parts={copy.title} />
         </Reveal>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={`grid gap-4 ${profile.paths.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {profile.paths.map((path, index) => (
             <Reveal key={path.key} delay={index * 0.08}>
-              <div className={`${radius} group relative flex min-h-[520px] flex-col justify-end overflow-hidden border border-white/10`}>
+              <div className={`${radius} group relative flex ${profile.paths!.length > 2 ? 'min-h-[460px]' : 'min-h-[520px]'} flex-col justify-end overflow-hidden border border-white/10`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={pexels(path.image, 1200)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />

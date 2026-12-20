@@ -3,7 +3,8 @@
  * M&M Glassworks (auto-glass-v1), Colars Body Shop (auto-body-v1),
  * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
  * Dead Clutch Powertrain (transmission-v1), Pokeys Tire And Auto Care (tire-auto-v1) and
- * Jefferson Tire Center (tire-trailer-v1) and Roadside Rescue Crew (roadside-v1).
+ * Jefferson Tire Center (tire-trailer-v1), Roadside Rescue Crew (roadside-v1) and
+ * C & T Motorsports (restoration-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -256,6 +257,42 @@ const DRAFTS: Draft[] = [
         'We have worked on Freightliner, Kenworth and Peterbilt trucks and take part in the RIG commercial truck repair and roadside dispatch network. Call or send your location from Westwego, Marrero, Harvey, Gretna, Avondale, New Orleans, Metairie, Kenner, St. Rose or anywhere around Greater New Orleans.',
       ].join('\n\n'),
       certifications: ['Freightliner · Kenworth · Peterbilt experience', 'RIG truck repair & roadside dispatch network'],
+    },
+  },
+  {
+    templateId: 'restoration-v1',
+    business: { name: 'C & T Motorsports LLC', city: 'Lockport', state: 'LA', phone: '+1 (985) 227-2885', address: '1002 Hyland Dr, Lockport, LA 70374' },
+    placeId: 'ChIJzZR5G53kIIYRJmOY_hZ3ECI',
+    googleBusinessProfile: { placeId: 'ChIJzZR5G53kIIYRJmOY_hZ3ECI', primaryCategory: 'Automotive Repair Shop', additionalCategories: ['Auto restoration service'], rating: 4.7, reviewCount: 12 },
+    offer: { shortText: 'Tell us about the car for a restoration or build estimate', badge: 'NAPA AutoCare' },
+    services: [
+      { name: 'Classic Car Restoration & Modernization', description: 'Classic cars restored and modernized for the way you want to drive them.' },
+      { name: 'Restomod Projects', description: 'Classic looks with a modern drivetrain and manners.' },
+      { name: 'LS Engine Swaps', description: 'LS swaps fitted so the bay, cooling and driveline belong in the car.' },
+      { name: 'Modern Drivetrain Conversions', description: 'Modern drivetrains matched to a classic chassis.' },
+      { name: 'Custom Builds & Fabrication', description: 'Custom builds, modification projects and the fabrication those builds need.' },
+      { name: 'Performance Mechanical Upgrades', description: 'Performance-oriented mechanical upgrades, quoted before work starts.' },
+      { name: 'General Automotive Repairs', description: 'Everyday mechanical repair for daily drivers and classics.' },
+      { name: 'Mechanical Diagnostics', description: 'Problems traced to the cause before parts get replaced.' },
+      { name: 'Cooling System Repair', description: 'Cooling system repair for cars that run hot.' },
+      { name: 'Aftermarket Instrumentation Inquiries', description: 'Aftermarket gauges and instrumentation, planned around the dash and the car.' },
+    ],
+    areasServed: ['Lockport', 'Raceland', 'Mathews', 'Larose', 'Cut Off', 'Houma', 'Thibodaux', 'Southeast Louisiana'],
+    hours: 'Monday–Friday 7 AM–4 PM, Saturday 7 AM–12 PM, Sunday Closed',
+    content: {
+      whyUsReasons: [
+        { icon: 'Hammer', title: 'Craftsmanship', description: 'Owners call out the quality of the custom work.' },
+        { icon: 'Sparkles', title: 'Attention to detail', description: 'Complex builds finished with care, not rushed past the details.' },
+        { icon: 'BadgeCheck', title: 'Fit and finish', description: 'Customers mention factory-like fit and finish on custom builds.' },
+        { icon: 'Zap', title: 'LS swap know-how', description: 'Known for putting modern powertrains into classic American cars.' },
+      ],
+    },
+    about: {
+      story: [
+        'C & T Motorsports LLC is an automotive repair, custom fabrication and vehicle restoration shop on Hyland Dr in Lockport. We restore and modernize classic cars, plan restomod projects, and fit LS engines and modern drivetrains into classic American vehicles, including 1960s Chevrolets.',
+        'We also handle general automotive repair, diagnostics and cooling work. Listed with NAPA AutoCare and as a Dakota Digital dealer. Call or send photos from Raceland, Mathews, Larose, Cut Off, Houma, Thibodaux or anywhere around Southeast Louisiana.',
+      ].join('\n\n'),
+      certifications: ['NAPA AutoCare', 'Dakota Digital dealer'],
     },
   },
 ]

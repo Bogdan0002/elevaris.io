@@ -275,7 +275,7 @@ export function Coverage() {
               <a href={`tel:${formatPhoneLink(phone)}`} className="font-bold text-white underline decoration-[var(--brand)] underline-offset-4">
                 Call {formatPhoneDisplay(phone)}
               </a>{' '}
-              and ask if the crew can reach you.
+              {profile.coverage?.elsewhere || 'and tell us where you are.'}
             </p>
           )}
         </div>

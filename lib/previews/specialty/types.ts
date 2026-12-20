@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -12,6 +12,7 @@ export type ModuleKey =
   | 'coverage'
   | 'tire-finder'
   | 'tire-size'
+  | 'build'
   | 'reputation'
   | 'repair-vs-replace'
   | 'panel-selector'
@@ -115,6 +116,9 @@ export interface SpecialtyProfile {
     primaryOption?: string
     /** Makes the secondary button a second request type instead of a call button. */
     secondaryOption?: string
+    /** A third, quieter request path under the hero buttons (e.g. everyday service next to builds). */
+    tertiaryOption?: string
+    tertiaryCta?: string
     /** Label for a link to the shop's own online store (config.shop.url), shown only when one is set. */
     shopCta?: string
   }
@@ -139,6 +143,8 @@ export interface SpecialtyProfile {
     items: QuickMatchItem[]
   }
   modules: ModuleKey[]
+  /** Modules rendered above the service list. Defaults to the engine's lead set. */
+  leadModules?: ModuleKey[]
   copy: {
     servicesKicker: string
     servicesTitle: [string, string]
@@ -232,7 +238,17 @@ export interface SpecialtyProfile {
     option: string
   }
   fleet?: { kicker: string; title: [string, string]; intro: string; image: number; points: Array<{ title: string; text: string; icon: string }>; option: string; cta: string }
-  coverage?: { kicker: string; title: [string, string]; intro: string }
+  coverage?: { kicker: string; title: [string, string]; intro: string; elsewhere?: string }
+  /** Project brief builder: vehicle, goal and focus areas, prefilled into the form fields with the same keys. */
+  build?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number; tip: string }>
+    goals: Array<{ label: string; text: string; option: string }>
+    focuses: Array<{ label: string; icon: string }>
+    cta: string
+  }
   /** Rating band; its highlights come from config.content.whyUsReasons, falling back to copy.facts. */
   reputation?: { kicker: string; title: [string, string]; highlightsTitle: string; areasTitle: string }
   parts?: { kicker: string; title: [string, string]; intro: string; image: number; points: string[]; option: string; cta: string }

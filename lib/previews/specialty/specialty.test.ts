@@ -11,6 +11,8 @@ const family = (businessName: string, gbpCategory: string, services: string[] = 
 assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair', 'Chip repair']), 'auto-glass')
 assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
+assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
+assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restoration']), 'restoration')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
 assert.equal(family('AAMCO of Monroe', 'Transmission shop', ['Transmission repair']), 'transmission')
@@ -67,6 +69,8 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.tireFinder?.vehicles.map((item) => item.option) || []),
     ...(profile.hero.primaryOption ? [profile.hero.primaryOption] : []),
     ...(profile.hero.secondaryOption ? [profile.hero.secondaryOption] : []),
+    ...(profile.hero.tertiaryOption ? [profile.hero.tertiaryOption] : []),
+    ...(profile.build?.goals.map((item) => item.option) || []),
     ...(profile.industries?.items.map((item) => item.option) || []),
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
@@ -95,6 +99,11 @@ for (const profile of SPECIALTY_PROFILES) {
   }
   if (profile.emergency) for (const option of [profile.emergency.requestOption, profile.emergency.secondaryOption]) assert.ok(options.has(option), `${profile.key}: emergency option ${option} is missing`)
   if (profile.fleet) assert.ok(options.has(profile.fleet.option), `${profile.key}: fleet option is missing`)
+  if (profile.build) {
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.build.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
+    for (const item of profile.build.goals) assert.ok(chips('goal').has(item.label), `${profile.key}: goal ${item.label} is not a form chip`)
+  }
   for (const item of profile.tireSize?.examples || []) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
   for (const field of profile.quote.fields) {
     for (const option of field.showFor || []) assert.ok(options.has(option), `${profile.key}: field ${field.key} shows for unknown option ${option}`)
@@ -271,6 +280,35 @@ assert.equal(new Set(rescue.services.map((service) => service.image)).size, resc
 assert.equal(rescue.open24, true)
 assert.deepEqual(rescue.modules, ['dispatch', 'fleet', 'coverage', 'reputation'])
 assert.deepEqual(rescue.areas.map((area) => area.slug), ['westwego-la', 'greater-new-orleans-la'])
+
+// Restoration: service, restoration, swaps and builds each land on their own request.
+const candt = resolveSpecialtyPresentation(
+  base('restoration-v1', {
+    business: { name: 'C & T Motorsports LLC', city: 'Lockport', state: 'LA', phone: '+19852272885' },
+    hours: 'Monday–Friday 7 AM–4 PM, Saturday 7 AM–12 PM, Sunday Closed',
+    googleBusinessProfile: { rating: 4.7, reviewCount: 12 },
+    services: [
+      { name: 'Classic Car Restoration & Modernization', description: '' },
+      { name: 'Restomod Projects', description: '' },
+      { name: 'LS Engine Swaps', description: '' },
+      { name: 'Modern Drivetrain Conversions', description: '' },
+      { name: 'Custom Builds & Fabrication', description: '' },
+      { name: 'Performance Mechanical Upgrades', description: '' },
+      { name: 'General Automotive Repairs', description: '' },
+      { name: 'Mechanical Diagnostics', description: '' },
+      { name: 'Cooling System Repair', description: '' },
+      { name: 'Aftermarket Instrumentation Inquiries', description: '' },
+    ],
+    areasServed: ['Lockport', 'Raceland', 'Houma', 'Southeast Louisiana'],
+  }),
+  specialtyProfileFor('restoration-v1')!,
+)
+assert.deepEqual(candt.services.map((service) => service.option), ['restoration', 'restoration', 'swap', 'swap', 'build', 'restoration', 'service', 'service', 'service', 'gauges'])
+assert.equal(new Set(candt.services.map((service) => service.image)).size, candt.services.length, 'service photos repeat')
+assert.deepEqual(candt.modules, ['build', 'paths', 'gallery', 'coverage', 'reputation'])
+assert.equal(candt.rating, 4.7)
+assert.deepEqual(candt.hours?.map((row) => row.hours), ['7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 12 PM', 'Closed'])
+assert.deepEqual(candt.areas.map((area) => area.slug), ['raceland-la', 'houma-la', 'southeast-louisiana'])
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

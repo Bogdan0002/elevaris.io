@@ -141,6 +141,7 @@ export const roadsideProfile: SpecialtyProfile = {
     kicker: 'Service area',
     title: ['Where the', 'crew goes'],
     intro: 'Mobile service across the area. Pick your town for local details, or call with your location.',
+    elsewhere: 'and ask if the crew can reach you.',
   },
   reputation: {
     kicker: 'Rated by drivers',

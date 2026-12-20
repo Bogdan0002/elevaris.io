@@ -23,6 +23,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   fleet: { href: '#fleet', label: 'Fleets' },
   coverage: { href: '#coverage', label: 'Coverage' },
   'tire-size': { href: '#tire-size', label: 'Tire sizes' },
+  build: { href: '#build', label: 'Start a build' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
   parts: { href: '#parts', label: 'Parts' },
@@ -69,7 +70,7 @@ export function Header() {
     ...presentation.modules
       .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : MODULE_LINKS[module]))
       .filter(Boolean)
-      .slice(0, shop.url ? 1 : 2),
+      .slice(0, shop.url ? 2 : 3),
     { href: '#reviews', label: 'Reviews' },
     { href: '#visit', label: 'Visit' },
     ...(shop.url ? [{ href: shop.url, label: shop.label, external: true }] : []),
@@ -222,7 +223,7 @@ export function Hero() {
               </button>
             </div>
           ) : (
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button type="button" onClick={() => requestQuote(profile.hero.primaryOption)} className={`${brandButton} group h-14 px-7 text-sm`}>
               {profile.hero.primaryCta}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} />
@@ -242,6 +243,12 @@ export function Hero() {
                 {profile.hero.secondaryCta}
               </a>
             )}
+            {profile.hero.tertiaryOption && profile.hero.tertiaryCta && (
+              <button type="button" onClick={() => requestQuote(profile.hero.tertiaryOption)} className={`${ghostButton} h-14 px-7 text-sm`}>
+                <Icon name={profile.quote.options.find((item) => item.key === profile.hero.tertiaryOption)?.icon || 'Wrench'} className="h-4 w-4" />
+                {profile.hero.tertiaryCta}
+              </button>
+            )}
           </div>
           )}
           {emergency ? null : shopUrl ? (
@@ -251,7 +258,7 @@ export function Hero() {
               <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
             </a>
           ) : (
-            profile.hero.secondaryOption &&
+            (profile.hero.secondaryOption || profile.hero.tertiaryOption) &&
             phone && (
               <a href={`tel:${formatPhoneLink(phone)}`} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
                 <Phone className="h-4 w-4 text-[var(--brand)]" />

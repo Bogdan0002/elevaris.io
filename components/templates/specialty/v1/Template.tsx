@@ -13,7 +13,7 @@ import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { Coverage, Dispatch, Fleet } from './Emergency'
-import { BeforeAfter, DamageSelector, Drivetrain, Gallery, Industries, Insurance, Mobile, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace, Reputation, TireFinder, TireSize } from './Modules'
+import { BeforeAfter, Build, DamageSelector, Drivetrain, Gallery, Industries, Insurance, Mobile, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace, Reputation, TireFinder, TireSize } from './Modules'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
 import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
 
@@ -25,6 +25,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
   coverage: Coverage,
   'tire-finder': TireFinder,
   'tire-size': TireSize,
+  build: Build,
   reputation: Reputation,
   'repair-vs-replace': RepairVsReplace,
   'panel-selector': PanelSelector,
@@ -39,7 +40,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'dispatch', 'drivetrain', 'repair-vs-replace', 'panel-selector', 'paths', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'dispatch', 'drivetrain', 'repair-vs-replace', 'panel-selector', 'paths', 'build', 'tire-finder', 'tire-size', 'industries'])
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
@@ -59,9 +60,10 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
   const modules = presentation.modules.filter(
     (module) => isPreview || !((module === 'gallery' && presentation.gallery.isExample) || (module === 'before-after' && presentation.beforeAfter.isExample)),
   )
-  const lead = modules.filter((module) => LEAD_MODULES.has(module))
+  const leadSet = profile.leadModules ? new Set(profile.leadModules) : LEAD_MODULES
+  const lead = modules.filter((module) => leadSet.has(module))
   // The rating band sits where reviews do and stands in for them until real reviews are imported.
-  const rest = modules.filter((module) => !LEAD_MODULES.has(module) && module !== 'reputation')
+  const rest = modules.filter((module) => !leadSet.has(module) && module !== 'reputation')
   const reputation = modules.includes('reputation') && Boolean(presentation.rating)
   const render = (module: ModuleKey) => {
     const Module = MODULES[module]

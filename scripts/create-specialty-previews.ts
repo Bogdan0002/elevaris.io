@@ -3,7 +3,7 @@
  * M&M Glassworks (auto-glass-v1), Colars Body Shop (auto-body-v1),
  * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
  * Dead Clutch Powertrain (transmission-v1), Pokeys Tire And Auto Care (tire-auto-v1) and
- * Jefferson Tire Center (tire-trailer-v1).
+ * Jefferson Tire Center (tire-trailer-v1) and Roadside Rescue Crew (roadside-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -220,6 +220,42 @@ const DRAFTS: Draft[] = [
         'Jefferson Tire Center is a tire shop on St John St in Jefferson, Texas. We sell new and used tires and handle installation, replacement, repairs and spare tires for cars, pickups and SUVs.',
         'We also carry tires for trailers and horse trailers. Call or send a request with your size, or your year, make and model, and whether you want new or used. Drivers come to us from Marshall, Harleton, Avinger, Linden, Hughes Springs and across Marion County and East Texas.',
       ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'roadside-v1',
+    business: { name: 'Roadside Rescue Crew LLC', city: 'Bridge City', state: 'LA', phone: '+1 (504) 912-5135', address: '804 Hooter Rd, Bridge City, LA 70094' },
+    placeId: 'ChIJ5WY-0em7IIYRJsVv2SIYAgU',
+    googleBusinessProfile: { placeId: 'ChIJ5WY-0em7IIYRJsVv2SIYAgU', primaryCategory: 'Diesel engine repair service', additionalCategories: ['Truck repair shop'], rating: 5, reviewCount: 6 },
+    offer: { shortText: 'Call or send your location for roadside help', badge: 'RIG roadside dispatch network' },
+    services: [
+      { name: '24/7 Emergency Roadside Assistance', description: 'Broke down? Call any time, day or night, and the crew comes to you.' },
+      { name: 'Mobile Diesel Mechanic Services', description: 'A diesel mechanic who comes to the truck instead of the other way around.' },
+      { name: 'Semi-Truck Breakdown Assistance', description: 'Help for semi-trucks that break down on the highway or at the yard.' },
+      { name: 'Heavy-Duty Truck Repair', description: 'Heavy-duty truck repair for Freightliner, Kenworth, Peterbilt and more.' },
+      { name: 'On-Site Mechanical Repairs', description: 'Repairs done where the vehicle sits whenever the job allows.' },
+      { name: 'Diesel Engine Troubleshooting', description: 'Diesel engine problems traced to the cause before parts get replaced.' },
+      { name: 'Commercial Vehicle Repair', description: 'Repairs for box trucks, work trucks and other commercial vehicles.' },
+      { name: 'Fleet Roadside Assistance', description: 'Roadside help and on-site repairs for fleets that need trucks back on the road.' },
+      { name: 'RV & Motorhome Breakdown Assistance', description: 'Help for RVs and motorhomes stuck on the road.' },
+      { name: 'Electrical, Air, Cooling & Fuel System Inquiries', description: 'Starting, electrical, air system, overheating and fuel problems. Call to confirm what we can fix on site.' },
+    ],
+    areasServed: ['Bridge City', 'Westwego', 'Marrero', 'Harvey', 'Gretna', 'Avondale', 'New Orleans', 'Metairie', 'Kenner', 'St. Rose', 'Greater New Orleans'],
+    hours: 'Monday–Sunday Open 24 hours',
+    content: {
+      whyUsReasons: [
+        { icon: 'PhoneCall', title: 'Responsive', description: 'Quick to answer and quick to act when you are stuck.' },
+        { icon: 'HardHat', title: 'Determined', description: 'Sticks with serious mechanical problems until there is a way forward.' },
+        { icon: 'ShieldCheck', title: 'Professional', description: 'Courteous, professional and straight with you.' },
+        { icon: 'Handshake', title: 'There for stranded drivers', description: 'Willing to help when a breakdown leaves you stuck.' },
+      ],
+    },
+    about: {
+      story: [
+        'Roadside Rescue Crew LLC is a 24/7 mobile diesel repair, heavy-duty truck repair and roadside assistance company based on Hooter Rd in Bridge City. We respond to breakdowns and repair semi-trucks, commercial trucks, diesel vehicles, RVs and motorhomes on site.',
+        'We have worked on Freightliner, Kenworth and Peterbilt trucks and take part in the RIG commercial truck repair and roadside dispatch network. Call or send your location from Westwego, Marrero, Harvey, Gretna, Avondale, New Orleans, Metairie, Kenner, St. Rose or anywhere around Greater New Orleans.',
+      ].join('\n\n'),
+      certifications: ['Freightliner · Kenworth · Peterbilt experience', 'RIG truck repair & roadside dispatch network'],
     },
   },
 ]

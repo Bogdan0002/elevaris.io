@@ -12,6 +12,7 @@ import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
+import { Coverage, Dispatch, Fleet } from './Emergency'
 import { BeforeAfter, DamageSelector, Drivetrain, Gallery, Industries, Insurance, Mobile, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace, Reputation, TireFinder, TireSize } from './Modules'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
 import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
@@ -19,6 +20,9 @@ import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './sh
 const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
   'damage-selector': DamageSelector,
   drivetrain: Drivetrain,
+  dispatch: Dispatch,
+  fleet: Fleet,
+  coverage: Coverage,
   'tire-finder': TireFinder,
   'tire-size': TireSize,
   reputation: Reputation,
@@ -35,7 +39,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'drivetrain', 'repair-vs-replace', 'panel-selector', 'paths', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'dispatch', 'drivetrain', 'repair-vs-replace', 'panel-selector', 'paths', 'tire-finder', 'tire-size', 'industries'])
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
@@ -98,14 +102,21 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
         {!isPreview && (
           <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-white/10 bg-[rgba(var(--bg-rgb),0.95)] p-3 backdrop-blur md:hidden">
             {config.business.phone && (
-              <a href={`tel:${formatPhoneLink(config.business.phone)}`} className={`${radius} flex h-12 items-center justify-center gap-2 border border-white/25 font-bold uppercase`}>
+              <a
+                href={`tel:${formatPhoneLink(config.business.phone)}`}
+                className={`${radius} flex h-12 items-center justify-center gap-2 font-bold uppercase ${profile.emergency ? 'bg-[var(--brand)] text-[var(--on-brand)]' : 'border border-white/25'}`}
+              >
                 <Phone className="h-4 w-4" />
-                Call
+                {profile.emergency ? 'Call now' : 'Call'}
               </a>
             )}
-            <button type="button" onClick={() => requestQuote()} className={`${radius} flex h-12 items-center justify-center gap-2 bg-[var(--brand)] font-bold uppercase text-[var(--on-brand)]`}>
+            <button
+              type="button"
+              onClick={() => requestQuote(profile.emergency?.requestOption)}
+              className={`${radius} flex h-12 items-center justify-center gap-2 font-bold uppercase ${profile.emergency ? 'border border-white/25' : 'bg-[var(--brand)] text-[var(--on-brand)]'}`}
+            >
               <Tag className="h-4 w-4" />
-              Estimate
+              {profile.emergency ? 'Get help' : 'Estimate'}
             </button>
           </div>
         )}

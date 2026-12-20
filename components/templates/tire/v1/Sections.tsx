@@ -428,6 +428,9 @@ export function WhyUs({ config, presentation }: SectionProps) {
 export function Reviews({ config, presentation }: SectionProps) {
   const hasRating = Boolean(presentation.rating)
   const isPreview = config.mode !== 'production'
+  const highlights = (config.content?.whyUsReasons || []).filter((item) => item.title?.trim()).slice(0, 4)
+  const city = config.business.city?.trim().toLowerCase()
+  const areas = (config.areasServed || []).filter((area) => area.trim() && area.trim().toLowerCase() !== city).slice(0, 10)
   return (
     <section id="reviews" className="scroll-mt-20 bg-[#0e0e11] py-20 md:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
@@ -493,6 +496,32 @@ export function Reviews({ config, presentation }: SectionProps) {
                 </figure>
               </Reveal>
             ))
+          ) : highlights.length > 0 ? (
+            <Reveal>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">What drivers mention in reviews</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {highlights.map((item) => (
+                  <div key={item.title} className="border-l-4 border-[var(--brand)] bg-[#141418] p-5">
+                    <TireIcon name={item.icon || 'ThumbsUp'} className="h-5 w-5 text-[var(--brand)]" />
+                    <p className="mt-3 font-black uppercase italic text-white">{item.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+              {areas.length > 0 && (
+                <>
+                  <p className="mb-3 mt-7 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">Drivers come in from</p>
+                  <div className="flex flex-wrap gap-2">
+                    {areas.map((area) => (
+                      <span key={area} className="inline-flex items-center gap-1.5 border border-white/10 bg-[#141418] px-3 py-1.5 text-xs font-semibold text-zinc-300">
+                        <MapPin className="h-3.5 w-3.5 text-[var(--brand)]" />
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </Reveal>
           ) : (
             <Reveal>
               <div className="relative overflow-hidden border border-white/10">

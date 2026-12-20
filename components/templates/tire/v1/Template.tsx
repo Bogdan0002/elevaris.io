@@ -10,14 +10,15 @@ import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { FinalCta, Footer, Packages, ProofStrip, QuickMatch, Reviews, Services, TireOptions, Visit, WheelGallery, WhyUs } from './Sections'
-import { QuoteContext, scrollToQuote, type QuoteRequest } from './shared'
+import { QuoteContext, scrollToQuote, type QuoteRequest, type QuoteValues } from './shared'
+import { SizeDecoder, TireFinder } from './Tools'
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function TireWheelTemplate({ config, embedded = false }: { config: PreviewConfig; embedded?: boolean }) {
   const presentation = useMemo(() => resolveTirePresentation(config), [config])
   const [request, setRequest] = useState<QuoteRequest>({ nonce: 0 })
-  const requestQuote = useCallback((option?: QuoteOptionKey, note?: string) => {
-    setRequest((current) => ({ option, note, nonce: current.nonce + 1 }))
+  const requestQuote = useCallback((option?: QuoteOptionKey, note?: string, values?: QuoteValues) => {
+    setRequest((current) => ({ option, note, values, nonce: current.nonce + 1 }))
     scrollToQuote()
   }, [])
   const quote = useMemo(() => ({ request, requestQuote }), [request, requestQuote])
@@ -38,9 +39,11 @@ export default function TireWheelTemplate({ config, embedded = false }: { config
         <Hero config={config} presentation={presentation} />
         <ProofStrip config={config} presentation={presentation} />
         <QuickMatch config={config} presentation={presentation} />
+        <TireFinder config={config} presentation={presentation} />
         <TireOptions config={config} presentation={presentation} />
         <WheelGallery config={config} presentation={presentation} />
         <Packages config={config} presentation={presentation} />
+        <SizeDecoder config={config} presentation={presentation} />
         <Services config={config} presentation={presentation} />
         <WhyUs config={config} presentation={presentation} />
         {config.features?.showReviews !== false && <Reviews config={config} presentation={presentation} />}

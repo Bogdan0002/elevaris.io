@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Phone, ShoppingCart, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Navigation, Phone, ShoppingCart, Star, X } from 'lucide-react'
 import type { HoursRow } from '@/lib/previews/tire-presentation'
 import type { FormField } from '@/lib/previews/specialty/types'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
+import { GeoField } from './GeoField'
 import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
 
 const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
@@ -18,12 +19,25 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'tire-finder': { href: '#tire-finder', label: 'Find tires' },
+  dispatch: { href: '#dispatch', label: 'Get help now' },
+  fleet: { href: '#fleet', label: 'Fleets' },
+  coverage: { href: '#coverage', label: 'Coverage' },
   'tire-size': { href: '#tire-size', label: 'Tire sizes' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
   parts: { href: '#parts', label: 'Parts' },
   industries: { href: '#industries', label: 'Industries' },
   gallery: { href: '#gallery', label: 'Projects' },
+}
+
+/** Pulsing "we're live" dot for 24/7 businesses. */
+export function LiveDot({ className = '' }: { className?: string }) {
+  return (
+    <span className={`relative flex h-2.5 w-2.5 ${className}`}>
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+    </span>
+  )
 }
 
 export function useOpenStatus(hours: HoursRow[] | null) {
@@ -86,17 +100,24 @@ export function Header() {
             ))}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {today && (
-              <span className="hidden items-center gap-1.5 text-xs font-semibold text-white/70 xl:inline-flex">
-                <Clock className="h-3.5 w-3.5 text-[var(--brand)]" />
-                Today {today.hours}
+            {profile.emergency && presentation.open24 ? (
+              <span className="hidden items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80 md:inline-flex">
+                <LiveDot />
+                Open 24/7
               </span>
+            ) : (
+              today && (
+                <span className="hidden items-center gap-1.5 text-xs font-semibold text-white/70 xl:inline-flex">
+                  <Clock className="h-3.5 w-3.5 text-[var(--brand)]" />
+                  Today {today.hours}
+                </span>
+              )
             )}
             {phone && (
               <a href={`tel:${formatPhoneLink(phone)}`} className={`${brandButton} h-10 px-3 text-xs md:h-11 md:px-5 md:text-sm`}>
                 <Phone className="h-4 w-4" strokeWidth={2.5} />
                 <span className="hidden sm:inline">{formatPhoneDisplay(phone)}</span>
-                <span className="sm:hidden">Call</span>
+                <span className="sm:hidden">{profile.emergency ? 'Call now' : 'Call'}</span>
               </a>
             )}
             <button
@@ -138,6 +159,7 @@ export function Hero() {
   const phone = config.business.phone
   const lines = headlineLines(presentation.headline)
   const { url: shopUrl, label: shopLabel } = useShopLink()
+  const emergency = profile.emergency
 
   return (
     <section id="top" className="relative overflow-hidden bg-[var(--bg)] pt-16 md:pt-20">
@@ -154,6 +176,12 @@ export function Hero() {
               <MapPin className="h-3.5 w-3.5 text-[var(--brand)]" />
               {presentation.area ? `Serving ${presentation.area.label}` : presentation.location}
             </span>
+            {emergency && presentation.open24 && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200 backdrop-blur">
+                <LiveDot />
+                Available 24/7
+              </span>
+            )}
             {presentation.badge && (
               <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--brand-rgb),0.5)] bg-[rgba(var(--brand-rgb),0.15)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur">
                 <BadgeCheck className="h-3.5 w-3.5 text-[var(--brand)]" />
@@ -169,6 +197,31 @@ export function Hero() {
             ))}
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">{presentation.subheadline}</p>
+          {emergency ? (
+            <div className="mt-8">
+              <div className="flex flex-col gap-3 sm:flex-row">
+                {phone && (
+                  <a href={`tel:${formatPhoneLink(phone)}`} className={`${brandButton} group relative h-16 px-7 text-base`}>
+                    <span className="absolute inset-0 animate-ping rounded-[var(--radius)] bg-[var(--brand)] opacity-20 [animation-duration:2s]" />
+                    <Phone className="relative h-5 w-5" strokeWidth={2.75} />
+                    <span className="relative text-left leading-tight">
+                      {emergency.callCta}
+                      <span className="block text-[11px] font-semibold tracking-widest opacity-80">{formatPhoneDisplay(phone)}</span>
+                    </span>
+                  </a>
+                )}
+                <button type="button" onClick={() => requestQuote(emergency.requestOption)} className={`${ghostButton} h-16 px-7 text-sm`}>
+                  <Navigation className="h-4 w-4 text-[var(--brand)]" />
+                  {emergency.requestCta}
+                </button>
+              </div>
+              <button type="button" onClick={() => requestQuote(emergency.secondaryOption)} className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
+                <Icon name={profile.quote.options.find((item) => item.key === emergency.secondaryOption)?.icon || 'Truck'} className="h-4 w-4 text-[var(--brand)]" />
+                {emergency.secondaryCta}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </button>
+            </div>
+          ) : (
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button type="button" onClick={() => requestQuote(profile.hero.primaryOption)} className={`${brandButton} group h-14 px-7 text-sm`}>
               {profile.hero.primaryCta}
@@ -190,7 +243,8 @@ export function Hero() {
               </a>
             )}
           </div>
-          {shopUrl ? (
+          )}
+          {emergency ? null : shopUrl ? (
             <a href={shopUrl} target="_blank" rel="noopener noreferrer" className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
               <ShoppingCart className="h-4 w-4 text-[var(--brand)]" />
               {shopLabel}
@@ -306,7 +360,7 @@ function QuoteForm() {
   const summary = [
     optionLabel,
     vehicle,
-    ...fields.filter((field) => ['chips', 'select', 'location'].includes(field.type) && values[field.key]).map((field) => values[field.key]),
+    ...fields.filter((field) => ['chips', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key]),
     panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'}` : '',
     photos.length ? `${photos.length} photo${photos.length === 1 ? '' : 's'}` : '',
   ].filter(Boolean)
@@ -337,6 +391,8 @@ function QuoteForm() {
             {field.options?.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         )
+      case 'geo':
+        return <GeoField value={value} onChange={(next) => set(field.key, next)} placeholder={field.placeholder} inputClassName={input} />
       case 'textarea':
         return <textarea value={value} onChange={(event) => set(field.key, event.target.value)} rows={2} placeholder={field.placeholder || field.label} aria-label={field.label} className={`${input} resize-none`} />
       case 'chips':

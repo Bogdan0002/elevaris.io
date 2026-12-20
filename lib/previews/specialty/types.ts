@@ -2,11 +2,14 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside'
 
 export type ModuleKey =
   | 'damage-selector'
   | 'drivetrain'
+  | 'dispatch'
+  | 'fleet'
+  | 'coverage'
   | 'tire-finder'
   | 'tire-size'
   | 'reputation'
@@ -39,7 +42,8 @@ export interface QuoteOption {
 export interface FormField {
   key: string
   label: string
-  type: 'text' | 'select' | 'chips' | 'textarea' | 'year' | 'make' | 'location' | 'panels'
+  /** `geo` is a free-text location with an opt-in "share my location" button (browser permission prompt). */
+  type: 'text' | 'select' | 'chips' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo'
   placeholder?: string
   options?: string[]
   showFor?: string[]
@@ -203,6 +207,32 @@ export interface SpecialtyProfile {
     counts: string[]
     cta: string
   }
+  /**
+   * Emergency businesses (roadside, towing, mobile repair): calling becomes the primary action everywhere,
+   * a 24/7 badge shows when the hours say open 24 hours, and a call / send-location bar stays pinned on phones.
+   */
+  emergency?: {
+    callCta: string
+    requestCta: string
+    /** Quote option for "help me now" requests. */
+    requestOption: string
+    /** Quote option for the non-urgent / fleet path shown as a third, quieter action. */
+    secondaryOption: string
+    secondaryCta: string
+  }
+  /** Breakdown request builder: vehicle, location, problem and urgency, prefilled into the form fields with the same keys. */
+  dispatch?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number }>
+    problems: Array<{ label: string; icon: string }>
+    urgency: string[]
+    safety: string[]
+    option: string
+  }
+  fleet?: { kicker: string; title: [string, string]; intro: string; image: number; points: Array<{ title: string; text: string; icon: string }>; option: string; cta: string }
+  coverage?: { kicker: string; title: [string, string]; intro: string }
   /** Rating band; its highlights come from config.content.whyUsReasons, falling back to copy.facts. */
   reputation?: { kicker: string; title: [string, string]; highlightsTitle: string; areasTitle: string }
   parts?: { kicker: string; title: [string, string]; intro: string; image: number; points: string[]; option: string; cta: string }

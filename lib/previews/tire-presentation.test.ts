@@ -44,7 +44,7 @@ const base = {
 } as unknown as PreviewConfig
 
 const full = resolveTirePresentation(base)
-assert.deepEqual(full.offers, { new: true, used: true, wheels: true, packages: true, brakes: true, sameDay: true })
+assert.deepEqual(full.offers, { new: true, used: true, wheels: true, packages: true, brakes: true, trailer: false, sameDay: true })
 assert.ok(full.quoteOptions.includes('brakes') && full.quoteOptions.includes('packages') && full.quoteOptions.includes('used'))
 assert.ok(full.openEveryDay)
 assert.ok(full.reviewUrl?.includes('ChIJyVPgQQCPO4YROjOKuQk1wWI'))
@@ -52,7 +52,7 @@ assert.ok(full.quickMatches.some((match) => match.id === 'brakes'))
 
 // A plain tire repair shop must not advertise wheels, used tires, brakes or same-day installs it never claimed.
 const basic = resolveTirePresentation({ ...base, offer: { shortText: '' }, hours: undefined, services: [{ name: 'Flat Tire Repair', description: '' }, { name: 'Tire Rotation', description: '' }] })
-assert.deepEqual(basic.offers, { new: true, used: false, wheels: false, packages: false, brakes: false, sameDay: false })
+assert.deepEqual(basic.offers, { new: true, used: false, wheels: false, packages: false, brakes: false, trailer: false, sameDay: false })
 assert.ok(!basic.quoteOptions.includes('brakes') && !basic.quoteOptions.includes('wheels') && !basic.quoteOptions.includes('used'))
 assert.ok(!basic.quickMatches.some((match) => match.id === 'upgrade' || match.id === 'brakes'))
 assert.equal(basic.openEveryDay, false)
@@ -78,5 +78,8 @@ assert.equal(sulphurOnAuto.issues[0]?.fixTemplateId, 'tire-wheel-v1')
 const mechanic = checkTemplateFit({ templateId: 'auto-repair-v1', businessName: 'Ace Auto Repair', gbpCategory: 'Auto repair shop', services: ['Brake Repair', 'Oil Change', 'Tire Rotation', 'Wheel Alignment', 'Check Engine Diagnostics'] })
 assert.equal(mechanic.detectedFamily, 'auto')
 assert.equal(mechanic.issues.length, 0)
+
+// Trailer tires unlock the trailer finder card and size example.
+assert.equal(resolveTirePresentation({ ...base, services: [{ name: 'Trailer Tires', description: '' }] }).offers.trailer, true)
 
 console.log('tire-presentation tests passed')

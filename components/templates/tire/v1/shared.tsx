@@ -4,17 +4,24 @@ import { createContext, useContext } from 'react'
 import { motion } from 'framer-motion'
 import {
   Activity,
+  BadgeCheck,
+  BadgeDollarSign,
   Circle,
   CircleDot,
+  Clock,
   Crosshair,
   Disc,
   Gauge,
+  Handshake,
   LifeBuoy,
   MessageSquare,
   Package,
   Recycle,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
+  ThumbsUp,
+  Timer,
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
@@ -22,17 +29,24 @@ import type { QuoteOptionKey } from '@/lib/previews/tire-presentation'
 
 const ICONS: Record<string, LucideIcon> = {
   Activity,
+  BadgeCheck,
+  BadgeDollarSign,
   Circle,
   CircleDot,
+  Clock,
   Crosshair,
   Disc,
   Gauge,
+  Handshake,
   LifeBuoy,
   MessageSquare,
   Package,
   Recycle,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
+  ThumbsUp,
+  Timer,
   Wrench,
 }
 
@@ -74,13 +88,19 @@ export const brandButton =
 export const ghostButton =
   'inline-flex items-center justify-center gap-2 border border-white/25 bg-white/[0.03] font-black uppercase tracking-wider text-white backdrop-blur transition hover:border-white/60'
 
+export interface QuoteValues {
+  size?: string
+  count?: string
+}
+
 export interface QuoteRequest {
   option?: QuoteOptionKey
   note?: string
+  values?: QuoteValues
   nonce: number
 }
 
-export const QuoteContext = createContext<{ request: QuoteRequest; requestQuote: (option?: QuoteOptionKey, note?: string) => void }>({
+export const QuoteContext = createContext<{ request: QuoteRequest; requestQuote: (option?: QuoteOptionKey, note?: string, values?: QuoteValues) => void }>({
   request: { nonce: 0 },
   requestQuote: () => {},
 })

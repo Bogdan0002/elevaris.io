@@ -46,6 +46,8 @@ export interface SpecialtyPresentation {
   mapQuery: string
   location: string
   hours: HoursRow[] | null
+  /** Every day reads "open 24 hours" (or the hours text says 24/7). */
+  open24: boolean
   about: string[]
   slogan: string
   badge?: string
@@ -156,6 +158,7 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     ? `Serving ${area.label} from ${business.name} in ${location || 'the area'}. ${profile.ai.offer}.`
     : config.hero?.subheadline?.trim() || profile.hero.subheadline(location || 'your area')
 
+  const hours = parseHours(config.hours)
   return {
     headline,
     subheadline,
@@ -169,7 +172,8 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     profileUrl: config.googleBusinessProfile?.profileUrl || (placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : undefined),
     mapQuery: encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' ')),
     location,
-    hours: parseHours(config.hours),
+    hours,
+    open24: Boolean(hours?.every((row) => /24\s*hours/i.test(row.hours))) || /\b24\s*\/\s*7\b|24 hours a day/i.test(config.hours || ''),
     about: story.length ? story : [profile.copy.aboutFallback(business.name, location || 'your area')],
     slogan: config.content?.footerTagline || profile.copy.slogan,
     badge: config.offer?.badge?.trim() || undefined,

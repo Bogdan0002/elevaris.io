@@ -20,6 +20,8 @@ assert.equal(family('Firestone Complete Auto Care', 'Tire shop', ['Tires', 'Brak
 assert.equal(family('Smith Tire & Auto', 'Auto repair shop', ['Brake repair', 'Tire rotation']), 'tire-auto')
 assert.equal(family('Joe’s Tire Service', 'Tire shop', ['Used tires', 'Flat repair']), 'tire')
 assert.equal(family('Bob’s Tires', 'Tire repair shop', ['Flat repair', 'Mounting and balancing']), 'tire')
+assert.equal(family('Roadside Rescue Crew LLC', 'Diesel engine repair service', ['24/7 Emergency Roadside Assistance', 'Mobile Diesel Mechanic Services']), 'roadside')
+assert.equal(family('Gulf Coast Mobile Diesel', 'Truck repair shop', ['Mobile diesel repair']), 'roadside')
 assert.equal(family('East Texas Tire & Trailer', 'Tire shop', ['Trailer tires', 'Used tires']), 'tire-trailer')
 // Selling trailer tires doesn't make a plain tire shop a trailer specialist; ops picks that template by hand.
 assert.equal(family('Jefferson Tire Center', 'Tire shop', ['Tire sales', 'Trailer tires', 'Horse trailer tires']), 'tire')
@@ -83,6 +85,16 @@ for (const profile of SPECIALTY_PROFILES) {
     for (const count of profile.tireFinder.counts) assert.ok(chips('count').has(count), `${profile.key}: count ${count} is not a form chip`)
     for (const item of profile.tireFinder.vehicles) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
   }
+  if (profile.dispatch) {
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    assert.ok(options.has(profile.dispatch.option), `${profile.key}: dispatch option is missing`)
+    assert.ok(profile.quote.fields.some((field) => field.key === 'location' && field.type === 'geo'), `${profile.key}: dispatch needs a geo location field`)
+    for (const item of profile.dispatch.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
+    for (const item of profile.dispatch.problems) assert.ok(chips('problem').has(item.label), `${profile.key}: problem ${item.label} is not a form chip`)
+    for (const item of profile.dispatch.urgency) assert.ok(chips('urgency').has(item), `${profile.key}: urgency ${item} is not a form chip`)
+  }
+  if (profile.emergency) for (const option of [profile.emergency.requestOption, profile.emergency.secondaryOption]) assert.ok(options.has(option), `${profile.key}: emergency option ${option} is missing`)
+  if (profile.fleet) assert.ok(options.has(profile.fleet.option), `${profile.key}: fleet option is missing`)
   for (const item of profile.tireSize?.examples || []) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
   for (const field of profile.quote.fields) {
     for (const option of field.showFor || []) assert.ok(options.has(option), `${profile.key}: field ${field.key} shows for unknown option ${option}`)
@@ -231,6 +243,34 @@ assert.deepEqual(jefferson.modules, ['tire-finder', 'paths', 'tire-size', 'reput
 assert.equal(jefferson.rating, 4.9)
 assert.deepEqual(jefferson.hours?.map((row) => row.hours), ['7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 4 PM', 'Closed'])
 assert.deepEqual(jefferson.areas.map((area) => area.slug), ['marshall-tx', 'marion-county-tx', 'east-texas'])
+assert.equal(jefferson.open24, false)
+
+// Roadside: emergency, repair and fleet work each land on their own request flow; 24 hours every day reads as 24/7.
+const rescue = resolveSpecialtyPresentation(
+  base('roadside-v1', {
+    business: { name: 'Roadside Rescue Crew LLC', city: 'Bridge City', state: 'LA', phone: '+15049125135' },
+    hours: 'Monday–Sunday Open 24 hours',
+    services: [
+      { name: '24/7 Emergency Roadside Assistance', description: '' },
+      { name: 'Mobile Diesel Mechanic Services', description: '' },
+      { name: 'Semi-Truck Breakdown Assistance', description: '' },
+      { name: 'Heavy-Duty Truck Repair', description: '' },
+      { name: 'On-Site Mechanical Repairs', description: '' },
+      { name: 'Diesel Engine Troubleshooting', description: '' },
+      { name: 'Commercial Vehicle Repair', description: '' },
+      { name: 'Fleet Roadside Assistance', description: '' },
+      { name: 'RV & Motorhome Breakdown Assistance', description: '' },
+      { name: 'Electrical, Air, Cooling & Fuel System Inquiries', description: '' },
+    ],
+    areasServed: ['Bridge City', 'Westwego', 'Greater New Orleans'],
+  }),
+  specialtyProfileFor('roadside-v1')!,
+)
+assert.deepEqual(rescue.services.map((service) => service.option), ['emergency', 'emergency', 'emergency', 'service', 'emergency', 'diagnostic', 'service', 'fleet', 'emergency', 'service'])
+assert.equal(new Set(rescue.services.map((service) => service.image)).size, rescue.services.length, 'service photos repeat')
+assert.equal(rescue.open24, true)
+assert.deepEqual(rescue.modules, ['dispatch', 'fleet', 'coverage', 'reputation'])
+assert.deepEqual(rescue.areas.map((area) => area.slug), ['westwego-la', 'greater-new-orleans-la'])
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

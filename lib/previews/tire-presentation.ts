@@ -153,7 +153,7 @@ export interface TirePresentation {
   subheadline: string
   heroImage: string
   services: TireServiceView[]
-  offers: Record<'new' | 'used' | 'wheels' | 'packages' | 'brakes' | 'sameDay', boolean>
+  offers: Record<'new' | 'used' | 'wheels' | 'packages' | 'brakes' | 'trailer' | 'sameDay', boolean>
   quoteOptions: QuoteOptionKey[]
   quickMatches: QuickMatch[]
   rating?: number
@@ -236,6 +236,7 @@ export function resolveTirePresentation(config: PreviewConfig): TirePresentation
     wheels: keys.has('wheels') || keys.has('custom') || keys.has('packages'),
     packages: keys.has('packages') || ((keys.has('wheels') || keys.has('custom')) && (keys.has('new') || keys.has('mounting'))),
     brakes: keys.has('brakes'),
+    trailer: services.some((service) => /trailer/i.test(service.name)),
     sameDay: /same.?day/i.test(allText),
   }
 

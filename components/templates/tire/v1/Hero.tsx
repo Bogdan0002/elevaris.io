@@ -43,7 +43,7 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
   }, [])
 
   const links = [
-    { href: '#tires', label: 'Tires' },
+    { href: '#tire-finder', label: 'Find tires' },
     presentation.offers.wheels && { href: '#wheels', label: 'Wheels & Rims' },
     { href: '#services', label: 'Services' },
     { href: '#reviews', label: 'Reviews' },
@@ -233,6 +233,11 @@ function QuoteForm({ config, presentation }: { config: PreviewConfig; presentati
     lastNonce.current = request.nonce
     setOption(request.option || null)
     setNote(request.note || '')
+    if (request.values?.size) {
+      setSize(request.values.size)
+      setSizeUnknown(false)
+    }
+    if (request.values?.count) setCount(request.values.count)
     setStep(request.option ? 1 : 0)
   }, [request])
 

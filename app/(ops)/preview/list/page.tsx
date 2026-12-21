@@ -81,6 +81,7 @@ function ListPreviewsContent() {
   const [copied, setCopied] = useState<string | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [impressionsReady, setImpressionsReady] = useState(true)
 
   useEffect(() => {
     if (!isAuthorized || !key) return
@@ -113,6 +114,14 @@ function ListPreviewsContent() {
 
     fetchPreviews()
   }, [search, isAuthorized, key])
+
+  useEffect(() => {
+    if (!isAuthorized || !key) return
+    fetch(`/api/previews/stats?probe=1&key=${encodeURIComponent(key)}`, { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data) => setImpressionsReady(data.impressionsReady !== false))
+      .catch(() => undefined)
+  }, [isAuthorized, key])
 
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text)
@@ -182,12 +191,20 @@ function ListPreviewsContent() {
                 {!loading && previews.length > 0 ? ` · ${previews.length} total` : ''}
               </p>
             </div>
-            <Button
-              variant="outline"
-              onClick={() => router.push(`/preview?key=${key}`)}
-            >
-              Create New
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => router.push(`/preview/stats?key=${key}`)}
+              >
+                Statistics
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => router.push(`/preview?key=${key}`)}
+              >
+                Create New
+              </Button>
+            </div>
           </div>
 
           {/* Search */}
@@ -206,6 +223,11 @@ function ListPreviewsContent() {
             <p className="text-xs text-foreground-muted mb-3">
               Unique visitors only (one count per browser). Browsers that have opened the ops console are marked internal and not counted.
             </p>
+            {!impressionsReady && (
+              <p className="mb-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-100">
+                Seen stays at 0 because the database is still rejecting offer impressions. Run supabase/migrations/004_offer_impressions.sql in Supabase, then new visits can count.
+              </p>
+            )}
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {FUNNEL_STEPS.map((step) => (
                 <div key={step.key} className="rounded-xl border border-white/5 bg-black/20 px-3 py-2">

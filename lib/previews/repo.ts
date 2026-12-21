@@ -139,7 +139,7 @@ export async function listPreviews(options?: {
     // Search in slug and JSONB fields
     // Note: Supabase JSONB search syntax
     query = query.or(
-      `slug.ilike.${searchTerm},config->>business->>name.ilike.${searchTerm},config->>business->>city.ilike.${searchTerm}`
+      `slug.ilike.${searchTerm},config->business->>name.ilike.${searchTerm},config->business->>city.ilike.${searchTerm}`
     )
   }
 

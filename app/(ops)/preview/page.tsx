@@ -476,14 +476,23 @@ function OpsConsoleContent() {
                 Paste company details and let AI generate everything
               </p>
             </div>
-            <Button
-              variant="outline"
-              onClick={() => router.push(`/preview/list?key=${key}`)}
-              className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
-            >
-              <List className="h-4 w-4 mr-2" />
-              View All Previews
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => router.push(`/preview/stats?key=${key}`)}
+                className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
+              >
+                Statistics
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => router.push(`/preview/list?key=${key}`)}
+                className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
+              >
+                <List className="h-4 w-4 mr-2" />
+                View All Previews
+              </Button>
+            </div>
           </div>
         </div>
 

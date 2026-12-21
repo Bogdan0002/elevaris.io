@@ -2,13 +2,15 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
   | 'engine-request'
+  | 'exhaust-check'
+  | 'exhaust-request'
   | 'dispatch'
   | 'fleet'
   | 'coverage'
@@ -83,6 +85,8 @@ export interface BeforeAfterPair {
 export type DrivetrainPart = 'coupling' | 'transmission' | 'transfer-case' | 'driveshaft' | 'differential' | 'axles'
 
 export type EngineSystem = 'air' | 'fuel' | 'cooling' | 'starting' | 'lubrication' | 'exhaust'
+
+export type ExhaustPart = 'manifold' | 'pipe' | 'converter' | 'muffler' | 'hanger' | 'tip'
 
 export interface DrivetrainComponent {
   id: DrivetrainPart
@@ -198,6 +202,24 @@ export interface SpecialtyProfile {
     title: [string, string]
     intro: string
     equipment: Array<{ label: string; icon: string; image: number }>
+    problems: Array<{ label: string; icon: string; option: string }>
+    cta: string
+  }
+  /** Symptom picker that lights up parts of an animated exhaust system. `parts` on each symptom are ranked most to least likely. */
+  exhaustCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    parts: Array<{ id: ExhaustPart; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; parts: ExhaustPart[] }>
+    note: string
+  }
+  /** Exhaust request ticket. Vehicle labels must match the vehicle chips on the form. */
+  exhaustRequest?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number }>
     problems: Array<{ label: string; icon: string; option: string }>
     cta: string
   }

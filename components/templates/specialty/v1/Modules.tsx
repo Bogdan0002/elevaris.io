@@ -5,10 +5,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronsLeftRight, FileText, Lightbulb, MapPin, Phone, ShoppingCart, Star, Ticket, Truck } from 'lucide-react'
 import { pexels } from '@/lib/previews/specialty/presentation'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
-import type { DrivetrainPart, EngineSystem } from '@/lib/previews/specialty/types'
+import type { DrivetrainPart, EngineSystem, ExhaustPart } from '@/lib/previews/specialty/types'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { DrivetrainDiagram } from './DrivetrainDiagram'
 import { EngineDiagram } from './EngineDiagram'
+import { ExhaustDiagram } from './ExhaustDiagram'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
 import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
 import { TireSidewall } from './TireSidewall'
@@ -550,6 +551,219 @@ export function EngineRequest() {
                 <label className="block text-xs font-semibold text-white/55">
                   Serial number <span className="text-white/35">(if known)</span>
                   <input value={serial} onChange={(event) => setSerial(event.target.value)} placeholder="From the engine tag" className={`${radius} mt-2 h-11 w-full border border-white/15 bg-black/40 px-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[var(--brand)]`} />
+                </label>
+                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                  {data.cta}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+                {phone && (
+                  <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
+                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    Or call {formatPhoneDisplay(phone)}
+                  </a>
+                )}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function ExhaustCheck() {
+  const { profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.exhaustCheck
+  const [selected, setSelected] = useState<string[]>(() => (data?.symptoms[0] ? [data.symptoms[0].id] : []))
+  const [focus, setFocus] = useState<ExhaustPart | null>(null)
+  if (!data) return null
+
+  const part = (id: ExhaustPart) => data.parts.find((item) => item.id === id)!
+  const labels = Object.fromEntries(data.parts.map((item) => [item.id, item.label])) as Record<ExhaustPart, string>
+  const symptoms = data.symptoms.filter((symptom) => selected.includes(symptom.id))
+  const scores: Partial<Record<ExhaustPart, number>> = {}
+  symptoms.forEach((symptom) => symptom.parts.forEach((id, rank) => (scores[id] = (scores[id] || 0) + Math.max(3 - rank, 1))))
+  const top = Math.max(0, ...Object.values(scores).map((score) => score || 0))
+  const levels = Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, (score || 0) / top])) as Partial<Record<ExhaustPart, number>>
+  const ranked = (Object.keys(scores) as ExhaustPart[]).sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
+  const likely = ranked[0] ? part(ranked[0]) : null
+  const shown = focus ? part(focus) : likely
+  const latest = data.symptoms.find((symptom) => symptom.id === selected[selected.length - 1])
+  const toggle = (id: string) => {
+    setSelected((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
+    setFocus(null)
+  }
+  const note = [symptoms.map((symptom) => symptom.label).join(', '), likely ? `starting point: ${likely.label.toLowerCase()}` : ''].filter(Boolean).join(' · ')
+
+  return (
+    <section id="exhaust-check" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <Reveal className={`${radius} relative overflow-hidden border border-white/10 bg-[var(--bg)] p-4 md:p-6`}>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(var(--brand-rgb),0.14),transparent_62%)]" />
+            <p className="relative text-xs font-bold uppercase tracking-[0.2em] text-white/45">Tap a part</p>
+            <ExhaustDiagram levels={levels} focus={focus} labels={labels} onSelect={setFocus} className="relative mt-2 w-full" />
+            <div className="relative mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {data.parts.map((item) => {
+                const level = levels[item.id] || 0
+                return (
+                  <button key={item.id} type="button" onClick={() => setFocus(item.id)} className={`${radius} flex items-center gap-2 border px-2.5 py-2 text-left text-[11px] font-semibold transition ${focus === item.id ? 'border-white/60 text-white' : 'border-white/10 text-white/65 hover:border-white/30'}`}>
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: level ? `rgba(var(--brand-rgb), ${0.35 + level * 0.65})` : 'rgba(255,255,255,0.15)' }} />
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+          </Reveal>
+          <div className="flex flex-col gap-6">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">What is the exhaust doing?</p>
+              <div className="flex flex-wrap gap-2">
+                {data.symptoms.map((symptom) => (
+                  <button key={symptom.id} type="button" onClick={() => toggle(symptom.id)} className={`${radius} border px-3 py-2 text-xs font-bold transition ${selected.includes(symptom.id) ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}>
+                    {symptom.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
+              <AnimatePresence mode="wait">
+                {shown ? (
+                  <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this part' : 'A starting point, not a diagnosis'}</p>
+                    <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
+                    {!focus && ranked.length > 1 && (
+                      <p className="mt-4 text-sm text-white/55">
+                        Also worth checking: <span className="font-semibold text-white/80">{ranked.slice(1, 3).map((id) => labels[id]).join(', ')}</span>
+                      </p>
+                    )}
+                  </motion.div>
+                ) : (
+                  <motion.p key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-white/55">
+                    Pick what the exhaust is doing, or tap a part on the diagram.
+                  </motion.p>
+                )}
+              </AnimatePresence>
+              <div className="mt-auto pt-6">
+                <button type="button" onClick={() => requestQuote(shown?.option || 'estimate', note, undefined, latest ? { symptom: latest.label } : undefined)} className={`${brandButton} h-12 w-full px-6 text-xs sm:w-auto`}>
+                  {symptoms.length ? 'Send this with my request' : 'Request an exhaust estimate'}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+                <p className="mt-4 text-[11px] leading-relaxed text-white/40">{data.note}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function ExhaustRequest() {
+  const { config, profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.exhaustRequest
+  const [vehicleIndex, setVehicleIndex] = useState(0)
+  const [problem, setProblem] = useState('')
+  const [year, setYear] = useState('')
+  const [model, setModel] = useState('')
+  if (!data) return null
+
+  const vehicle = data.vehicles[vehicleIndex]
+  const picked = data.problems.find((item) => item.label === problem)
+  const phone = config.business.phone
+  const rows: Array<[string, string, boolean]> = [
+    ['Vehicle', vehicle.label, true],
+    ['Need', problem || 'Pick one', Boolean(problem)],
+    ['Year', year.trim() || 'If you know it', Boolean(year.trim())],
+    ['Model', model.trim() || 'If you know it', Boolean(model.trim())],
+  ]
+  const step = (label: string) => <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{label}</p>
+  const send = () =>
+    requestQuote(picked?.option || 'estimate', problem || undefined, undefined, {
+      vehicle: vehicle.label,
+      ...(year.trim() && { year: year.trim() }),
+      ...(model.trim() && { model: model.trim() }),
+    })
+
+  return (
+    <section id="exhaust-request" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+        <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:gap-8">
+          <div className="space-y-8">
+            <div>
+              {step('1 · What are you driving?')}
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {data.vehicles.map((item, index) => {
+                  const selected = index === vehicleIndex
+                  return (
+                    <button key={item.label} type="button" onClick={() => setVehicleIndex(index)} aria-pressed={selected} className={`${radius} group relative h-36 overflow-hidden border text-left transition md:h-44 ${selected ? 'border-[var(--brand)] ring-2 ring-[var(--brand)]' : 'border-white/10 hover:border-white/40'}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={pexels(item.image, 600)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${selected ? '' : 'opacity-70 grayscale-[40%]'}`} />
+                      <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                      {selected && (
+                        <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--on-brand)]">
+                          <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+                        </span>
+                      )}
+                      <span className="absolute inset-x-0 bottom-0 p-3">
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <span className={`${heading} mt-1 block text-lg text-white`}>{item.label}</span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <div>
+              {step('2 · What do you need?')}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {data.problems.map((item) => (
+                  <button key={item.label} type="button" onClick={() => setProblem(problem === item.label ? '' : item.label)} aria-pressed={problem === item.label} className={`${radius} flex items-center gap-3 border px-4 py-3 text-left text-sm font-bold transition ${problem === item.label ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)] text-white' : 'border-white/10 text-white/80 hover:border-white/30'}`}>
+                    <Icon name={item.icon} className="h-4 w-4 text-[var(--brand)]" />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <Reveal className="lg:sticky lg:top-28">
+            <div className={`${radius} relative overflow-hidden border border-white/15 bg-[var(--surface)] shadow-2xl shadow-black/60`}>
+              <div className="flex items-center justify-between bg-[var(--brand)] px-5 py-3 text-[var(--on-brand)]">
+                <span className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em]">
+                  <Ticket className="h-4 w-4" />
+                  Exhaust request
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-wider opacity-70">{config.business.city}</span>
+              </div>
+              <dl className="px-5 pt-4">
+                {rows.map(([label, value, done]) => (
+                  <div key={label} className="flex items-start justify-between gap-4 border-b border-dashed border-white/15 py-3 text-sm">
+                    <dt className="shrink-0 text-white/50">{label}</dt>
+                    <dd className={`text-right font-bold ${done ? 'text-white' : 'text-white/35'}`}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="space-y-3 px-5 pb-5 pt-4">
+                <label className="block text-xs font-semibold text-white/55">
+                  Year
+                  <input value={year} onChange={(event) => setYear(event.target.value)} placeholder="e.g. 2016" className={`${radius} mt-2 h-11 w-full border border-white/15 bg-black/40 px-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[var(--brand)]`} />
+                </label>
+                <label className="block text-xs font-semibold text-white/55">
+                  Model
+                  <input value={model} onChange={(event) => setModel(event.target.value)} placeholder="e.g. Silverado" className={`${radius} mt-2 h-11 w-full border border-white/15 bg-black/40 px-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[var(--brand)]`} />
                 </label>
                 <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.cta}

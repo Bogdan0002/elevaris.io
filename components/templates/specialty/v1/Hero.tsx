@@ -20,6 +20,8 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },
   'engine-request': { href: '#engine-request', label: 'Request' },
+  'exhaust-check': { href: '#exhaust-check', label: 'Exhaust check' },
+  'exhaust-request': { href: '#exhaust-request', label: 'Request' },
   'tire-finder': { href: '#tire-finder', label: 'Find tires' },
   dispatch: { href: '#dispatch', label: 'Get help now' },
   fleet: { href: '#fleet', label: 'Fleets' },

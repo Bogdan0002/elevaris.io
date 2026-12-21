@@ -13,6 +13,7 @@ assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting'
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
 assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
 assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restoration']), 'restoration')
+assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
 assert.equal(family('AAMCO of Monroe', 'Transmission shop', ['Transmission repair']), 'transmission')
@@ -43,6 +44,7 @@ assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repa
 assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
+assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
 assert.equal(pasted('Dead Clutch Powertrain, LLC is a specialized transmission and powertrain repair business located in Rayville, Louisiana.'), 'transmission')
 assert.equal(pasted('Pokeys Tire And Auto Care is a local tire sales, automotive maintenance and auto repair business located at 1607 N Morrison Blvd, Suite B, Hammond, LA 70401.'), 'tire-auto')
 
@@ -77,6 +79,8 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.drivetrain?.components.flatMap((item) => [item.option, ...(item.manual ? [item.manual.option] : [])]) || []),
     ...(profile.engineCheck?.systems.map((item) => item.option) || []),
     ...(profile.engineRequest?.problems.map((item) => item.option) || []),
+    ...(profile.exhaustCheck?.parts.map((item) => item.option) || []),
+    ...(profile.exhaustRequest?.problems.map((item) => item.option) || []),
   ]
   if (profile.drivetrain) {
     const parts = new Set(profile.drivetrain.components.map((item) => item.id))
@@ -91,6 +95,16 @@ for (const profile of SPECIALTY_PROFILES) {
     }
     const chips = new Set(profile.quote.fields.find((field) => field.key === 'symptom')?.options || [])
     for (const symptom of profile.engineCheck.symptoms) assert.ok(chips.has(symptom.label), `${profile.key}: symptom ${symptom.label} is not a form chip`)
+  }
+  if (profile.exhaustCheck) {
+    const parts = new Set(profile.exhaustCheck.parts.map((item) => item.id))
+    for (const symptom of profile.exhaustCheck.symptoms) for (const part of symptom.parts) assert.ok(parts.has(part), `${profile.key}: symptom ${symptom.id} points at unknown part ${part}`)
+    const chips = new Set(profile.quote.fields.find((field) => field.key === 'symptom')?.options || [])
+    for (const symptom of profile.exhaustCheck.symptoms) assert.ok(chips.has(symptom.label), `${profile.key}: symptom ${symptom.label} is not a form chip`)
+  }
+  if (profile.exhaustRequest) {
+    const vehicles = new Set(profile.quote.fields.find((field) => field.key === 'vehicle')?.options || [])
+    for (const item of profile.exhaustRequest.vehicles) assert.ok(vehicles.has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
   }
   if (profile.engineRequest) {
     const equipment = new Set(profile.quote.fields.find((field) => field.key === 'equipment')?.options || [])
@@ -351,6 +365,32 @@ assert.deepEqual(alpha.modules, ['engine-check', 'engine-request', 'industries',
 assert.equal(alpha.rating, undefined)
 assert.deepEqual(alpha.hours?.map((row) => row.hours), ['7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 12 PM', 'Closed'])
 assert.deepEqual(alpha.areas.map((area) => area.slug), ['dumas-ar', 'monticello-ar', 'lake-village-ar', 'dermott-ar', 'pine-bluff-ar', 'arkansas-delta'])
+
+const charlie = resolveSpecialtyPresentation(
+  base('muffler-v1', {
+    business: { name: "Charlie's Muffler", city: 'Shreveport', state: 'LA', phone: '+13185058927' },
+    hours: 'Preparing to reopen. Call for updates.',
+    services: [
+      { name: 'Muffler Repair & Replacement', description: '' },
+      { name: 'Exhaust System Repair', description: '' },
+      { name: 'Exhaust System Installation', description: '' },
+      { name: 'Exhaust Leak Diagnostics & Repair', description: '' },
+      { name: 'Custom Exhaust System Inquiries', description: '' },
+      { name: 'Performance Exhaust Upgrades', description: '' },
+      { name: 'Exhaust Pipe Repair & Replacement', description: '' },
+      { name: 'Catalytic Converter Replacement Inquiries', description: '' },
+      { name: 'Truck Exhaust Services', description: '' },
+      { name: 'Automotive Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Shreveport', 'Bossier City', 'Greenwood', 'Blanchard', 'Keithville', 'Stonewall', 'Haughton', 'Northwest Louisiana'],
+  }),
+  specialtyProfileFor('muffler-v1')!,
+)
+assert.deepEqual(charlie.services.map((service) => service.option), ['estimate', 'estimate', 'estimate', 'estimate', 'custom', 'performance', 'estimate', 'estimate', 'truck', 'estimate'])
+assert.equal(new Set(charlie.services.map((service) => service.image)).size, charlie.services.length, 'service photos repeat')
+assert.deepEqual(charlie.modules, ['exhaust-check', 'exhaust-request', 'paths', 'coverage'])
+assert.equal(charlie.rating, undefined)
+assert.deepEqual(charlie.areas.map((area) => area.slug), ['bossier-city-la', 'greenwood-la', 'blanchard-la', 'keithville-la', 'stonewall-la', 'haughton-la', 'northwest-louisiana'])
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

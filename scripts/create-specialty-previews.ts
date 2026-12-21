@@ -4,7 +4,7 @@
  * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
  * Dead Clutch Powertrain (transmission-v1), Pokeys Tire And Auto Care (tire-auto-v1) and
  * Jefferson Tire Center (tire-trailer-v1), Roadside Rescue Crew (roadside-v1) and
- * C & T Motorsports (restoration-v1).
+ * C & T Motorsports (restoration-v1) and Charlie's Muffler (muffler-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -293,6 +293,33 @@ const DRAFTS: Draft[] = [
         'We also handle general automotive repair, diagnostics and cooling work. Listed with NAPA AutoCare and as a Dakota Digital dealer. Call or send photos from Raceland, Mathews, Larose, Cut Off, Houma, Thibodaux or anywhere around Southeast Louisiana.',
       ].join('\n\n'),
       certifications: ['NAPA AutoCare', 'Dakota Digital dealer'],
+    },
+  },
+  {
+    templateId: 'muffler-v1',
+    business: { name: "Charlie's Muffler", city: 'Shreveport', state: 'LA', phone: '+1 318-505-8927', address: '6110 Greenwood Rd, Shreveport, LA 71119' },
+    placeId: 'ChIJaZAUIrbRNoYRW5am4Jk388A',
+    googleBusinessProfile: { placeId: 'ChIJaZAUIrbRNoYRW5am4Jk388A', primaryCategory: 'Muffler shop', additionalCategories: ['Auto repair shop'] },
+    hours: 'Preparing to reopen. Call for updates.',
+    offer: { shortText: 'Tell us about the exhaust for a future estimate', badge: 'Preparing to reopen' },
+    services: [
+      { name: 'Muffler Repair & Replacement', description: 'Muffler repair and replacement when the exhaust is loud, rusted or rattling.' },
+      { name: 'Exhaust System Repair', description: 'Exhaust system repair for leaks, damage and worn sections.' },
+      { name: 'Exhaust System Installation', description: 'Exhaust system installation fitted to the vehicle.' },
+      { name: 'Exhaust Leak Diagnostics & Repair', description: 'Exhaust leaks located first, then repaired at the source.' },
+      { name: 'Custom Exhaust System Inquiries', description: 'Custom exhaust inquiries, discussed around the vehicle and the sound you want.' },
+      { name: 'Performance Exhaust Upgrades', description: 'Performance exhaust upgrades for more flow and a different tone.' },
+      { name: 'Exhaust Pipe Repair & Replacement', description: 'Exhaust pipe repair and replacement for rusted, broken or leaking pipe.' },
+      { name: 'Catalytic Converter Replacement Inquiries', description: 'Catalytic converter inquiries, checked before a converter is quoted.' },
+      { name: 'Truck Exhaust Services', description: 'Truck and pickup exhaust service, from leaks to replacement sections.' },
+      { name: 'Automotive Repair Inquiries', description: 'Automotive repair inquiries alongside the exhaust work.' },
+    ],
+    areasServed: ['Shreveport', 'Bossier City', 'Greenwood', 'Blanchard', 'Keithville', 'Stonewall', 'Haughton', 'Northwest Louisiana'],
+    about: {
+      story: [
+        "Charlie's Muffler is an independent muffler, exhaust and vehicle repair business preparing to reopen. The shop was previously listed at 6110 Greenwood Rd in Shreveport, and it still receives customer calls through its Google Business Profile.",
+        'The work is muffler repair and replacement, exhaust repair, leak checks, pipe work, custom and performance exhaust inquiries, catalytic converter inquiries, and truck exhaust. Leave your details or call to register interest and get reopening updates. Drivers from Bossier City, Greenwood, Blanchard, Keithville, Stonewall, Haughton and around Northwest Louisiana can use the same request.',
+      ].join('\n\n'),
     },
   },
 ]

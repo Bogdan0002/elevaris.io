@@ -10,6 +10,7 @@ import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { DrivetrainDiagram } from './DrivetrainDiagram'
 import { EngineDiagram } from './EngineDiagram'
 import { ExhaustDiagram } from './ExhaustDiagram'
+import { StanceDiagram, type StanceMode, type WheelSize } from './StanceDiagram'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
 import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
 import { TireSidewall } from './TireSidewall'
@@ -900,6 +901,178 @@ export function TireSize() {
               </div>
             )}
           </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Stance() {
+  const { config, profile, requestQuote } = useSpecialty()
+  const heading = useHeading()
+  const data = profile.stance
+  const [vehicleIndex, setVehicleIndex] = useState(0)
+  const [stanceId, setStanceId] = useState<StanceMode>('leveled')
+  const [wheelId, setWheelId] = useState<WheelSize>('plus')
+  const [focuses, setFocuses] = useState<string[]>([])
+  if (!data) return null
+
+  const vehicle = data.vehicles[vehicleIndex]
+  const stance = data.stances.find((item) => item.id === stanceId) || data.stances[0]
+  const wheel = data.wheels.find((item) => item.id === wheelId) || data.wheels[0]
+  const phone = config.business.phone
+  const stanceChip =
+    stance.id === 'leveled' ? 'Level it' : stance.id === 'lifted' ? 'Lift it' : stance.id === 'lowered' ? 'Lower it' : 'Keep stock height'
+  const wheelChip = wheel.id === 'plus' ? 'Plus-size' : wheel.id === 'oversized' ? 'Oversized package' : 'Stock diameter'
+  const rows: Array<[string, string, boolean]> = [
+    ['Vehicle', vehicle.label, true],
+    ['Stance', stance.label, true],
+    ['Wheels', wheel.label, true],
+    ['Focus', focuses.length ? focuses.join(', ') : 'Optional', focuses.length > 0],
+  ]
+  const step = (label: string) => <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{label}</p>
+  const toggle = (label: string) => setFocuses((current) => (current.includes(label) ? current.filter((item) => item !== label) : [...current, label]))
+  const send = () =>
+    requestQuote(stance.option, undefined, undefined, {
+      vehicle: vehicle.label,
+      stance: stanceChip,
+      wheels: wheelChip,
+      ...(focuses.length && { focus: focuses.join(', ') }),
+      notes: `${stance.text} ${wheel.text}`.trim(),
+    })
+
+  return (
+    <section id="stance" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <Reveal className="mb-10 max-w-2xl">
+          <Kicker>{data.kicker}</Kicker>
+          <Title parts={data.title} />
+          <p className="mt-4 text-white/60">{data.intro}</p>
+        </Reveal>
+
+        <Reveal className={`${radius} mb-8 overflow-hidden border border-white/10 bg-[var(--surface)]`}>
+          <StanceDiagram stance={stanceId} wheel={wheelId} className="h-[280px] md:h-[380px]" />
+        </Reveal>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-8">
+          <div className="space-y-8">
+            <div>
+              {step('1 · What are you bringing in?')}
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {data.vehicles.map((item, index) => {
+                  const selected = index === vehicleIndex
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => setVehicleIndex(index)}
+                      aria-pressed={selected}
+                      className={`${radius} group relative h-32 overflow-hidden border text-left transition md:h-40 ${selected ? 'border-[var(--brand)] ring-2 ring-[var(--brand)]' : 'border-white/10 hover:border-white/40'}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={pexels(item.image, 600)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${selected ? '' : 'opacity-70 grayscale-[35%]'}`} />
+                      <span className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
+                      {selected && (
+                        <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--on-brand)]">
+                          <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+                        </span>
+                      )}
+                      <span className="absolute inset-x-0 bottom-0 p-3">
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <span className={`${heading} mt-1 block text-base text-white md:text-lg`}>{item.label}</span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div>
+              {step('2 · Dial the stance')}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.stances.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setStanceId(item.id)}
+                    aria-pressed={stanceId === item.id}
+                    className={`${radius} border p-4 text-left transition ${stanceId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
+                  >
+                    <span className={`${heading} block text-xl ${stanceId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              {step('3 · Wheel direction')}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {data.wheels.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setWheelId(item.id)}
+                    aria-pressed={wheelId === item.id}
+                    className={`${radius} border p-4 text-left transition ${wheelId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
+                  >
+                    <span className={`${heading} block text-lg ${wheelId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              {step('4 · Where should we focus?')}
+              <div className="flex flex-wrap gap-2">
+                {data.focuses.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => toggle(item.label)}
+                    aria-pressed={focuses.includes(item.label)}
+                    className={`${radius} inline-flex h-11 items-center gap-2 border px-3.5 text-xs font-bold transition ${focuses.includes(item.label) ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}
+                  >
+                    <Icon name={item.icon} className="h-3.5 w-3.5" />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Reveal className="lg:sticky lg:top-28">
+            <div className={`${radius} relative overflow-hidden border border-white/15 bg-[var(--surface)] shadow-2xl shadow-black/60`}>
+              <div className="flex items-center justify-between bg-[var(--brand)] px-5 py-3 text-[var(--on-brand)]">
+                <span className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em]">
+                  <Ticket className="h-4 w-4" />
+                  Build ticket
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-wider opacity-70">{config.business.city}</span>
+              </div>
+              <dl className="px-5 pt-4">
+                {rows.map(([label, value, done]) => (
+                  <div key={label} className="flex items-start justify-between gap-4 border-b border-dashed border-white/15 py-3 text-sm">
+                    <dt className="shrink-0 text-white/50">{label}</dt>
+                    <dd className={`text-right font-bold ${done ? 'text-white' : 'text-white/35'}`}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="px-5 pb-5 pt-4">
+                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                  {data.cta}
+                  <ArrowRight className="h-4 w-4" strokeWidth={3} />
+                </button>
+                {phone && (
+                  <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
+                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    Or call {formatPhoneDisplay(phone)}
+                  </a>
+                )}
+              </div>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

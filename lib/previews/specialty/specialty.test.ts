@@ -11,6 +11,8 @@ const family = (businessName: string, gbpCategory: string, services: string[] = 
 assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair', 'Chip repair']), 'auto-glass')
 assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
+assert.equal(family('Piper Custom Wheels & Suspension, LLC', 'Automotive Repair Shop', ['Custom wheels', 'Suspension upgrades', 'Tire installation']), 'custom-wheels')
+assert.equal(family('Bayou Stance Garage', 'Auto repair shop', ['Lift kits', 'Custom wheels']), 'custom-wheels')
 assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
 assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restoration']), 'restoration')
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
@@ -43,6 +45,7 @@ const pasted = (text: string) => detectFamily({ description: text }).family
 assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repair business in Church Point, LA. Windshield repair, chip repair.'), 'auto-glass')
 assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
+assert.equal(pasted('Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business based in Walker, Louisiana.'), 'custom-wheels')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
 assert.equal(pasted('Dead Clutch Powertrain, LLC is a specialized transmission and powertrain repair business located in Rayville, Louisiana.'), 'transmission')
@@ -73,6 +76,7 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.hero.secondaryOption ? [profile.hero.secondaryOption] : []),
     ...(profile.hero.tertiaryOption ? [profile.hero.tertiaryOption] : []),
     ...(profile.build?.goals.map((item) => item.option) || []),
+    ...(profile.stance?.stances.map((item) => item.option) || []),
     ...(profile.industries?.items.map((item) => item.option) || []),
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
@@ -133,6 +137,15 @@ for (const profile of SPECIALTY_PROFILES) {
     const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
     for (const item of profile.build.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
     for (const item of profile.build.goals) assert.ok(chips('goal').has(item.label), `${profile.key}: goal ${item.label} is not a form chip`)
+  }
+  if (profile.stance) {
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.stance.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: stance vehicle ${item.label} is not a form chip`)
+    for (const item of profile.stance.stances) {
+      const label =
+        item.id === 'leveled' ? 'Level it' : item.id === 'lifted' ? 'Lift it' : item.id === 'lowered' ? 'Lower it' : 'Keep stock height'
+      assert.ok(chips('stance').has(label), `${profile.key}: stance ${label} is not a form chip`)
+    }
   }
   for (const item of profile.tireSize?.examples || []) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
   for (const field of profile.quote.fields) {
@@ -391,6 +404,30 @@ assert.equal(new Set(charlie.services.map((service) => service.image)).size, cha
 assert.deepEqual(charlie.modules, ['exhaust-check', 'exhaust-request', 'paths', 'coverage'])
 assert.equal(charlie.rating, undefined)
 assert.deepEqual(charlie.areas.map((area) => area.slug), ['bossier-city-la', 'greenwood-la', 'blanchard-la', 'keithville-la', 'stonewall-la', 'haughton-la', 'northwest-louisiana'])
+
+const piper = resolveSpecialtyPresentation(
+  base('custom-wheels-v1', {
+    business: { name: 'Piper Custom Wheels & Suspension, LLC', city: 'Walker', state: 'LA', phone: '+12257263617', address: '9929 Florida Blvd, Walker, LA 70785' },
+    placeId: 'ChIJQ7W_RADBJoYRNctP7zpli5k',
+    googleBusinessProfile: { placeId: 'ChIJQ7W_RADBJoYRNctP7zpli5k', primaryCategory: 'Automotive Repair Shop', rating: 4, reviewCount: 4 },
+    services: [
+      { name: 'Custom Wheels & Rims', description: '' },
+      { name: 'Tire Installation & Packages', description: '' },
+      { name: 'Suspension Upgrades', description: '' },
+      { name: 'Lift & Leveling Kit Inquiries', description: '' },
+      { name: 'Lowering Kit Inquiries', description: '' },
+      { name: 'Aftermarket Accessories', description: '' },
+      { name: 'Automotive Repair', description: '' },
+    ],
+    areasServed: ['Walker', 'Denham Springs', 'Livingston', 'Watson', 'Baton Rouge'],
+  }),
+  specialtyProfileFor('custom-wheels-v1')!,
+)
+assert.deepEqual(piper.services.map((service) => service.option), ['wheels', 'tires', 'suspension', 'lift', 'lower', 'accessories', 'repair'])
+assert.deepEqual(piper.modules, ['stance', 'paths', 'gallery', 'reputation'])
+assert.equal(piper.rating, 4)
+assert.equal(piper.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJQ7W_RADBJoYRNctP7zpli5k')
+assert.deepEqual(piper.areas.map((area) => area.slug), ['denham-springs-la', 'livingston-la', 'watson-la', 'baton-rouge-la'])
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

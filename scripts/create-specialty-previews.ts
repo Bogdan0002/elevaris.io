@@ -4,7 +4,8 @@
  * P.P.F. Motorsports (performance-v1), Alpha Engines (diesel-engine-v1) and
  * Dead Clutch Powertrain (transmission-v1), Pokeys Tire And Auto Care (tire-auto-v1) and
  * Jefferson Tire Center (tire-trailer-v1), Roadside Rescue Crew (roadside-v1) and
- * C & T Motorsports (restoration-v1) and Charlie's Muffler (muffler-v1).
+ * C & T Motorsports (restoration-v1), Charlie's Muffler (muffler-v1) and
+ * Piper Custom Wheels & Suspension (custom-wheels-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -293,6 +294,30 @@ const DRAFTS: Draft[] = [
         'We also handle general automotive repair, diagnostics and cooling work. Listed with NAPA AutoCare and as a Dakota Digital dealer. Call or send photos from Raceland, Mathews, Larose, Cut Off, Houma, Thibodaux or anywhere around Southeast Louisiana.',
       ].join('\n\n'),
       certifications: ['NAPA AutoCare', 'Dakota Digital dealer'],
+    },
+  },
+  {
+    templateId: 'custom-wheels-v1',
+    business: { name: 'Piper Custom Wheels & Suspension, LLC', city: 'Walker', state: 'LA', phone: '+1 225-726-3617', address: '9929 Florida Blvd, Walker, LA 70785' },
+    placeId: 'ChIJQ7W_RADBJoYRNctP7zpli5k',
+    googleBusinessProfile: { placeId: 'ChIJQ7W_RADBJoYRNctP7zpli5k', primaryCategory: 'Automotive Repair Shop', additionalCategories: ['Car customization', 'Tire shop'], rating: 4, reviewCount: 4 },
+    hours: 'Monday–Thursday 9 AM–5 PM, Friday 9 AM–5:30 PM, Saturday 9 AM–2 PM, Sunday Closed',
+    offer: { shortText: 'Tell us the vehicle and the stance you want' },
+    services: [
+      { name: 'Custom Wheels & Rims', description: 'Aftermarket wheels and rims chosen for fitment, look and how you drive.' },
+      { name: 'Tire Installation & Packages', description: 'Tire installation and wheel-and-tire packages matched to your vehicle.' },
+      { name: 'Suspension Upgrades', description: 'Suspension upgrades planned for ride, clearance and the stance you want.' },
+      { name: 'Lift & Leveling Kit Inquiries', description: 'Lift and leveling kit inquiries for trucks and SUVs.' },
+      { name: 'Lowering Kit Inquiries', description: 'Lowering kit inquiries for a cleaner stance and fitment.' },
+      { name: 'Aftermarket Accessories', description: 'Aftermarket accessories discussed around the build you have in mind.' },
+      { name: 'Automotive Repair', description: 'Automotive repair inquiries alongside the custom work.' },
+    ],
+    areasServed: ['Walker', 'Denham Springs', 'Livingston', 'Watson', 'Baton Rouge', 'Livingston Parish'],
+    about: {
+      story: [
+        'Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business in Walker, Louisiana, owned by Dustin Piper since 2016. The shop focuses on custom wheels, suspension upgrades, tire installations and automotive repair for drivers across Livingston Parish and greater Baton Rouge.',
+        'Got a truck that needs a new stance, a wheel-and-tire package, or a repair while you are there? Call or send a build request with the year, make, model and the modifications you want. Serving Walker, Denham Springs, Livingston, Watson and the Baton Rouge area.',
+      ].join('\n\n'),
     },
   },
   {

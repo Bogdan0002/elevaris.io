@@ -18,6 +18,8 @@ const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, pa
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
+  'engine-check': { href: '#engine-check', label: 'Engine check' },
+  'engine-request': { href: '#engine-request', label: 'Request' },
   'tire-finder': { href: '#tire-finder', label: 'Find tires' },
   dispatch: { href: '#dispatch', label: 'Get help now' },
   fleet: { href: '#fleet', label: 'Fleets' },

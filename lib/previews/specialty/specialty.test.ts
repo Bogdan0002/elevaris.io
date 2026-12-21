@@ -75,10 +75,26 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
     ...(profile.drivetrain?.components.flatMap((item) => [item.option, ...(item.manual ? [item.manual.option] : [])]) || []),
+    ...(profile.engineCheck?.systems.map((item) => item.option) || []),
+    ...(profile.engineRequest?.problems.map((item) => item.option) || []),
   ]
   if (profile.drivetrain) {
     const parts = new Set(profile.drivetrain.components.map((item) => item.id))
     for (const symptom of profile.drivetrain.symptoms) for (const part of symptom.parts) assert.ok(parts.has(part), `${profile.key}: symptom ${symptom.id} points at unknown part ${part}`)
+  }
+  if (profile.engineCheck) {
+    const systems = new Set(profile.engineCheck.systems.map((item) => item.id))
+    assert.equal(systems.size, profile.engineCheck.systems.length, `${profile.key}: engine systems repeat`)
+    for (const symptom of profile.engineCheck.symptoms) {
+      assert.ok(symptom.systems.length, `${profile.key}: symptom ${symptom.id} has no systems`)
+      for (const system of symptom.systems) assert.ok(systems.has(system), `${profile.key}: symptom ${symptom.id} points at unknown system ${system}`)
+    }
+    const chips = new Set(profile.quote.fields.find((field) => field.key === 'symptom')?.options || [])
+    for (const symptom of profile.engineCheck.symptoms) assert.ok(chips.has(symptom.label), `${profile.key}: symptom ${symptom.label} is not a form chip`)
+  }
+  if (profile.engineRequest) {
+    const equipment = new Set(profile.quote.fields.find((field) => field.key === 'equipment')?.options || [])
+    for (const item of profile.engineRequest.equipment) assert.ok(equipment.has(item.label), `${profile.key}: equipment ${item.label} is not a form option`)
   }
   for (const option of referenced) assert.ok(options.has(option), `${profile.key}: quote option "${option}" is missing`)
   // The finder prefills form chips by value, so every choice must be a chip option in the matching field.
@@ -309,6 +325,32 @@ assert.deepEqual(candt.modules, ['build', 'paths', 'gallery', 'coverage', 'reput
 assert.equal(candt.rating, 4.7)
 assert.deepEqual(candt.hours?.map((row) => row.hours), ['7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 4 PM', '7 AM – 12 PM', 'Closed'])
 assert.deepEqual(candt.areas.map((area) => area.slug), ['raceland-la', 'houma-la', 'southeast-louisiana'])
+
+// Diesel engine: symptom check, request ticket, industries, parts and coverage all resolve for Alpha.
+const alpha = resolveSpecialtyPresentation(
+  base('diesel-engine-v1', {
+    business: { name: 'Alpha Engines, LLC', city: 'McGehee', state: 'AR', phone: '+18708660750' },
+    hours: 'Monday–Friday 7 AM–5 PM, Saturday 7 AM–12 PM, Sunday Closed',
+    services: [
+      { name: 'Diesel Engine Repair', description: '' },
+      { name: 'Engine Diagnostics', description: '' },
+      { name: 'FPT Industrial Engines', description: '' },
+      { name: 'Engine Maintenance & Service', description: '' },
+      { name: 'Engine Parts & Components', description: '' },
+      { name: 'Engine Replacement & Rebuilds', description: '' },
+      { name: 'Industrial Powertrain Solutions', description: '' },
+      { name: 'Agricultural Engines', description: '' },
+      { name: 'Heavy Equipment Engines', description: '' },
+      { name: 'Industrial Power Units', description: '' },
+    ],
+    areasServed: ['McGehee', 'Dumas', 'Monticello', 'Lake Village', 'Dermott', 'Pine Bluff', 'Arkansas Delta'],
+  }),
+  specialtyProfileFor('diesel-engine-v1')!,
+)
+assert.deepEqual(alpha.modules, ['engine-check', 'engine-request', 'industries', 'parts', 'coverage'])
+assert.equal(alpha.rating, undefined)
+assert.deepEqual(alpha.hours?.map((row) => row.hours), ['7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 12 PM', 'Closed'])
+assert.deepEqual(alpha.areas.map((area) => area.slug), ['dumas-ar', 'monticello-ar', 'lake-village-ar', 'dermott-ar', 'pine-bluff-ar', 'arkansas-delta'])
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

@@ -7,6 +7,8 @@ export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'performance' | 'restora
 export type ModuleKey =
   | 'damage-selector'
   | 'drivetrain'
+  | 'engine-check'
+  | 'engine-request'
   | 'dispatch'
   | 'fleet'
   | 'coverage'
@@ -79,6 +81,8 @@ export interface BeforeAfterPair {
 }
 
 export type DrivetrainPart = 'coupling' | 'transmission' | 'transfer-case' | 'driveshaft' | 'differential' | 'axles'
+
+export type EngineSystem = 'air' | 'fuel' | 'cooling' | 'starting' | 'lubrication' | 'exhaust'
 
 export interface DrivetrainComponent {
   id: DrivetrainPart
@@ -178,6 +182,24 @@ export interface SpecialtyProfile {
     title: [string, string]
     intro: string
     damageTypes: Array<{ label: string; option: string }>
+  }
+  /** Symptom picker that lights up systems on an animated diesel engine. `systems` on each symptom are ranked most to least likely. */
+  engineCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    systems: Array<{ id: EngineSystem; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; systems: EngineSystem[] }>
+    note: string
+  }
+  /** Engine request ticket: equipment, problem, urgency, then model and serial. Values prefill the form fields with the same keys. */
+  engineRequest?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    equipment: Array<{ label: string; icon: string; image: number }>
+    problems: Array<{ label: string; icon: string; option: string }>
+    cta: string
   }
   drivetrain?: {
     kicker: string

@@ -16,8 +16,9 @@ import type { PreviewConfig } from '@/lib/previews/types'
 
 loadEnv({ path: '.env.local' })
 
-const profile = specialtyProfileFor('custom-wheels-v1')
-if (!profile) throw new Error('custom-wheels-v1 profile missing')
+const resolved = specialtyProfileFor('custom-wheels-v1')
+if (!resolved) throw new Error('custom-wheels-v1 profile missing')
+const profile = resolved
 
 const business = {
   name: 'Piper Custom Wheels & Suspension, LLC',

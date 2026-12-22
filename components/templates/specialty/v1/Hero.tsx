@@ -316,7 +316,7 @@ export function Hero() {
               </div>
               <p className="text-sm text-white/75">
                 <span className="font-black text-white">{presentation.rating.toFixed(1)}</span> on Google
-                {presentation.reviewCount ? ` · ${presentation.reviewCount} reviews` : ''}
+                {presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}
               </p>
             </div>
           )}
@@ -565,7 +565,7 @@ function QuoteForm() {
                     {photos.length < 4 && (
                       <button type="button" onClick={() => fileInput.current?.click()} className={`${radius} flex min-h-14 flex-1 items-center justify-center gap-2 border border-dashed border-white/25 px-3 py-3 text-xs font-semibold text-white/70 transition hover:border-[var(--brand)] hover:text-white`}>
                         <Camera className="h-4 w-4 text-[var(--brand)]" />
-                        {photos.length ? 'Add another photo' : quote.photoLabel}
+                        {photos.length ? 'Add another photo' : (option && quote.photoLabels?.[option]) || quote.photoLabel}
                       </button>
                     )}
                   </div>

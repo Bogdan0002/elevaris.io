@@ -26,6 +26,7 @@ assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restorat
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
 assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding', 'Custom Performance Transmission Builds']), 'jr-diesel')
+assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family("Wild Child's Hawg Farm", 'Mechanic', ['Motorcycle repairs and parts', 'ATV and four-wheeler repairs', 'Used automotive parts', 'Used tires']), 'hawg-farm')
 assert.equal(family("Wild Child's Hawg Farm", 'Machine shop', ['Automotive machining inquiries', 'Used vehicle sales']), 'hawg-farm')
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
@@ -60,6 +61,7 @@ assert.equal(pasted('Piper Custom Wheels & Suspension, LLC is a locally owned au
 assert.equal(pasted('T & D Autosports and Audio LLC is an automotive customization and repair business located in Thibodaux, Louisiana, with a focus on aftermarket automotive modifications, vehicle styling and automotive audio.'), 'autosports')
 assert.equal(pasted('Fussell Large Ag LLC is a mechanic and agricultural-related business based in Newellton, Louisiana.'), 'ag-equipment')
 assert.equal(pasted('North Shore Wholesale is an automotive sales, brokerage and repair business located in Covington, Louisiana.'), 'auto-dealer')
+assert.equal(pasted('Gremillion Auto & Metal Fabrications is an automotive repair and custom metal fabrication shop in Mansura, Louisiana.'), 'gremillion')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -655,6 +657,52 @@ assert.equal(specialtyProfileFor('hawg-farm-v1')?.copy.showUnratedStars, false)
 assert.equal(specialtyProfileFor('hawg-farm-v1')?.theme.brand, '#D2652A')
 assert.match(specialtyProfileFor('hawg-farm-v1')?.quote.subtitle || '', /workshop is being restored/)
 assert.equal(/appointment|book a repair|accepting/i.test(JSON.stringify(specialtyProfileFor('hawg-farm-v1')?.quote) + JSON.stringify(specialtyProfileFor('hawg-farm-v1')?.quickMatch) + JSON.stringify(specialtyProfileFor('hawg-farm-v1')?.hero)), false)
+
+const gremillion = resolveSpecialtyPresentation(
+  base('gremillion-v1', {
+    business: { name: 'Gremillion Auto & Metal Fabrications', city: 'Mansura', state: 'LA', phone: '+13187172607', address: '427 Tcoons Rd, Mansura, LA 71350' },
+    placeId: 'ChIJd_YtiWYXJYYRjFMirwTk8yc',
+    hours: 'Monday 10 AM–6 PM, Tuesday 10 AM–6 PM, Wednesday 10 AM–6 PM, Thursday 10 AM–6 PM, Friday 10:30 AM–1 PM, Saturday Closed, Sunday Closed',
+    googleBusinessProfile: { placeId: 'ChIJd_YtiWYXJYYRjFMirwTk8yc', primaryCategory: 'Automotive Repair Shop', rating: 5, reviewCount: 1 },
+    offer: { shortText: 'Request a quote for automotive repair or custom metal fabrication', badge: 'Repair · Fabrication' },
+    hero: { headline: 'REPAIRED. FABRICATED. BUILT RIGHT.', subheadline: 'Automotive repair and custom metal fabrication in Mansura, Louisiana.' },
+    services: [
+      { name: 'General Mechanical Repairs', description: '' },
+      { name: 'Vehicle Troubleshooting and Diagnostic Inquiries', description: '' },
+      { name: 'Automotive Component Repair', description: '' },
+      { name: 'Maintenance Inquiries', description: '' },
+      { name: 'Custom Automotive Project Inquiries', description: '' },
+      { name: 'Custom Metalwork Inquiries', description: '' },
+      { name: 'Welding Project Inquiries', description: '' },
+      { name: 'Brackets, Mounts and Custom Components', description: '' },
+      { name: 'Metal Component Repairs', description: '' },
+      { name: 'Project-Specific Fabrication Requests', description: '' },
+    ],
+    areasServed: ['Mansura', 'Marksville', 'Hessmer', 'Cottonport', 'Bunkie', 'Simmesport', 'Avoyelles Parish'],
+  }),
+  specialtyProfileFor('gremillion-v1')!,
+)
+assert.equal(gremillion.headline, 'REPAIRED. FABRICATED. BUILT RIGHT.')
+assert.equal(gremillion.subheadline, 'Automotive repair and custom metal fabrication in Mansura, Louisiana.')
+assert.deepEqual(gremillion.services.map((service) => service.key), ['repair', 'diagnose', 'component', 'maintenance', 'custom-auto', 'metalwork', 'welding', 'brackets', 'metal-repair', 'project'])
+assert.deepEqual(gremillion.services.map((service) => service.option), ['automotive', 'automotive', 'automotive', 'automotive', 'automotive', 'fabrication', 'fabrication', 'fabrication', 'fabrication', 'fabrication'])
+assert.equal(new Set(gremillion.services.map((service) => service.image)).size, gremillion.services.length, 'service photos repeat')
+assert.deepEqual(gremillion.modules, ['paths', 'gallery'])
+assert.equal(gremillion.rating, 5)
+assert.equal(gremillion.reviewCount, 1)
+assert.equal(gremillion.hours?.length, 7)
+assert.equal(gremillion.hours?.find((row) => row.label === 'Friday')?.hours, '10:30 AM – 1 PM')
+assert.equal(gremillion.badge, 'Repair · Fabrication')
+assert.equal(gremillion.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJd_YtiWYXJYYRjFMirwTk8yc')
+assert.equal(gremillion.mapEmbedQuery, encodeURIComponent('place_id:ChIJd_YtiWYXJYYRjFMirwTk8yc'))
+assert.match(gremillion.directionsUrl, /destination_place_id=ChIJd_YtiWYXJYYRjFMirwTk8yc/)
+assert.deepEqual(gremillion.areas.map((area) => area.slug), ['marksville-la', 'hessmer-la', 'cottonport-la', 'bunkie-la', 'simmesport-la', 'avoyelles-parish-la'])
+assert.equal(specialtyProfileFor('gremillion-v1')?.theme.brand, '#E97124')
+assert.equal(specialtyProfileFor('gremillion-v1')?.hero.primaryCta, 'Request a Quote')
+assert.equal(specialtyProfileFor('gremillion-v1')?.hero.secondaryCta, 'Call the Shop')
+assert.equal(specialtyProfileFor('gremillion-v1')?.quote.photoLabels?.fabrication, 'Add a reference image or sketch (optional)')
+assert.deepEqual(specialtyProfileFor('gremillion-v1')?.gallery?.filters, ['All', 'Automotive', 'Welding', 'Fabrication', 'Components'])
+assert.equal(/guaranteed|certified|warranty/i.test(JSON.stringify(specialtyProfileFor('gremillion-v1')?.services) + JSON.stringify(specialtyProfileFor('gremillion-v1')?.quote)), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

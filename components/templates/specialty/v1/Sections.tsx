@@ -117,7 +117,7 @@ export function Reviews() {
                       <Star key={index} className="h-5 w-5 fill-amber-400 text-amber-400" />
                     ))}
                   </div>
-                  <p className="mt-1 text-sm text-white/55">Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} reviews` : ''}</p>
+                  <p className="mt-1 text-sm text-white/55">Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}</p>
                 </div>
               </div>
             ) : (
@@ -342,7 +342,7 @@ export function Footer() {
         <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/60">Services</p>
           <ul className="space-y-1.5">
-            {presentation.services.slice(0, 8).map((service) => (
+            {presentation.services.map((service) => (
               <li key={service.name}>{service.name}</li>
             ))}
           </ul>

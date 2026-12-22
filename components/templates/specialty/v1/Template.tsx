@@ -97,6 +97,13 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
           ['--radius' as string]: theme.radius,
         }}
       >
+        {theme.finish === 'brushed' && (
+          <div
+            aria-hidden
+            className="pointer-events-none fixed inset-0 z-[1] opacity-[0.045]"
+            style={{ backgroundImage: 'repeating-linear-gradient(105deg, #fff 0 1px, transparent 1px 3px)' }}
+          />
+        )}
         <Header />
         <Hero />
         <ProofStrip />

@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'hawg-farm' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'hawg-farm' | 'gremillion' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -86,6 +86,8 @@ export interface Theme {
   radius: string
   heading: string
   accent: string
+  /** Optional surface treatment. Brushed adds a faint linear metal grain. */
+  finish?: 'brushed'
 }
 
 export interface BeforeAfterPair {
@@ -157,6 +159,8 @@ export interface SpecialtyProfile {
     fields: FormField[]
     photo: boolean
     photoLabel: string
+    /** Upload button copy keyed by quote option, used when the form adapts to the project type. */
+    photoLabels?: Record<string, string>
     submit: string
     summaryNoun: string
   }

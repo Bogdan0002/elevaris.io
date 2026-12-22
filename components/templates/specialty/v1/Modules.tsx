@@ -1724,7 +1724,7 @@ export function Reputation() {
                 ))}
               </div>
               <p className="mt-2 text-sm font-semibold text-white/65">
-                Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} reviews` : ''}
+                Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}
               </p>
             </div>
           </div>

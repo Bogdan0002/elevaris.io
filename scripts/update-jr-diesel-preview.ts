@@ -21,8 +21,8 @@ async function main() {
   const existing = await getPreviewBySlug(SLUG)
   if (!existing) throw new Error(`Preview ${SLUG} missing`)
   const current = existing.config
-  if (current.attributionId !== '8c6ad839-67b6-4832-a712-b63f9d6bca9b') {
-    throw new Error(`Unexpected attributionId ${current.attributionId}`)
+  if (!('attributionId' in current) || current.attributionId !== '8c6ad839-67b6-4832-a712-b63f9d6bca9b') {
+    throw new Error(`Unexpected attributionId ${'attributionId' in current ? current.attributionId : 'missing'}`)
   }
 
   const config = {
@@ -37,9 +37,9 @@ async function main() {
     },
     hours: 'Monday–Friday 9 AM–5 PM, Saturday Closed, Sunday Closed',
     googleBusinessProfile: {
-      ...current.googleBusinessProfile,
-      placeId: current.googleBusinessProfile?.placeId || current.placeId || 'ChIJQxsm-jSTdIgRnVWmc_HIfWk',
-      primaryCategory: current.googleBusinessProfile?.primaryCategory || 'Transmission shop',
+      ...('googleBusinessProfile' in current ? current.googleBusinessProfile : {}),
+      placeId: ('googleBusinessProfile' in current ? current.googleBusinessProfile?.placeId : undefined) || ('placeId' in current ? current.placeId : undefined) || 'ChIJQxsm-jSTdIgRnVWmc_HIfWk',
+      primaryCategory: ('googleBusinessProfile' in current ? current.googleBusinessProfile?.primaryCategory : undefined) || 'Transmission shop',
       rating: 5,
       reviewCount: 4,
     },
@@ -79,8 +79,10 @@ async function main() {
   const row = await updatePreview(SLUG, config, { allowTemplateChange: true })
   if (row.id !== existing.id) throw new Error('Preview id changed')
   if (row.slug !== SLUG) throw new Error('Slug changed')
-  if (row.config.attributionId !== current.attributionId) throw new Error('attributionId changed')
-  if (row.config.placeId !== current.placeId && row.config.googleBusinessProfile?.placeId !== current.googleBusinessProfile?.placeId) {
+  if (!('attributionId' in row.config) || row.config.attributionId !== current.attributionId) throw new Error('attributionId changed')
+  const rowPlaceId = ('placeId' in row.config ? row.config.placeId : undefined) || ('googleBusinessProfile' in row.config ? row.config.googleBusinessProfile?.placeId : undefined)
+  const currentPlaceId = ('placeId' in current ? current.placeId : undefined) || ('googleBusinessProfile' in current ? current.googleBusinessProfile?.placeId : undefined)
+  if (rowPlaceId !== currentPlaceId) {
     throw new Error('Place ID changed')
   }
 
@@ -90,15 +92,15 @@ async function main() {
     id: row.id,
     slug: row.slug,
     templateId: row.config.templateId,
-    attributionId: row.config.attributionId,
-    placeId: row.config.placeId || row.config.googleBusinessProfile?.placeId,
+    attributionId: 'attributionId' in row.config ? row.config.attributionId : undefined,
+    placeId: rowPlaceId,
     phone: row.config.business.phone,
     logoUrl: row.config.branding.logoUrl,
     primaryColor: row.config.branding.primaryColor,
     headline: row.config.hero?.headline,
     hours: row.config.hours,
-    rating: row.config.googleBusinessProfile?.rating,
-    reviewCount: row.config.googleBusinessProfile?.reviewCount,
+    rating: 'googleBusinessProfile' in row.config ? row.config.googleBusinessProfile?.rating : undefined,
+    reviewCount: 'googleBusinessProfile' in row.config ? row.config.googleBusinessProfile?.reviewCount : undefined,
   }, null, 2))
 }
 

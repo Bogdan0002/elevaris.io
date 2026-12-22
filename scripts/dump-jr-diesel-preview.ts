@@ -7,6 +7,7 @@ async function main() {
   const row = await getPreviewBySlug('j-r-diesel-assumption-il')
   if (!row) throw new Error('preview missing')
   const config = row.config
+  if (!('attributionId' in config)) throw new Error('preview is not an automotive config')
   console.log(JSON.stringify({
     id: row.id,
     slug: row.slug,
@@ -26,7 +27,6 @@ async function main() {
     offer: config.offer,
     features: config.features,
     content: config.content,
-    reviews: config.reviews,
     socialProof: config.socialProof,
   }, null, 2))
 }

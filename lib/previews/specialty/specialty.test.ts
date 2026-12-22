@@ -13,6 +13,8 @@ assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting'
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
 assert.equal(family('Piper Custom Wheels & Suspension, LLC', 'Automotive Repair Shop', ['Custom wheels', 'Suspension upgrades', 'Tire installation']), 'custom-wheels')
 assert.equal(family('Bayou Stance Garage', 'Auto repair shop', ['Lift kits', 'Custom wheels']), 'custom-wheels')
+assert.equal(family('T & D Autosports and Audio LLC', 'Automotive Repair Shop', ['Aftermarket body kit installation', 'Custom automotive audio systems']), 'autosports')
+assert.equal(family('Bayou Audio Garage', 'Car audio shop', ['Speaker installation', 'Amplifier installation']), 'autosports')
 assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
 assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restoration']), 'restoration')
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
@@ -46,6 +48,7 @@ assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repa
 assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business based in Walker, Louisiana.'), 'custom-wheels')
+assert.equal(pasted('T & D Autosports and Audio LLC is an automotive customization and repair business located in Thibodaux, Louisiana, with a focus on aftermarket automotive modifications, vehicle styling and automotive audio.'), 'autosports')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
 assert.equal(pasted('Dead Clutch Powertrain, LLC is a specialized transmission and powertrain repair business located in Rayville, Louisiana.'), 'transmission')
@@ -77,6 +80,9 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.hero.tertiaryOption ? [profile.hero.tertiaryOption] : []),
     ...(profile.build?.goals.map((item) => item.option) || []),
     ...(profile.stance?.stances.map((item) => item.option) || []),
+    ...(profile.customize?.looks.map((item) => item.option) || []),
+    ...(profile.customize?.audios.map((item) => item.option) || []),
+    ...(profile.customize?.lights.map((item) => item.option) || []),
     ...(profile.industries?.items.map((item) => item.option) || []),
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
@@ -146,6 +152,13 @@ for (const profile of SPECIALTY_PROFILES) {
         item.id === 'leveled' ? 'Level it' : item.id === 'lifted' ? 'Lift it' : item.id === 'lowered' ? 'Lower it' : 'Keep stock height'
       assert.ok(chips('stance').has(label), `${profile.key}: stance ${label} is not a form chip`)
     }
+  }
+  if (profile.customize) {
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.customize.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: customize vehicle ${item.label} is not a form chip`)
+    for (const item of profile.customize.looks) assert.ok(chips('look').has(item.label), `${profile.key}: look ${item.label} is not a form chip`)
+    for (const item of profile.customize.audios) assert.ok(chips('audio').has(item.label), `${profile.key}: audio ${item.label} is not a form chip`)
+    for (const item of profile.customize.lights) assert.ok(chips('lighting').has(item.label), `${profile.key}: lighting ${item.label} is not a form chip`)
   }
   for (const item of profile.tireSize?.examples || []) assert.ok(parseTireSize(item.size), `${profile.key}: example size ${item.size} does not parse`)
   for (const field of profile.quote.fields) {
@@ -428,6 +441,34 @@ assert.deepEqual(piper.modules, ['stance', 'paths', 'gallery', 'reputation'])
 assert.equal(piper.rating, 4)
 assert.equal(piper.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJQ7W_RADBJoYRNctP7zpli5k')
 assert.deepEqual(piper.areas.map((area) => area.slug), ['denham-springs-la', 'livingston-la', 'watson-la', 'baton-rouge-la'])
+
+const tandd = resolveSpecialtyPresentation(
+  base('autosports-v1', {
+    business: { name: 'T & D Autosports and Audio LLC', city: 'Thibodaux', state: 'LA', phone: '+19857723548', address: '1315 Jefferson St, Thibodaux, LA 70301' },
+    placeId: 'ChIJWZ7uqAkVIYYRGTmqPcBNnIg',
+    googleBusinessProfile: { placeId: 'ChIJWZ7uqAkVIYYRGTmqPcBNnIg', primaryCategory: 'Automotive Repair Shop' },
+    services: [
+      { name: 'Aftermarket Body Kit Installation', description: '' },
+      { name: 'Aerodynamic Component Installation', description: '' },
+      { name: 'Automotive Bodywork', description: '' },
+      { name: 'Automotive Paintwork', description: '' },
+      { name: 'Vehicle Customization', description: '' },
+      { name: 'Custom Automotive Audio Systems', description: '' },
+      { name: 'Speaker and Subwoofer Installations', description: '' },
+      { name: 'Amplifier and Stereo Upgrades', description: '' },
+      { name: 'Custom Lighting Installations', description: '' },
+      { name: 'Aftermarket Automotive Accessories', description: '' },
+    ],
+    areasServed: ['Thibodaux', 'Houma', 'Raceland', 'Gray', 'Schriever', 'Lafourche Parish', 'Terrebonne Parish'],
+  }),
+  specialtyProfileFor('autosports-v1')!,
+)
+assert.deepEqual(tandd.services.map((service) => service.option), ['kit', 'aero', 'body', 'paint', 'custom', 'audio', 'speakers', 'audio', 'lighting', 'accessories'])
+assert.equal(new Set(tandd.services.map((service) => service.image)).size, tandd.services.length, 'service photos repeat')
+assert.deepEqual(tandd.modules, ['customize', 'paths', 'gallery', 'reputation'])
+assert.equal(tandd.rating, undefined)
+assert.equal(tandd.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJWZ7uqAkVIYYRGTmqPcBNnIg')
+assert.deepEqual(tandd.areas.map((area) => area.slug), ['houma-la', 'raceland-la', 'gray-la', 'schriever-la', 'lafourche-parish-la', 'terrebonne-parish-la'])
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

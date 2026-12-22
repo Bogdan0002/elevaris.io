@@ -13,7 +13,7 @@ import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { Coverage, Dispatch, Fleet } from './Emergency'
-import { BeforeAfter, Build, DamageSelector, Drivetrain, EngineCheck, EngineRequest, ExhaustCheck, ExhaustRequest, Gallery, Industries, Insurance, Mobile, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace, Reputation, Stance, TireFinder, TireSize } from './Modules'
+import { BeforeAfter, Build, Customize, DamageSelector, Drivetrain, EngineCheck, EngineRequest, ExhaustCheck, ExhaustRequest, Gallery, Industries, Insurance, Mobile, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace, Reputation, Stance, TireFinder, TireSize } from './Modules'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
 import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
 
@@ -30,6 +30,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
   'tire-finder': TireFinder,
   'tire-size': TireSize,
   stance: Stance,
+  customize: Customize,
   build: Build,
   reputation: Reputation,
   'repair-vs-replace': RepairVsReplace,
@@ -45,7 +46,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'paths', 'build', 'stance', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'paths', 'build', 'stance', 'customize', 'tire-finder', 'tire-size', 'industries'])
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {

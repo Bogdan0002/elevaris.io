@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -17,6 +17,7 @@ export type ModuleKey =
   | 'tire-finder'
   | 'tire-size'
   | 'stance'
+  | 'customize'
   | 'build'
   | 'reputation'
   | 'repair-vs-replace'
@@ -32,6 +33,9 @@ export type ModuleKey =
 
 export type StanceMode = 'stock' | 'leveled' | 'lifted' | 'lowered'
 export type WheelSizeChoice = 'stock' | 'plus' | 'oversized'
+export type LookChoice = 'stock' | 'kit' | 'aero'
+export type AudioChoice = 'stock' | 'speakers' | 'system'
+export type LightChoice = 'stock' | 'accent'
 
 export interface ServiceSpec {
   key: string
@@ -295,6 +299,18 @@ export interface SpecialtyProfile {
     vehicles: Array<{ label: string; icon: string; image: number }>
     stances: Array<{ id: StanceMode; label: string; text: string; option: string }>
     wheels: Array<{ id: WheelSizeChoice; label: string; text: string }>
+    focuses: Array<{ label: string; icon: string }>
+    cta: string
+  }
+  /** Interactive look-and-sound visualizer that prefills vehicle, kit, audio and lighting into the quote form. */
+  customize?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number }>
+    looks: Array<{ id: LookChoice; label: string; text: string; option: string }>
+    audios: Array<{ id: AudioChoice; label: string; text: string; option: string }>
+    lights: Array<{ id: LightChoice; label: string; text: string; option: string }>
     focuses: Array<{ label: string; icon: string }>
     cta: string
   }

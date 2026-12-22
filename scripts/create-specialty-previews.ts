@@ -5,7 +5,8 @@
  * Dead Clutch Powertrain (transmission-v1), Pokeys Tire And Auto Care (tire-auto-v1) and
  * Jefferson Tire Center (tire-trailer-v1), Roadside Rescue Crew (roadside-v1) and
  * C & T Motorsports (restoration-v1), Charlie's Muffler (muffler-v1) and
- * Piper Custom Wheels & Suspension (custom-wheels-v1).
+ * Piper Custom Wheels & Suspension (custom-wheels-v1) and
+ * T & D Autosports and Audio (autosports-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -317,6 +318,32 @@ const DRAFTS: Draft[] = [
       story: [
         'Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business in Walker, Louisiana, owned by Dustin Piper since 2016. The shop focuses on custom wheels, suspension upgrades, tire installations and automotive repair for drivers across Livingston Parish and greater Baton Rouge.',
         'Got a truck that needs a new stance, a wheel-and-tire package, or a repair while you are there? Call or send a build request with the year, make, model and the modifications you want. Serving Walker, Denham Springs, Livingston, Watson and the Baton Rouge area.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'autosports-v1',
+    business: { name: 'T & D Autosports and Audio LLC', city: 'Thibodaux', state: 'LA', phone: '+1 985-772-3548', address: '1315 Jefferson St, Thibodaux, LA 70301' },
+    placeId: 'ChIJWZ7uqAkVIYYRGTmqPcBNnIg',
+    googleBusinessProfile: { placeId: 'ChIJWZ7uqAkVIYYRGTmqPcBNnIg', primaryCategory: 'Automotive Repair Shop', additionalCategories: ['Car customization', 'Car audio shop'] },
+    offer: { shortText: 'Tell us the vehicle and the modifications you want' },
+    services: [
+      { name: 'Aftermarket Body Kit Installation', description: 'Aftermarket body kit installation planned around the vehicle and the look you want.' },
+      { name: 'Aerodynamic Component Installation', description: 'Aerodynamic component installation for a sharper, more finished exterior.' },
+      { name: 'Automotive Bodywork', description: 'Automotive bodywork that gets panels, gaps and finish ready for the street.' },
+      { name: 'Automotive Paintwork', description: 'Automotive paintwork from panel refinishing to a full color change.' },
+      { name: 'Vehicle Customization', description: 'Vehicle customization that pulls the look, the lighting and the cabin together.' },
+      { name: 'Custom Automotive Audio Systems', description: 'Custom automotive audio systems planned around the vehicle and the sound you want.' },
+      { name: 'Speaker and Subwoofer Installations', description: 'Speaker and subwoofer installations matched to the cabin and how you listen.' },
+      { name: 'Amplifier and Stereo Upgrades', description: 'Amplifier, stereo and multimedia upgrades fitted cleanly into the dash and doors.' },
+      { name: 'Custom Lighting Installations', description: 'Custom lighting installations discussed around the vehicle and the look you want.' },
+      { name: 'Aftermarket Automotive Accessories', description: 'Aftermarket accessories discussed around the build you have in mind.' },
+    ],
+    areasServed: ['Thibodaux', 'Houma', 'Raceland', 'Gray', 'Schriever', 'Lafourche Parish', 'Terrebonne Parish'],
+    about: {
+      story: [
+        'T & D Autosports and Audio LLC is an automotive customization and repair business in Thibodaux, Louisiana, focused on aftermarket modifications, vehicle styling and automotive audio. The shop installs body kits and aerodynamic components, handles bodywork and paint, and helps drivers personalize cars, trucks and daily drivers across Lafourche and Terrebonne Parish.',
+        'Want a new look, a louder cabin, or both? Call or send a project request with the year, make, model and the modifications you want. Serving Thibodaux, Houma, Raceland, Gray, Schriever and surrounding communities.',
       ].join('\n\n'),
     },
   },

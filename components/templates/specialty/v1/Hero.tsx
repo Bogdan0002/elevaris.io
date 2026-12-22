@@ -29,6 +29,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'tire-size': { href: '#tire-size', label: 'Tire sizes' },
   build: { href: '#build', label: 'Start a build' },
   stance: { href: '#stance', label: 'Stance builder' },
+  customize: { href: '#customize', label: 'Look & sound' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
   parts: { href: '#parts', label: 'Parts' },

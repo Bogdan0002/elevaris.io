@@ -59,6 +59,15 @@ const vinceEdFamily = checkTemplateFit({
 assert.equal(vinceEdFamily.detectedFamily, 'machine-shop')
 assert.equal(vinceEdFamily.issues.length, 0, JSON.stringify(vinceEdFamily.issues))
 
+const hawgFarmFamily = checkTemplateFit({
+  templateId: 'hawg-farm-v1',
+  businessName: "Wild Child's Hawg Farm",
+  gbpCategory: 'Mechanic',
+  services: ['General automotive repairs', 'Motorcycle repairs and parts', 'ATV and four-wheeler repairs', 'Used automotive parts', 'Used tires'],
+})
+assert.equal(hawgFarmFamily.detectedFamily, 'hawg-farm')
+assert.equal(hawgFarmFamily.issues.length, 0, JSON.stringify(hawgFarmFamily.issues))
+
 // Description-only check before AI generation (step 1 of the ops form).
 const step1 = checkTemplateFit({ templateId: 'cleaning-v2', description: deDescription })
 assert.equal(errors(step1).length, 1)

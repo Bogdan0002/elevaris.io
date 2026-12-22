@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'hawg-farm' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'

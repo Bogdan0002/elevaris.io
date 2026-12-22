@@ -26,6 +26,8 @@ assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restorat
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
 assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding', 'Custom Performance Transmission Builds']), 'jr-diesel')
+assert.equal(family("Wild Child's Hawg Farm", 'Mechanic', ['Motorcycle repairs and parts', 'ATV and four-wheeler repairs', 'Used automotive parts', 'Used tires']), 'hawg-farm')
+assert.equal(family("Wild Child's Hawg Farm", 'Machine shop', ['Automotive machining inquiries', 'Used vehicle sales']), 'hawg-farm')
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
 assert.equal(family('AAMCO of Monroe', 'Transmission shop', ['Transmission repair']), 'transmission')
 assert.equal(family('Alpha Engines, LLC', 'Industrial powertrain dealer', ['FPT industrial engines']), 'diesel-engine')
@@ -617,6 +619,42 @@ assert.equal(vinceEd.mapEmbedQuery, encodeURIComponent('place_id:ChIJ3YAnY_phLoY
 assert.match(vinceEd.directionsUrl, /destination_place_id=ChIJ3YAnY_phLoYRhqv_r9_SVlA/)
 assert.deepEqual(vinceEd.areas.map((area) => area.slug), ['monroe-la', 'sterlington-la', 'collinston-la', 'mer-rouge-la', 'oak-ridge-la', 'morehouse-parish-la'])
 assert.equal(specialtyProfileFor('machine-shop-v1')?.services.some((service) => /cylinder head|block machining|overhaul/i.test(service.blurb)), false)
+
+const hawgFarm = resolveSpecialtyPresentation(
+  base('hawg-farm-v1', {
+    business: { name: "Wild Child's Hawg Farm", city: 'Franklinton', state: 'LA', phone: '+19856351127', address: '50260 LA-1072, Franklinton, LA 70438' },
+    placeId: 'ChIJx8ChXxt9J4YR7_ZE1znc7B0',
+    hours: 'Workshop restoration is underway. Call for reopening updates.',
+    googleBusinessProfile: { placeId: 'ChIJx8ChXxt9J4YR7_ZE1znc7B0', primaryCategory: 'Mechanic' },
+    offer: { shortText: 'Send an inquiry for reopening updates', badge: 'Preparing to reopen' },
+    services: [
+      { name: 'General Automotive Repairs', description: '' },
+      { name: 'Motorcycle Repairs and Parts', description: '' },
+      { name: 'ATV and Four-Wheeler Repairs', description: '' },
+      { name: 'Automotive Machining Inquiries', description: '' },
+      { name: 'Automotive and Truck Replacement Parts', description: '' },
+      { name: 'Used Automotive Parts', description: '' },
+      { name: 'Used Tires', description: '' },
+      { name: 'Used Vehicle Sales and Inquiries', description: '' },
+    ],
+    areasServed: ['Franklinton', 'Bogalusa', 'Enon', 'Mount Hermon', 'Washington Parish'],
+  }),
+  specialtyProfileFor('hawg-farm-v1')!,
+)
+assert.deepEqual(hawgFarm.services.map((service) => service.option), ['repair', 'motorcycle', 'atv', 'machine', 'parts', 'parts', 'tires', 'vehicle'])
+assert.equal(new Set(hawgFarm.services.map((service) => service.image)).size, hawgFarm.services.length, 'service photos repeat')
+assert.deepEqual(hawgFarm.modules, ['paths', 'gallery'])
+assert.equal(hawgFarm.rating, undefined)
+assert.equal(hawgFarm.hours, null)
+assert.equal(hawgFarm.badge, 'Preparing to reopen')
+assert.equal(hawgFarm.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJx8ChXxt9J4YR7_ZE1znc7B0')
+assert.equal(hawgFarm.mapEmbedQuery, encodeURIComponent('place_id:ChIJx8ChXxt9J4YR7_ZE1znc7B0'))
+assert.match(hawgFarm.directionsUrl, /destination_place_id=ChIJx8ChXxt9J4YR7_ZE1znc7B0/)
+assert.deepEqual(hawgFarm.areas.map((area) => area.slug), ['bogalusa-la', 'enon-la', 'mount-hermon-la', 'washington-parish'])
+assert.equal(specialtyProfileFor('hawg-farm-v1')?.copy.showUnratedStars, false)
+assert.equal(specialtyProfileFor('hawg-farm-v1')?.theme.brand, '#D2652A')
+assert.match(specialtyProfileFor('hawg-farm-v1')?.quote.subtitle || '', /workshop is being restored/)
+assert.equal(/appointment|book a repair|accepting/i.test(JSON.stringify(specialtyProfileFor('hawg-farm-v1')?.quote) + JSON.stringify(specialtyProfileFor('hawg-farm-v1')?.quickMatch) + JSON.stringify(specialtyProfileFor('hawg-farm-v1')?.hero)), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

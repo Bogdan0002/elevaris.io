@@ -1886,7 +1886,7 @@ export function PanelSelector() {
                 {panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'} selected` : 'Start with the damage'}
               </p>
               <button type="button" onClick={() => requestQuote(option || profile.quote.options[0].key, note, panels)} className={`${brandButton} mt-4 h-12 w-full px-6 text-xs sm:w-auto`}>
-                Get my bodywork estimate
+                {data.cta || 'Get my bodywork estimate'}
                 <ArrowRight className="h-4 w-4" strokeWidth={3} />
               </button>
             </div>

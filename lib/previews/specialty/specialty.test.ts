@@ -9,6 +9,7 @@ import { explainTirePart, parseTireSize } from './tire-size'
 const family = (businessName: string, gbpCategory: string, services: string[] = []) => detectFamily({ businessName, gbpCategory, services }).family
 
 assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair', 'Chip repair']), 'auto-glass')
+assert.equal(family('Doctors Collision', 'Automotive Repair Shop', ['Automotive collision repair', 'Auto body repair', 'Automotive painting and refinishing']), 'doctors-collision')
 assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
 assert.equal(family('Piper Custom Wheels & Suspension, LLC', 'Automotive Repair Shop', ['Custom wheels', 'Suspension upgrades', 'Tire installation']), 'custom-wheels')
@@ -55,6 +56,7 @@ assert.equal(family('Michell Diesel Repair', 'Diesel engine repair service', ['D
 // Pasted descriptions with no separate name field still resolve from the opening line.
 const pasted = (text: string) => detectFamily({ description: text }).family
 assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repair business in Church Point, LA. Windshield repair, chip repair.'), 'auto-glass')
+assert.equal(pasted('Doctors Collision is an automotive collision repair business in Shreveport, Louisiana.'), 'doctors-collision')
 assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business based in Walker, Louisiana.'), 'custom-wheels')
@@ -703,6 +705,41 @@ assert.equal(specialtyProfileFor('gremillion-v1')?.hero.secondaryCta, 'Call the 
 assert.equal(specialtyProfileFor('gremillion-v1')?.quote.photoLabels?.fabrication, 'Add a reference image or sketch (optional)')
 assert.deepEqual(specialtyProfileFor('gremillion-v1')?.gallery?.filters, ['All', 'Automotive', 'Welding', 'Fabrication', 'Components'])
 assert.equal(/guaranteed|certified|warranty/i.test(JSON.stringify(specialtyProfileFor('gremillion-v1')?.services) + JSON.stringify(specialtyProfileFor('gremillion-v1')?.quote)), false)
+
+const doctors = resolveSpecialtyPresentation(
+  base('doctors-collision-v1', {
+    business: { name: 'Doctors Collision', city: 'Shreveport', state: 'LA', phone: '+13185192825', address: '6255 Greenwood Rd, Shreveport, LA 71119' },
+    placeId: 'ChIJgzw1LXrRNoYRvYz9yrQ-nlQ',
+    googleBusinessProfile: { placeId: 'ChIJgzw1LXrRNoYRvYz9yrQ-nlQ', primaryCategory: 'Automotive Repair Shop' },
+    offer: { shortText: 'Request a collision estimate with photos of the damage', badge: 'Collision estimates' },
+    hero: { headline: 'ACCIDENT DAMAGE. RESTORED.', subheadline: 'Collision repair, bodywork and paint restoration in Shreveport, Louisiana.' },
+    services: [
+      { name: 'Automotive Collision Repair', description: '' },
+      { name: 'Auto Body Repair', description: '' },
+      { name: 'Automotive Painting and Refinishing', description: '' },
+      { name: 'Dent and Scratch Repair', description: '' },
+      { name: 'Bumper Repair and Replacement', description: '' },
+      { name: 'Exterior Vehicle Restoration', description: '' },
+      { name: 'Accident Damage Assessment', description: '' },
+      { name: 'General Automotive Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Shreveport', 'Greenwood', 'Bossier City', 'Blanchard', 'Keithville'],
+  }),
+  specialtyProfileFor('doctors-collision-v1')!,
+)
+assert.equal(doctors.headline, 'ACCIDENT DAMAGE. RESTORED.')
+assert.deepEqual(doctors.services.map((service) => service.key), ['collision', 'body', 'paint', 'dent', 'bumper', 'restore', 'assessment', 'general'])
+assert.equal(new Set(doctors.services.map((service) => service.image)).size, doctors.services.length, 'service photos repeat')
+assert.deepEqual(doctors.modules, ['panel-selector', 'before-after', 'paint', 'gallery'])
+assert.equal(doctors.rating, undefined)
+assert.equal(doctors.hours, null)
+assert.equal(doctors.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJgzw1LXrRNoYRvYz9yrQ-nlQ')
+assert.equal(doctors.mapEmbedQuery, encodeURIComponent('place_id:ChIJgzw1LXrRNoYRvYz9yrQ-nlQ'))
+assert.match(doctors.directionsUrl, /destination_place_id=ChIJgzw1LXrRNoYRvYz9yrQ-nlQ/)
+assert.deepEqual(doctors.areas.map((area) => area.slug), ['greenwood-la', 'bossier-city-la', 'blanchard-la', 'keithville-la'])
+assert.equal(specialtyProfileFor('doctors-collision-v1')?.quote.fields.some((field) => field.type === 'panels'), true)
+assert.equal(specialtyProfileFor('doctors-collision-v1')?.modules.includes('insurance'), false)
+assert.equal(/insurance|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('doctors-collision-v1')?.quote, copy: specialtyProfileFor('doctors-collision-v1')?.copy, services: specialtyProfileFor('doctors-collision-v1')?.services, panels: specialtyProfileFor('doctors-collision-v1')?.panels, paint: specialtyProfileFor('doctors-collision-v1')?.paint })), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

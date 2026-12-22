@@ -59,6 +59,15 @@ const vinceEdFamily = checkTemplateFit({
 assert.equal(vinceEdFamily.detectedFamily, 'machine-shop')
 assert.equal(vinceEdFamily.issues.length, 0, JSON.stringify(vinceEdFamily.issues))
 
+const doctorsFamily = checkTemplateFit({
+  templateId: 'doctors-collision-v1',
+  businessName: 'Doctors Collision',
+  gbpCategory: 'Automotive Repair Shop',
+  services: ['Automotive collision repair', 'Auto body repair', 'Automotive painting and refinishing'],
+})
+assert.equal(doctorsFamily.detectedFamily, 'doctors-collision')
+assert.equal(doctorsFamily.issues.length, 0, JSON.stringify(doctorsFamily.issues))
+
 const gremillionFamily = checkTemplateFit({
   templateId: 'gremillion-v1',
   businessName: 'Gremillion Auto & Metal Fabrications',

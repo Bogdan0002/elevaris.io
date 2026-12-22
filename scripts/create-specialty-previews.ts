@@ -6,7 +6,10 @@
  * Jefferson Tire Center (tire-trailer-v1), Roadside Rescue Crew (roadside-v1) and
  * C & T Motorsports (restoration-v1), Charlie's Muffler (muffler-v1) and
  * Piper Custom Wheels & Suspension (custom-wheels-v1) and
- * T & D Autosports and Audio (autosports-v1).
+ * T & D Autosports and Audio (autosports-v1) and
+ * Fussell Large Ag (ag-equipment-v1) and
+ * North Shore Wholesale (auto-dealer-v1) and
+ * Vince Ed Automotive Repair Service (machine-shop-v1).
  * Re-running keeps each slug and attributionId so shared links and funnel stats survive.
  *
  *   npx -y tsx scripts/create-specialty-previews.ts [templateId ...]
@@ -344,6 +347,77 @@ const DRAFTS: Draft[] = [
       story: [
         'T & D Autosports and Audio LLC is an automotive customization and repair business in Thibodaux, Louisiana, focused on aftermarket modifications, vehicle styling and automotive audio. The shop installs body kits and aerodynamic components, handles bodywork and paint, and helps drivers personalize cars, trucks and daily drivers across Lafourche and Terrebonne Parish.',
         'Want a new look, a louder cabin, or both? Call or send a project request with the year, make, model and the modifications you want. Serving Thibodaux, Houma, Raceland, Gray, Schriever and surrounding communities.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'ag-equipment-v1',
+    business: { name: 'Fussell Large Ag LLC', city: 'Newellton', state: 'LA', phone: '+1 318-535-5390', email: 'fusselllargeag@icloud.com', address: '812 Verona St, Newellton, LA 71357' },
+    placeId: 'ChIJV0oEyT41L4YR_1i-cQJK084',
+    googleBusinessProfile: { placeId: 'ChIJV0oEyT41L4YR_1i-cQJK084', primaryCategory: 'Mechanic' },
+    offer: { shortText: 'Send the manufacturer, model and mechanical issue' },
+    services: [
+      { name: 'Agricultural Equipment Repair', description: 'Repair inquiries for tractors, implements and the farm machines around them.' },
+      { name: 'Tractor Diagnostics and Repair', description: 'Tractor diagnostics and repair inquiries, starting with the manufacturer, model and symptom.' },
+      { name: 'Farm Machinery Maintenance', description: 'Farm machinery maintenance inquiries planned around planting, harvest and machine hours.' },
+      { name: 'Heavy Equipment Mechanical Repairs', description: 'Heavy equipment mechanical repair inquiries for machines that have to stay working.' },
+      { name: 'Diesel Engine Diagnostics', description: 'Diesel diagnostic inquiries for hard starts, lost power, smoke and overheating.' },
+      { name: 'Hydraulic System Troubleshooting', description: 'Hydraulic troubleshooting inquiries for leaks, weak lift and implements that will not respond.' },
+      { name: 'Preventive Equipment Maintenance', description: 'Preventive maintenance inquiries before planting, harvest or the next stretch of hours.' },
+      { name: 'Farm Equipment Breakdown Assistance', description: 'Breakdown inquiries: tell the shop where the machine is and what it is doing.' },
+    ],
+    areasServed: ['Newellton', 'St Joseph', 'Waterproof', 'Tallulah', 'Tensas Parish', 'Northeast Louisiana'],
+    about: {
+      story: [
+        'Fussell Large Ag LLC is a mechanic and agricultural business in Newellton, Louisiana. The company is also associated with a registered motor carrier operation for agricultural commodities.',
+        'Farm operators, agricultural contractors and equipment owners can call or send a repair inquiry with the manufacturer, model and mechanical issue. Serving Newellton, St. Joseph, Waterproof, Tallulah, Tensas Parish and surrounding agricultural communities in northeastern Louisiana.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'auto-dealer-v1',
+    business: { name: 'North Shore Wholesale', city: 'Covington', state: 'LA', phone: '+1 504-234-4458', address: 'Covington, LA 70433' },
+    placeId: 'ChIJ1druE5RcJ4YR2U5TBBXnTk4',
+    googleBusinessProfile: { placeId: 'ChIJ1druE5RcJ4YR2U5TBBXnTk4', primaryCategory: 'Used car dealer', additionalCategories: ['Truck dealer', 'Auto repair shop'] },
+    offer: { shortText: 'Send the vehicle you want or the repair you need' },
+    services: [
+      { name: 'Used Vehicle Sales', description: 'Used vehicle sales inquiries for cars, SUVs and pickups.' },
+      { name: 'Commercial Truck Sales', description: 'Commercial truck sales inquiries for owner-operators and transportation businesses.' },
+      { name: 'Automotive Brokerage', description: 'Automotive brokerage inquiries for buyers and sellers who want help placing a vehicle.' },
+      { name: 'General Automotive Repair', description: 'General automotive repair inquiries for cars, trucks and work vehicles.' },
+      { name: 'Automotive Electrical Services', description: 'Automotive electrical service inquiries for warning lights, charging and wiring faults.' },
+      { name: 'Vehicle Tune-ups', description: 'Vehicle tune-up inquiries for routine service and cars that need attention.' },
+    ],
+    areasServed: ['Covington', 'Mandeville', 'Madisonville', 'Abita Springs', 'Hammond', 'Slidell', 'Southeastern Louisiana'],
+    about: {
+      story: [
+        'North Shore Wholesale is an automotive sales, brokerage and repair business in Covington, Louisiana. The business is associated with used vehicle sales, commercial truck sales and automotive brokerage, with automotive repair, electrical service and tune-up inquiries.',
+        'Individual buyers, commercial truck operators, owner-operators and transportation businesses can call or send the vehicle they want to buy or the repair they need. Serving Covington, Mandeville, Madisonville, Abita Springs, Hammond, Slidell and surrounding southeastern Louisiana communities.',
+      ].join('\n\n'),
+    },
+  },
+  {
+    templateId: 'machine-shop-v1',
+    business: { name: 'Vince Ed Automotive Repair Service', city: 'Bastrop', state: 'LA', phone: '+1 318-499-0638', address: '1104 Edmonds Ave, Bastrop, LA 71220' },
+    placeId: 'ChIJ3YAnY_phLoYRhqv_r9_SVlA',
+    googleBusinessProfile: { placeId: 'ChIJ3YAnY_phLoYRhqv_r9_SVlA', primaryCategory: 'Machine shop', additionalCategories: ['Automotive repair shop', 'Transmission shop'], rating: 5, reviewCount: 4 },
+    offer: { shortText: 'Send the year, make, model and the repair you need' },
+    services: [
+      { name: 'General Automotive Repair', description: 'General automotive repair inquiries for mechanical problems, starting with the vehicle and the symptom.' },
+      { name: 'Engine Diagnostics and Repair', description: 'Engine diagnostic and repair inquiries for hard starts, lost power, noise, smoke and overheating.' },
+      { name: 'Engine Rebuilding', description: 'Engine rebuilding inquiries. Send the year, make, model and what the engine is doing.' },
+      { name: 'Automotive Machine Shop Services', description: 'Automotive machine shop inquiries for engine parts and mechanical work that needs more than a quick look.' },
+      { name: 'Transmission Diagnostics and Repair', description: 'Transmission diagnostic and repair inquiries for slipping, hard shifts and vehicles that will not move.' },
+      { name: 'Brake Repair and Replacement', description: 'Brake repair and replacement inquiries for grinding, pulling or a soft pedal.' },
+      { name: 'Automotive Air Conditioning Repair', description: 'Automotive air conditioning repair inquiries when the cabin will not cool.' },
+      { name: 'Oil Changes and Preventive Maintenance', description: 'Oil changes and preventive maintenance inquiries to keep the vehicle in regular service.' },
+      { name: 'Mechanical Troubleshooting', description: 'Mechanical troubleshooting inquiries for problems that keep coming back.' },
+    ],
+    areasServed: ['Bastrop', 'Monroe', 'Sterlington', 'Collinston', 'Mer Rouge', 'Oak Ridge', 'Morehouse Parish'],
+    about: {
+      story: [
+        'Vince Ed Automotive Repair Service is an independent automotive repair and machine shop in Bastrop, Louisiana. The shop handles mechanical repairs, engine work, transmission service, brakes and automotive air conditioning.',
+        'Vehicle owners with engine problems, transmission trouble, mechanical breakdowns or a repair that keeps coming back can call or send the year, make, model and the symptom. Serving Bastrop, Monroe, Sterlington, Collinston, Mer Rouge, Oak Ridge and surrounding Morehouse Parish communities.',
       ].join('\n\n'),
     },
   },

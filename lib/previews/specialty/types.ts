@@ -2,12 +2,13 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
+  | 'diesel-check'
   | 'engine-request'
   | 'exhaust-check'
   | 'exhaust-request'
@@ -18,6 +19,8 @@ export type ModuleKey =
   | 'tire-size'
   | 'stance'
   | 'customize'
+  | 'field-check'
+  | 'inventory'
   | 'build'
   | 'reputation'
   | 'repair-vs-replace'
@@ -36,6 +39,7 @@ export type WheelSizeChoice = 'stock' | 'plus' | 'oversized'
 export type LookChoice = 'stock' | 'kit' | 'aero'
 export type AudioChoice = 'stock' | 'speakers' | 'system'
 export type LightChoice = 'stock' | 'accent'
+export type FieldSystem = 'engine' | 'hydraulics' | 'drivetrain' | 'electrical' | 'implements'
 
 export interface ServiceSpec {
   key: string
@@ -94,6 +98,8 @@ export type DrivetrainPart = 'coupling' | 'transmission' | 'transfer-case' | 'dr
 
 export type EngineSystem = 'air' | 'fuel' | 'cooling' | 'starting' | 'lubrication' | 'exhaust'
 
+export type DieselSystem = 'engine' | 'turbo' | 'fuel' | 'cooling' | 'transmission' | 'drivetrain' | 'electrical'
+
 export type ExhaustPart = 'manifold' | 'pipe' | 'converter' | 'muffler' | 'hanger' | 'tip'
 
 export interface DrivetrainComponent {
@@ -128,6 +134,8 @@ export interface SpecialtyProfile {
     primaryCta: string
     secondaryCta: string
     secondaryHref: string
+    /** Lets a darker workshop photo stay readable under the shared hero overlays. */
+    photo?: 'standard' | 'open'
     /** Quote option the primary button opens; without it the form starts at "what do you need". */
     primaryOption?: string
     /** Makes the secondary button a second request type instead of a call button. */
@@ -171,10 +179,36 @@ export interface SpecialtyProfile {
     slogan: string
     aboutFallback: (name: string, location: string) => string
     facts: string[]
+    serviceCta?: string
+    /** When a Google rating is missing, keep the decorative stars. Defaults to true. */
+    showUnratedStars?: boolean
   }
   images: { about: number; process: number }
   beforeAfter?: BeforeAfterPair[]
   gallery?: { kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
+  /** Preview inventory. Live sites hide these example units until real stock is added. */
+  inventory?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    filters: string[]
+    note: string
+    empty: string
+    cta: string
+    items: Array<{
+      id: string
+      title: string
+      category: string
+      year: string
+      mileage: string
+      price: string
+      image: number
+      photos: number[]
+      specs: Array<{ label: string; value: string }>
+      summary: string
+      option: string
+    }>
+  }
   damage?: {
     kicker: string
     title: [string, string]
@@ -203,6 +237,16 @@ export interface SpecialtyProfile {
     systems: Array<{ id: EngineSystem; label: string; text: string; option: string }>
     symptoms: Array<{ id: string; label: string; systems: EngineSystem[] }>
     note: string
+  }
+  /** Diesel truck symptom picker. Highlights systems to inspect, not a diagnosis. Symptom labels must match the form chips. */
+  dieselCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    systems: Array<{ id: DieselSystem; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; systems: DieselSystem[]; option: string }>
+    note: string
+    cta: string
   }
   /** Engine request ticket: equipment, problem, urgency, then model and serial. Values prefill the form fields with the same keys. */
   engineRequest?: {
@@ -300,6 +344,19 @@ export interface SpecialtyProfile {
     stances: Array<{ id: StanceMode; label: string; text: string; option: string }>
     wheels: Array<{ id: WheelSizeChoice; label: string; text: string }>
     focuses: Array<{ label: string; icon: string }>
+    cta: string
+  }
+  /** Symptom picker that lights systems on a tractor diagram and prefills the equipment request. */
+  fieldCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    machines: Array<{ label: string; icon: string; image: number }>
+    seasons: Array<{ label: string; text: string }>
+    systems: Array<{ id: FieldSystem; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; systems: FieldSystem[]; option: string }>
+    urgency: string[]
+    note: string
     cta: string
   }
   /** Interactive look-and-sound visualizer that prefills vehicle, kit, audio and lighting into the quote form. */

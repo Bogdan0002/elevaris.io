@@ -50,7 +50,7 @@ export function Services() {
                   <h3 className={`${heading} text-xl text-white`}>{service.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{service.description}</p>
                   <button type="button" onClick={() => requestQuote(service.option, service.name)} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--brand)]">
-                    Get an estimate
+                    {profile.copy.serviceCta || 'Get an estimate'}
                     <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                   </button>
                 </div>
@@ -122,12 +122,14 @@ export function Reviews() {
               </div>
             ) : (
               <div>
-                <div className="flex">
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <Star key={index} className="h-5 w-5 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="mt-3 text-white/75">See what local customers say about us on Google, or share your own experience.</p>
+                {profile.copy.showUnratedStars !== false && (
+                  <div className="flex">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <Star key={index} className="h-5 w-5 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                )}
+                <p className={`${profile.copy.showUnratedStars === false ? '' : 'mt-3 '}text-white/75`}>See what local customers say about us on Google, or share your own experience.</p>
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-2 [&>a]:whitespace-nowrap">
@@ -186,7 +188,7 @@ export function Visit() {
   const { config, presentation, profile } = useSpecialty()
   const today = useOpenStatus(presentation.hours)
   const phone = config.business.phone
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${presentation.mapQuery}`
+  const directions = presentation.directionsUrl
   const base = `/p/${config.slug}`
 
   return (
@@ -280,7 +282,7 @@ export function Visit() {
             <div className={`${radius} h-full min-h-[380px] overflow-hidden border border-white/10`}>
               <iframe
                 title={`Map to ${config.business.name}`}
-                src={`https://www.google.com/maps?q=${presentation.mapQuery}&output=embed`}
+                src={`https://www.google.com/maps?q=${presentation.mapEmbedQuery}&output=embed`}
                 loading="lazy"
                 className="block h-full min-h-[380px] w-full grayscale invert-[0.9] hue-rotate-180"
               />
@@ -329,7 +331,12 @@ export function Footer() {
     <footer className="bg-black pb-28 pt-14 text-sm text-white/45 md:pb-14">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-4 md:px-6">
         <div>
-          <p className={`${profile.theme.heading} text-base text-white`}>{config.business.name}</p>
+          {config.branding.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="h-20 w-auto max-w-[260px] object-contain" />
+          ) : (
+            <p className={`${profile.theme.heading} text-base text-white`}>{config.business.name}</p>
+          )}
           <p className={`mt-3 max-w-xs leading-relaxed ${metal}`}>{presentation.slogan}</p>
         </div>
         <div>

@@ -14,11 +14,18 @@ assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', '
 assert.equal(family('Piper Custom Wheels & Suspension, LLC', 'Automotive Repair Shop', ['Custom wheels', 'Suspension upgrades', 'Tire installation']), 'custom-wheels')
 assert.equal(family('Bayou Stance Garage', 'Auto repair shop', ['Lift kits', 'Custom wheels']), 'custom-wheels')
 assert.equal(family('T & D Autosports and Audio LLC', 'Automotive Repair Shop', ['Aftermarket body kit installation', 'Custom automotive audio systems']), 'autosports')
+assert.equal(family('Fussell Large Ag LLC', 'Mechanic', ['Agricultural equipment repair', 'Tractor diagnostics and repair']), 'ag-equipment')
+assert.equal(family('North Shore Wholesale', 'Used car dealer', ['Used vehicle sales', 'Commercial truck sales', 'Automotive brokerage']), 'auto-dealer')
+assert.equal(family('Vince Ed Automotive Repair Service', 'Machine shop', ['Engine rebuilding', 'Automotive machine shop services']), 'machine-shop')
+assert.equal(family('Delta Machine Shop', 'Machine shop', ['Engine repair', 'Transmission repair']), 'machine-shop')
+assert.equal(family('Bayou Used Cars', 'Used car dealer', ['Used vehicle sales']), 'auto-dealer')
+assert.equal(family('Tensas Farm Equipment Repair', 'Tractor repair shop', ['Hydraulic system troubleshooting']), 'ag-equipment')
 assert.equal(family('Bayou Audio Garage', 'Car audio shop', ['Speaker installation', 'Amplifier installation']), 'autosports')
 assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
 assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restoration']), 'restoration')
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
+assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding', 'Custom Performance Transmission Builds']), 'jr-diesel')
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
 assert.equal(family('AAMCO of Monroe', 'Transmission shop', ['Transmission repair']), 'transmission')
 assert.equal(family('Alpha Engines, LLC', 'Industrial powertrain dealer', ['FPT industrial engines']), 'diesel-engine')
@@ -49,6 +56,9 @@ assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business based in Walker, Louisiana.'), 'custom-wheels')
 assert.equal(pasted('T & D Autosports and Audio LLC is an automotive customization and repair business located in Thibodaux, Louisiana, with a focus on aftermarket automotive modifications, vehicle styling and automotive audio.'), 'autosports')
+assert.equal(pasted('Fussell Large Ag LLC is a mechanic and agricultural-related business based in Newellton, Louisiana.'), 'ag-equipment')
+assert.equal(pasted('North Shore Wholesale is an automotive sales, brokerage and repair business located in Covington, Louisiana.'), 'auto-dealer')
+assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
 assert.equal(pasted('Dead Clutch Powertrain, LLC is a specialized transmission and powertrain repair business located in Rayville, Louisiana.'), 'transmission')
@@ -87,7 +97,12 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
     ...(profile.paint ? ['paint'] : []),
     ...(profile.drivetrain?.components.flatMap((item) => [item.option, ...(item.manual ? [item.manual.option] : [])]) || []),
+    ...(profile.inventory?.items.map((item) => item.option) || []),
+    ...(profile.fieldCheck?.systems.map((item) => item.option) || []),
+    ...(profile.fieldCheck?.symptoms.map((item) => item.option) || []),
     ...(profile.engineCheck?.systems.map((item) => item.option) || []),
+    ...(profile.dieselCheck?.systems.map((item) => item.option) || []),
+    ...(profile.dieselCheck?.symptoms.map((item) => item.option) || []),
     ...(profile.engineRequest?.problems.map((item) => item.option) || []),
     ...(profile.exhaustCheck?.parts.map((item) => item.option) || []),
     ...(profile.exhaustRequest?.problems.map((item) => item.option) || []),
@@ -105,6 +120,16 @@ for (const profile of SPECIALTY_PROFILES) {
     }
     const chips = new Set(profile.quote.fields.find((field) => field.key === 'symptom')?.options || [])
     for (const symptom of profile.engineCheck.symptoms) assert.ok(chips.has(symptom.label), `${profile.key}: symptom ${symptom.label} is not a form chip`)
+  }
+  if (profile.dieselCheck) {
+    const systems = new Set(profile.dieselCheck.systems.map((item) => item.id))
+    assert.equal(systems.size, profile.dieselCheck.systems.length, `${profile.key}: diesel systems repeat`)
+    for (const symptom of profile.dieselCheck.symptoms) {
+      assert.ok(symptom.systems.length, `${profile.key}: symptom ${symptom.id} has no systems`)
+      for (const system of symptom.systems) assert.ok(systems.has(system), `${profile.key}: symptom ${symptom.id} points at unknown system ${system}`)
+    }
+    const chips = new Set(profile.quote.fields.find((field) => field.key === 'symptom')?.options || [])
+    for (const symptom of profile.dieselCheck.symptoms) assert.ok(chips.has(symptom.label), `${profile.key}: symptom ${symptom.label} is not a form chip`)
   }
   if (profile.exhaustCheck) {
     const parts = new Set(profile.exhaustCheck.parts.map((item) => item.id))
@@ -152,6 +177,18 @@ for (const profile of SPECIALTY_PROFILES) {
         item.id === 'leveled' ? 'Level it' : item.id === 'lifted' ? 'Lift it' : item.id === 'lowered' ? 'Lower it' : 'Keep stock height'
       assert.ok(chips('stance').has(label), `${profile.key}: stance ${label} is not a form chip`)
     }
+  }
+  if (profile.fieldCheck) {
+    const systems = new Set(profile.fieldCheck.systems.map((item) => item.id))
+    for (const symptom of profile.fieldCheck.symptoms) {
+      assert.ok(symptom.systems.length, `${profile.key}: symptom ${symptom.id} has no systems`)
+      for (const system of symptom.systems) assert.ok(systems.has(system), `${profile.key}: symptom ${symptom.id} points at unknown system ${system}`)
+    }
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.fieldCheck.machines) assert.ok(chips('equipment').has(item.label), `${profile.key}: machine ${item.label} is not a form chip`)
+    for (const item of profile.fieldCheck.seasons) assert.ok(chips('season').has(item.label), `${profile.key}: season ${item.label} is not a form chip`)
+    for (const item of profile.fieldCheck.symptoms) assert.ok(chips('symptom').has(item.label), `${profile.key}: symptom ${item.label} is not a form chip`)
+    for (const item of profile.fieldCheck.urgency) assert.ok(chips('urgency').has(item), `${profile.key}: urgency ${item} is not a form chip`)
   }
   if (profile.customize) {
     const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
@@ -252,6 +289,32 @@ assert.deepEqual(deadClutch.services.map((service) => service.option), ['transmi
 assert.deepEqual(deadClutch.modules, ['drivetrain', 'mobile'])
 assert.deepEqual(deadClutch.hours?.map((row) => row.hours), ['8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', 'Closed'])
 assert.deepEqual(deadClutch.areas.map((area) => area.slug), ['monroe-la', 'west-monroe-la', 'northeast-louisiana'])
+
+const jrDiesel = resolveSpecialtyPresentation(
+  base('jr-diesel-v1', {
+    business: { name: 'J&R Diesel', city: 'Assumption', state: 'IL', phone: '+12178203587', address: '301 S Chestnut St' },
+    hours: 'Monday–Friday 9 AM–5 PM, Saturday Closed, Sunday Closed',
+    googleBusinessProfile: { placeId: 'ChIJQxsm-jSTdIgRnVWmc_HIfWk', primaryCategory: 'Transmission shop', rating: 5, reviewCount: 4 },
+    services: [
+      { name: 'Diesel Diagnostics', description: '' },
+      { name: 'Diesel Repair and Performance Upgrades', description: '' },
+      { name: 'General Truck Repair', description: '' },
+      { name: 'Transmission Rebuilding', description: '' },
+      { name: 'Custom Performance Transmission Builds', description: '' },
+      { name: 'Heavy-Duty Transmission Upgrades', description: '' },
+      { name: 'Drivetrain Repairs', description: '' },
+    ],
+    areasServed: ['Assumption', 'Pana', 'Moweaqua', 'Taylorville', 'Shelbyville', 'Decatur', 'Macon'],
+  }),
+  specialtyProfileFor('jr-diesel-v1')!,
+)
+assert.deepEqual(jrDiesel.services.map((service) => service.option), ['diagnostics', 'performance', 'maintenance', 'transmission', 'transmission', 'transmission', 'transmission'])
+assert.deepEqual(jrDiesel.modules, ['diesel-check', 'paths', 'gallery'])
+assert.equal(jrDiesel.rating, 5)
+assert.equal(jrDiesel.reviewCount, 4)
+assert.deepEqual(jrDiesel.hours?.map((row) => row.hours), ['9 AM – 5 PM', '9 AM – 5 PM', '9 AM – 5 PM', '9 AM – 5 PM', '9 AM – 5 PM', 'Closed', 'Closed'])
+assert.equal(jrDiesel.headline.includes('Diesel') || jrDiesel.headline.toLowerCase().includes('diesel'), true)
+assert.equal(specialtyProfileFor('transmission-v1')?.theme.brand, '#E8343C')
 assert.equal(areaView('Arkansas Delta', 'AR').label, 'Arkansas Delta')
 
 // Tire & auto hybrid: both sides of the business resolve to their own request types.
@@ -470,6 +533,90 @@ assert.deepEqual(tandd.modules, ['customize', 'paths', 'gallery', 'reputation'])
 assert.equal(tandd.rating, undefined)
 assert.equal(tandd.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJWZ7uqAkVIYYRGTmqPcBNnIg')
 assert.deepEqual(tandd.areas.map((area) => area.slug), ['houma-la', 'raceland-la', 'gray-la', 'schriever-la', 'lafourche-parish-la', 'terrebonne-parish-la'])
+
+const fussell = resolveSpecialtyPresentation(
+  base('ag-equipment-v1', {
+    business: { name: 'Fussell Large Ag LLC', city: 'Newellton', state: 'LA', phone: '+13185355390', address: '812 Verona St, Newellton, LA 71357', email: 'fusselllargeag@icloud.com' },
+    placeId: 'ChIJV0oEyT41L4YR_1i-cQJK084',
+    googleBusinessProfile: { placeId: 'ChIJV0oEyT41L4YR_1i-cQJK084', primaryCategory: 'Mechanic' },
+    services: [
+      { name: 'Agricultural Equipment Repair', description: '' },
+      { name: 'Tractor Diagnostics and Repair', description: '' },
+      { name: 'Farm Machinery Maintenance', description: '' },
+      { name: 'Heavy Equipment Mechanical Repairs', description: '' },
+      { name: 'Diesel Engine Diagnostics', description: '' },
+      { name: 'Hydraulic System Troubleshooting', description: '' },
+      { name: 'Preventive Equipment Maintenance', description: '' },
+      { name: 'Farm Equipment Breakdown Assistance', description: '' },
+    ],
+    areasServed: ['Newellton', 'St Joseph', 'Waterproof', 'Tallulah', 'Tensas Parish', 'Northeast Louisiana'],
+  }),
+  specialtyProfileFor('ag-equipment-v1')!,
+)
+assert.deepEqual(fussell.services.map((service) => service.option), ['repair', 'tractor', 'maintenance', 'heavy', 'diesel', 'hydraulic', 'maintenance', 'breakdown'])
+assert.equal(new Set(fussell.services.map((service) => service.image)).size, fussell.services.length, 'service photos repeat')
+assert.deepEqual(fussell.modules, ['field-check', 'paths', 'gallery'])
+assert.equal(fussell.rating, undefined)
+assert.equal(fussell.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJV0oEyT41L4YR_1i-cQJK084')
+assert.deepEqual(fussell.areas.map((area) => area.slug), ['st-joseph-la', 'waterproof-la', 'tallulah-la', 'tensas-parish-la', 'northeast-louisiana'])
+
+const northShore = resolveSpecialtyPresentation(
+  base('auto-dealer-v1', {
+    business: { name: 'North Shore Wholesale', city: 'Covington', state: 'LA', phone: '+15042344458', address: 'Covington, LA 70433' },
+    placeId: 'ChIJ1druE5RcJ4YR2U5TBBXnTk4',
+    googleBusinessProfile: { placeId: 'ChIJ1druE5RcJ4YR2U5TBBXnTk4', primaryCategory: 'Used car dealer' },
+    services: [
+      { name: 'Used Vehicle Sales', description: '' },
+      { name: 'Commercial Truck Sales', description: '' },
+      { name: 'Automotive Brokerage', description: '' },
+      { name: 'General Automotive Repair', description: '' },
+      { name: 'Automotive Electrical Services', description: '' },
+      { name: 'Vehicle Tune-ups', description: '' },
+    ],
+    areasServed: ['Covington', 'Mandeville', 'Madisonville', 'Abita Springs', 'Hammond', 'Slidell', 'Southeastern Louisiana'],
+  }),
+  specialtyProfileFor('auto-dealer-v1')!,
+)
+assert.deepEqual(northShore.services.map((service) => service.option), ['vehicle', 'truck', 'broker', 'repair', 'electrical', 'tune'])
+assert.equal(new Set(northShore.services.map((service) => service.image)).size, northShore.services.length, 'service photos repeat')
+assert.deepEqual(northShore.modules, ['inventory', 'paths', 'gallery'])
+assert.equal(northShore.rating, undefined)
+assert.equal(northShore.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJ1druE5RcJ4YR2U5TBBXnTk4')
+assert.equal(northShore.mapEmbedQuery, encodeURIComponent('place_id:ChIJ1druE5RcJ4YR2U5TBBXnTk4'))
+assert.match(northShore.directionsUrl, /destination_place_id=ChIJ1druE5RcJ4YR2U5TBBXnTk4/)
+assert.deepEqual(northShore.areas.map((area) => area.slug), ['mandeville-la', 'madisonville-la', 'abita-springs-la', 'hammond-la', 'slidell-la', 'southeastern-louisiana'])
+assert.equal(specialtyProfileFor('auto-dealer-v1')?.inventory?.items.length, 5)
+
+const vinceEd = resolveSpecialtyPresentation(
+  base('machine-shop-v1', {
+    business: { name: 'Vince Ed Automotive Repair Service', city: 'Bastrop', state: 'LA', phone: '+13184990638', address: '1104 Edmonds Ave, Bastrop, LA 71220' },
+    placeId: 'ChIJ3YAnY_phLoYRhqv_r9_SVlA',
+    googleBusinessProfile: { placeId: 'ChIJ3YAnY_phLoYRhqv_r9_SVlA', primaryCategory: 'Machine shop', rating: 5, reviewCount: 4 },
+    services: [
+      { name: 'General Automotive Repair', description: '' },
+      { name: 'Engine Diagnostics and Repair', description: '' },
+      { name: 'Engine Rebuilding', description: '' },
+      { name: 'Automotive Machine Shop Services', description: '' },
+      { name: 'Transmission Diagnostics and Repair', description: '' },
+      { name: 'Brake Repair and Replacement', description: '' },
+      { name: 'Automotive Air Conditioning Repair', description: '' },
+      { name: 'Oil Changes and Preventive Maintenance', description: '' },
+      { name: 'Mechanical Troubleshooting', description: '' },
+    ],
+    areasServed: ['Bastrop', 'Monroe', 'Sterlington', 'Collinston', 'Mer Rouge', 'Oak Ridge', 'Morehouse Parish'],
+  }),
+  specialtyProfileFor('machine-shop-v1')!,
+)
+assert.deepEqual(vinceEd.services.map((service) => service.option), ['repair', 'engine', 'rebuild', 'machine', 'transmission', 'brakes', 'ac', 'maintenance', 'diagnose'])
+assert.equal(new Set(vinceEd.services.map((service) => service.image)).size, vinceEd.services.length, 'service photos repeat')
+assert.deepEqual(vinceEd.modules, ['engine-check', 'paths', 'gallery', 'reputation'])
+assert.equal(vinceEd.rating, 5)
+assert.equal(vinceEd.reviewCount, 4)
+assert.equal(vinceEd.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJ3YAnY_phLoYRhqv_r9_SVlA')
+assert.equal(vinceEd.mapEmbedQuery, encodeURIComponent('place_id:ChIJ3YAnY_phLoYRhqv_r9_SVlA'))
+assert.match(vinceEd.directionsUrl, /destination_place_id=ChIJ3YAnY_phLoYRhqv_r9_SVlA/)
+assert.deepEqual(vinceEd.areas.map((area) => area.slug), ['monroe-la', 'sterlington-la', 'collinston-la', 'mer-rouge-la', 'oak-ridge-la', 'morehouse-parish-la'])
+assert.equal(specialtyProfileFor('machine-shop-v1')?.services.some((service) => /cylinder head|block machining|overhaul/i.test(service.blurb)), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

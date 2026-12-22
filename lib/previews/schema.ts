@@ -47,7 +47,7 @@ const brandingSchema = z.object({
     .string()
     .regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, 'Must be a valid hex color')
     .optional(),
-  logoUrl: z.string().url().optional(),
+  logoUrl: z.union([z.string().url(), z.string().regex(/^\/[\w./-]+$/)]).optional(),
   logoAlt: z.string().optional(),
   fontFamily: z.enum(['modern', 'classic', 'bold', 'elegant']).optional(),
   style: z.enum(['clean', 'bold', 'minimal', 'corporate', 'friendly']).optional(),

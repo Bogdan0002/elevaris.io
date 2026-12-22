@@ -65,7 +65,7 @@ export function EngineDiagram({
   const exhaust = tone('exhaust', 'url(#eng-hot)')
 
   return (
-    <svg viewBox="0 0 760 400" className={className} role="group" aria-label="Diesel engine systems">
+    <svg viewBox="0 0 760 400" className={className} role="group" aria-label="Engine systems">
       <defs>
         <linearGradient id="eng-metal" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8d97a6" />
@@ -243,7 +243,7 @@ export function EngineDiagram({
         </>,
       )}
 
-      {running && !reduce && (
+      {running && (
         <motion.path
           d="M146 124 C178 124 180 150 202 154 M568 60 V96 M700 187 H740"
           fill="none"
@@ -251,7 +251,7 @@ export function EngineDiagram({
           strokeWidth="2"
           strokeDasharray="3 10"
           strokeLinecap="round"
-          animate={{ strokeDashoffset: [0, -26] }}
+          animate={reduce ? undefined : { strokeDashoffset: [0, -26] }}
           transition={{ duration: 0.6, repeat: Infinity, ease: 'linear' }}
           pointerEvents="none"
         />

@@ -19,6 +19,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },
+  'diesel-check': { href: '#diesel-check', label: 'Diesel check' },
   'engine-request': { href: '#engine-request', label: 'Request' },
   'exhaust-check': { href: '#exhaust-check', label: 'Exhaust check' },
   'exhaust-request': { href: '#exhaust-request', label: 'Request' },
@@ -30,6 +31,8 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   build: { href: '#build', label: 'Start a build' },
   stance: { href: '#stance', label: 'Stance builder' },
   customize: { href: '#customize', label: 'Look & sound' },
+  'field-check': { href: '#field-check', label: 'Field check' },
+  inventory: { href: '#inventory', label: 'Inventory' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
   parts: { href: '#parts', label: 'Parts' },
@@ -85,11 +88,11 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-[var(--preview-bar,0px)] z-40">
       <nav className={`border-b transition-all duration-300 ${scrolled ? 'border-white/10 bg-[rgba(var(--bg-rgb),0.9)] shadow-xl shadow-black/50 backdrop-blur-md' : 'border-transparent bg-gradient-to-b from-black/80 to-transparent'}`}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 md:h-20 md:px-6">
+        <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 md:px-6 ${config.branding.logoUrl ? 'h-[4.75rem] md:h-24' : 'h-16 md:h-20'}`}>
           <a href={presentation.area ? `/p/${config.slug}` : '#top'} className="flex min-w-0 items-center gap-3">
             {config.branding.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="h-10 w-auto max-w-[150px] object-contain" />
+              <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="h-14 w-auto max-w-[168px] object-contain sm:max-w-[200px] md:h-[4.5rem] md:max-w-[240px]" />
             ) : (
               <span className={`${radius} flex h-10 w-10 shrink-0 items-center justify-center bg-gradient-to-br from-white/25 via-white/5 to-white/20 p-px`}>
                 <span className={`${radius} flex h-full w-full items-center justify-center bg-[var(--bg)]`}>
@@ -97,7 +100,7 @@ export function Header() {
                 </span>
               </span>
             )}
-            <span className={`${profile.theme.heading} line-clamp-2 text-[13px] leading-tight text-white sm:text-sm md:line-clamp-1 md:text-lg`}>{config.business.name}</span>
+            {!config.branding.logoUrl && <span className={`${profile.theme.heading} line-clamp-2 text-[13px] leading-tight text-white sm:text-sm md:line-clamp-1 md:text-lg`}>{config.business.name}</span>}
           </a>
           <div className="hidden items-center gap-7 lg:flex">
             {links.map((link) => (
@@ -169,11 +172,20 @@ export function Hero() {
   const emergency = profile.emergency
 
   return (
-    <section id="top" className="relative overflow-hidden bg-[var(--bg)] pt-16 md:pt-20">
+    <section id="top" className={`relative overflow-hidden bg-[var(--bg)] ${config.branding.logoUrl ? 'pt-[4.75rem] md:pt-24' : 'pt-16 md:pt-20'}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={presentation.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.85)] to-[rgba(var(--bg-rgb),0.25)]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-black/60" />
+      {profile.hero.photo === 'open' ? (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.72)] to-[rgba(var(--bg-rgb),0.18)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-black/40" />
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.85)] to-[rgba(var(--bg-rgb),0.25)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-black/60" />
+        </>
+      )}
       <div className="absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-[rgba(var(--brand-rgb),0.2)] blur-[140px]" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 md:px-6 md:pb-24 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
@@ -234,7 +246,12 @@ export function Hero() {
               {profile.hero.primaryCta}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} />
             </button>
-            {profile.hero.secondaryOption ? (
+            {profile.hero.secondaryHref.startsWith('#') ? (
+              <a href={profile.hero.secondaryHref} className={`${ghostButton} h-14 px-7 text-sm`}>
+                <Icon name={profile.quote.options.find((item) => item.key === profile.hero.secondaryOption)?.icon || profile.logoIcon || 'Wrench'} className="h-4 w-4" />
+                {profile.hero.secondaryCta}
+              </a>
+            ) : profile.hero.secondaryOption ? (
               <button type="button" onClick={() => requestQuote(profile.hero.secondaryOption)} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Icon name={profile.quote.options.find((item) => item.key === profile.hero.secondaryOption)?.icon || 'Wrench'} className="h-4 w-4" />
                 {profile.hero.secondaryCta}
@@ -242,7 +259,7 @@ export function Hero() {
             ) : phone ? (
               <a href={`tel:${formatPhoneLink(phone)}`} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Phone className="h-4 w-4" />
-                Call {formatPhoneDisplay(phone)}
+                {profile.hero.secondaryCta || `Call ${formatPhoneDisplay(phone)}`}
               </a>
             ) : (
               <a href={profile.hero.secondaryHref} className={`${ghostButton} h-14 px-7 text-sm`}>
@@ -332,7 +349,8 @@ function QuoteForm() {
     if (request.nonce === lastNonce.current) return
     lastNonce.current = request.nonce
     setOption(request.option || null)
-    setValues((current) => ({ ...current, ...request.values, notes: request.note || '' }))
+    const notes = [request.note, request.values?.notes].filter((value, index, all) => Boolean(value) && all.indexOf(value) === index).join(' ')
+    setValues((current) => ({ ...current, ...request.values, notes: notes || current.notes || '' }))
     if (request.panels) setPanels(request.panels)
     setStep(request.option ? 1 : 0)
   }, [request])

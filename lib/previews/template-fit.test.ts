@@ -32,6 +32,33 @@ assert.equal(errors(deOnCleaning)[0]?.fixTemplateId, 'heavy-equipment-v1')
 const deOnHeavy = checkTemplateFit({ ...deOnCleaningInput(), templateId: 'heavy-equipment-v1' })
 assert.equal(deOnHeavy.issues.length, 0, JSON.stringify(deOnHeavy.issues))
 
+const fussellFamily = checkTemplateFit({
+  templateId: 'ag-equipment-v1',
+  businessName: 'Fussell Large Ag LLC',
+  gbpCategory: 'Mechanic',
+  services: ['Agricultural equipment repair', 'Tractor diagnostics and repair', 'Hydraulic system troubleshooting'],
+})
+assert.equal(fussellFamily.detectedFamily, 'ag-equipment')
+assert.equal(fussellFamily.issues.length, 0, JSON.stringify(fussellFamily.issues))
+
+const northShoreFamily = checkTemplateFit({
+  templateId: 'auto-dealer-v1',
+  businessName: 'North Shore Wholesale',
+  gbpCategory: 'Used car dealer',
+  services: ['Used vehicle sales', 'Commercial truck sales', 'Automotive brokerage', 'General automotive repair'],
+})
+assert.equal(northShoreFamily.detectedFamily, 'auto-dealer')
+assert.equal(northShoreFamily.issues.length, 0, JSON.stringify(northShoreFamily.issues))
+
+const vinceEdFamily = checkTemplateFit({
+  templateId: 'machine-shop-v1',
+  businessName: 'Vince Ed Automotive Repair Service',
+  gbpCategory: 'Machine shop',
+  services: ['Engine diagnostics and repair', 'Engine rebuilding', 'Automotive machine shop services', 'Transmission diagnostics and repair'],
+})
+assert.equal(vinceEdFamily.detectedFamily, 'machine-shop')
+assert.equal(vinceEdFamily.issues.length, 0, JSON.stringify(vinceEdFamily.issues))
+
 // Description-only check before AI generation (step 1 of the ops form).
 const step1 = checkTemplateFit({ templateId: 'cleaning-v2', description: deDescription })
 assert.equal(errors(step1).length, 1)

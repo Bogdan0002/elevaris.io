@@ -44,6 +44,8 @@ export interface SpecialtyPresentation {
   reviewUrl?: string
   profileUrl?: string
   mapQuery: string
+  mapEmbedQuery: string
+  directionsUrl: string
   location: string
   hours: HoursRow[] | null
   /** Every day reads "open 24 hours" (or the hours text says 24/7). */
@@ -171,6 +173,10 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     reviewUrl: placeId ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}` : undefined,
     profileUrl: config.googleBusinessProfile?.profileUrl || (placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : undefined),
     mapQuery: encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' ')),
+    mapEmbedQuery: placeId ? encodeURIComponent(`place_id:${placeId}`) : encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' ')),
+    directionsUrl: placeId
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' '))}&destination_place_id=${encodeURIComponent(placeId)}`
+      : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' '))}`,
     location,
     hours,
     open24: Boolean(hours?.every((row) => /24\s*hours/i.test(row.hours))) || /\b24\s*\/\s*7\b|24 hours a day/i.test(config.hours || ''),

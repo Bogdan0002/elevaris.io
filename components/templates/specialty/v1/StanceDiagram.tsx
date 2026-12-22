@@ -38,9 +38,9 @@ function AlloyWheel({
   const angles = Array.from({ length: spokes }, (_, index) => (360 / spokes) * index)
   return (
     <g>
-      <ellipse cx={cx} cy={cy + tire * 0.72} rx={tire * 0.72} ry={tire * 0.12} fill="rgba(0,0,0,0.45)" />
-      <circle cx={cx} cy={cy} r={tire} fill="#0b0d10" stroke="#6b7280" strokeWidth="5" />
-      <circle cx={cx} cy={cy} r={tire - 5} fill="#12161c" stroke="#9aa3ad" strokeWidth="2" />
+      <ellipse cx={cx} cy={cy + tire * 0.72} rx={tire * 0.78} ry={tire * 0.14} fill="rgba(61,240,255,0.18)" />
+      <circle cx={cx} cy={cy} r={tire} fill="#0b0d10" stroke="#3DF0FF" strokeWidth="5" />
+      <circle cx={cx} cy={cy} r={tire - 5} fill="#12161c" stroke="#8B7CFF" strokeWidth="2" />
       <g>
         {!reduce && (
           <animateTransform
@@ -99,13 +99,13 @@ export function StanceDiagram({
             <stop offset="100%" stopColor="#0c0f14" />
           </linearGradient>
           <linearGradient id="stance-chrome" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="50%" stopColor="#a8b2bd" />
-            <stop offset="100%" stopColor="#6b7280" />
+            <stop offset="0%" stopColor="#e8fdff" />
+            <stop offset="50%" stopColor="#3DF0FF" />
+            <stop offset="100%" stopColor="#8B7CFF" />
           </linearGradient>
           <linearGradient id="stance-glass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(148,197,255,0.55)" />
-            <stop offset="100%" stopColor="rgba(30,58,95,0.35)" />
+            <stop offset="0%" stopColor="rgba(61,240,255,0.5)" />
+            <stop offset="100%" stopColor="rgba(40,24,90,0.4)" />
           </linearGradient>
           <filter id="stance-glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="6" result="blur" />

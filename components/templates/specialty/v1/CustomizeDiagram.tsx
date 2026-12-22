@@ -66,8 +66,8 @@ export function CustomizeDiagram({
           {glow && (
             <g filter="url(#custom-glow)">
               <ellipse cx="490" cy="292" rx="300" ry="10" fill="rgba(34,240,255,0.35)" />
-              <ellipse cx="188" cy="248" rx="46" ry="10" fill="rgba(255,61,138,0.55)" />
-              <ellipse cx="792" cy="248" rx="46" ry="10" fill="rgba(255,61,138,0.55)" />
+              <ellipse cx="188" cy="248" rx="46" ry="10" fill="rgba(192,38,255,0.55)" />
+              <ellipse cx="792" cy="248" rx="46" ry="10" fill="rgba(192,38,255,0.55)" />
             </g>
           )}
 
@@ -84,14 +84,14 @@ export function CustomizeDiagram({
             <g>
               <path d="M176 258 H268 L286 286 H168 Z" fill="url(#custom-kit)" stroke="rgba(34,240,255,0.45)" strokeWidth="2" />
               <path d="M712 256 H820 L836 286 H698 Z" fill="url(#custom-kit)" stroke="rgba(34,240,255,0.45)" strokeWidth="2" />
-              <path d="M286 278 H698 L690 292 H294 Z" fill="#10151f" stroke="rgba(255,61,138,0.45)" strokeWidth="2" />
+              <path d="M286 278 H698 L690 292 H294 Z" fill="#10151f" stroke="rgba(192,38,255,0.45)" strokeWidth="2" />
             </g>
           )}
 
           {pose.aero && (
             <g>
               <path d="M156 250 H214 L198 268 H148 Z" fill="#0f141d" stroke="rgba(34,240,255,0.7)" strokeWidth="2" />
-              <path d="M742 118 H812 L798 136 H736 Z" fill="#10151f" stroke="rgba(255,61,138,0.7)" strokeWidth="2" />
+              <path d="M742 118 H812 L798 136 H736 Z" fill="#10151f" stroke="rgba(192,38,255,0.7)" strokeWidth="2" />
               <path d="M760 136 V168 M804 136 V168" stroke="rgba(255,255,255,0.35)" strokeWidth="3" />
             </g>
           )}
@@ -104,7 +104,7 @@ export function CustomizeDiagram({
           </g>
 
           <rect x="196" y="232" width="42" height="12" rx="4" fill={glow ? '#22F0FF' : '#dbe4ee'} filter={glow ? 'url(#custom-glow)' : undefined} />
-          <rect x="760" y="232" width="42" height="12" rx="4" fill={glow ? '#FF3D8A' : '#dbe4ee'} filter={glow ? 'url(#custom-glow)' : undefined} />
+          <rect x="760" y="232" width="42" height="12" rx="4" fill={glow ? '#C026FF' : '#dbe4ee'} filter={glow ? 'url(#custom-glow)' : undefined} />
         </motion.g>
 
         {bars.length > 0 && (
@@ -117,7 +117,7 @@ export function CustomizeDiagram({
                   x={index * 14}
                   width="8"
                   rx="3"
-                  fill={index % 2 ? '#FF3D8A' : '#22F0FF'}
+                  fill={index % 2 ? '#C026FF' : '#22F0FF'}
                   animate={reduce ? { height, y: 70 - height } : { height: [height * 0.45, height, height * 0.6], y: [70 - height * 0.45, 70 - height, 70 - height * 0.6] }}
                   transition={reduce ? { duration: 0 } : { duration: 0.7 + index * 0.05, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
                 />

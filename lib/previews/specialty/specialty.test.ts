@@ -437,6 +437,7 @@ const piper = resolveSpecialtyPresentation(
   specialtyProfileFor('custom-wheels-v1')!,
 )
 assert.deepEqual(piper.services.map((service) => service.option), ['wheels', 'tires', 'suspension', 'lift', 'lower', 'accessories', 'repair'])
+assert.equal(new Set(piper.services.map((service) => service.image)).size, piper.services.length, 'service photos repeat')
 assert.deepEqual(piper.modules, ['stance', 'paths', 'gallery', 'reputation'])
 assert.equal(piper.rating, 4)
 assert.equal(piper.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJQ7W_RADBJoYRNctP7zpli5k')

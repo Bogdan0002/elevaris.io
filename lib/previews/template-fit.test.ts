@@ -68,6 +68,15 @@ const twoLFamily = checkTemplateFit({
 assert.equal(twoLFamily.detectedFamily, '2l-motorsports')
 assert.equal(twoLFamily.issues.length, 0, JSON.stringify(twoLFamily.issues))
 
+const discountHubFamily = checkTemplateFit({
+  templateId: 'discount-auto-hub-v1',
+  businessName: 'Discount Auto Hub',
+  gbpCategory: 'Auto body shop',
+  services: ['Auto body repair', 'Collision damage repairs', 'Dent and scratch repair'],
+})
+assert.equal(discountHubFamily.detectedFamily, 'discount-auto-hub')
+assert.equal(discountHubFamily.issues.length, 0, JSON.stringify(discountHubFamily.issues))
+
 const doctorsFamily = checkTemplateFit({
   templateId: 'doctors-collision-v1',
   businessName: 'Doctors Collision',

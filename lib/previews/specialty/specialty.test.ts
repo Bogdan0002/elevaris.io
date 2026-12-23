@@ -11,6 +11,7 @@ const family = (businessName: string, gbpCategory: string, services: string[] = 
 assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair', 'Chip repair']), 'auto-glass')
 assert.equal(family('Doctors Collision', 'Automotive Repair Shop', ['Automotive collision repair', 'Auto body repair', 'Automotive painting and refinishing']), 'doctors-collision')
 assert.equal(family('2L Motorsports', 'ATV repair shop', ['ATV repair and maintenance', 'UTV and side-by-side repair', 'Engine diagnostics and troubleshooting']), '2l-motorsports')
+assert.equal(family('Discount Auto Hub', 'Auto body shop', ['Auto body repair', 'Collision damage repairs', 'Dent and scratch repair']), 'discount-auto-hub')
 assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
 assert.equal(family('Piper Custom Wheels & Suspension, LLC', 'Automotive Repair Shop', ['Custom wheels', 'Suspension upgrades', 'Tire installation']), 'custom-wheels')
@@ -59,6 +60,7 @@ const pasted = (text: string) => detectFamily({ description: text }).family
 assert.equal(pasted('M&M Glassworks LLC, an automotive glass and windshield repair business in Church Point, LA. Windshield repair, chip repair.'), 'auto-glass')
 assert.equal(pasted('Doctors Collision is an automotive collision repair business in Shreveport, Louisiana.'), 'doctors-collision')
 assert.equal(pasted('2L Motorsports is an ATV repair and powersports business in Shattuck, Oklahoma.'), '2l-motorsports')
+assert.equal(pasted('Discount Auto Hub is a local automotive body shop located in North Tulsa, Oklahoma.'), 'discount-auto-hub')
 assert.equal(pasted('Colars Body Shop, an auto body shop and automotive painting business in Baldwin, LA. Collision repair, dents, scratches.'), 'auto-body')
 assert.equal(pasted('P.P.F. Motorsports, automotive repair, maintenance and customization in New Orleans, LA. Brakes, engine repair, performance tuning.'), 'performance')
 assert.equal(pasted('Piper Custom Wheels & Suspension, LLC is a locally owned automotive customization and repair business based in Walker, Louisiana.'), 'custom-wheels')
@@ -778,6 +780,46 @@ assert.equal(specialtyProfileFor('2l-motorsports-v1')?.quote.fields.some((field)
 assert.equal(specialtyProfileFor('2l-motorsports-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
 assert.equal(specialtyProfileFor('2l-motorsports-v1')?.hero.secondaryHref, 'call')
 assert.equal(/warranty|certified|dealer|financ/i.test(JSON.stringify({ quote: specialtyProfileFor('2l-motorsports-v1')?.quote, copy: specialtyProfileFor('2l-motorsports-v1')?.copy, services: specialtyProfileFor('2l-motorsports-v1')?.services, paths: specialtyProfileFor('2l-motorsports-v1')?.paths, gallery: specialtyProfileFor('2l-motorsports-v1')?.gallery })), false)
+
+const discountHub = resolveSpecialtyPresentation(
+  base('discount-auto-hub-v1', {
+    business: { name: 'Discount Auto Hub', city: 'Tulsa', state: 'OK', phone: '+19188196114', address: '2700 N Madison Ave, Tulsa, OK 74106' },
+    placeId: 'ChIJiQeiFbHttocRgtuY9tM9NhM',
+    hours: 'Monday: 8 AM – 6:30 PM, Tuesday: 8 AM – 6:30 PM, Wednesday: 8 AM – 6:30 PM, Thursday: 8 AM – 6:30 PM, Friday: 8 AM – 6:30 PM, Saturday: 9 AM – 3 PM, Sunday: Closed',
+    googleBusinessProfile: { placeId: 'ChIJiQeiFbHttocRgtuY9tM9NhM', primaryCategory: 'Auto body shop' },
+    offer: { shortText: 'Send the vehicle details, a damage description and photographs for a repair estimate', badge: 'Repair estimates' },
+    hero: { headline: 'Restore Your Ride. Get Back on the Road.', subheadline: 'Auto body repair for local drivers in North Tulsa, Oklahoma.' },
+    services: [
+      { name: 'Auto body repair', description: '' },
+      { name: 'Collision damage repairs', description: '' },
+      { name: 'Dent and scratch repair', description: '' },
+      { name: 'Automotive painting and refinishing', description: '' },
+      { name: 'Bumper and fender repair', description: '' },
+      { name: 'Body panel replacement', description: '' },
+      { name: 'Cosmetic vehicle restoration', description: '' },
+      { name: 'Automotive replacement parts inquiries', description: '' },
+    ],
+    areasServed: ['Tulsa', 'North Tulsa', 'Owasso', 'Sand Springs', 'Broken Arrow'],
+  }),
+  specialtyProfileFor('discount-auto-hub-v1')!,
+)
+assert.equal(discountHub.headline, 'Restore Your Ride. Get Back on the Road.')
+assert.deepEqual(discountHub.services.map((service) => service.key), ['body', 'collision', 'dent', 'paint', 'bumper', 'panel', 'restore', 'parts'])
+assert.equal(new Set(discountHub.services.map((service) => service.image)).size, discountHub.services.length, 'service photos repeat')
+assert.deepEqual(discountHub.modules, ['panel-selector', 'before-after', 'paint', 'gallery'])
+assert.equal(discountHub.rating, undefined)
+assert.equal(discountHub.hours?.length, 7)
+assert.equal(discountHub.hours?.find((row) => row.label === 'Saturday')?.hours, '9 AM – 3 PM')
+assert.equal(discountHub.hours?.find((row) => row.label === 'Sunday')?.hours, 'Closed')
+assert.equal(discountHub.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJiQeiFbHttocRgtuY9tM9NhM')
+assert.equal(discountHub.mapEmbedQuery, encodeURIComponent('place_id:ChIJiQeiFbHttocRgtuY9tM9NhM'))
+assert.match(discountHub.directionsUrl, /destination_place_id=ChIJiQeiFbHttocRgtuY9tM9NhM/)
+assert.deepEqual(discountHub.areas.map((area) => area.slug), ['north-tulsa-ok', 'owasso-ok', 'sand-springs-ok', 'broken-arrow-ok'])
+assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.quote.fields.some((field) => field.type === 'panels'), true)
+assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.quote.photo, true)
+assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.hero.secondaryHref, 'call')
+assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.modules.includes('insurance'), false)
+assert.equal(/insurance|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('discount-auto-hub-v1')?.quote, copy: specialtyProfileFor('discount-auto-hub-v1')?.copy, services: specialtyProfileFor('discount-auto-hub-v1')?.services, panels: specialtyProfileFor('discount-auto-hub-v1')?.panels, paint: specialtyProfileFor('discount-auto-hub-v1')?.paint })), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

@@ -9,11 +9,15 @@ export interface ValueOfferCopy {
   visibilityBody: string
   busyTitle: string
   busyBody: string
+  missedCallExample: string
+  missedCallNote: string
   inquiryExample: string
   easeTitle: string
   easeItems: string[]
   reputationTitle: string
   reputationBody: string
+  reviewRequestExample: string
+  reviewRequestNote: string
   inboxTitle: string
   inboxBody: string
   careTitle: string
@@ -37,7 +41,7 @@ export function buildValueOfferCopy(context: OfferContext): ValueOfferCopy {
   const name = context.businessName
   const place = locationLabel(context) || 'your area'
   const city = context.city || 'your area'
-  const niche = nicheLabel(context.niche)
+  const niche = context.searchPhrase || nicheLabel(context.niche)
   const job = jobNoun(context.niche)
   const services = context.services.length ? context.services : [`${niche} services`]
   const searchLabel = `${niche} in ${city}`
@@ -50,7 +54,9 @@ export function buildValueOfferCopy(context: OfferContext): ValueOfferCopy {
     visibilityTitle: 'Be found when customers need you.',
     visibilityBody: `When someone searches for ${searchLabel}, your website and Google Business Profile can work together to support your local visibility and help you compete for nearby searches. Local SEO is included. Search results vary, and rankings are not guaranteed.`,
     busyTitle: "Don't lose jobs because you're busy.",
-    busyBody: `${busyLead(context.niche)} Customers can still send a request from your website. You get an email alert, so the inquiry is waiting when you can respond.`,
+    busyBody: `${busyLead(context.niche)} If a call is missed, the caller gets a text back, so they can reply instead of calling the next shop.`,
+    missedCallExample: `Sorry we missed your call to ${name}. What can we help with? Reply to this text and we'll get back to you.`,
+    missedCallNote: 'Example text the caller receives after a missed call.',
     inquiryExample: `Hi, this is a customer in ${city}. I'd like help with ${services[0].toLowerCase()}. Please contact me when you can.`,
     easeTitle: 'Make it easier to become your customer.',
     easeItems: [
@@ -59,8 +65,10 @@ export function buildValueOfferCopy(context: OfferContext): ValueOfferCopy {
       'Call your business with one tap',
       `Discover services such as ${services.slice(0, 3).join(', ')} before contacting you`,
     ],
-    reputationTitle: 'Build a reputation that brings in more business.',
-    reputationBody: `Your website can point satisfied customers to your Google review link, so it is easier for them to share their experience and for new customers in ${place} to learn about ${name}.`,
+    reputationTitle: 'Ask for the review while the visit is still fresh.',
+    reputationBody: `After a completed job, ${name} sends a review request with the Google review link. The customer gets the ask while the visit is still fresh, which helps turn finished work into Google reviews from people in ${place}.`,
+    reviewRequestExample: `Thanks for choosing ${name}. If you have a minute, a Google review helps other customers in ${place} find the shop.`,
+    reviewRequestNote: 'Example review request sent after the job.',
     inboxTitle: 'Keep every inquiry in one place.',
     inboxBody: `Quote and contact requests from the website arrive by email and stay in your lead list, so you can follow up without digging through missed calls or loose notes.`,
     careTitle: 'We host, maintain, and look after the website.',

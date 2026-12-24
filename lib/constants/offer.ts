@@ -10,8 +10,7 @@ export type OfferSource = 'mobile_bar' | 'desktop_card' | 'end_section' | 'offer
 
 export const OFFER_SOURCES: readonly OfferSource[] = ['mobile_bar', 'desktop_card', 'end_section', 'offer_panel']
 
-// The standard subscription shown on every personalized preview. Features must stay within the
-// Launch plan (see getBasePricingTiers) — Growth-only items like SMS automation are excluded on purpose.
+// The standard subscription shown on every personalized preview. Checkout stays at the $99 monthly price.
 export const PREVIEW_OFFER = {
   plan: 'launch',
   monthlyPrice: LAUNCH_MONTHLY_PRICE,
@@ -23,8 +22,9 @@ export const PREVIEW_OFFER = {
     'Hosting, SSL security and maintenance',
     'Connected to your own domain',
     'Quote and contact forms with email alerts',
+    'Missed-call text-back',
     'CRM to keep track of every lead',
-    'Google reviews button, service-area map and local SEO basics',
+    'Automatic Google review requests, service-area map and local SEO basics',
     'Updates within the standard plan scope and ongoing support',
   ],
   steps: [

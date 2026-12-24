@@ -114,7 +114,13 @@ export function ValueOfferPanel({
         <section className="mt-5 rounded-2xl border border-white/10 p-5">
           <h3 className="text-xl font-bold">{copy.busyTitle}</h3>
           <p className="mt-2 text-[15px] leading-relaxed text-white/70">{copy.busyBody}</p>
-          <div className="mt-4 rounded-2xl bg-white/[0.06] p-4">
+          <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">Example missed-call text</p>
+            <p className="mt-3 text-xs font-medium text-white/45">Missed call · {context.businessName}</p>
+            <p className="mt-2 max-w-[92%] rounded-2xl rounded-tl-md bg-[#FF6A55]/15 px-3 py-2 text-sm leading-relaxed text-white/90">{copy.missedCallExample}</p>
+            <p className="mt-2 text-[12px] leading-relaxed text-white/45">{copy.missedCallNote}</p>
+          </div>
+          <div className="mt-3 rounded-2xl bg-white/[0.06] p-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">Example website inquiry</p>
             <p className="mt-2 text-sm leading-relaxed text-white/85">{copy.inquiryExample}</p>
           </div>
@@ -139,6 +145,11 @@ export function ValueOfferPanel({
           </div>
           <h3 className="mt-2 text-xl font-bold">{copy.reputationTitle}</h3>
           <p className="mt-2 text-[15px] leading-relaxed text-white/70">{copy.reputationBody}</p>
+          <div className="mt-4 rounded-2xl bg-white/[0.06] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">Example review request</p>
+            <p className="mt-2 text-sm leading-relaxed text-white/85">{copy.reviewRequestExample}</p>
+            <p className="mt-2 text-[12px] leading-relaxed text-white/45">{copy.reviewRequestNote}</p>
+          </div>
         </section>
 
         <section className="mt-5 rounded-2xl border border-white/10 p-5">

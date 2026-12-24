@@ -5,6 +5,8 @@ export interface OfferContext {
   city: string
   state: string
   niche: string
+  templateId?: string
+  searchPhrase?: string
   services: string[]
   hours?: string
 }
@@ -21,9 +23,18 @@ export function offerContextFromConfig(config: PreviewConfig): OfferContext {
     city: config.business?.city?.trim() || '',
     state: config.business?.state?.trim() || '',
     niche: config.niche || 'general-contractor',
+    templateId: config.templateId,
+    searchPhrase: searchPhraseFor(config.templateId, config.niche),
     services,
     hours: config.hours?.trim() || undefined,
   }
+}
+
+export function searchPhraseFor(templateId?: string, niche?: string): string {
+  if (templateId === 'jims-collision-v1' || templateId === 'doctors-collision-v1' || templateId === 'auto-body-v1') {
+    return 'collision repair'
+  }
+  return nicheLabel(niche || 'local')
 }
 
 export function nicheLabel(niche: string): string {

@@ -29,15 +29,29 @@ assert.equal(offerVariantFor('abc', null, 'b'), 'b')
 assert.equal(offerVariantFor('abc', 'a', 'b'), 'a')
 assert.equal(typeof hashAttribution('abc'), 'number')
 assert.match(copy.eyebrow, /Farside Auto Repair/)
-assert.match(copy.visibilityBody, /Tahlequah/)
+assert.match(copy.visibilityBody, /auto repair in Tahlequah/)
 assert.match(copy.visibilityBody, /not guaranteed/)
 assert.match(copy.busyBody, /vehicle/)
+assert.match(copy.busyBody, /text back/)
+assert.match(copy.missedCallExample, /Farside Auto Repair/)
+assert.match(copy.reviewRequestExample, /Google review/)
 assert.match(copy.inquiryExample, /brake repair/)
 assert.equal(blob.includes('guarantee first'), false)
 assert.equal(blob.includes('first-page'), false)
 assert.equal(blob.includes('first page'), false)
-assert.equal(blob.includes('missed-call'), false)
-assert.equal(blob.includes('text-back'), false)
-assert.equal(blob.includes('text back'), false)
+assert.equal(blob.includes('growth plan'), false)
+assert.equal(blob.includes('$149'), false)
+
+const jims = offerContextFromConfig({
+  ...sample,
+  slug: 'jim-s-collision-salem-ma',
+  templateId: 'jims-collision-v1',
+  business: { name: "Jim's Collision", city: 'Salem', state: 'MA', phone: '9787414636' },
+  services: [{ name: 'Automotive Collision Repair', description: '' }],
+} as PreviewConfig)
+const jimsCopy = buildValueOfferCopy(jims)
+assert.equal(jimsCopy.searchLabel, 'collision repair in Salem')
+assert.match(jimsCopy.visibilityBody, /collision repair in Salem/)
+assert.match(jimsCopy.missedCallExample, /Jim's Collision/)
 
 console.log('value-offer tests passed')

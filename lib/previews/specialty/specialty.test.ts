@@ -769,7 +769,8 @@ const twoL = resolveSpecialtyPresentation(
 assert.equal(twoL.headline, 'Keep Your Machine Ready for the Next Ride.')
 assert.deepEqual(twoL.services.map((service) => service.key), ['atv', 'utv', 'diagnose', 'electrical', 'drivetrain', 'maintenance', 'performance', 'parts'])
 assert.equal(new Set(twoL.services.map((service) => service.image)).size, twoL.services.length, 'service photos repeat')
-assert.deepEqual(twoL.modules, ['paths', 'gallery'])
+assert.deepEqual(twoL.modules, ['atv-check', 'paths', 'gallery'])
+assert.equal(specialtyProfileFor('2l-motorsports-v1')?.atvCheck?.systems.length, 5)
 assert.equal(twoL.rating, undefined)
 assert.equal(twoL.hours, null)
 assert.equal(twoL.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJW5yncCX_qIcRMZvinFixw1U')
@@ -779,7 +780,7 @@ assert.deepEqual(twoL.areas.map((area) => area.slug), ['gage-ok', 'arnett-ok', '
 assert.equal(specialtyProfileFor('2l-motorsports-v1')?.quote.fields.some((field) => field.key === 'vehicle' && field.type === 'chips'), true)
 assert.equal(specialtyProfileFor('2l-motorsports-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
 assert.equal(specialtyProfileFor('2l-motorsports-v1')?.hero.secondaryHref, 'call')
-assert.equal(/warranty|certified|dealer|financ/i.test(JSON.stringify({ quote: specialtyProfileFor('2l-motorsports-v1')?.quote, copy: specialtyProfileFor('2l-motorsports-v1')?.copy, services: specialtyProfileFor('2l-motorsports-v1')?.services, paths: specialtyProfileFor('2l-motorsports-v1')?.paths, gallery: specialtyProfileFor('2l-motorsports-v1')?.gallery })), false)
+assert.equal(/warranty|certified|dealer|financ/i.test(JSON.stringify({ quote: specialtyProfileFor('2l-motorsports-v1')?.quote, copy: specialtyProfileFor('2l-motorsports-v1')?.copy, services: specialtyProfileFor('2l-motorsports-v1')?.services, paths: specialtyProfileFor('2l-motorsports-v1')?.paths, gallery: specialtyProfileFor('2l-motorsports-v1')?.gallery, atvCheck: specialtyProfileFor('2l-motorsports-v1')?.atvCheck })), false)
 
 const discountHub = resolveSpecialtyPresentation(
   base('discount-auto-hub-v1', {
@@ -806,7 +807,8 @@ const discountHub = resolveSpecialtyPresentation(
 assert.equal(discountHub.headline, 'Restore Your Ride. Get Back on the Road.')
 assert.deepEqual(discountHub.services.map((service) => service.key), ['body', 'collision', 'dent', 'paint', 'bumper', 'panel', 'restore', 'parts'])
 assert.equal(new Set(discountHub.services.map((service) => service.image)).size, discountHub.services.length, 'service photos repeat')
-assert.deepEqual(discountHub.modules, ['panel-selector', 'before-after', 'paint', 'gallery'])
+assert.deepEqual(discountHub.modules, ['panel-selector', 'body-map', 'before-after', 'paths', 'paint', 'gallery'])
+assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.bodyMap?.zones.length, 4)
 assert.equal(discountHub.rating, undefined)
 assert.equal(discountHub.hours?.length, 7)
 assert.equal(discountHub.hours?.find((row) => row.label === 'Saturday')?.hours, '9 AM – 3 PM')
@@ -819,7 +821,7 @@ assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.quote.fields.some((fie
 assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.quote.photo, true)
 assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.hero.secondaryHref, 'call')
 assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.modules.includes('insurance'), false)
-assert.equal(/insurance|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('discount-auto-hub-v1')?.quote, copy: specialtyProfileFor('discount-auto-hub-v1')?.copy, services: specialtyProfileFor('discount-auto-hub-v1')?.services, panels: specialtyProfileFor('discount-auto-hub-v1')?.panels, paint: specialtyProfileFor('discount-auto-hub-v1')?.paint })), false)
+assert.equal(/insurance|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('discount-auto-hub-v1')?.quote, copy: specialtyProfileFor('discount-auto-hub-v1')?.copy, services: specialtyProfileFor('discount-auto-hub-v1')?.services, panels: specialtyProfileFor('discount-auto-hub-v1')?.panels, paint: specialtyProfileFor('discount-auto-hub-v1')?.paint, bodyMap: specialtyProfileFor('discount-auto-hub-v1')?.bodyMap, paths: specialtyProfileFor('discount-auto-hub-v1')?.paths })), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

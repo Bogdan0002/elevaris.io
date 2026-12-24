@@ -20,6 +20,8 @@ export type ModuleKey =
   | 'stance'
   | 'customize'
   | 'field-check'
+  | 'atv-check'
+  | 'body-map'
   | 'inventory'
   | 'build'
   | 'reputation'
@@ -40,6 +42,8 @@ export type LookChoice = 'stock' | 'kit' | 'aero'
 export type AudioChoice = 'stock' | 'speakers' | 'system'
 export type LightChoice = 'stock' | 'accent'
 export type FieldSystem = 'engine' | 'hydraulics' | 'drivetrain' | 'electrical' | 'implements'
+export type AtvSystem = 'engine' | 'electrical' | 'drivetrain' | 'suspension' | 'wheels'
+export type BodyZone = 'front' | 'side' | 'rear' | 'finish'
 
 export interface ServiceSpec {
   key: string
@@ -361,6 +365,27 @@ export interface SpecialtyProfile {
     systems: Array<{ id: FieldSystem; label: string; text: string; option: string }>
     symptoms: Array<{ id: string; label: string; systems: FieldSystem[]; option: string }>
     urgency: string[]
+    note: string
+    cta: string
+  }
+  /** Symptom picker that lights systems on an ATV or UTV diagram and prefills the service request. */
+  atvCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    machines: Array<{ label: string; icon: string; image: number }>
+    systems: Array<{ id: AtvSystem; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; systems: AtvSystem[]; option: string }>
+    note: string
+    cta: string
+  }
+  /** Side-view damage map that lights body zones and prefills the estimate panels. */
+  bodyMap?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    zones: Array<{ id: BodyZone; label: string; text: string; panels: string[]; option: string }>
+    types: Array<{ id: string; label: string; zones: BodyZone[]; option: string }>
     note: string
     cta: string
   }

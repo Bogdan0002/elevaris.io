@@ -7,7 +7,7 @@ export const twoLMotorsportsProfile: SpecialtyProfile = {
   templateId: '2l-motorsports-v1',
   name: '2L Motorsports — V1',
   description: 'ATV and off-road repair landing for 2L Motorsports in Shattuck, with a machine service request and example project gallery',
-  features: ['ATV and UTV service request', 'Machine type, year, make and model', 'Click to call', 'Example project gallery', 'Area SEO pages'],
+  features: ['ATV and UTV system diagram', 'ATV and UTV service request', 'Machine type, year, make and model', 'Click to call', 'Example project gallery', 'Area SEO pages'],
   industry: 'ATV repair / powersports',
   logoIcon: 'Wrench',
   theme: {
@@ -81,7 +81,34 @@ export const twoLMotorsportsProfile: SpecialtyProfile = {
       { id: 'maintenance', problem: 'It is due for maintenance', detail: 'Service before the next ride or workday', icon: 'ClipboardCheck', option: 'maintenance', answer: 'Tell the shop the machine and the maintenance you want to ask about.', image: 31759179 },
     ],
   },
-  modules: ['paths', 'gallery'],
+  modules: ['atv-check', 'paths', 'gallery'],
+  leadModules: ['atv-check', 'paths'],
+  atvCheck: {
+    kicker: 'Machine check',
+    title: ['See where it', 'usually starts.'],
+    intro: 'Pick the machine and what it is doing. The diagram lights the systems those symptoms usually point to. It is a starting point, not a diagnosis.',
+    machines: [
+      { label: 'ATV', icon: 'Wrench', image: 15490755 },
+      { label: 'UTV / side-by-side', icon: 'Truck', image: 13252297 },
+    ],
+    systems: [
+      { id: 'engine', label: 'Engine', text: 'Starting, idle, power and noise. A machine that will not start, pulls poorly or sounds wrong often begins here.', option: 'diagnose' },
+      { id: 'electrical', label: 'Electrical', text: 'Battery, charging, lights and wiring. A no-crank, a dead light or a machine that loses charge is often electrical first.', option: 'electrical' },
+      { id: 'drivetrain', label: 'Drivetrain', text: 'Clutch, belt, axles and the path from engine to wheels. Slipping, grinding or a machine that will not move belongs here.', option: 'drivetrain' },
+      { id: 'suspension', label: 'Suspension', text: 'Shocks, arms and the ride. A clunk, a lean or handling that changed after a trail usually starts on this side.', option: 'drivetrain' },
+      { id: 'wheels', label: 'Wheels and tires', text: 'Tires, bearings and wheel play. A pull, a vibration or a tire that will not hold air is worth noting on the request.', option: 'atv' },
+    ],
+    symptoms: [
+      { id: 'start', label: 'Won’t start or hard start', systems: ['electrical', 'engine'], option: 'diagnose' },
+      { id: 'power', label: 'Loss of power', systems: ['engine', 'drivetrain'], option: 'diagnose' },
+      { id: 'electric', label: 'Lights, starting or charging', systems: ['electrical', 'engine'], option: 'electrical' },
+      { id: 'noise', label: 'Noise, play or vibration', systems: ['drivetrain', 'suspension'], option: 'drivetrain' },
+      { id: 'handle', label: 'Handling feels off', systems: ['suspension', 'wheels'], option: 'drivetrain' },
+      { id: 'service', label: 'Due for maintenance', systems: ['engine', 'drivetrain'], option: 'maintenance' },
+    ],
+    note: 'Common starting points only. Year, make, model and a proper check confirm the cause before any repair.',
+    cta: 'Send this machine check',
+  },
   pathsCopy: { kicker: 'Machines we take inquiries for', title: ['ATVs, side-by-sides', 'and work machines.'], nav: 'Machines' },
   paths: [
     {

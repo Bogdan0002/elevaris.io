@@ -32,6 +32,8 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   stance: { href: '#stance', label: 'Stance builder' },
   customize: { href: '#customize', label: 'Look & sound' },
   'field-check': { href: '#field-check', label: 'Field check' },
+  'atv-check': { href: '#atv-check', label: 'Machine check' },
+  'body-map': { href: '#body-map', label: 'Damage map' },
   inventory: { href: '#inventory', label: 'Inventory' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },

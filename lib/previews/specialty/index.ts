@@ -9,6 +9,7 @@ import { discountAutoHubProfile } from './profiles/discount-auto-hub'
 import { straightshootersProfile } from './profiles/straightshooters'
 import { doctorsCollisionProfile } from './profiles/doctors-collision'
 import { engineProfile } from './profiles/engine'
+import { farsideAutoProfile } from './profiles/farside-auto'
 import { gremillionProfile } from './profiles/gremillion'
 import { hawgFarmProfile } from './profiles/hawg-farm'
 import { jrDieselProfile } from './profiles/jr-diesel'
@@ -27,7 +28,7 @@ import { wolfeAutomotiveProfile } from './profiles/wolfe-automotive'
 import type { SpecialtyProfile } from './types'
 
 /** Adding a niche = writing one profile file and listing it here. Order is detection priority. */
-export const SPECIALTY_PROFILES: SpecialtyProfile[] = [straightshootersProfile, discountAutoHubProfile, twoLMotorsportsProfile, doctorsCollisionProfile, gremillionProfile, wolfeAutomotiveProfile, jrTiresProfile, rrMobileTruckProfile, hawgFarmProfile, glassProfile, bodyProfile, customWheelsProfile, autosportsProfile, agEquipmentProfile, autoDealerProfile, machineShopProfile, jrDieselProfile, tireAutoProfile, tireTrailerProfile, roadsideProfile, transmissionProfile, engineProfile, mufflerProfile, restorationProfile, performanceProfile, autoRepairProfile]
+export const SPECIALTY_PROFILES: SpecialtyProfile[] = [straightshootersProfile, discountAutoHubProfile, twoLMotorsportsProfile, doctorsCollisionProfile, gremillionProfile, wolfeAutomotiveProfile, jrTiresProfile, rrMobileTruckProfile, farsideAutoProfile, hawgFarmProfile, glassProfile, bodyProfile, customWheelsProfile, autosportsProfile, agEquipmentProfile, autoDealerProfile, machineShopProfile, jrDieselProfile, tireAutoProfile, tireTrailerProfile, roadsideProfile, transmissionProfile, engineProfile, mufflerProfile, restorationProfile, performanceProfile, autoRepairProfile]
 
 export function specialtyProfileFor(templateId?: string): SpecialtyProfile | undefined {
   return SPECIALTY_PROFILES.find((profile) => profile.templateId === templateId)

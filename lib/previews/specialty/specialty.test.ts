@@ -33,6 +33,7 @@ assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['24/7 Emergency Roadside Assistance', 'Mobile truck repair', 'Trailer repair']), 'jr-tires')
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Tire shop', ['Used tires', 'Roadside tire changes']), 'jr-tires')
 assert.equal(family('R&R Mobile Truck Service', 'Truck repair shop', ['Mobile truck repair', 'Mobile diesel mechanic services', 'Roadside breakdown assistance']), 'rr-mobile-truck')
+assert.equal(family('Farside Auto Repair', 'Auto repair shop', ['General automotive repair', 'Exhaust system repairs', 'Wheel hub assemblies']), 'farside-auto')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -77,6 +78,7 @@ assert.equal(pasted('Gremillion Auto & Metal Fabrications is an automotive repai
 assert.equal(pasted('Wolfe Automotive LLC is an independent automotive repair, auto body and custom refinishing shop located in Fort Wayne, Indiana.'), 'wolfe-automotive')
 assert.equal(pasted('JR Tires & Mobile Truck And Trailer Repair is a specialized 24/7 mobile truck, trailer and roadside repair business based in Childress, Texas.'), 'jr-tires')
 assert.equal(pasted('R&R Mobile Truck Service is a mobile truck and diesel mechanic business based in Okarche, Oklahoma, with a directory listing also associating the business with the El Reno area.'), 'rr-mobile-truck')
+assert.equal(pasted('Farside Auto Repair is an independent automotive repair shop located at 14371 OK-51, Tahlequah, Oklahoma 74464.'), 'farside-auto')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -1074,6 +1076,57 @@ assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.visit?.hideDirections, t
 assert.equal(checkTemplateFit({ templateId: 'rr-mobile-truck-v1', businessName: 'R&R Mobile Truck Service', gbpCategory: 'Truck repair shop', services: ['Mobile Truck Repair'] }).issues.length, 0)
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['Mobile truck repair']), 'jr-tires')
 assert.equal(family('Gulf Coast Mobile Diesel', 'Truck repair shop', ['Mobile diesel repair']), 'roadside')
+
+const farside = resolveSpecialtyPresentation(
+  base('farside-auto-v1', {
+    business: { name: 'Farside Auto Repair', city: 'Tahlequah', state: 'OK', phone: '+19187184349', address: '14371 OK-51, Tahlequah, OK 74464' },
+    placeId: 'ChIJKR_xu_X9yYcRpHneXD__gpU',
+    hours: 'Monday–Friday 8 AM–7 PM, Saturday 8 AM–5 PM, Sunday Closed',
+    googleBusinessProfile: { placeId: 'ChIJKR_xu_X9yYcRpHneXD__gpU', primaryCategory: 'Auto repair shop' },
+    offer: { shortText: 'Send the year, make, model and a description of the problem', badge: 'Highway 51 shop' },
+    hero: { headline: 'Dependable Auto Repair in Tahlequah, Oklahoma.', subheadline: 'Independent automotive repair at 14371 OK-51 in Tahlequah. Call the shop, ask for directions, or send the year, make, model and what the vehicle is doing.' },
+    branding: { logoUrl: '/brands/farside-auto-wordmark.png', logoAlt: 'Farside Auto Repair' },
+    services: [
+      { name: 'General Automotive Repair', description: '' },
+      { name: 'Engine Diagnostics and Mechanical Repairs', description: '' },
+      { name: 'Brakes and Suspension', description: '' },
+      { name: 'Exhaust System Repairs', description: '' },
+      { name: 'Electrical and Lighting Repairs', description: '' },
+      { name: 'Wheel Bearings and Hub Assemblies', description: '' },
+      { name: 'Oil Changes and Preventive Maintenance', description: '' },
+      { name: 'Car and Pickup Truck Repairs', description: '' },
+    ],
+    areasServed: ['Tahlequah', 'Park Hill', 'Hulbert', 'Keys', 'Welling', 'Peggs', 'Fort Gibson'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('farside-auto-v1')!,
+)
+assert.equal(farside.headline, 'Dependable Auto Repair in Tahlequah, Oklahoma.')
+assert.deepEqual(farside.services.map((service) => service.key), ['repair', 'engine', 'brakes', 'exhaust', 'electrical', 'hubs', 'maintenance', 'trucks'])
+assert.equal(new Set(farside.services.map((service) => service.image)).size, farside.services.length, 'service photos repeat')
+assert.deepEqual(farside.modules, ['mobile-check', 'paths', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('farside-auto-v1')?.mobileCheck?.systems.length, 5)
+assert.equal(specialtyProfileFor('farside-auto-v1')?.theme.bg, '#172738')
+assert.equal(specialtyProfileFor('farside-auto-v1')?.theme.brand, '#D4A340')
+assert.equal(specialtyProfileFor('farside-auto-v1')?.theme.accent, '#F5F1E8')
+assert.equal(specialtyProfileFor('farside-auto-v1')?.theme.surface2, '#34383C')
+assert.equal(farside.rating, undefined)
+assert.equal(farside.hours?.[0]?.hours, '8 AM – 7 PM')
+assert.equal(farside.hours?.find((row) => row.day === 6)?.hours, '8 AM – 5 PM')
+assert.equal(farside.hours?.find((row) => row.day === 0)?.hours, 'Closed')
+assert.equal(farside.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJKR_xu_X9yYcRpHneXD__gpU')
+assert.equal(farside.mapEmbedQuery, encodeURIComponent('14371 OK-51, Tahlequah, OK 74464'))
+assert.match(farside.directionsUrl, /destination_place_id=ChIJKR_xu_X9yYcRpHneXD__gpU/)
+assert.deepEqual(farside.areas.map((area) => area.slug), ['park-hill-ok', 'hulbert-ok', 'keys-ok', 'welling-ok', 'peggs-ok', 'fort-gibson-ok'])
+assert.equal(specialtyProfileFor('farside-auto-v1')?.hero.primaryCta, 'Request a Repair Estimate')
+assert.equal(specialtyProfileFor('farside-auto-v1')?.hero.secondaryCta, 'Call (918) 718-4349')
+assert.equal(specialtyProfileFor('farside-auto-v1')?.hero.directionsCta, 'Get Directions')
+assert.equal(specialtyProfileFor('farside-auto-v1')?.quote.fields.some((field) => field.key === 'year'), true)
+assert.equal(specialtyProfileFor('farside-auto-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(checkTemplateFit({ templateId: 'farside-auto-v1', businessName: 'Farside Auto Repair', gbpCategory: 'Auto repair shop', services: ['General Automotive Repair'] }).issues.length, 0)
+assert.equal(family('Totally Automotive', 'Auto repair shop', ['General Automotive Repair']), 'auto')
+assert.equal(family('Ace Auto Repair', 'Auto repair shop', ['Brake repair', 'Oil change']), 'auto')
+assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('farside-auto-v1')?.quote, copy: specialtyProfileFor('farside-auto-v1')?.copy, services: specialtyProfileFor('farside-auto-v1')?.services, mobileCheck: specialtyProfileFor('farside-auto-v1')?.mobileCheck, paths: specialtyProfileFor('farside-auto-v1')?.paths, gallery: specialtyProfileFor('farside-auto-v1')?.gallery })), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

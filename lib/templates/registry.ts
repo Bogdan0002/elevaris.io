@@ -92,6 +92,18 @@ export const TEMPLATE_REGISTRY: Template[] = [
       'Quick service matching',
     ],
   },
+  {
+    id: 'straightshooters-v1',
+    niche: 'auto-repair',
+    name: 'Straightshooters Mobile Mechanic — V1',
+    description: 'Ivory and forest mobile-mechanic landing with a vehicle problem selector and on-site service request',
+    features: [
+      'Vehicle problem selector',
+      'Location check for mobile service',
+      'Adaptive repair request',
+      'Click to call',
+    ],
+  },
   // Specialty niches: one shared engine, one profile file per niche.
   ...SPECIALTY_PROFILES.map((profile): Template => ({
     id: profile.templateId,

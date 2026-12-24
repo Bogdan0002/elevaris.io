@@ -5,6 +5,7 @@ import { applyPreviewDefaults, validateConfigSafe } from '@/lib/previews/helpers
 import { isLegacyConfig, migrateToPreviewConfig, type PreviewConfig } from '@/lib/previews/types'
 import { specialtyProfileFor } from '@/lib/previews/specialty'
 import { findArea } from '@/lib/previews/specialty/presentation'
+import { findStraightshootersArea, TEMPLATE_ID } from '@/components/templates/straightshooters/v1/content'
 import { renderTemplate } from '@/lib/templates/render'
 
 export const dynamic = 'force-dynamic'
@@ -25,9 +26,17 @@ async function loadAreaPage(slug: string, areaSlug: string): Promise<{ config: P
     return null
   }
   const profile = specialtyProfileFor(config.templateId)
-  const area = profile ? findArea(config, areaSlug) : undefined
-  if (!profile || !area) return null
-  return { config, areaLabel: area.label, service: profile.areaService }
+  if (profile) {
+    const area = findArea(config, areaSlug)
+    if (!area) return null
+    return { config, areaLabel: area.label, service: profile.areaService }
+  }
+  if (config.templateId === TEMPLATE_ID) {
+    const area = findStraightshootersArea(config.areasServed || [], config.business.state, areaSlug)
+    if (!area) return null
+    return { config, areaLabel: area.label, service: 'Mobile mechanic service' }
+  }
+  return null
 }
 
 export async function generateMetadata({ params }: AreaPageProps): Promise<Metadata> {

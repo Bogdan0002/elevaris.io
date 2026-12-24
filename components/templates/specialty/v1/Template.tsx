@@ -99,6 +99,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
           ['--brand-rgb' as string]: hexToRgb(theme.brand),
           ['--on-brand' as string]: theme.onBrand,
           ['--accent' as string]: theme.accent,
+          ['--mark' as string]: theme.mark || theme.brand,
           ['--radius' as string]: theme.radius,
         }}
       >

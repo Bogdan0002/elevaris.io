@@ -102,7 +102,7 @@ export function Header() {
             ) : (
               <span className={`${radius} flex h-10 w-10 shrink-0 items-center justify-center bg-gradient-to-br from-white/25 via-white/5 to-white/20 p-px`}>
                 <span className={`${radius} flex h-full w-full items-center justify-center bg-[var(--bg)]`}>
-                  <Icon name={profile.logoIcon || profile.services[0]?.icon || 'Wrench'} className="h-5 w-5 text-[var(--brand)]" strokeWidth={2.25} />
+                  <Icon name={profile.logoIcon || profile.services[0]?.icon || 'Wrench'} className="h-5 w-5 text-[var(--mark)]" strokeWidth={2.25} />
                 </span>
               </span>
             )}
@@ -124,7 +124,7 @@ export function Header() {
             ) : (
               today && (
                 <span className="hidden items-center gap-1.5 text-xs font-semibold text-white/70 xl:inline-flex">
-                  <Clock className="h-3.5 w-3.5 text-[var(--brand)]" />
+                  <Clock className="h-3.5 w-3.5 text-[var(--mark)]" />
                   Today {today.hours}
                 </span>
               )
@@ -198,7 +198,7 @@ export function Hero() {
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div className="mb-6 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/85 backdrop-blur">
-              <MapPin className="h-3.5 w-3.5 text-[var(--brand)]" />
+              <MapPin className="h-3.5 w-3.5 text-[var(--mark)]" />
               {presentation.area ? `Serving ${presentation.area.label}` : presentation.location}
             </span>
             {emergency && presentation.open24 && (
@@ -209,14 +209,14 @@ export function Hero() {
             )}
             {presentation.badge && (
               <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--brand-rgb),0.5)] bg-[rgba(var(--brand-rgb),0.15)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur">
-                <BadgeCheck className="h-3.5 w-3.5 text-[var(--brand)]" />
+                <BadgeCheck className="h-3.5 w-3.5 text-[var(--mark)]" />
                 {presentation.badge}
               </span>
             )}
           </div>
           <h1 className={`${heading} ${lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
             {lines.map((line) => (
-              <span key={line.text} className={`block ${line.accent ? 'pr-2 text-[var(--brand)]' : metal}`}>
+              <span key={line.text} className={`block ${line.accent ? 'pr-2 text-[var(--mark)]' : metal}`}>
                 {line.text}
               </span>
             ))}
@@ -236,19 +236,19 @@ export function Hero() {
                   </a>
                 )}
                 <button type="button" onClick={() => requestQuote(emergency.requestOption)} className={`${ghostButton} h-16 px-7 text-sm`}>
-                  <Navigation className="h-4 w-4 text-[var(--brand)]" />
+                  <Navigation className="h-4 w-4 text-[var(--mark)]" />
                   {emergency.requestCta}
                 </button>
               </div>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <button type="button" onClick={() => requestQuote(emergency.secondaryOption)} className="group inline-flex items-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                  <Icon name={profile.quote.options.find((item) => item.key === emergency.secondaryOption)?.icon || 'Truck'} className="h-4 w-4 text-[var(--brand)]" />
+                  <Icon name={profile.quote.options.find((item) => item.key === emergency.secondaryOption)?.icon || 'Truck'} className="h-4 w-4 text-[var(--mark)]" />
                   {emergency.secondaryCta}
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                 </button>
                 {profile.hero.directionsCta && (
                   <a href={presentation.directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
-                    <Navigation className="h-4 w-4 text-[var(--brand)]" />
+                    <Navigation className="h-4 w-4 text-[var(--mark)]" />
                     {profile.hero.directionsCta}
                   </a>
                 )}
@@ -290,7 +290,7 @@ export function Hero() {
           )}
           {emergency ? null : shopUrl ? (
             <a href={shopUrl} target="_blank" rel="noopener noreferrer" className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
-              <ShoppingCart className="h-4 w-4 text-[var(--brand)]" />
+              <ShoppingCart className="h-4 w-4 text-[var(--mark)]" />
               {shopLabel}
               <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
             </a>
@@ -304,13 +304,13 @@ export function Hero() {
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   {showCall && phone && (
                     <a href={`tel:${formatPhoneLink(phone)}`} className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
-                      <Phone className="h-4 w-4 text-[var(--brand)]" />
+                      <Phone className="h-4 w-4 text-[var(--mark)]" />
                       Or call the shop: {formatPhoneDisplay(phone)}
                     </a>
                   )}
                   {showDirections && (
                     <a href={presentation.directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
-                      <Navigation className="h-4 w-4 text-[var(--brand)]" />
+                      <Navigation className="h-4 w-4 text-[var(--mark)]" />
                       {profile.hero.directionsCta}
                     </a>
                   )}
@@ -329,7 +329,7 @@ export function Hero() {
                   onClick={() => requestQuote(match.option, match.problem)}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/85 backdrop-blur transition hover:border-[var(--brand)] hover:text-white"
                 >
-                  <Icon name={match.icon} className="h-3.5 w-3.5 text-[var(--brand)]" />
+                  <Icon name={match.icon} className="h-3.5 w-3.5 text-[var(--mark)]" />
                   {match.problem}
                 </button>
               ))}
@@ -552,7 +552,7 @@ function QuoteForm() {
                     }}
                     className={`${radius} flex items-center gap-2.5 border px-3 py-3 text-left text-[13px] font-semibold transition ${option === item.key ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)] text-white' : 'border-white/15 text-white/85 hover:border-[rgba(var(--brand-rgb),0.6)] hover:bg-white/[0.03]'}`}
                   >
-                    <Icon name={item.icon} className="h-5 w-5 shrink-0 text-[var(--brand)]" />
+                    <Icon name={item.icon} className="h-5 w-5 shrink-0 text-[var(--mark)]" />
                     {item.label}
                   </button>
                 ))}
@@ -563,7 +563,7 @@ function QuoteForm() {
           {step === 1 && option && (
             <motion.div key="details" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="space-y-3.5">
               <p className="flex items-center gap-2 text-sm font-semibold text-white/85">
-                <CheckCircle2 className="h-4 w-4 text-[var(--brand)]" />
+                <CheckCircle2 className="h-4 w-4 text-[var(--mark)]" />
                 {optionLabel}
               </p>
               {grouped.map((group) =>
@@ -593,7 +593,7 @@ function QuoteForm() {
                     ))}
                     {photos.length < 4 && (
                       <button type="button" onClick={() => fileInput.current?.click()} className={`${radius} flex min-h-14 flex-1 items-center justify-center gap-2 border border-dashed border-white/25 px-3 py-3 text-xs font-semibold text-white/70 transition hover:border-[var(--brand)] hover:text-white`}>
-                        <Camera className="h-4 w-4 text-[var(--brand)]" />
+                        <Camera className="h-4 w-4 text-[var(--mark)]" />
                         {photos.length ? 'Add another photo' : (option && quote.photoLabels?.[option]) || quote.photoLabel}
                       </button>
                     )}
@@ -651,7 +651,7 @@ function QuoteForm() {
                   : `Thanks ${name.split(' ')[0]}. We'll ${contact === 'Text me' ? 'text' : 'call'} you about your ${quote.summaryNoun} request.`}
               </p>
               {config.business.phone && (
-                <a href={`tel:${formatPhoneLink(config.business.phone)}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--brand)]">
+                <a href={`tel:${formatPhoneLink(config.business.phone)}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--mark)]">
                   <Phone className="h-4 w-4" />
                   Need it now? Call {formatPhoneDisplay(config.business.phone)}
                 </a>

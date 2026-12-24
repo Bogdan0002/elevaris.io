@@ -82,7 +82,7 @@ export function Dispatch() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-sm text-white md:text-base`}>{item.label}</span>
                       </span>
                     </button>
@@ -95,7 +95,7 @@ export function Dispatch() {
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {data.problems.map((item) => (
                   <button key={item.label} type="button" onClick={() => setProblem(problem === item.label ? '' : item.label)} aria-pressed={problem === item.label} className={`${choice(problem === item.label)} flex items-center gap-2.5`}>
-                    <Icon name={item.icon} className={`h-4 w-4 shrink-0 ${problem === item.label ? '' : 'text-[var(--brand)]'}`} />
+                    <Icon name={item.icon} className={`h-4 w-4 shrink-0 ${problem === item.label ? '' : 'text-[var(--mark)]'}`} />
                     {item.label}
                   </button>
                 ))}
@@ -143,7 +143,7 @@ export function Dispatch() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className={`${ghostButton} mt-2 h-12 w-full px-5 text-xs`}>
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Faster? Call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -190,7 +190,7 @@ export function Fleet() {
             <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 p-5">
               {credentials.map((item) => (
                 <span key={item} className={`${radius} inline-flex items-center gap-1.5 border border-white/20 bg-black/70 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur`}>
-                  <BadgeCheck className="h-3.5 w-3.5 text-[var(--brand)]" />
+                  <BadgeCheck className="h-3.5 w-3.5 text-[var(--mark)]" />
                   {item}
                 </span>
               ))}
@@ -207,7 +207,7 @@ export function Fleet() {
             {data.points.map((point, index) => (
               <Reveal key={point.title} delay={index * 0.05}>
                 <div className={`${radius} flex h-full gap-4 border border-white/10 bg-[var(--bg)] p-5`}>
-                  <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center bg-[rgba(var(--brand-rgb),0.14)] text-[var(--brand)]`}>
+                  <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center bg-[rgba(var(--brand-rgb),0.14)] text-[var(--mark)]`}>
                     <Icon name={point.icon} className="h-5 w-5" />
                   </span>
                   <span>
@@ -264,7 +264,7 @@ export function Coverage() {
                 onMouseLeave={() => setHovered(null)}
                 className={`${radius} inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold transition ${hovered === area.slug ? 'border-[var(--brand)] text-white' : 'border-white/10 bg-white/[0.03] text-white/75'}`}
               >
-                <MapPin className="h-3 w-3 text-[var(--brand)]" />
+                <MapPin className="h-3 w-3 text-[var(--mark)]" />
                 {area.name}
               </a>
             ))}

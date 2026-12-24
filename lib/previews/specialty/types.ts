@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -94,6 +94,8 @@ export interface Theme {
   radius: string
   heading: string
   accent: string
+  /** Readable highlight for labels and icons when the brand color is too dark on the page background. */
+  mark?: string
   /** Optional surface treatment. Brushed adds a faint linear metal grain. */
   finish?: 'brushed'
 }
@@ -143,6 +145,8 @@ export interface SpecialtyProfile {
   theme: Theme
   hero: {
     image: number
+    /** Local hero photograph when the stock crop needs the vehicle in frame. */
+    imageSrc?: string
     headline: (city: string) => string
     subheadline: (location: string) => string
     primaryCta: string

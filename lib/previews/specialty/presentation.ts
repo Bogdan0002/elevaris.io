@@ -164,7 +164,7 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
   return {
     headline,
     subheadline,
-    heroImage: config.hero?.backgroundImage || pexels(profile.hero.image, 2000),
+    heroImage: config.hero?.backgroundImage || profile.hero.imageSrc || pexels(profile.hero.image, 2000),
     services: resolveSpecialtyServices(config, profile),
     quoteOptions: profile.quote.options,
     rating: config.googleBusinessProfile?.rating ?? config.socialProof?.googleRating,

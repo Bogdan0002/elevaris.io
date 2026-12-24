@@ -37,6 +37,7 @@ assert.equal(family('Farside Auto Repair', 'Auto repair shop', ['General automot
 assert.equal(family('Parkers Garage LLC', 'Auto repair shop', ['General automotive repair and maintenance', 'Vehicle restoration inquiries', 'Trailer and camper repair inquiries']), 'parkers-garage')
 assert.equal(family('Cen-Kan Services', 'Truck repair shop', ['Heavy-duty diesel engine repair', 'Truck and trailer diagnostics', 'DOT inspections']), 'cen-kan')
 assert.equal(family('Cen-Kan Services', 'Automotive Repair Shop', ['Heavy-duty diesel engine repair', 'Commercial tire services']), 'cen-kan')
+assert.equal(family("Jim's Collision", 'Auto body shop', ['Automotive collision repair', 'Automotive painting and refinishing']), 'jims-collision')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -84,6 +85,7 @@ assert.equal(pasted('R&R Mobile Truck Service is a mobile truck and diesel mecha
 assert.equal(pasted('Farside Auto Repair is an independent automotive repair shop located at 14371 OK-51, Tahlequah, Oklahoma 74464.'), 'farside-auto')
 assert.equal(pasted('Parkers Garage LLC is an independent automotive repair business located at 19379 N County Rd 3360, Stratford, Oklahoma 74872.'), 'parkers-garage')
 assert.equal(pasted('Cen-Kan Services is a heavy-duty truck, trailer and mechanical repair business located at 420 E Front St, Minneola, Kansas 67865.'), 'cen-kan')
+assert.equal(pasted("Jim's Collision is an independent automotive collision and auto body repair business located at 22 Hersey St, Salem, Massachusetts 01970."), 'jims-collision')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -1231,6 +1233,57 @@ assert.equal(specialtyProfileFor('cen-kan-v1')?.quote.fields.some((field) => fie
 assert.equal(checkTemplateFit({ templateId: 'cen-kan-v1', businessName: 'Cen-Kan Services', gbpCategory: 'Truck repair shop', services: ['Heavy-Duty Diesel Engine Repair'] }).issues.length, 0)
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['Mobile truck repair']), 'jr-tires')
 assert.equal(family('Parkers Garage LLC', 'Auto repair shop', ['General automotive repair and maintenance']), 'parkers-garage')
+
+const jims = resolveSpecialtyPresentation(
+  base('jims-collision-v1', {
+    business: { name: "Jim's Collision", city: 'Salem', state: 'MA', phone: '+19787414636', address: '22 Hersey St, Salem, MA 01970' },
+    placeId: 'ChIJ9095fY8U44kRKxidVOpu9Es',
+    googleBusinessProfile: { placeId: 'ChIJ9095fY8U44kRKxidVOpu9Es', primaryCategory: 'Auto body shop' },
+    offer: { shortText: 'Request a collision estimate with the vehicle details and photographs of the damage', badge: 'Collision estimates' },
+    hero: { headline: 'Restoring Your Vehicle. Restoring Your Confidence.', subheadline: 'Professional Collision & Auto Body Repair in Salem, Massachusetts.' },
+    branding: { logoUrl: '/brands/jims-collision-wordmark.png', logoAlt: "Jim's Collision" },
+    services: [
+      { name: 'Automotive Collision Repair', description: '' },
+      { name: 'Accident-Related Body Damage', description: '' },
+      { name: 'Dent and Body Panel Repairs', description: '' },
+      { name: 'Bumper Repair and Replacement', description: '' },
+      { name: 'Automotive Painting and Refinishing', description: '' },
+      { name: 'Paint Matching and Scratch Repairs', description: '' },
+      { name: 'Vehicle Damage Assessment', description: '' },
+      { name: 'Insurance-Related Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Salem', 'Peabody', 'Beverly', 'Danvers', 'Marblehead', 'Lynn', 'Swampscott'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('jims-collision-v1')!,
+)
+assert.equal(jims.headline, 'Restoring Your Vehicle. Restoring Your Confidence.')
+assert.equal(jims.subheadline, 'Professional Collision & Auto Body Repair in Salem, Massachusetts.')
+assert.deepEqual(jims.services.map((service) => service.key), ['collision', 'body', 'dent', 'bumper', 'paint', 'scratch', 'assessment', 'insurance'])
+assert.equal(new Set(jims.services.map((service) => service.image)).size, jims.services.length, 'service photos repeat')
+assert.deepEqual(jims.modules, ['panel-selector', 'before-after', 'gallery', 'paint'])
+assert.equal(jims.rating, undefined)
+assert.equal(jims.hours, null)
+assert.equal(jims.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJ9095fY8U44kRKxidVOpu9Es')
+assert.equal(jims.mapEmbedQuery, encodeURIComponent('22 Hersey St, Salem, MA 01970'))
+assert.match(jims.directionsUrl, /destination_place_id=ChIJ9095fY8U44kRKxidVOpu9Es/)
+assert.deepEqual(jims.areas.map((area) => area.slug), ['peabody-ma', 'beverly-ma', 'danvers-ma', 'marblehead-ma', 'lynn-ma', 'swampscott-ma'])
+assert.equal(specialtyProfileFor('jims-collision-v1')?.theme.bg, '#17191D')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.theme.brand, '#781F36')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.theme.accent, '#BFC5CB')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.theme.mark, '#F6F5F2')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.theme.onBrand, '#F6F5F2')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.hero.primaryCta, 'Request a Collision Estimate')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.hero.secondaryCta, 'Call the Shop')
+assert.equal(specialtyProfileFor('jims-collision-v1')?.quote.fields.some((field) => field.key === 'year'), true)
+assert.equal(specialtyProfileFor('jims-collision-v1')?.quote.fields.some((field) => field.key === 'make'), true)
+assert.equal(specialtyProfileFor('jims-collision-v1')?.quote.fields.some((field) => field.key === 'model'), true)
+assert.equal(specialtyProfileFor('jims-collision-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(specialtyProfileFor('jims-collision-v1')?.quote.photo, true)
+assert.equal(specialtyProfileFor('jims-collision-v1')?.modules.includes('insurance'), false)
+assert.equal(checkTemplateFit({ templateId: 'jims-collision-v1', businessName: "Jim's Collision", gbpCategory: 'Auto body shop', services: ['Automotive Collision Repair'] }).issues.length, 0)
+assert.equal(/978-745-4400|on point|temporarily closed|preferred|direct repair|geico|mapfre|vermont mutual|5\.0|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('jims-collision-v1')?.quote, copy: specialtyProfileFor('jims-collision-v1')?.copy, services: specialtyProfileFor('jims-collision-v1')?.services, gallery: specialtyProfileFor('jims-collision-v1')?.gallery, beforeAfter: specialtyProfileFor('jims-collision-v1')?.beforeAfter, hero: specialtyProfileFor('jims-collision-v1')?.hero })), false)
+assert.match(specialtyProfileFor('jims-collision-v1')?.gallery?.intro || '', /not completed repairs from this shop/)
 
 assert.equal(family('Totally Automotive', 'Auto repair shop', ['General Automotive Repair']), 'auto')
 assert.equal(family('Ace Auto Repair', 'Auto repair shop', ['Brake repair', 'Oil change']), 'auto')

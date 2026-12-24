@@ -34,7 +34,7 @@ export function GeoField({ value, onChange, placeholder, inputClassName, id }: {
           disabled={status === 'locating'}
           className={`${radius} inline-flex shrink-0 items-center gap-1.5 border border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)] px-3 text-xs font-bold text-white transition hover:bg-[rgba(var(--brand-rgb),0.25)] disabled:opacity-60`}
         >
-          {status === 'locating' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4 text-[var(--brand)]" />}
+          {status === 'locating' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4 text-[var(--mark)]" />}
           <span className="hidden sm:inline">{status === 'locating' ? 'Locating…' : 'Share location'}</span>
           <span className="sm:hidden">GPS</span>
         </button>
@@ -46,7 +46,7 @@ export function GeoField({ value, onChange, placeholder, inputClassName, id }: {
             ? 'Location added. Add a landmark if you can.'
             : 'Only shared if you tap the button and allow it.'}
         {coords && (
-          <a href={`https://www.google.com/maps?q=${coords[1]},${coords[2]}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[var(--brand)]">
+          <a href={`https://www.google.com/maps?q=${coords[1]},${coords[2]}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[var(--mark)]">
             Check on map <ArrowUpRight className="h-3 w-3" />
           </a>
         )}

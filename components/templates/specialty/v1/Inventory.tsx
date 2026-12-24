@@ -100,7 +100,7 @@ export function Inventory() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={pexels(item.image, 900)} alt="" loading="lazy" className="h-44 w-full object-cover" />
                     <span className="block bg-[var(--surface)] p-4">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand)]">{item.category}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--mark)]">{item.category}</span>
                       <span className={`${heading} mt-1 block text-xl text-white`}>{item.title}</span>
                       <span className="mt-3 grid grid-cols-2 gap-2 text-xs text-white/65">
                         <span>{item.mileage}</span>
@@ -127,7 +127,7 @@ export function Inventory() {
                       ))}
                     </div>
                   )}
-                  <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand)]">{selected.category}</p>
+                  <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--mark)]">{selected.category}</p>
                   <h3 className={`${heading} mt-1 text-2xl text-white`}>{selected.title}</h3>
                   <p className="mt-2 text-sm text-white/60">{selected.summary}</p>
                   <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
@@ -158,14 +158,14 @@ export function Inventory() {
                   </button>
                   {phone && (
                     <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                      <Phone className="h-4 w-4 text-[var(--brand)]" />
+                      <Phone className="h-4 w-4 text-[var(--mark)]" />
                       Or call {formatPhoneDisplay(phone)}
                     </a>
                   )}
                 </>
               ) : (
                 <div className="flex h-full min-h-[280px] flex-col justify-center">
-                  <Icon name="Car" className="h-8 w-8 text-[var(--brand)]" />
+                  <Icon name="Car" className="h-8 w-8 text-[var(--mark)]" />
                   <p className={`${heading} mt-4 text-2xl text-white`}>Select a vehicle</p>
                   <p className="mt-2 text-sm text-white/60">Open a listing to see photographs, mileage, specifications and pricing.</p>
                 </div>

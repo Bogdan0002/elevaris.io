@@ -54,7 +54,7 @@ export function QuickMatch() {
                 onClick={() => setActiveId(item.id)}
                 className={`${radius} flex items-center gap-4 border p-4 text-left transition ${item.id === active.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
               >
-                <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center ${item.id === active.id ? 'bg-[var(--brand)] text-[var(--on-brand)]' : 'bg-white/5 text-[var(--brand)]'}`}>
+                <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center ${item.id === active.id ? 'bg-[var(--brand)] text-[var(--on-brand)]' : 'bg-white/5 text-[var(--mark)]'}`}>
                   <Icon name={item.icon} className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
@@ -285,7 +285,7 @@ export function Drivetrain() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${manual}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this part' : 'Most likely starting point'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this part' : 'Most likely starting point'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -394,7 +394,7 @@ export function EngineCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -503,7 +503,7 @@ export function DieselCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -600,7 +600,7 @@ export function EngineRequest() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-sm text-white md:text-base`}>{item.label}</span>
                       </span>
                     </button>
@@ -619,7 +619,7 @@ export function EngineRequest() {
                     aria-pressed={problem === item.label}
                     className={`${radius} flex items-center gap-3 border px-4 py-3 text-left text-sm font-bold transition ${problem === item.label ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)] text-white' : 'border-white/10 text-white/80 hover:border-white/30'}`}
                   >
-                    <Icon name={item.icon} className="h-4 w-4 text-[var(--brand)]" />
+                    <Icon name={item.icon} className="h-4 w-4 text-[var(--mark)]" />
                     {item.label}
                   </button>
                 ))}
@@ -675,7 +675,7 @@ export function EngineRequest() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -753,7 +753,7 @@ export function ExhaustCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this part' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this part' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -836,7 +836,7 @@ export function ExhaustRequest() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-lg text-white`}>{item.label}</span>
                       </span>
                     </button>
@@ -849,7 +849,7 @@ export function ExhaustRequest() {
               <div className="grid gap-2 sm:grid-cols-2">
                 {data.problems.map((item) => (
                   <button key={item.label} type="button" onClick={() => setProblem(problem === item.label ? '' : item.label)} aria-pressed={problem === item.label} className={`${radius} flex items-center gap-3 border px-4 py-3 text-left text-sm font-bold transition ${problem === item.label ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)] text-white' : 'border-white/10 text-white/80 hover:border-white/30'}`}>
-                    <Icon name={item.icon} className="h-4 w-4 text-[var(--brand)]" />
+                    <Icon name={item.icon} className="h-4 w-4 text-[var(--mark)]" />
                     {item.label}
                   </button>
                 ))}
@@ -888,7 +888,7 @@ export function ExhaustRequest() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -967,7 +967,7 @@ export function TireSize() {
             </div>
             <AnimatePresence mode="wait">
               <motion.div key={`${part}-${size.text}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className={`${radius} mt-4 border border-white/10 bg-[var(--bg)] p-6`}>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{info.label}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{info.label}</p>
                 <p className={`${heading} mt-2 text-4xl text-white md:text-5xl`}>{info.value}</p>
                 <p className="mt-3 text-sm leading-relaxed text-white/70">{info.text}</p>
               </motion.div>
@@ -1094,7 +1094,7 @@ export function Stance() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-base text-white md:text-lg`}>{item.label}</span>
                       </span>
                     </button>
@@ -1114,7 +1114,7 @@ export function Stance() {
                     aria-pressed={stanceId === item.id}
                     className={`${radius} border p-4 text-left transition ${stanceId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-xl ${stanceId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-xl ${stanceId === item.id ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1132,7 +1132,7 @@ export function Stance() {
                     aria-pressed={wheelId === item.id}
                     className={`${radius} border p-4 text-left transition ${wheelId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-lg ${wheelId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-lg ${wheelId === item.id ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1182,7 +1182,7 @@ export function Stance() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -1269,7 +1269,7 @@ export function Customize() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-base text-white md:text-lg`}>{item.label}</span>
                       </span>
                     </button>
@@ -1289,7 +1289,7 @@ export function Customize() {
                     aria-pressed={lookId === item.id}
                     className={`${radius} border p-4 text-left transition ${lookId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-lg ${lookId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-lg ${lookId === item.id ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1307,7 +1307,7 @@ export function Customize() {
                     aria-pressed={audioId === item.id}
                     className={`${radius} border p-4 text-left transition ${audioId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-lg ${audioId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-lg ${audioId === item.id ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1325,7 +1325,7 @@ export function Customize() {
                     aria-pressed={lightId === item.id}
                     className={`${radius} border p-4 text-left transition ${lightId === item.id ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.12)]' : 'border-white/10 bg-[var(--surface)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-lg ${lightId === item.id ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-lg ${lightId === item.id ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1375,7 +1375,7 @@ export function Customize() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -1446,7 +1446,7 @@ export function Build() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-base text-white md:text-lg`}>{item.label}</span>
                       </span>
                     </button>
@@ -1462,7 +1462,7 @@ export function Build() {
                   transition={{ duration: 0.2 }}
                   className={`${radius} mt-3 flex items-start gap-3 border border-[rgba(var(--brand-rgb),0.35)] bg-[rgba(var(--brand-rgb),0.07)] p-4 text-sm leading-relaxed text-white/80`}
                 >
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" />
                   {vehicle.tip}
                 </motion.p>
               </AnimatePresence>
@@ -1478,7 +1478,7 @@ export function Build() {
                     aria-pressed={goal === item.label}
                     className={`${radius} border p-4 text-left transition ${goal === item.label ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)]' : 'border-white/10 bg-[var(--bg)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-xl ${goal === item.label ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-xl ${goal === item.label ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1527,7 +1527,7 @@ export function Build() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -1594,7 +1594,7 @@ export function TireFinder() {
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 p-3">
-                        <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                        <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                         <span className={`${heading} mt-1 block text-base text-white md:text-lg`}>{item.label}</span>
                       </span>
                     </button>
@@ -1610,7 +1610,7 @@ export function TireFinder() {
                   transition={{ duration: 0.2 }}
                   className={`${radius} mt-3 flex items-start gap-3 border border-[rgba(var(--brand-rgb),0.35)] bg-[rgba(var(--brand-rgb),0.07)] p-4 text-sm leading-relaxed text-white/80`}
                 >
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" />
                   {vehicle.tip}
                 </motion.p>
               </AnimatePresence>
@@ -1626,7 +1626,7 @@ export function TireFinder() {
                     aria-pressed={condition === item.label}
                     className={`${radius} border p-4 text-left transition ${condition === item.label ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)]' : 'border-white/10 bg-[var(--bg)] hover:border-white/30'}`}
                   >
-                    <span className={`${heading} block text-xl ${condition === item.label ? 'text-[var(--brand)]' : 'text-white'}`}>{item.label}</span>
+                    <span className={`${heading} block text-xl ${condition === item.label ? 'text-[var(--mark)]' : 'text-white'}`}>{item.label}</span>
                     <span className="mt-1 block text-xs leading-snug text-white/55">{item.text}</span>
                   </button>
                 ))}
@@ -1689,7 +1689,7 @@ export function TireFinder() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -1753,7 +1753,7 @@ export function Reputation() {
             {highlights.map((item, index) => (
               <Reveal key={item.title} delay={index * 0.06}>
                 <div className={`${radius} flex h-full gap-4 border border-white/10 bg-[var(--surface)] p-5`}>
-                  <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center bg-[rgba(var(--brand-rgb),0.14)] text-[var(--brand)]`}>
+                  <span className={`${radius} flex h-11 w-11 shrink-0 items-center justify-center bg-[rgba(var(--brand-rgb),0.14)] text-[var(--mark)]`}>
                     <Icon name={item.icon || 'BadgeCheck'} className="h-5 w-5" />
                   </span>
                   <span>
@@ -1770,7 +1770,7 @@ export function Reputation() {
               <div className="flex flex-wrap gap-2">
                 {presentation.areas.map((area) => (
                   <a key={area.slug} href={`${base}/${area.slug}`} className={`${radius} inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-white/75 transition hover:border-[var(--brand)] hover:text-white`}>
-                    <MapPin className="h-3 w-3 text-[var(--brand)]" />
+                    <MapPin className="h-3 w-3 text-[var(--mark)]" />
                     {area.name}
                   </a>
                 ))}
@@ -1802,12 +1802,12 @@ export function RepairVsReplace() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pexels(side.image, 1000)} alt="" loading="lazy" className="h-52 w-full object-cover md:h-64" />
               <div className="flex flex-1 flex-col p-6 md:p-8">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{side.kicker}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{side.kicker}</p>
                 <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{side.title}</p>
                 <ul className="mt-5 flex-1 space-y-2.5">
                   {side.points.map((point) => (
                     <li key={point} className="flex items-start gap-3 text-sm text-white/75">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" strokeWidth={3} />
                       {point}
                     </li>
                   ))}
@@ -1984,7 +1984,7 @@ export function Paint() {
             {data.steps.map((step, index) => (
               <Reveal key={step.title} delay={index * 0.06}>
                 <li className={`${radius} flex gap-4 border border-white/10 bg-[var(--bg)] p-5`}>
-                  <span className={`${heading} text-3xl text-[var(--brand)]`}>{String(index + 1).padStart(2, '0')}</span>
+                  <span className={`${heading} text-3xl text-[var(--mark)]`}>{String(index + 1).padStart(2, '0')}</span>
                   <span>
                     <span className="block font-bold text-white">{step.title}</span>
                     <span className="mt-1 block text-sm text-white/60">{step.text}</span>
@@ -2025,12 +2025,12 @@ export function Paths() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />
                 {index === 1 && <div className="absolute inset-x-0 top-0 h-1 bg-[var(--brand)]" />}
                 <div className="relative p-6 md:p-9">
-                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--brand)]">{path.kicker}</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--mark)]">{path.kicker}</p>
                   <p className={`${heading} mt-2 text-3xl text-white md:text-4xl`}>{path.title}</p>
                   <ul className="mt-5 grid gap-2 sm:grid-cols-2">
                     {path.points.map((point) => (
                       <li key={point} className="flex items-start gap-2 text-sm text-white/80">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" strokeWidth={3} />
                         {point}
                       </li>
                     ))}
@@ -2103,7 +2103,7 @@ export function Gallery() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.image} alt={item.title} loading="lazy" className="aspect-square h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 md:p-4">
-                  {item.tag && <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{item.tag}</span>}
+                  {item.tag && <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{item.tag}</span>}
                   <span className="block text-sm font-bold text-white">{item.title}</span>
                 </figcaption>
               </motion.figure>
@@ -2131,14 +2131,14 @@ export function Parts() {
           </Reveal>
           {presentation.badge && (
             <Reveal className={`${radius} mt-6 flex items-center gap-4 border border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.08)] p-4`}>
-              <BadgeCheck className="h-8 w-8 shrink-0 text-[var(--brand)]" />
+              <BadgeCheck className="h-8 w-8 shrink-0 text-[var(--mark)]" />
               <p className="font-bold text-white">{presentation.badge}</p>
             </Reveal>
           )}
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {data.points.map((point) => (
               <li key={point} className={`${radius} flex items-start gap-3 border border-white/10 bg-[var(--surface)] p-4 text-sm text-white/80`}>
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" strokeWidth={3} />
                 {point}
               </li>
             ))}
@@ -2191,9 +2191,9 @@ export function Industries() {
                 <img src={pexels(item.image, 900)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-4 md:p-5">
-                  <Icon name={item.icon} className="h-6 w-6 text-[var(--brand)]" />
+                  <Icon name={item.icon} className="h-6 w-6 text-[var(--mark)]" />
                   <span className={`${heading} mt-2 block text-lg text-white md:text-xl`}>{item.label}</span>
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-white/60 transition group-hover:text-[var(--brand)]">
+                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-white/60 transition group-hover:text-[var(--mark)]">
                     Send a request <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </span>
@@ -2217,13 +2217,13 @@ export function Mobile() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={pexels(data.image, 1200)} alt="" loading="lazy" className="h-64 w-full object-cover md:h-full" />
         <div className="p-6 md:p-10">
-          <Truck className="h-8 w-8 text-[var(--brand)]" />
+          <Truck className="h-8 w-8 text-[var(--mark)]" />
           <p className={`${heading} mt-3 text-3xl text-white md:text-4xl`}>{data.title}</p>
           <p className="mt-3 text-white/65">{data.text}</p>
           <ul className="mt-5 space-y-2">
             {data.points.map((point) => (
               <li key={point} className="flex items-start gap-2 text-sm text-white/80">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" />
                 {point}
               </li>
             ))}
@@ -2246,13 +2246,13 @@ export function Insurance() {
     <section className="bg-[var(--bg)] px-4 py-16 md:px-6 md:py-20">
       <div className={`${radius} mx-auto flex max-w-7xl flex-col gap-6 border border-white/10 bg-gradient-to-r from-[rgba(var(--brand-rgb),0.16)] to-transparent p-6 md:flex-row md:items-center md:justify-between md:p-10`}>
         <div className="max-w-2xl">
-          <FileText className="h-8 w-8 text-[var(--brand)]" />
+          <FileText className="h-8 w-8 text-[var(--mark)]" />
           <p className={`${heading} mt-3 text-3xl text-white md:text-4xl`}>{data.title}</p>
           <p className="mt-3 text-white/65">{data.text}</p>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
             {data.points.map((point) => (
               <li key={point} className="flex items-center gap-2 text-sm text-white/80">
-                <Check className="h-4 w-4 text-[var(--brand)]" strokeWidth={3} />
+                <Check className="h-4 w-4 text-[var(--mark)]" strokeWidth={3} />
                 {point}
               </li>
             ))}
@@ -2328,7 +2328,7 @@ export function FieldCheck() {
                 <img src={pexels(item.image, 600)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${active ? '' : 'opacity-70 grayscale-[30%]'}`} />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                  <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                   <span className={`${heading} mt-1 block text-base text-white`}>{item.label}</span>
                 </span>
               </button>
@@ -2415,7 +2415,7 @@ export function FieldCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${machine.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -2437,7 +2437,7 @@ export function FieldCheck() {
                 </button>
                 {phone && (
                   <a href={`tel:${formatPhoneLink(phone)}`} className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                    <Phone className="h-4 w-4 text-[var(--brand)]" />
+                    <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
                   </a>
                 )}
@@ -2506,7 +2506,7 @@ export function AtvCheck() {
                 <img src={pexels(item.image, 700)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${active ? '' : 'opacity-70 grayscale-[30%]'}`} />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                  <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                   <span className={`${heading} mt-1 block text-base text-white`}>{item.label}</span>
                 </span>
               </button>
@@ -2559,7 +2559,7 @@ export function AtvCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${machine.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -2645,7 +2645,7 @@ export function MobileCheck() {
                 <img src={pexels(item.image, 700)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${active ? '' : 'opacity-70 grayscale-[30%]'}`} />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                  <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                   <span className={`${heading} mt-1 block text-base text-white`}>{item.label}</span>
                 </span>
               </button>
@@ -2698,7 +2698,7 @@ export function MobileCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${vehicle.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -2809,7 +2809,7 @@ export function TruckCheck() {
                 <img src={pexels(item.image, 700)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${active ? '' : 'opacity-70 grayscale-[30%]'}`} />
                 <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 p-3">
-                  <Icon name={item.icon} className="h-5 w-5 text-[var(--brand)]" />
+                  <Icon name={item.icon} className="h-5 w-5 text-[var(--mark)]" />
                   <span className={`${heading} mt-1 block text-base text-white`}>{item.label}</span>
                 </span>
               </button>
@@ -2862,7 +2862,7 @@ export function TruckCheck() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${vehicle.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (
@@ -2967,7 +2967,7 @@ export function BodyMap() {
               <AnimatePresence mode="wait">
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{focus ? 'About this area' : 'Where the damage usually shows'}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this area' : 'Where the damage usually shows'}</p>
                     <p className={`${heading} mt-2 text-2xl text-white md:text-3xl`}>{shown.label}</p>
                     <p className="mt-3 text-sm leading-relaxed text-white/70">{shown.text}</p>
                     {!focus && ranked.length > 1 && (

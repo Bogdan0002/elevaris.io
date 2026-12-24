@@ -14,7 +14,7 @@ export function ProofStrip() {
         {profile.copy.facts.slice(0, 4).map((fact) => (
           <div key={fact} className="flex items-center gap-3 bg-[var(--surface)] px-4 py-5 md:px-6">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[rgba(var(--brand-rgb),0.15)]">
-              <Check className="h-4 w-4 text-[var(--brand)]" strokeWidth={3} />
+              <Check className="h-4 w-4 text-[var(--mark)]" strokeWidth={3} />
             </span>
             <span className="text-xs font-semibold leading-snug text-white/80 md:text-sm">{fact}</span>
           </div>
@@ -49,7 +49,7 @@ export function Services() {
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className={`${heading} text-xl text-white`}>{service.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{service.description}</p>
-                  <button type="button" onClick={() => requestQuote(service.option, service.name)} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--brand)]">
+                  <button type="button" onClick={() => requestQuote(service.option, service.name)} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--mark)]">
                     {profile.copy.serviceCta || 'Get an estimate'}
                     <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                   </button>
@@ -86,7 +86,7 @@ export function WhyUs() {
             {profile.copy.facts.map((fact, index) => (
               <Reveal key={fact} delay={index * 0.05}>
                 <li className={`${radius} flex h-full items-start gap-3 border border-white/10 bg-[var(--bg)] p-4 text-sm font-semibold text-white/85`}>
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" strokeWidth={3} />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" strokeWidth={3} />
                   {fact}
                 </li>
               </Reveal>
@@ -210,24 +210,24 @@ export function Visit() {
             <div className={`${radius} h-full border border-white/10 bg-[var(--bg)] p-6 md:p-8`}>
               {config.business.address && !profile.visit?.hideAddress && (
                 <p className="flex items-start gap-3 text-white">
-                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)]" />
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--mark)]" />
                   <span className="font-semibold">{config.business.address}</span>
                 </p>
               )}
               {profile.visit?.note && (
                 <p className="flex items-start gap-3 text-white">
-                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)]" />
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--mark)]" />
                   <span className="font-semibold">{profile.visit.note}</span>
                 </p>
               )}
               {phone && (
-                <a href={`tel:${formatPhoneLink(phone)}`} className="mt-4 flex items-center gap-3 font-semibold text-white hover:text-[var(--brand)]">
-                  <Phone className="h-5 w-5 text-[var(--brand)]" />
+                <a href={`tel:${formatPhoneLink(phone)}`} className="mt-4 flex items-center gap-3 font-semibold text-white hover:text-[var(--mark)]">
+                  <Phone className="h-5 w-5 text-[var(--mark)]" />
                   {formatPhoneDisplay(phone)}
                 </a>
               )}
               {config.business.email && (
-                <a href={`mailto:${config.business.email}`} className="mt-4 flex items-center gap-3 font-semibold text-white hover:text-[var(--brand)]">
+                <a href={`mailto:${config.business.email}`} className="mt-4 flex items-center gap-3 font-semibold text-white hover:text-[var(--mark)]">
                   {config.business.email}
                 </a>
               )}
@@ -247,7 +247,7 @@ export function Visit() {
                 </table>
               ) : config.hours && (
                 <p className="mt-6 flex items-start gap-3 text-sm text-white/75">
-                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)]" />
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--mark)]" />
                   {config.hours}
                 </p>
               )}
@@ -271,7 +271,7 @@ export function Visit() {
                   <div className="flex flex-wrap gap-2">
                     {presentation.area && (
                       <a href={base} className={`${radius} inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-white/75 transition hover:border-[var(--brand)] hover:text-white`}>
-                        <MapPin className="h-3 w-3 text-[var(--brand)]" />
+                        <MapPin className="h-3 w-3 text-[var(--mark)]" />
                         {config.business.city}
                       </a>
                     )}
@@ -282,7 +282,7 @@ export function Visit() {
                         aria-current={presentation.area?.slug === area.slug ? 'page' : undefined}
                         className={`${radius} inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold transition hover:border-[var(--brand)] hover:text-white ${presentation.area?.slug === area.slug ? 'border-[var(--brand)] text-white' : 'border-white/10 bg-white/[0.03] text-white/75'}`}
                       >
-                        <MapPin className="h-3 w-3 text-[var(--brand)]" />
+                        <MapPin className="h-3 w-3 text-[var(--mark)]" />
                         {area.name}
                       </a>
                     ))}
@@ -377,23 +377,23 @@ export function Footer() {
         <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/60">Contact</p>
           {phone && (
-            <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center gap-2 font-bold text-white hover:text-[var(--brand)]">
-              <Phone className="h-4 w-4 text-[var(--brand)]" />
+            <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center gap-2 font-bold text-white hover:text-[var(--mark)]">
+              <Phone className="h-4 w-4 text-[var(--mark)]" />
               {formatPhoneDisplay(phone)}
             </a>
           )}
           {config.business.email && (
-            <a href={`mailto:${config.business.email}`} className="mt-2 block font-semibold text-white hover:text-[var(--brand)]">
+            <a href={`mailto:${config.business.email}`} className="mt-2 block font-semibold text-white hover:text-[var(--mark)]">
               {config.business.email}
             </a>
           )}
           <p className="mt-2 flex items-start gap-2">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" />
             {profile.visit?.hideAddress ? profile.visit.note || presentation.location : config.business.address || presentation.location}
           </p>
           {config.hours && (
             <p className="mt-2 flex items-start gap-2">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mark)]" />
               {config.hours}
             </p>
           )}

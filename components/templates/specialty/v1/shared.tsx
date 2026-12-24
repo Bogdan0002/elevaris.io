@@ -171,10 +171,10 @@ export function Reveal({ children, delay = 0, className }: { children: React.Rea
 
 export function Kicker({ children, center = false }: { children: React.ReactNode; center?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--brand)] ${center ? 'justify-center' : ''}`}>
-      <span className="h-px w-8 bg-gradient-to-r from-transparent to-[var(--brand)]" />
+    <p className={`mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--mark)] ${center ? 'justify-center' : ''}`}>
+      <span className="h-px w-8 bg-gradient-to-r from-transparent to-[var(--mark)]" />
       {children}
-      {center && <span className="h-px w-8 bg-gradient-to-l from-transparent to-[var(--brand)]" />}
+      {center && <span className="h-px w-8 bg-gradient-to-l from-transparent to-[var(--mark)]" />}
     </p>
   )
 }
@@ -228,7 +228,7 @@ export function Title({ parts, className = '' }: { parts: [string, string]; clas
   const heading = useHeading()
   return (
     <h2 className={`${heading} text-[2.15rem] sm:text-5xl md:text-6xl ${className}`}>
-      <span className={metal}>{parts[0]}</span> <span className="text-[var(--brand)]">{parts[1]}</span>
+      <span className={metal}>{parts[0]}</span> <span className="text-[var(--mark)]">{parts[1]}</span>
     </h2>
   )
 }

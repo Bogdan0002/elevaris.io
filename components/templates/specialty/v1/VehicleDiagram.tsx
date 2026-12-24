@@ -99,7 +99,7 @@ export function VehicleDiagram({
             <path
               d={shape.d}
               fill={fill}
-              stroke={isSelected ? 'rgb(var(--brand-rgb))' : interactive ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)'}
+              stroke={isSelected ? 'var(--mark)' : interactive ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)'}
               strokeWidth={isSelected ? 2 : 1}
               strokeLinejoin="round"
               className={interactive ? 'cursor-pointer outline-none transition-[fill] duration-200 hover:brightness-150 focus-visible:brightness-150' : 'pointer-events-none'}

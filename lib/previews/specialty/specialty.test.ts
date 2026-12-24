@@ -32,6 +32,7 @@ assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT 
 assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding', 'Custom Performance Transmission Builds']), 'jr-diesel')
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['24/7 Emergency Roadside Assistance', 'Mobile truck repair', 'Trailer repair']), 'jr-tires')
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Tire shop', ['Used tires', 'Roadside tire changes']), 'jr-tires')
+assert.equal(family('R&R Mobile Truck Service', 'Truck repair shop', ['Mobile truck repair', 'Mobile diesel mechanic services', 'Roadside breakdown assistance']), 'rr-mobile-truck')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -75,6 +76,7 @@ assert.equal(pasted('North Shore Wholesale is an automotive sales, brokerage and
 assert.equal(pasted('Gremillion Auto & Metal Fabrications is an automotive repair and custom metal fabrication shop in Mansura, Louisiana.'), 'gremillion')
 assert.equal(pasted('Wolfe Automotive LLC is an independent automotive repair, auto body and custom refinishing shop located in Fort Wayne, Indiana.'), 'wolfe-automotive')
 assert.equal(pasted('JR Tires & Mobile Truck And Trailer Repair is a specialized 24/7 mobile truck, trailer and roadside repair business based in Childress, Texas.'), 'jr-tires')
+assert.equal(pasted('R&R Mobile Truck Service is a mobile truck and diesel mechanic business based in Okarche, Oklahoma, with a directory listing also associating the business with the El Reno area.'), 'rr-mobile-truck')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -1020,6 +1022,57 @@ assert.equal(specialtyProfileFor('jr-tires-v1')?.quote.fields.some((field) => fi
 assert.equal(checkTemplateFit({ templateId: 'jr-tires-v1', businessName: 'JR Tires & Mobile Truck And Trailer Repair', gbpCategory: 'Truck repair shop', services: ['24/7 Emergency Roadside Assistance'] }).issues.length, 0)
 assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission repair']), 'jr-diesel')
 assert.equal(family('Roadside Rescue Crew LLC', 'Diesel engine repair service', ['24/7 Emergency Roadside Assistance']), 'roadside')
+
+const rrMobile = resolveSpecialtyPresentation(
+  base('rr-mobile-truck-v1', {
+    business: { name: 'R&R Mobile Truck Service', city: 'Okarche', state: 'OK', phone: '+14052993498', address: '323 Kansas Ave, Okarche, OK 73762' },
+    placeId: 'ChIJXWt9s_MJrocRFjORYv7qkfc',
+    hours: 'Listed hours: 24/7',
+    googleBusinessProfile: { placeId: 'ChIJXWt9s_MJrocRFjORYv7qkfc', primaryCategory: 'Truck repair shop' },
+    offer: { shortText: 'Call with the vehicle type, location and a description of the fault', badge: 'Listed 24/7' },
+    hero: { headline: 'Truck down near Okarche? Call now.', subheadline: 'Mobile truck repair, diesel mechanical assistance and roadside breakdown support around Okarche, Oklahoma. The crew comes to the vehicle.' },
+    branding: { logoUrl: '/brands/rr-mobile-truck-logo.png', logoAlt: 'R&R Mobile Truck Service' },
+    services: [
+      { name: 'Mobile Truck Repair', description: '' },
+      { name: 'Mobile Diesel Mechanic Services', description: '' },
+      { name: 'Roadside Breakdown Assistance', description: '' },
+      { name: 'On-Site Mechanical Troubleshooting', description: '' },
+      { name: 'Commercial Vehicle Repair Inquiries', description: '' },
+      { name: 'Fleet and Owner-Operator Maintenance Inquiries', description: '' },
+      { name: 'Engine Diagnostic Inquiries', description: '' },
+      { name: 'Electrical and Starting Inquiries', description: '' },
+      { name: 'Brake and Air System Inquiries', description: '' },
+      { name: 'Cooling and Preventive Maintenance Inquiries', description: '' },
+    ],
+    areasServed: ['Okarche', 'El Reno', 'Kingfisher', 'Calumet', 'Piedmont', 'Yukon', 'Geary'],
+    features: { mobileService: true, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('rr-mobile-truck-v1')!,
+)
+assert.equal(rrMobile.headline, 'Truck down near Okarche? Call now.')
+assert.deepEqual(rrMobile.services.map((service) => service.key), ['truck', 'diesel', 'roadside', 'onsite', 'commercial', 'fleet', 'diagnostic', 'electrical', 'brakes', 'cooling'])
+assert.equal(new Set(rrMobile.services.map((service) => service.image)).size, rrMobile.services.length, 'service photos repeat')
+assert.deepEqual(rrMobile.modules, ['truck-check', 'dispatch', 'fleet', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.truckCheck?.cta, 'Send this truck check')
+assert.equal(rrMobile.open24, true)
+assert.equal(rrMobile.rating, undefined)
+assert.equal(rrMobile.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJXWt9s_MJrocRFjORYv7qkfc')
+assert.equal(rrMobile.mapEmbedQuery, encodeURIComponent('Okarche, OK'))
+assert.doesNotMatch(rrMobile.mapEmbedQuery, /Kansas/)
+assert.deepEqual(rrMobile.areas.map((area) => area.slug), ['el-reno-ok', 'kingfisher-ok', 'calumet-ok', 'piedmont-ok', 'yukon-ok', 'geary-ok'])
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.emergency?.callCta, 'Call for Mobile Repair')
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.emergency?.requestCta, 'Request Truck Service')
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.emergency?.secondaryCta, 'Get Assistance')
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field) => field.key === 'location' && field.type === 'geo'), true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field) => field.key === 'vehicle'), true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field) => field.key === 'year'), true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.photo, true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.visit?.hideAddress, true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.visit?.hideDirections, true)
+assert.equal(checkTemplateFit({ templateId: 'rr-mobile-truck-v1', businessName: 'R&R Mobile Truck Service', gbpCategory: 'Truck repair shop', services: ['Mobile Truck Repair'] }).issues.length, 0)
+assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['Mobile truck repair']), 'jr-tires')
+assert.equal(family('Gulf Coast Mobile Diesel', 'Truck repair shop', ['Mobile diesel repair']), 'roadside')
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

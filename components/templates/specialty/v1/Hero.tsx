@@ -85,7 +85,7 @@ export function Header() {
       .filter(Boolean)
       .slice(0, shop.url ? 2 : 3),
     { href: '#reviews', label: 'Reviews' },
-    { href: '#visit', label: 'Visit' },
+    { href: '#visit', label: profile.visit?.nav || 'Visit' },
     ...(shop.url ? [{ href: shop.url, label: shop.label, external: true }] : []),
   ] as Array<{ href: string; label: string; external?: boolean }>
 

@@ -173,11 +173,13 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     reviewUrl: placeId ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}` : undefined,
     profileUrl: config.googleBusinessProfile?.profileUrl || (placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : undefined),
     mapQuery: encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' ')),
-    mapEmbedQuery: profile.mapEmbed === 'address' && business.address
-      ? encodeURIComponent(business.address)
-      : placeId
-        ? encodeURIComponent(`place_id:${placeId}`)
-        : encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' ')),
+    mapEmbedQuery: profile.mapEmbed === 'area'
+      ? encodeURIComponent(location || business.city || business.name)
+      : profile.mapEmbed === 'address' && business.address
+        ? encodeURIComponent(business.address)
+        : placeId
+          ? encodeURIComponent(`place_id:${placeId}`)
+          : encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' ')),
     directionsUrl: placeId
       ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' '))}&destination_place_id=${encodeURIComponent(placeId)}`
       : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(business.address || [business.name, location].filter(Boolean).join(' '))}`,

@@ -195,8 +195,8 @@ export function Visit() {
     <section id="visit" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mb-10">
-          <Kicker>Visit the shop</Kicker>
-          <Title parts={[presentation.area ? `Serving ${presentation.area.name} from` : 'Find us in', presentation.location]} />
+          <Kicker>{profile.visit?.kicker || 'Visit the shop'}</Kicker>
+          <Title parts={profile.visit?.title || [presentation.area ? `Serving ${presentation.area.name} from` : 'Find us in', presentation.location]} />
           {presentation.areas.length > 0 && (
             <p className="mt-4 max-w-2xl text-white/60">
               {profile.areaService} for {config.business.city}, {presentation.areas.slice(0, -1).map((area) => area.name).join(', ')}
@@ -208,10 +208,16 @@ export function Visit() {
         <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
           <Reveal>
             <div className={`${radius} h-full border border-white/10 bg-[var(--bg)] p-6 md:p-8`}>
-              {config.business.address && (
+              {config.business.address && !profile.visit?.hideAddress && (
                 <p className="flex items-start gap-3 text-white">
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)]" />
                   <span className="font-semibold">{config.business.address}</span>
+                </p>
+              )}
+              {profile.visit?.note && (
+                <p className="flex items-start gap-3 text-white">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)]" />
+                  <span className="font-semibold">{profile.visit.note}</span>
                 </p>
               )}
               {phone && (
@@ -245,13 +251,15 @@ export function Visit() {
                   {config.hours}
                 </p>
               )}
-              <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                <a href={directions} target="_blank" rel="noopener noreferrer" className={`${brandButton} h-12 text-xs`}>
-                  <Navigation className="h-4 w-4" />
-                  Get directions
-                </a>
+              <div className={`mt-6 grid gap-2 ${profile.visit?.hideDirections ? '' : 'sm:grid-cols-2'}`}>
+                {!profile.visit?.hideDirections && (
+                  <a href={directions} target="_blank" rel="noopener noreferrer" className={`${brandButton} h-12 text-xs`}>
+                    <Navigation className="h-4 w-4" />
+                    Get directions
+                  </a>
+                )}
                 {phone && (
-                  <a href={`tel:${formatPhoneLink(phone)}`} className={`${ghostButton} h-12 text-xs`}>
+                  <a href={`tel:${formatPhoneLink(phone)}`} className={`${profile.visit?.hideDirections ? brandButton : ghostButton} h-12 text-xs`}>
                     <Phone className="h-4 w-4" />
                     Call now
                   </a>
@@ -286,7 +294,7 @@ export function Visit() {
           <Reveal delay={0.1}>
             <div className={`${radius} h-full min-h-[380px] overflow-hidden border border-white/10`}>
               <iframe
-                title={`Map to ${config.business.name}`}
+                title={profile.mapEmbed === 'area' ? `Service area map for ${config.business.name}` : `Map to ${config.business.name}`}
                 src={`https://www.google.com/maps?q=${presentation.mapEmbedQuery}&output=embed`}
                 loading="lazy"
                 className="block h-full min-h-[380px] w-full grayscale invert-[0.9] hue-rotate-180"
@@ -379,7 +387,7 @@ export function Footer() {
           )}
           <p className="mt-2 flex items-start gap-2">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
-            {config.business.address || presentation.location}
+            {profile.visit?.hideAddress ? profile.visit.note || presentation.location : config.business.address || presentation.location}
           </p>
           {config.hours && (
             <p className="mt-2 flex items-start gap-2">

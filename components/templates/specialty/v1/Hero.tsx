@@ -35,6 +35,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'atv-check': { href: '#atv-check', label: 'Machine check' },
   'body-map': { href: '#body-map', label: 'Damage map' },
   'mobile-check': { href: '#mobile-check', label: 'Vehicle check' },
+  'truck-check': { href: '#truck-check', label: 'Truck check' },
   inventory: { href: '#inventory', label: 'Inventory' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },

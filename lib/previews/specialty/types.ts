@@ -22,6 +22,7 @@ export type ModuleKey =
   | 'field-check'
   | 'atv-check'
   | 'mobile-check'
+  | 'truck-check'
   | 'body-map'
   | 'inventory'
   | 'build'
@@ -46,6 +47,7 @@ export type FieldSystem = 'engine' | 'hydraulics' | 'drivetrain' | 'electrical' 
 export type AtvSystem = 'engine' | 'electrical' | 'drivetrain' | 'suspension' | 'wheels'
 export type BodyZone = 'front' | 'side' | 'rear' | 'finish'
 export type MobileSystem = 'starting' | 'engine' | 'cooling' | 'brakes' | 'electrical'
+export type TruckSystem = 'tires' | 'brakes' | 'diesel' | 'battery' | 'trailer'
 
 export interface ServiceSpec {
   key: string
@@ -382,6 +384,17 @@ export interface SpecialtyProfile {
     machines: Array<{ label: string; icon: string; image: number }>
     systems: Array<{ id: AtvSystem; label: string; text: string; option: string }>
     symptoms: Array<{ id: string; label: string; systems: AtvSystem[]; option: string }>
+    note: string
+    cta: string
+  }
+  /** Symptom picker that lights systems on a heavy truck or trailer and prefills the roadside request. Symptom labels must match the problem chips. */
+  truckCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number }>
+    systems: Array<{ id: TruckSystem; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; systems: TruckSystem[]; option: string }>
     note: string
     cta: string
   }

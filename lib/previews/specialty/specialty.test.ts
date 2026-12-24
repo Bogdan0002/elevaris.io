@@ -119,6 +119,8 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.fieldCheck?.symptoms.map((item) => item.option) || []),
     ...(profile.mobileCheck?.systems.map((item) => item.option) || []),
     ...(profile.mobileCheck?.symptoms.map((item) => item.option) || []),
+    ...(profile.truckCheck?.systems.map((item) => item.option) || []),
+    ...(profile.truckCheck?.symptoms.map((item) => item.option) || []),
     ...(profile.engineCheck?.systems.map((item) => item.option) || []),
     ...(profile.dieselCheck?.systems.map((item) => item.option) || []),
     ...(profile.dieselCheck?.symptoms.map((item) => item.option) || []),
@@ -206,6 +208,17 @@ for (const profile of SPECIALTY_PROFILES) {
     const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
     for (const item of profile.mobileCheck.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
     for (const item of profile.mobileCheck.symptoms) assert.ok(chips('symptom').has(item.label), `${profile.key}: symptom ${item.label} is not a form chip`)
+  }
+  if (profile.truckCheck) {
+    const systems = new Set(profile.truckCheck.systems.map((item) => item.id))
+    assert.equal(systems.size, profile.truckCheck.systems.length, `${profile.key}: truck systems repeat`)
+    for (const symptom of profile.truckCheck.symptoms) {
+      assert.ok(symptom.systems.length, `${profile.key}: symptom ${symptom.id} has no systems`)
+      for (const system of symptom.systems) assert.ok(systems.has(system), `${profile.key}: symptom ${symptom.id} points at unknown system ${system}`)
+    }
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.truckCheck.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
+    for (const item of profile.truckCheck.symptoms) assert.ok(chips('problem').has(item.label), `${profile.key}: problem ${item.label} is not a form chip`)
   }
   if (profile.fieldCheck) {
     const systems = new Set(profile.fieldCheck.systems.map((item) => item.id))
@@ -989,7 +1002,9 @@ const jrTires = resolveSpecialtyPresentation(
 assert.equal(jrTires.headline, 'Broke down near Childress? Call now.')
 assert.deepEqual(jrTires.services.map((service) => service.key), ['roadside', 'truck', 'trailer', 'diesel', 'blowout', 'tires', 'brakes', 'transmission', 'support', 'onsite'])
 assert.equal(new Set(jrTires.services.map((service) => service.image)).size, jrTires.services.length, 'service photos repeat')
-assert.deepEqual(jrTires.modules, ['dispatch', 'fleet', 'coverage', 'gallery'])
+assert.deepEqual(jrTires.modules, ['truck-check', 'dispatch', 'fleet', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('jr-tires-v1')?.truckCheck?.systems.length, 5)
+assert.equal(specialtyProfileFor('jr-tires-v1')?.truckCheck?.cta, 'Send this truck check')
 assert.equal(jrTires.open24, true)
 assert.equal(jrTires.rating, undefined)
 assert.equal(jrTires.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJTZ8C4snBqocRBdDiT560vYA')

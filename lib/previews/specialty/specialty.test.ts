@@ -31,6 +31,8 @@ assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exh
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
 assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding', 'Custom Performance Transmission Builds']), 'jr-diesel')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
+assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
+assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
 assert.equal(family("Wild Child's Hawg Farm", 'Mechanic', ['Motorcycle repairs and parts', 'ATV and four-wheeler repairs', 'Used automotive parts', 'Used tires']), 'hawg-farm')
 assert.equal(family("Wild Child's Hawg Farm", 'Machine shop', ['Automotive machining inquiries', 'Used vehicle sales']), 'hawg-farm')
 assert.equal(family('Dead Clutch Powertrain, LLC', 'Transmission shop', ['Transmission repair', 'Clutch repair', 'Mobile truck repair inquiries']), 'transmission')
@@ -69,6 +71,7 @@ assert.equal(pasted('T & D Autosports and Audio LLC is an automotive customizati
 assert.equal(pasted('Fussell Large Ag LLC is a mechanic and agricultural-related business based in Newellton, Louisiana.'), 'ag-equipment')
 assert.equal(pasted('North Shore Wholesale is an automotive sales, brokerage and repair business located in Covington, Louisiana.'), 'auto-dealer')
 assert.equal(pasted('Gremillion Auto & Metal Fabrications is an automotive repair and custom metal fabrication shop in Mansura, Louisiana.'), 'gremillion')
+assert.equal(pasted('Wolfe Automotive LLC is an independent automotive repair, auto body and custom refinishing shop located in Fort Wayne, Indiana.'), 'wolfe-automotive')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -910,6 +913,50 @@ assert.equal(specialtyProfileFor('auto-repair-v1')?.quote.fields.some((field) =>
 assert.equal(specialtyProfileFor('auto-repair-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
 assert.equal(checkTemplateFit({ templateId: 'auto-repair-v1', businessName: 'Totally Automotive', gbpCategory: 'Auto repair shop', services: ['General Automotive Repair'] }).issues.length, 0)
 assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('auto-repair-v1')?.quote, copy: specialtyProfileFor('auto-repair-v1')?.copy, services: specialtyProfileFor('auto-repair-v1')?.services, mobileCheck: specialtyProfileFor('auto-repair-v1')?.mobileCheck, paths: specialtyProfileFor('auto-repair-v1')?.paths, gallery: specialtyProfileFor('auto-repair-v1')?.gallery })), false)
+
+const wolfe = resolveSpecialtyPresentation(
+  base('wolfe-automotive-v1', {
+    business: { name: 'Wolfe Automotive LLC', city: 'Fort Wayne', state: 'IN', phone: '+12604424028', address: '9030 Wheelock Rd, Fort Wayne, IN 46835' },
+    placeId: 'ChIJAYOVFhHlFYgRIXj_tcnj1Pk',
+    googleBusinessProfile: { placeId: 'ChIJAYOVFhHlFYgRIXj_tcnj1Pk', primaryCategory: 'Automotive Repair Shop' },
+    offer: { shortText: 'Send the vehicle details, requested services and photographs for a quote', badge: 'Quote requests' },
+    hero: { headline: 'Repair. Refinish. Make it yours.', subheadline: 'Auto repair, auto body repair, custom automotive painting and powder coating in Fort Wayne, Indiana.' },
+    services: [
+      { name: 'General Automotive Repair and Diagnostics', description: '' },
+      { name: 'Auto Body and Collision-Related Repairs', description: '' },
+      { name: 'Custom Automotive Painting and Refinishing', description: '' },
+      { name: 'Automotive Panel, Hood and Bumper Repairs', description: '' },
+      { name: 'Powder Coating for Wheels, Rims and Components', description: '' },
+      { name: 'Sandblasting and Surface Preparation', description: '' },
+      { name: 'Brake Repairs and Brake Line Replacement', description: '' },
+      { name: 'Steering and Suspension Diagnostics', description: '' },
+      { name: 'European and Imported Vehicle Repairs', description: '' },
+      { name: 'Automotive Customization and Aftermarket Installation', description: '' },
+    ],
+    areasServed: ['Fort Wayne', 'New Haven', 'Huntertown', 'Leo-Cedarville', 'Grabill', 'Woodburn', 'Auburn'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('wolfe-automotive-v1')!,
+)
+assert.equal(wolfe.headline, 'Repair. Refinish. Make it yours.')
+assert.deepEqual(wolfe.services.map((service) => service.key), ['repair', 'body', 'paint', 'panel', 'powder', 'sandblast', 'brakes', 'suspension', 'european', 'custom'])
+assert.equal(new Set(wolfe.services.map((service) => service.image)).size, wolfe.services.length, 'service photos repeat')
+assert.deepEqual(wolfe.modules, ['body-map', 'mobile-check', 'panel-selector', 'before-after', 'paths', 'paint', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.paths?.length, 4)
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.bodyMap?.zones.length, 4)
+assert.equal(wolfe.rating, undefined)
+assert.equal(wolfe.hours, null)
+assert.equal(wolfe.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJAYOVFhHlFYgRIXj_tcnj1Pk')
+assert.match(wolfe.directionsUrl, /destination_place_id=ChIJAYOVFhHlFYgRIXj_tcnj1Pk/)
+assert.deepEqual(wolfe.areas.map((area) => area.slug), ['new-haven-in', 'huntertown-in', 'leo-cedarville-in', 'grabill-in', 'woodburn-in', 'auburn-in'])
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.hero.primaryCta, 'Request a Quote')
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.hero.secondaryCta, 'Call Now')
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.hero.tertiaryCta, 'Discuss Your Project')
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.quote.fields.some((field) => field.key === 'year'), true)
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.quote.photo, true)
+assert.equal(checkTemplateFit({ templateId: 'wolfe-automotive-v1', businessName: 'Wolfe Automotive LLC', gbpCategory: 'Automotive Repair Shop', services: ['General Automotive Repair and Diagnostics', 'Powder coating'] }).issues.length, 0)
+assert.equal(/24\s*\/\s*7|warranty|certified|5-star|insurance/i.test(JSON.stringify({ quote: specialtyProfileFor('wolfe-automotive-v1')?.quote, copy: specialtyProfileFor('wolfe-automotive-v1')?.copy, services: specialtyProfileFor('wolfe-automotive-v1')?.services, mobileCheck: specialtyProfileFor('wolfe-automotive-v1')?.mobileCheck, bodyMap: specialtyProfileFor('wolfe-automotive-v1')?.bodyMap, paths: specialtyProfileFor('wolfe-automotive-v1')?.paths, gallery: specialtyProfileFor('wolfe-automotive-v1')?.gallery })), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

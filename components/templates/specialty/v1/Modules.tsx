@@ -2015,7 +2015,7 @@ export function Paths() {
           <Kicker center>{copy.kicker}</Kicker>
           <Title parts={copy.title} />
         </Reveal>
-        <div className={`grid gap-4 ${profile.paths.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <div className={`grid gap-4 ${profile.paths.length === 4 ? 'md:grid-cols-2' : profile.paths.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {profile.paths.map((path, index) => (
             <Reveal key={path.key} delay={index * 0.08}>
               <div className={`${radius} group relative flex ${profile.paths!.length > 2 ? 'min-h-[460px]' : 'min-h-[520px]'} flex-col justify-end overflow-hidden border border-white/10`}>

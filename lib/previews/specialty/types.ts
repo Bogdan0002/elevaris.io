@@ -138,6 +138,8 @@ export interface SpecialtyProfile {
   logoIcon?: string
   /** Light plate behind a dark logo so black artwork stays visible on a dark header and footer. */
   logoPlate?: 'light'
+  /** Square shop emblem. Keeps the official mark large enough to read without a repeated wordmark. */
+  logoFit?: 'emblem'
   theme: Theme
   hero: {
     image: number

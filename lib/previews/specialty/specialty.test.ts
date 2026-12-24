@@ -1137,7 +1137,7 @@ const parkers = resolveSpecialtyPresentation(
     googleBusinessProfile: { placeId: 'ChIJbc8xPGofs4cRO6SDQ_1CqXY', primaryCategory: 'Auto repair shop' },
     offer: { shortText: 'Send the year, make, model and a description of the vehicle', badge: 'Stratford garage' },
     hero: { headline: 'Restoration Is Our Passion. Quality Is Our Standard.', subheadline: 'Independent automotive repair and restoration inquiries at 19379 N County Rd 3360 in Stratford. Call the garage or send the year, make, model and what the vehicle needs.' },
-    branding: { logoUrl: '/brands/parkers-garage-lockup-v2.png', logoAlt: 'Parkers Garage LLC' },
+    branding: { logoUrl: '/brands/parkers-garage-emblem.png', logoAlt: 'Parkers Garage LLC' },
     services: [
       { name: 'General Automotive Repair and Maintenance', description: '' },
       { name: 'Engine Diagnostics and Mechanical Repairs', description: '' },
@@ -1162,6 +1162,7 @@ assert.deepEqual(parkers.modules, ['paths', 'before-after', 'mobile-check', 'gal
 assert.deepEqual(parkers.areas.map((area) => area.slug), ['ada-ok', 'wynnewood-ok', 'pauls-valley-ok', 'roff-ok', 'stonewall-ok'])
 assert.equal(specialtyProfileFor('parkers-garage-v1')?.mobileCheck?.systems.length, 5)
 assert.equal(specialtyProfileFor('parkers-garage-v1')?.paths?.[1]?.title, 'Restoration Is Our Passion')
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.logoFit, 'emblem')
 assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.bg, '#111111')
 assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.brand, '#A36B32')
 assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.accent, '#EDE5D9')

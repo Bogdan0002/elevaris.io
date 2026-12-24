@@ -11,6 +11,7 @@ export const parkersGarageProfile: SpecialtyProfile = {
   features: ['Vehicle problem diagram', 'Restoration inquiry path', 'Before-and-after gallery slots', 'Estimate form', 'Click to call', 'Directions to the Stratford garage', 'Area SEO pages'],
   industry: 'Independent automotive repair and restoration inquiries',
   logoIcon: 'Wrench',
+  logoFit: 'emblem',
   theme: {
     bg: '#111111',
     surface: '#1A1A1A',

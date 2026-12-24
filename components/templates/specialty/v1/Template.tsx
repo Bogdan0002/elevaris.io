@@ -10,6 +10,7 @@ import { specialtyProfileFor } from '@/lib/previews/specialty'
 import { resolveSpecialtyPresentation } from '@/lib/previews/specialty/presentation'
 import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
+import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { Coverage, Dispatch, Fleet } from './Emergency'
@@ -145,7 +146,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
         )}
 
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} />}
 
         {showChat && (
           <Script

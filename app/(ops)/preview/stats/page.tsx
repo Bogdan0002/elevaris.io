@@ -224,6 +224,53 @@ function StatsContent() {
           ))}
         </div>
 
+        <section className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <h2 className="text-sm font-semibold text-white">Offer experiment</h2>
+          <p className="mt-1 text-xs text-[#9A9A9A]">
+            Variant A keeps the current price-first offer. Variant B is the value-first presentation. Each preview stays on one variant. Events recorded before a UI version was stored follow the preview assignment.
+          </p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-[#9A9A9A]">
+                <tr>
+                  <th className="pb-2 font-medium">Variant</th>
+                  <th className="pb-2 font-medium">Previews</th>
+                  <th className="pb-2 font-medium">Visitors</th>
+                  <th className="pb-2 font-medium">Seen</th>
+                  <th className="pb-2 font-medium">Opened</th>
+                  <th className="pb-2 font-medium">15s+</th>
+                  <th className="pb-2 font-medium">Pricing</th>
+                  <th className="pb-2 font-medium">Contact</th>
+                  <th className="pb-2 font-medium">Inquiry</th>
+                  <th className="pb-2 font-medium">Checkout</th>
+                  <th className="pb-2 font-medium">Paid</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(stats?.byVariant || []).map((row) => (
+                  <tr key={row.variant} className="border-t border-white/5 text-white/80">
+                    <td className="py-2 font-medium text-white">{row.variant === 'a' ? 'A · Current' : 'B · Value-first'}</td>
+                    <td className="py-2">{row.previews}</td>
+                    <td className="py-2">{row.visitors}</td>
+                    <td className="py-2">{row.offerImpressions}</td>
+                    <td className="py-2">{row.offerOpens} · {rate(row.offerOpens, row.visitors)}</td>
+                    <td className="py-2">{row.offerEngaged}</td>
+                    <td className="py-2">{row.pricingViews}</td>
+                    <td className="py-2">{row.contactClicks}</td>
+                    <td className="py-2">{row.inquiries}</td>
+                    <td className="py-2">{row.checkouts} · {rate(row.checkouts, row.visitors)}</td>
+                    <td className="py-2">{row.subscriptions} · {rate(row.subscriptions, row.visitors)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-[#9A9A9A]">
+            Scroll depth for Variant B: {(stats?.byVariant || []).find((row) => row.variant === 'b')?.scroll25 || 0} reached 25%, {(stats?.byVariant || []).find((row) => row.variant === 'b')?.scroll50 || 0} reached 50%, {(stats?.byVariant || []).find((row) => row.variant === 'b')?.scroll75 || 0} reached 75%, {(stats?.byVariant || []).find((row) => row.variant === 'b')?.scroll100 || 0} reached 100%.
+            If the new event columns stay at 0 after live traffic, run <code>supabase/migrations/005_offer_experiment.sql</code>.
+          </p>
+        </section>
+
         <div className="mb-6 grid gap-4 lg:grid-cols-2">
           <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <h2 className="mb-3 text-sm font-semibold text-white">By template</h2>
@@ -288,6 +335,7 @@ function StatsContent() {
               <thead className="text-left text-xs text-[#9A9A9A]">
                 <tr>
                   <th className="p-3 font-medium">Business</th>
+                  <th className="p-3 font-medium">Variant</th>
                   <th className="p-3 font-medium">Created</th>
                   <th className="p-3 font-medium">Visitors</th>
                   <th className="p-3 font-medium">Seen</th>
@@ -305,6 +353,7 @@ function StatsContent() {
                       <div className="font-medium text-white">{row.name}</div>
                       <div className="text-xs text-[#9A9A9A]">{row.templateId} · {row.city}{row.state ? `, ${row.state}` : ''}</div>
                     </td>
+                    <td className="p-3 uppercase">{row.variant}</td>
                     <td className="p-3 whitespace-nowrap">{new Date(row.createdAt).toLocaleDateString()}</td>
                     <td className="p-3">{row.funnel.visitors}</td>
                     <td className="p-3">{row.funnel.offerImpressions}</td>

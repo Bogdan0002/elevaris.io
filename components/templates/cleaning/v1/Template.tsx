@@ -5,6 +5,7 @@ import Script from 'next/script'
 import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveCleaningPresentation } from '@/lib/previews/cleaning-presentation'
 import { PreviewSalesCta } from './PreviewSalesCta'
+import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from './PreviewAnalytics'
 import { HeroSection } from './sections/HeroSection'
 import { AboutSection } from './sections/AboutSection'
@@ -70,7 +71,7 @@ export default function CleaningTemplate({ config, embedded = false }: CleaningT
       {config.mode !== 'production' && !embedded && config.attributionId && (
         <PreviewAnalytics attributionId={config.attributionId} />
       )}
-      {config.mode !== 'production' && !embedded && <PreviewSalesCta attributionId={config.attributionId} />}
+      {config.mode !== 'production' && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} />}
       
       {showTemplateChat && (
         <Script

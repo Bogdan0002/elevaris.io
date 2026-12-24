@@ -13,6 +13,10 @@ const PUBLIC_EVENTS = new Set<PreviewEventName>([
   'preview_engaged',
   'offer_impression',
   'offer_opened',
+  'offer_engaged',
+  'offer_scroll',
+  'pricing_viewed',
+  'contact_clicked',
   'cta_clicked',
   'sales_page_viewed',
   'sales_inquiry',
@@ -30,6 +34,8 @@ export async function POST(request: Request) {
     path?: string
     source?: string
     uiVersion?: string
+    variant?: string
+    depth?: number
   } | null
   if (!body?.event || !body.attributionId || !PREVIEW_EVENTS.includes(body.event as PreviewEventName)) {
     return NextResponse.json({ ok: false }, { status: 400 })
@@ -53,6 +59,11 @@ export async function POST(request: Request) {
 
   const source = OFFER_SOURCES.includes(body.source as OfferSource) ? body.source : undefined
   const uiVersion = isValidUiVersion(body.uiVersion) ? body.uiVersion : undefined
+  const variant = body.variant === 'a' || body.variant === 'b' ? body.variant : undefined
+  const depth = body.event === 'offer_scroll' && [25, 50, 75, 100].includes(Number(body.depth)) ? Number(body.depth) : undefined
+  if (body.event === 'offer_scroll' && !depth) {
+    return NextResponse.json({ ok: false }, { status: 400 })
+  }
 
   await recordPreviewEvent({
     event: body.event as PreviewEventName,
@@ -61,7 +72,7 @@ export async function POST(request: Request) {
     path,
     userAgent: request.headers.get('user-agent'),
     internal,
-    metadata: source || uiVersion ? { source, offer_ui_version: uiVersion } : undefined,
+    metadata: source || uiVersion || variant || depth ? { source, offer_ui_version: uiVersion, variant, depth } : undefined,
   })
 
   const response = NextResponse.json({ ok: true, recorded: !internal })

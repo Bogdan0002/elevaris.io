@@ -1,8 +1,10 @@
 import { LAUNCH_MONTHLY_PRICE } from './pricing'
 
-// Bump when the preview sales UI changes meaningfully; stored on funnel events for before/after comparison.
-// v1 = small collapsed widget (events without a version), v2 = sticky sales bar + offer panel.
+// Stored on funnel events for before/after comparison.
+// v1 = small collapsed widget, v2 = current price-first sticky bar + offer panel (Variant A),
+// v3 = value-first presentation (Variant B).
 export const OFFER_UI_VERSION = 'v2'
+export const VALUE_OFFER_UI_VERSION = 'v3'
 
 export type OfferSource = 'mobile_bar' | 'desktop_card' | 'end_section' | 'offer_panel'
 
@@ -39,8 +41,8 @@ export const PREVIEW_OFFER = {
   },
 } as const
 
-export function previewCheckoutHref(attributionId: string | undefined, source: OfferSource): string {
-  const params = new URLSearchParams({ plan: PREVIEW_OFFER.plan, ui: OFFER_UI_VERSION, src: source })
+export function previewCheckoutHref(attributionId: string | undefined, source: OfferSource, uiVersion: string = OFFER_UI_VERSION): string {
+  const params = new URLSearchParams({ plan: PREVIEW_OFFER.plan, ui: uiVersion, src: source })
   if (attributionId) params.set('ref', attributionId)
   return `/api/checkout?${params.toString()}`
 }

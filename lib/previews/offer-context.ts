@@ -1,0 +1,45 @@
+import type { PreviewConfig } from './types'
+
+export interface OfferContext {
+  businessName: string
+  city: string
+  state: string
+  niche: string
+  services: string[]
+  hours?: string
+}
+
+export function offerContextFromConfig(config: PreviewConfig): OfferContext {
+  const services = (config.services || [])
+    .map((item) => (typeof item === 'string' ? item : item?.name || ''))
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+
+  return {
+    businessName: config.business?.name?.trim() || 'your business',
+    city: config.business?.city?.trim() || '',
+    state: config.business?.state?.trim() || '',
+    niche: config.niche || 'general-contractor',
+    services,
+    hours: config.hours?.trim() || undefined,
+  }
+}
+
+export function nicheLabel(niche: string): string {
+  return niche.replace(/-/g, ' ').trim() || 'local'
+}
+
+export function jobNoun(niche: string): string {
+  if (niche === 'auto-repair' || niche === 'auto-detailing') return 'repair'
+  if (niche.includes('clean')) return 'cleaning job'
+  if (niche === 'roofing') return 'roofing job'
+  if (niche === 'plumbing') return 'plumbing job'
+  if (niche === 'hvac') return 'service call'
+  if (niche === 'electrical') return 'electrical job'
+  return 'job'
+}
+
+export function locationLabel(context: Pick<OfferContext, 'city' | 'state'>): string {
+  return [context.city, context.state].filter(Boolean).join(', ')
+}

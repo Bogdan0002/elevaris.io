@@ -7,6 +7,7 @@ import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveCleanPresentation } from '@/lib/previews/clean-presentation'
 import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../v1/PreviewSalesCta'
+import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { About, Area, BeforeAfter, FinalCta, Footer, IssuePicker, Process, PromiseStrip, Reviews, Services } from './Sections'
@@ -71,7 +72,7 @@ export default function CleaningTemplateV2({ config, embedded = false }: { confi
       )}
 
       {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} />}
+      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} />}
 
       {showChat && (
         <Script

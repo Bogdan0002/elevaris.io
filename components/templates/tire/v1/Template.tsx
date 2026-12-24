@@ -7,6 +7,7 @@ import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveTirePresentation, type QuoteOptionKey } from '@/lib/previews/tire-presentation'
 import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
+import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { FinalCta, Footer, Packages, ProofStrip, QuickMatch, Reviews, Services, TireOptions, Visit, WheelGallery, WhyUs } from './Sections'
@@ -67,7 +68,7 @@ export default function TireWheelTemplate({ config, embedded = false }: { config
         )}
 
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} />}
 
         {showChat && (
           <Script

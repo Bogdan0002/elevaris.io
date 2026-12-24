@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import { offerContextFromConfig } from './offer-context'
+import { hashAttribution, offerUiVersion, offerVariantFor } from './offer-variant'
+import { buildValueOfferCopy } from './value-offer'
+import type { PreviewConfig } from './types'
+
+const sample = {
+  slug: 'farside-auto-repair-tahlequah-ok',
+  niche: 'auto-repair',
+  templateId: 'farside-auto-v1',
+  business: { name: 'Farside Auto Repair', city: 'Tahlequah', state: 'OK', phone: '9187184349' },
+  placeId: 'ChIJKR_xu_X9yYcRpHneXD__gpU',
+  offer: { shortText: 'Estimate' },
+  branding: {},
+  services: [{ name: 'Brake repair', description: '' }, { name: 'Diagnostics', description: '' }],
+  areasServed: ['Tahlequah'],
+  hours: 'Monday–Friday 8 AM–7 PM',
+} as PreviewConfig
+
+const context = offerContextFromConfig(sample)
+const copy = buildValueOfferCopy(context)
+const blob = JSON.stringify(copy).toLowerCase()
+
+assert.equal(context.businessName, 'Farside Auto Repair')
+assert.equal(offerVariantFor('same-preview'), offerVariantFor('same-preview'))
+assert.notEqual(offerUiVersion('a'), offerUiVersion('b'))
+assert.equal(offerVariantFor('abc', 'b'), 'b')
+assert.equal(typeof hashAttribution('abc'), 'number')
+assert.match(copy.eyebrow, /Farside Auto Repair/)
+assert.match(copy.visibilityBody, /Tahlequah/)
+assert.match(copy.visibilityBody, /not guaranteed/)
+assert.match(copy.busyBody, /vehicle/)
+assert.match(copy.inquiryExample, /brake repair/)
+assert.equal(blob.includes('guarantee first'), false)
+assert.equal(blob.includes('first-page'), false)
+assert.equal(blob.includes('first page'), false)
+assert.equal(blob.includes('missed-call'), false)
+assert.equal(blob.includes('text-back'), false)
+assert.equal(blob.includes('text back'), false)
+
+console.log('value-offer tests passed')

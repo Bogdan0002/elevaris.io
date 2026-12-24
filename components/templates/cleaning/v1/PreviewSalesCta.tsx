@@ -3,7 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Lock, MessageCircle, Minus, Phone, X } from 'lucide-react'
 import { trackPreviewEvent } from '@/lib/previews/track'
-import { OFFER_UI_VERSION, PREVIEW_OFFER, previewCheckoutHref, type OfferSource } from '@/lib/constants/offer'
+import { PREVIEW_OFFER, previewCheckoutHref, type OfferSource } from '@/lib/constants/offer'
+import type { OfferContext } from '@/lib/previews/offer-context'
+import { offerUiVersion, offerVariantFor, readOfferOverride, type OfferVariant } from '@/lib/previews/offer-variant'
+import { ValueOfferPanel } from './ValueOfferPanel'
+
+const FALLBACK_OFFER: OfferContext = {
+  businessName: 'your business',
+  city: '',
+  state: '',
+  niche: 'general-contractor',
+  services: [],
+}
 
 const CARD_MINIMIZED_KEY = 'elevaris_offer_card_min'
 const IMPRESSION_MS = 1500
@@ -45,7 +56,9 @@ function Price({ size = 'lg' }: { size?: 'md' | 'lg' | 'xl' }) {
 const primaryButton =
   'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] font-bold text-white shadow-lg shadow-[#FF6A55]/25 transition hover:brightness-110 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0a0c]'
 
-export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { attributionId?: string; salesPath?: string }) {
+export function PreviewSalesCta({ attributionId, salesPath = '/cleaning', offer }: { attributionId?: string; salesPath?: string; offer?: OfferContext }) {
+  const offerContext = offer || FALLBACK_OFFER
+  const [variant, setVariant] = useState<OfferVariant>(() => offerVariantFor(attributionId))
   const [entered, setEntered] = useState(false)
   const [panelSource, setPanelSource] = useState<OfferSource | null>(null)
   const [endInView, setEndInView] = useState(false)
@@ -60,6 +73,13 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
 
   const panelOpen = panelSource !== null
   const barVisible = entered && !panelOpen && !endInView && !typing && !chatActive
+
+  const uiVersion = offerUiVersion(variant)
+  const valueFirst = variant === 'b'
+
+  useEffect(() => {
+    setVariant(offerVariantFor(attributionId, readOfferOverride(window.location.search)))
+  }, [attributionId])
 
   useEffect(() => {
     setCardMinimized(window.sessionStorage.getItem(CARD_MINIMIZED_KEY) === '1')
@@ -104,7 +124,7 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
           timers.set(entry.target, window.setTimeout(() => {
             if (sent || document.visibilityState !== 'visible') return
             sent = true
-            trackPreviewEvent('offer_impression', attributionId, { source, uiVersion: OFFER_UI_VERSION })
+            trackPreviewEvent('offer_impression', attributionId, { source, uiVersion, variant })
             observer.disconnect()
           }, IMPRESSION_MS))
         } else if (existing) {
@@ -119,7 +139,7 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
       observer.disconnect()
       timers.forEach((timer) => window.clearTimeout(timer))
     }
-  }, [attributionId, cardMinimized])
+  }, [attributionId, cardMinimized, uiVersion, variant])
 
   // Lift the demo chat launcher above the sticky bar on phones.
   useEffect(() => {
@@ -186,8 +206,8 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
   const openPanel = useCallback((source: OfferSource) => {
     lastFocus.current = document.activeElement as HTMLElement | null
     setPanelSource(source)
-    trackPreviewEvent('offer_opened', attributionId, { source, uiVersion: OFFER_UI_VERSION })
-  }, [attributionId])
+    trackPreviewEvent('offer_opened', attributionId, { source, uiVersion, variant })
+  }, [attributionId, uiVersion, variant])
 
   const closePanel = useCallback(() => {
     setPanelSource(null)
@@ -213,9 +233,10 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
   }
 
   const source = panelSource || 'offer_panel'
-  const checkoutHref = previewCheckoutHref(attributionId, source)
+  const checkoutHref = previewCheckoutHref(attributionId, source, uiVersion)
   const learnMoreHref = attributionId ? `${salesPath}?ref=${encodeURIComponent(attributionId)}` : salesPath
-  const trackCheckoutClick = () => trackPreviewEvent('cta_clicked', attributionId, { beacon: true, source, uiVersion: OFFER_UI_VERSION })
+  const trackCheckoutClick = () => trackPreviewEvent('cta_clicked', attributionId, { beacon: true, source, uiVersion, variant })
+  const trackContactClick = () => trackPreviewEvent('contact_clicked', attributionId, { beacon: true, source, uiVersion, variant })
 
   return (
     <>
@@ -231,18 +252,24 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
             <ElevarisMark className="h-5 w-5 text-[10px]" />
             Elevaris
           </p>
-          <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Ready to make this website yours?</h2>
+          <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+            {valueFirst ? 'Your website could do more than look good.' : 'Ready to make this website yours?'}
+          </h2>
           <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
-            We&apos;ll customize it for your business and take care of everything for {PREVIEW_OFFER.price}/month.
+            {valueFirst
+              ? 'Discover how it could help you attract customers and get more jobs.'
+              : <>We&apos;ll customize it for your business and take care of everything for {PREVIEW_OFFER.price}/month.</>}
           </p>
-          <p className="mt-2 text-sm font-medium text-white/50">No setup fee. Cancel anytime.</p>
+          <p className="mt-2 text-sm font-medium text-white/50">
+            {valueFirst ? 'Explore your optional website plan.' : 'No setup fee. Cancel anytime.'}
+          </p>
           <button type="button" onClick={() => openPanel('end_section')} className={`${primaryButton} mt-7 h-14 w-full max-w-sm px-6 text-base`}>
-            Make this my website
+            {valueFirst ? 'See how it works' : 'Make this my website'}
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </button>
           <p className="mt-5 text-sm text-white/50">
             Have a question?{' '}
-            <a href={PREVIEW_OFFER.contact.phoneHref} className="font-semibold text-white/80 underline-offset-4 hover:underline">
+            <a href={PREVIEW_OFFER.contact.phoneHref} onClick={trackContactClick} className="font-semibold text-white/80 underline-offset-4 hover:underline">
               Talk to {PREVIEW_OFFER.contact.name} from Elevaris
             </a>
           </p>
@@ -261,10 +288,14 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
         <div className="flex items-center gap-3">
           <ElevarisMark className="hidden h-9 w-9 text-sm min-[400px]:flex" />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold leading-tight min-[400px]:text-[15px]">This website can be yours.</p>
-            <p className="mt-0.5 truncate text-[11px] text-white/55">{TERMS}</p>
+            <p className="text-[14px] font-bold leading-tight min-[400px]:text-[15px]">
+              {valueFirst ? 'Your website could do more than look good.' : 'This website can be yours.'}
+            </p>
+            <p className={`mt-0.5 text-[11px] text-white/55 ${valueFirst ? 'leading-snug' : 'truncate'}`}>
+              {valueFirst ? 'Discover how it could help you attract customers and get more jobs.' : TERMS}
+            </p>
           </div>
-          <Price size="md" />
+          {!valueFirst && <Price size="md" />}
         </div>
         <button
           type="button"
@@ -272,9 +303,10 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
           onClick={() => openPanel('mobile_bar')}
           className={`${primaryButton} mt-2.5 h-12 w-full px-5 text-[15px]`}
         >
-          Make this my website
+          {valueFirst ? 'See how it works' : 'Make this my website'}
           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </button>
+        {valueFirst && <p className="mt-2 text-center text-[11px] text-white/45">Explore your optional website plan</p>}
       </div>
 
       {/* Desktop: floating offer card (can shrink to a pill that still shows price + CTA) */}
@@ -290,10 +322,10 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
           <div className="flex items-center gap-3 rounded-full border border-white/10 bg-[#0d0a0c]/95 py-2 pl-2 pr-2 shadow-2xl shadow-black/40 backdrop-blur-xl">
             <ElevarisMark className="h-8 w-8 text-sm" />
             <button type="button" onClick={() => setMinimized(false)} className="text-left text-sm font-semibold text-white/90 hover:text-white">
-              This website can be yours · <span className="text-white">{PREVIEW_OFFER.price}/mo</span>
+              {valueFirst ? 'See how this website could help' : <>This website can be yours · <span className="text-white">{PREVIEW_OFFER.price}/mo</span></>}
             </button>
             <button type="button" onClick={() => openPanel('desktop_card')} className={`${primaryButton} h-9 rounded-full px-4 text-sm`}>
-              Make it mine
+              {valueFirst ? 'See how it works' : 'Make it mine'}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -311,16 +343,23 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
               <ElevarisMark className="h-6 w-6 text-[11px]" />
               Elevaris
             </p>
-            <p className="mt-3 text-xl font-bold leading-tight">This website can be yours.</p>
-            <p className="mt-1.5 text-sm leading-relaxed text-white/60">We customize it, host it and manage everything for you.</p>
-            <div className="mt-4 flex items-end justify-between gap-3">
-              <Price size="lg" />
-              <span className="pb-0.5 text-right text-[11px] leading-snug text-white/55">No setup fee<br />Cancel anytime</span>
-            </div>
+            <p className="mt-3 text-xl font-bold leading-tight">
+              {valueFirst ? 'Your website could do more than look good.' : 'This website can be yours.'}
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/60">
+              {valueFirst ? 'Discover how it could help you attract customers and get more jobs.' : 'We customize it, host it and manage everything for you.'}
+            </p>
+            {!valueFirst && (
+              <div className="mt-4 flex items-end justify-between gap-3">
+                <Price size="lg" />
+                <span className="pb-0.5 text-right text-[11px] leading-snug text-white/55">No setup fee<br />Cancel anytime</span>
+              </div>
+            )}
             <button type="button" onClick={() => openPanel('desktop_card')} className={`${primaryButton} mt-4 h-12 w-full px-5 text-[15px]`}>
-              Make this my website
+              {valueFirst ? 'See how it works' : 'Make this my website'}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </button>
+            {valueFirst && <p className="mt-2 text-center text-[11px] text-white/45">Explore your optional website plan</p>}
           </div>
         )}
       </div>
@@ -328,17 +367,29 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
       {panelOpen && (
         <div data-elevaris-offer className="fixed inset-0 z-[2147483647] flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-labelledby="elevaris-offer-title">
           <button type="button" aria-label="Close" tabIndex={-1} onClick={closePanel} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-          <div className="relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border border-white/10 bg-[#0d0a0c] text-white shadow-2xl md:max-w-4xl md:rounded-3xl">
+          <div className={`relative w-full rounded-t-3xl border border-white/10 bg-[#0d0a0c] text-white shadow-2xl md:max-w-4xl md:rounded-3xl ${valueFirst ? 'flex max-h-[92dvh] flex-col overflow-hidden' : 'max-h-[92dvh] overflow-y-auto overscroll-contain'}`}>
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/5 bg-[#0d0a0c]/95 px-5 py-3 backdrop-blur md:px-8">
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 <ElevarisMark className="h-6 w-6 text-[11px]" />
-                Elevaris<span className="hidden min-[360px]:inline"> · Your website offer</span>
+                Elevaris<span className="hidden min-[360px]:inline">{valueFirst ? ' · Optional website plan' : ' · Your website offer'}</span>
               </p>
               <button ref={closeRef} type="button" aria-label="Close" onClick={closePanel} className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
+            {valueFirst ? (
+              <ValueOfferPanel
+                context={offerContext}
+                attributionId={attributionId}
+                uiVersion={uiVersion}
+                variant={variant}
+                source={source}
+                checkoutHref={checkoutHref}
+                onCheckout={trackCheckoutClick}
+                onContact={trackContactClick}
+              />
+            ) : (
             <div className="grid gap-8 px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-6 md:grid-cols-[1.05fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-10 md:gap-y-6 md:px-8 md:pb-8">
               <div className="order-1 md:col-start-1 md:row-start-1">
                 <h2 id="elevaris-offer-title" className="text-[26px] font-bold leading-tight tracking-tight md:text-3xl">
@@ -373,11 +424,11 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed text-white/55">No meeting needed to get started — but we&apos;re happy to help first.</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <a href={PREVIEW_OFFER.contact.phoneHref} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/15 text-sm font-semibold transition hover:bg-white/5">
+                  <a href={PREVIEW_OFFER.contact.phoneHref} onClick={trackContactClick} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/15 text-sm font-semibold transition hover:bg-white/5">
                     <Phone className="h-4 w-4" />
                     Call us
                   </a>
-                  <a href={PREVIEW_OFFER.contact.path} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/15 text-sm font-semibold transition hover:bg-white/5">
+                  <a href={PREVIEW_OFFER.contact.path} onClick={trackContactClick} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/15 text-sm font-semibold transition hover:bg-white/5">
                     Send a question
                   </a>
                 </div>
@@ -420,6 +471,7 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning' }: { at
                 </a>
               </div>
             </div>
+            )}
           </div>
         </div>
       )}

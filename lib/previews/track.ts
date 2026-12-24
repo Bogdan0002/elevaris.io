@@ -5,6 +5,10 @@ type ClientEvent =
   | 'preview_engaged'
   | 'offer_impression'
   | 'offer_opened'
+  | 'offer_engaged'
+  | 'offer_scroll'
+  | 'pricing_viewed'
+  | 'contact_clicked'
   | 'cta_clicked'
   | 'sales_page_viewed'
   | 'sales_inquiry'
@@ -46,7 +50,7 @@ export function readAttributionCookie(): string {
 export function trackPreviewEvent(
   event: ClientEvent,
   attributionId: string | undefined,
-  options: { beacon?: boolean; source?: string; uiVersion?: string } = {},
+  options: { beacon?: boolean; source?: string; uiVersion?: string; variant?: string; depth?: number } = {},
 ) {
   if (!attributionId || navigator.webdriver) return
   const body = JSON.stringify({
@@ -56,6 +60,8 @@ export function trackPreviewEvent(
     path: window.location.pathname,
     source: options.source,
     uiVersion: options.uiVersion,
+    variant: options.variant,
+    depth: options.depth,
   })
   if (options.beacon && navigator.sendBeacon) {
     navigator.sendBeacon('/api/preview-events', new Blob([body], { type: 'application/json' }))

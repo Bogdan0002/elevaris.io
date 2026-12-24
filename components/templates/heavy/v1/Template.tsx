@@ -7,6 +7,7 @@ import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveHeavyPresentation } from '@/lib/previews/heavy-presentation'
 import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
+import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
 import { Area, Equipment, FinalCta, Footer, Process, ProofStrip, Reviews, Services, ShopOrField } from './Sections'
@@ -56,7 +57,7 @@ export default function HeavyEquipmentTemplate({ config, embedded = false }: { c
       )}
 
       {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" />}
+      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} />}
 
       {showChat && (
         <Script

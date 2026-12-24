@@ -7,6 +7,10 @@ export const PREVIEW_EVENTS = [
   'preview_engaged',
   'offer_impression',
   'offer_opened',
+  'offer_engaged',
+  'offer_scroll',
+  'pricing_viewed',
+  'contact_clicked',
   'cta_clicked',
   'sales_page_viewed',
   'sales_inquiry',
@@ -20,6 +24,8 @@ export type PreviewEventName = typeof PREVIEW_EVENTS[number]
 export interface PreviewEventMetadata {
   source?: string
   offer_ui_version?: string
+  variant?: string
+  depth?: number
 }
 
 // Only block known crawlers / link-unfurl bots — not real in-app browsers.
@@ -66,11 +72,15 @@ export async function recordPreviewEvent(input: {
   if (!serverSide && isLikelyBot(input.userAgent || null)) return
   const visitorId = isValidVisitorId(input.visitorId) ? input.visitorId : undefined
   const version = isValidUiVersion(input.metadata?.offer_ui_version) ? input.metadata?.offer_ui_version : undefined
+  const depth = input.event === 'offer_scroll' && typeof input.metadata?.depth === 'number' ? String(input.metadata.depth) : undefined
   const eventKey = (
     input.eventKey ||
-    [input.attributionId, input.event, visitorId, version].filter(Boolean).join(':')
+    [input.attributionId, input.event, visitorId, version, depth].filter(Boolean).join(':')
   ).slice(0, 180)
-  const metadata = input.metadata && Object.keys(input.metadata).length ? input.metadata : undefined
+  const metadata = input.metadata
+    ? Object.fromEntries(Object.entries(input.metadata).filter(([, value]) => value !== undefined && value !== ''))
+    : undefined
+  const storedMetadata = metadata && Object.keys(metadata).length ? metadata : undefined
   const row = {
     attribution_id: input.attributionId,
     event: input.event,
@@ -79,7 +89,7 @@ export async function recordPreviewEvent(input: {
   }
   try {
     let { error } = await supabaseServer.from('preview_events')
-      .upsert({ ...row, visitor_id: visitorId, metadata }, { onConflict: 'event_key', ignoreDuplicates: true })
+      .upsert({ ...row, visitor_id: visitorId, metadata: storedMetadata }, { onConflict: 'event_key', ignoreDuplicates: true })
     // Tolerate databases where migration 004 (metadata) or 003 (visitor_id) has not run yet.
     if (error?.message.includes('metadata')) {
       ({ error } = await supabaseServer.from('preview_events')

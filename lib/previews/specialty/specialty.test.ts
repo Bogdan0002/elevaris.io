@@ -1068,6 +1068,7 @@ assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field
 assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field) => field.key === 'year'), true)
 assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
 assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.quote.photo, true)
+assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.logoPlate, 'light')
 assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.visit?.hideAddress, true)
 assert.equal(specialtyProfileFor('rr-mobile-truck-v1')?.visit?.hideDirections, true)
 assert.equal(checkTemplateFit({ templateId: 'rr-mobile-truck-v1', businessName: 'R&R Mobile Truck Service', gbpCategory: 'Truck repair shop', services: ['Mobile Truck Repair'] }).issues.length, 0)

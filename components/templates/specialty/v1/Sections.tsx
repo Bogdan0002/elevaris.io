@@ -345,8 +345,10 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-4 md:px-6">
         <div>
           {config.branding.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="h-20 w-auto max-w-[260px] object-contain" />
+            <span className={profile.logoPlate === 'light' ? `${radius} inline-flex items-center bg-[#f4f0e8] px-2 py-1.5` : 'contents'}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className={profile.logoPlate === 'light' ? 'h-[4.5rem] w-auto max-w-[244px] object-contain' : 'h-20 w-auto max-w-[260px] object-contain'} />
+            </span>
           ) : (
             <p className={`${profile.theme.heading} text-base text-white`}>{config.business.name}</p>
           )}

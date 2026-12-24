@@ -95,8 +95,10 @@ export function Header() {
         <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 md:px-6 ${config.branding.logoUrl ? 'h-[4.75rem] md:h-24' : 'h-16 md:h-20'}`}>
           <a href={presentation.area ? `/p/${config.slug}` : '#top'} className="flex min-w-0 items-center gap-3">
             {config.branding.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="h-14 w-auto max-w-[168px] object-contain sm:max-w-[200px] md:h-[4.5rem] md:max-w-[240px]" />
+              <span className={profile.logoPlate === 'light' ? `${radius} inline-flex max-w-full items-center bg-[#f4f0e8] px-1.5 py-1` : 'contents'}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className={profile.logoPlate === 'light' ? 'h-12 w-auto max-w-[156px] object-contain sm:max-w-[188px] md:h-16 md:max-w-[228px]' : 'h-14 w-auto max-w-[168px] object-contain sm:max-w-[200px] md:h-[4.5rem] md:max-w-[240px]'} />
+              </span>
             ) : (
               <span className={`${radius} flex h-10 w-10 shrink-0 items-center justify-center bg-gradient-to-br from-white/25 via-white/5 to-white/20 p-px`}>
                 <span className={`${radius} flex h-full w-full items-center justify-center bg-[var(--bg)]`}>

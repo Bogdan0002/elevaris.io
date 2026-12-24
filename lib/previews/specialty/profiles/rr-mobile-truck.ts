@@ -21,6 +21,7 @@ export const rrMobileTruckProfile: SpecialtyProfile = {
   features: ['Call-first mobile repair hero', 'Listed 24/7 availability badge', 'Truck problem selector', 'Breakdown request with location', 'Fleet and owner-operator inquiries', 'Example truck and diesel gallery', 'Area SEO pages'],
   industry: 'Mobile truck and diesel repair',
   logoIcon: 'Truck',
+  logoPlate: 'light',
   theme: {
     bg: '#07080A',
     surface: '#12151A',

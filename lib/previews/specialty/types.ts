@@ -136,6 +136,8 @@ export interface SpecialtyProfile {
   industry: string
   /** Placeholder logo icon when the shop has no logo; defaults to the first service's icon. */
   logoIcon?: string
+  /** Light plate behind a dark logo so black artwork stays visible on a dark header and footer. */
+  logoPlate?: 'light'
   theme: Theme
   hero: {
     image: number

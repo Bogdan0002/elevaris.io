@@ -4,7 +4,7 @@ const VEHICLES = ['Car', 'Pickup', 'SUV / crossover', 'Van / work vehicle']
 const SYMPTOMS = ["Won't start", 'Unusual noise', 'Brake or suspension', 'Warning lights', 'Battery or electrical', 'Routine maintenance', 'Something else']
 
 export const autoRepairProfile: SpecialtyProfile = {
-  key: 'auto-repair',
+  key: 'general-repair',
   templateId: 'auto-repair-v1',
   name: 'Auto Repair — Workshop V1',
   description: 'Local workshop landing for independent mechanics, with an animated vehicle check and a repair request that asks for the year, make, model and the problem',

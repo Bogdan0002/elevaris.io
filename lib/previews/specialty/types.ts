@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -157,6 +157,8 @@ export interface SpecialtyProfile {
     directionsCta?: string
   }
   areaService: string
+  /** Use the street address for the embedded map instead of the Google Place ID. */
+  mapEmbed?: 'address' | 'place'
   services: ServiceSpec[]
   generalService: Omit<ServiceSpec, 'match'>
   quote: {

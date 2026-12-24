@@ -220,6 +220,11 @@ export function Visit() {
                   {formatPhoneDisplay(phone)}
                 </a>
               )}
+              {config.business.email && (
+                <a href={`mailto:${config.business.email}`} className="mt-4 flex items-center gap-3 font-semibold text-white hover:text-[var(--brand)]">
+                  {config.business.email}
+                </a>
+              )}
               {presentation.hours ? (
                 <table className="mt-6 w-full text-sm">
                   <tbody>
@@ -365,6 +370,11 @@ export function Footer() {
             <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center gap-2 font-bold text-white hover:text-[var(--brand)]">
               <Phone className="h-4 w-4 text-[var(--brand)]" />
               {formatPhoneDisplay(phone)}
+            </a>
+          )}
+          {config.business.email && (
+            <a href={`mailto:${config.business.email}`} className="mt-2 block font-semibold text-white hover:text-[var(--brand)]">
+              {config.business.email}
             </a>
           )}
           <p className="mt-2 flex items-start gap-2">

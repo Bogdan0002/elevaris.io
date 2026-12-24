@@ -30,6 +30,8 @@ assert.equal(family('Bayou Restomod', 'Auto repair shop', ['Classic car restorat
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 assert.equal(family('Alpha Engines, LLC', 'Diesel engine repair service', ['FPT industrial engines']), 'diesel-engine')
 assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission Rebuilding', 'Custom Performance Transmission Builds']), 'jr-diesel')
+assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['24/7 Emergency Roadside Assistance', 'Mobile truck repair', 'Trailer repair']), 'jr-tires')
+assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Tire shop', ['Used tires', 'Roadside tire changes']), 'jr-tires')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -72,6 +74,7 @@ assert.equal(pasted('Fussell Large Ag LLC is a mechanic and agricultural-related
 assert.equal(pasted('North Shore Wholesale is an automotive sales, brokerage and repair business located in Covington, Louisiana.'), 'auto-dealer')
 assert.equal(pasted('Gremillion Auto & Metal Fabrications is an automotive repair and custom metal fabrication shop in Mansura, Louisiana.'), 'gremillion')
 assert.equal(pasted('Wolfe Automotive LLC is an independent automotive repair, auto body and custom refinishing shop located in Fort Wayne, Indiana.'), 'wolfe-automotive')
+assert.equal(pasted('JR Tires & Mobile Truck And Trailer Repair is a specialized 24/7 mobile truck, trailer and roadside repair business based in Childress, Texas.'), 'jr-tires')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -957,6 +960,51 @@ assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.quote.fields.some((fiel
 assert.equal(specialtyProfileFor('wolfe-automotive-v1')?.quote.photo, true)
 assert.equal(checkTemplateFit({ templateId: 'wolfe-automotive-v1', businessName: 'Wolfe Automotive LLC', gbpCategory: 'Automotive Repair Shop', services: ['General Automotive Repair and Diagnostics', 'Powder coating'] }).issues.length, 0)
 assert.equal(/24\s*\/\s*7|warranty|certified|5-star|insurance/i.test(JSON.stringify({ quote: specialtyProfileFor('wolfe-automotive-v1')?.quote, copy: specialtyProfileFor('wolfe-automotive-v1')?.copy, services: specialtyProfileFor('wolfe-automotive-v1')?.services, mobileCheck: specialtyProfileFor('wolfe-automotive-v1')?.mobileCheck, bodyMap: specialtyProfileFor('wolfe-automotive-v1')?.bodyMap, paths: specialtyProfileFor('wolfe-automotive-v1')?.paths, gallery: specialtyProfileFor('wolfe-automotive-v1')?.gallery })), false)
+
+const jrTires = resolveSpecialtyPresentation(
+  base('jr-tires-v1', {
+    business: { name: 'JR Tires & Mobile Truck And Trailer Repair', city: 'Childress', state: 'TX', phone: '+18064020938', email: 'jrh600@yahoo.com', address: '601 Ave F NE, Childress, TX 79201' },
+    placeId: 'ChIJTZ8C4snBqocRBdDiT560vYA',
+    hours: 'Monday–Sunday Open 24 hours',
+    googleBusinessProfile: { placeId: 'ChIJTZ8C4snBqocRBdDiT560vYA', primaryCategory: 'Truck repair shop' },
+    offer: { shortText: 'Call with the vehicle type, location and a description of the problem', badge: '24/7 roadside help' },
+    hero: { headline: 'Broke down near Childress? Call now.', subheadline: '24/7 mobile truck repair, roadside tire repair, diesel mechanics and trailer repair around Childress, Texas.' },
+    services: [
+      { name: '24/7 Emergency Roadside Assistance', description: '' },
+      { name: 'Mobile Truck and Semi-Truck Repair', description: '' },
+      { name: 'Mobile Trailer Repair', description: '' },
+      { name: 'Diesel Engine Diagnostics and Mechanical Repairs', description: '' },
+      { name: 'Roadside Tire Changes and Blowout Assistance', description: '' },
+      { name: 'Used Tires and Replacement Tire Services', description: '' },
+      { name: 'Truck and Trailer Brake Repair', description: '' },
+      { name: 'Transmission Services', description: '' },
+      { name: 'Battery, Jump Start, Fuel Delivery and Lockout Assistance', description: '' },
+      { name: 'Maintenance, Exhaust, AC and On-Site Mechanical Assistance', description: '' },
+    ],
+    areasServed: ['Childress', 'Memphis', 'Clarendon', 'Wellington', 'Quanah', 'Paducah', 'Shamrock'],
+    features: { mobileService: true, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('jr-tires-v1')!,
+)
+assert.equal(jrTires.headline, 'Broke down near Childress? Call now.')
+assert.deepEqual(jrTires.services.map((service) => service.key), ['roadside', 'truck', 'trailer', 'diesel', 'blowout', 'tires', 'brakes', 'transmission', 'support', 'onsite'])
+assert.equal(new Set(jrTires.services.map((service) => service.image)).size, jrTires.services.length, 'service photos repeat')
+assert.deepEqual(jrTires.modules, ['dispatch', 'fleet', 'coverage', 'gallery'])
+assert.equal(jrTires.open24, true)
+assert.equal(jrTires.rating, undefined)
+assert.equal(jrTires.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJTZ8C4snBqocRBdDiT560vYA')
+assert.equal(jrTires.mapEmbedQuery, encodeURIComponent('601 Ave F NE, Childress, TX 79201'))
+assert.match(jrTires.directionsUrl, /destination_place_id=ChIJTZ8C4snBqocRBdDiT560vYA/)
+assert.deepEqual(jrTires.areas.map((area) => area.slug), ['memphis-tx', 'clarendon-tx', 'wellington-tx', 'quanah-tx', 'paducah-tx', 'shamrock-tx'])
+assert.equal(specialtyProfileFor('jr-tires-v1')?.emergency?.callCta, 'Call for Roadside Assistance')
+assert.equal(specialtyProfileFor('jr-tires-v1')?.emergency?.requestCta, 'Request Mobile Repair')
+assert.equal(specialtyProfileFor('jr-tires-v1')?.emergency?.secondaryCta, 'Get a Quote')
+assert.equal(specialtyProfileFor('jr-tires-v1')?.quote.fields.some((field) => field.key === 'location' && field.type === 'geo'), true)
+assert.equal(specialtyProfileFor('jr-tires-v1')?.quote.fields.some((field) => field.key === 'vehicle'), true)
+assert.equal(specialtyProfileFor('jr-tires-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(checkTemplateFit({ templateId: 'jr-tires-v1', businessName: 'JR Tires & Mobile Truck And Trailer Repair', gbpCategory: 'Truck repair shop', services: ['24/7 Emergency Roadside Assistance'] }).issues.length, 0)
+assert.equal(family('J&R Diesel', 'Transmission shop', ['Transmission repair']), 'jr-diesel')
+assert.equal(family('Roadside Rescue Crew LLC', 'Diesel engine repair service', ['24/7 Emergency Roadside Assistance']), 'roadside')
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

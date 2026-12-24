@@ -12,6 +12,7 @@ import { engineProfile } from './profiles/engine'
 import { gremillionProfile } from './profiles/gremillion'
 import { hawgFarmProfile } from './profiles/hawg-farm'
 import { jrDieselProfile } from './profiles/jr-diesel'
+import { jrTiresProfile } from './profiles/jr-tires'
 import { machineShopProfile } from './profiles/machine-shop'
 import { mufflerProfile } from './profiles/muffler'
 import { glassProfile } from './profiles/glass'
@@ -25,7 +26,7 @@ import { wolfeAutomotiveProfile } from './profiles/wolfe-automotive'
 import type { SpecialtyProfile } from './types'
 
 /** Adding a niche = writing one profile file and listing it here. Order is detection priority. */
-export const SPECIALTY_PROFILES: SpecialtyProfile[] = [straightshootersProfile, discountAutoHubProfile, twoLMotorsportsProfile, doctorsCollisionProfile, gremillionProfile, wolfeAutomotiveProfile, hawgFarmProfile, glassProfile, bodyProfile, customWheelsProfile, autosportsProfile, agEquipmentProfile, autoDealerProfile, machineShopProfile, jrDieselProfile, tireAutoProfile, tireTrailerProfile, roadsideProfile, transmissionProfile, engineProfile, mufflerProfile, restorationProfile, performanceProfile, autoRepairProfile]
+export const SPECIALTY_PROFILES: SpecialtyProfile[] = [straightshootersProfile, discountAutoHubProfile, twoLMotorsportsProfile, doctorsCollisionProfile, gremillionProfile, wolfeAutomotiveProfile, jrTiresProfile, hawgFarmProfile, glassProfile, bodyProfile, customWheelsProfile, autosportsProfile, agEquipmentProfile, autoDealerProfile, machineShopProfile, jrDieselProfile, tireAutoProfile, tireTrailerProfile, roadsideProfile, transmissionProfile, engineProfile, mufflerProfile, restorationProfile, performanceProfile, autoRepairProfile]
 
 export function specialtyProfileFor(templateId?: string): SpecialtyProfile | undefined {
   return SPECIALTY_PROFILES.find((profile) => profile.templateId === templateId)

@@ -1134,7 +1134,7 @@ const parkers = resolveSpecialtyPresentation(
     googleBusinessProfile: { placeId: 'ChIJbc8xPGofs4cRO6SDQ_1CqXY', primaryCategory: 'Auto repair shop' },
     offer: { shortText: 'Send the year, make, model and a description of the vehicle', badge: 'Stratford garage' },
     hero: { headline: 'Restoration Is Our Passion. Quality Is Our Standard.', subheadline: 'Independent automotive repair and restoration inquiries at 19379 N County Rd 3360 in Stratford. Call the garage or send the year, make, model and what the vehicle needs.' },
-    branding: { logoUrl: '/brands/parkers-garage-lockup.png', logoAlt: 'Parkers Garage LLC' },
+    branding: { logoUrl: '/brands/parkers-garage-lockup-v2.png', logoAlt: 'Parkers Garage LLC' },
     services: [
       { name: 'General Automotive Repair and Maintenance', description: '' },
       { name: 'Engine Diagnostics and Mechanical Repairs', description: '' },

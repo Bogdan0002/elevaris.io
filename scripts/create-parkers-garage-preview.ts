@@ -53,7 +53,7 @@ async function main() {
     branding: {
       primaryColor: profile.theme.brand,
       accentColor: profile.theme.accent,
-      logoUrl: '/brands/parkers-garage-lockup.png',
+      logoUrl: '/brands/parkers-garage-lockup-v2.png',
       logoAlt: 'Parkers Garage LLC',
     },
     hero: {

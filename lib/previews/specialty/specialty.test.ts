@@ -34,6 +34,7 @@ assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair 
 assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Tire shop', ['Used tires', 'Roadside tire changes']), 'jr-tires')
 assert.equal(family('R&R Mobile Truck Service', 'Truck repair shop', ['Mobile truck repair', 'Mobile diesel mechanic services', 'Roadside breakdown assistance']), 'rr-mobile-truck')
 assert.equal(family('Farside Auto Repair', 'Auto repair shop', ['General automotive repair', 'Exhaust system repairs', 'Wheel hub assemblies']), 'farside-auto')
+assert.equal(family('Parkers Garage LLC', 'Auto repair shop', ['General automotive repair and maintenance', 'Vehicle restoration inquiries', 'Trailer and camper repair inquiries']), 'parkers-garage')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -79,6 +80,7 @@ assert.equal(pasted('Wolfe Automotive LLC is an independent automotive repair, a
 assert.equal(pasted('JR Tires & Mobile Truck And Trailer Repair is a specialized 24/7 mobile truck, trailer and roadside repair business based in Childress, Texas.'), 'jr-tires')
 assert.equal(pasted('R&R Mobile Truck Service is a mobile truck and diesel mechanic business based in Okarche, Oklahoma, with a directory listing also associating the business with the El Reno area.'), 'rr-mobile-truck')
 assert.equal(pasted('Farside Auto Repair is an independent automotive repair shop located at 14371 OK-51, Tahlequah, Oklahoma 74464.'), 'farside-auto')
+assert.equal(pasted('Parkers Garage LLC is an independent automotive repair business located at 19379 N County Rd 3360, Stratford, Oklahoma 74872.'), 'parkers-garage')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -1124,6 +1126,57 @@ assert.equal(specialtyProfileFor('farside-auto-v1')?.hero.directionsCta, 'Get Di
 assert.equal(specialtyProfileFor('farside-auto-v1')?.quote.fields.some((field) => field.key === 'year'), true)
 assert.equal(specialtyProfileFor('farside-auto-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
 assert.equal(checkTemplateFit({ templateId: 'farside-auto-v1', businessName: 'Farside Auto Repair', gbpCategory: 'Auto repair shop', services: ['General Automotive Repair'] }).issues.length, 0)
+const parkers = resolveSpecialtyPresentation(
+  base('parkers-garage-v1', {
+    business: { name: 'Parkers Garage LLC', city: 'Stratford', state: 'OK', phone: '+15806182324', address: '19379 N County Rd 3360, Stratford, OK 74872' },
+    placeId: 'ChIJbc8xPGofs4cRO6SDQ_1CqXY',
+    hours: 'Monday–Thursday 8 AM–5 PM, Friday 8 AM–4:30 PM, Saturday 8 AM–12 PM, Sunday Closed',
+    googleBusinessProfile: { placeId: 'ChIJbc8xPGofs4cRO6SDQ_1CqXY', primaryCategory: 'Auto repair shop' },
+    offer: { shortText: 'Send the year, make, model and a description of the vehicle', badge: 'Stratford garage' },
+    hero: { headline: 'Restoration Is Our Passion. Quality Is Our Standard.', subheadline: 'Independent automotive repair and restoration inquiries at 19379 N County Rd 3360 in Stratford. Call the garage or send the year, make, model and what the vehicle needs.' },
+    branding: { logoUrl: '/brands/parkers-garage-lockup.png', logoAlt: 'Parkers Garage LLC' },
+    services: [
+      { name: 'General Automotive Repair and Maintenance', description: '' },
+      { name: 'Engine Diagnostics and Mechanical Repairs', description: '' },
+      { name: 'Timing Belts and Water Pumps', description: '' },
+      { name: 'Cooling System Repairs', description: '' },
+      { name: 'Ignition Systems', description: '' },
+      { name: 'Suspension and Front-End Repairs', description: '' },
+      { name: 'Brake and Wheel Hub Repairs', description: '' },
+      { name: 'Oil Changes and Routine Maintenance', description: '' },
+      { name: 'Vehicle Restoration Inquiries', description: '' },
+      { name: 'Trailer and Camper Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Stratford', 'Ada', 'Wynnewood', 'Pauls Valley', 'Roff', 'Stonewall'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('parkers-garage-v1')!,
+)
+assert.equal(parkers.headline, 'Restoration Is Our Passion. Quality Is Our Standard.')
+assert.deepEqual(parkers.services.map((service) => service.key), ['repair', 'engine', 'timing', 'cooling', 'ignition', 'suspension', 'brakes', 'maintenance', 'restoration', 'trailer'])
+assert.equal(new Set(parkers.services.map((service) => service.image)).size, parkers.services.length, 'service photos repeat')
+assert.deepEqual(parkers.modules, ['paths', 'before-after', 'mobile-check', 'gallery', 'coverage'])
+assert.deepEqual(parkers.areas.map((area) => area.slug), ['ada-ok', 'wynnewood-ok', 'pauls-valley-ok', 'roff-ok', 'stonewall-ok'])
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.mobileCheck?.systems.length, 5)
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.paths?.[1]?.title, 'Restoration Is Our Passion')
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.bg, '#111111')
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.brand, '#A36B32')
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.accent, '#EDE5D9')
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.theme.surface2, '#303030')
+assert.equal(parkers.rating, undefined)
+assert.equal(parkers.hours?.[0]?.hours, '8 AM – 5 PM')
+assert.equal(parkers.hours?.find((row) => row.day === 5)?.hours, '8 AM – 4:30 PM')
+assert.equal(parkers.hours?.find((row) => row.day === 6)?.hours, '8 AM – 12 PM')
+assert.equal(parkers.hours?.find((row) => row.day === 0)?.hours, 'Closed')
+assert.equal(parkers.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJbc8xPGofs4cRO6SDQ_1CqXY')
+assert.equal(parkers.mapEmbedQuery, encodeURIComponent('19379 N County Rd 3360, Stratford, OK 74872'))
+assert.match(parkers.directionsUrl, /destination_place_id=ChIJbc8xPGofs4cRO6SDQ_1CqXY/)
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.hero.primaryCta, 'Request an Estimate')
+assert.equal(specialtyProfileFor('parkers-garage-v1')?.hero.secondaryCta, 'Call the Garage')
+assert.equal(checkTemplateFit({ templateId: 'parkers-garage-v1', businessName: 'Parkers Garage LLC', gbpCategory: 'Auto repair shop', services: ['General Automotive Repair and Maintenance'] }).issues.length, 0)
+assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
+assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('parkers-garage-v1')?.quote, copy: specialtyProfileFor('parkers-garage-v1')?.copy, services: specialtyProfileFor('parkers-garage-v1')?.services, gallery: specialtyProfileFor('parkers-garage-v1')?.gallery, beforeAfter: specialtyProfileFor('parkers-garage-v1')?.beforeAfter })), false)
+
 assert.equal(family('Totally Automotive', 'Auto repair shop', ['General Automotive Repair']), 'auto')
 assert.equal(family('Ace Auto Repair', 'Auto repair shop', ['Brake repair', 'Oil change']), 'auto')
 assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('farside-auto-v1')?.quote, copy: specialtyProfileFor('farside-auto-v1')?.copy, services: specialtyProfileFor('farside-auto-v1')?.services, mobileCheck: specialtyProfileFor('farside-auto-v1')?.mobileCheck, paths: specialtyProfileFor('farside-auto-v1')?.paths, gallery: specialtyProfileFor('farside-auto-v1')?.gallery })), false)

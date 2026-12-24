@@ -118,14 +118,14 @@ export function Dispatch() {
               <div className="flex items-center justify-between gap-3 bg-[var(--brand)] px-5 py-3 text-[var(--on-brand)]">
                 <span className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em]">
                   <Radio className="h-4 w-4" />
-                  Roadside request
+                  {data.ticketTitle || 'Roadside request'}
                 </span>
                 <span className="text-[11px] font-bold uppercase tracking-wider opacity-80">{ready}/4 ready</span>
               </div>
               {presentation.open24 && (
                 <p className="flex items-center gap-2 border-b border-white/10 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
                   <LiveDot />
-                  Crew on call 24/7
+                  {data.openLabel || 'Crew on call 24/7'}
                 </p>
               )}
               <dl className="px-5 pt-2">
@@ -138,7 +138,7 @@ export function Dispatch() {
               </dl>
               <div className="px-5 pb-5 pt-4">
                 <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
-                  Send to the crew
+                  {data.submitLabel || 'Send to the crew'}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
                 {phone && (

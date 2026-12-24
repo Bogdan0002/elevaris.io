@@ -35,6 +35,8 @@ assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Tire shop', [
 assert.equal(family('R&R Mobile Truck Service', 'Truck repair shop', ['Mobile truck repair', 'Mobile diesel mechanic services', 'Roadside breakdown assistance']), 'rr-mobile-truck')
 assert.equal(family('Farside Auto Repair', 'Auto repair shop', ['General automotive repair', 'Exhaust system repairs', 'Wheel hub assemblies']), 'farside-auto')
 assert.equal(family('Parkers Garage LLC', 'Auto repair shop', ['General automotive repair and maintenance', 'Vehicle restoration inquiries', 'Trailer and camper repair inquiries']), 'parkers-garage')
+assert.equal(family('Cen-Kan Services', 'Truck repair shop', ['Heavy-duty diesel engine repair', 'Truck and trailer diagnostics', 'DOT inspections']), 'cen-kan')
+assert.equal(family('Cen-Kan Services', 'Automotive Repair Shop', ['Heavy-duty diesel engine repair', 'Commercial tire services']), 'cen-kan')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -81,6 +83,7 @@ assert.equal(pasted('JR Tires & Mobile Truck And Trailer Repair is a specialized
 assert.equal(pasted('R&R Mobile Truck Service is a mobile truck and diesel mechanic business based in Okarche, Oklahoma, with a directory listing also associating the business with the El Reno area.'), 'rr-mobile-truck')
 assert.equal(pasted('Farside Auto Repair is an independent automotive repair shop located at 14371 OK-51, Tahlequah, Oklahoma 74464.'), 'farside-auto')
 assert.equal(pasted('Parkers Garage LLC is an independent automotive repair business located at 19379 N County Rd 3360, Stratford, Oklahoma 74872.'), 'parkers-garage')
+assert.equal(pasted('Cen-Kan Services is a heavy-duty truck, trailer and mechanical repair business located at 420 E Front St, Minneola, Kansas 67865.'), 'cen-kan')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -1176,6 +1179,57 @@ assert.equal(specialtyProfileFor('parkers-garage-v1')?.hero.secondaryCta, 'Call 
 assert.equal(checkTemplateFit({ templateId: 'parkers-garage-v1', businessName: 'Parkers Garage LLC', gbpCategory: 'Auto repair shop', services: ['General Automotive Repair and Maintenance'] }).issues.length, 0)
 assert.equal(family('C & T Motorsports LLC', 'Automotive Repair Shop', ['Classic car restoration', 'LS engine swaps', 'Restomod projects']), 'restoration')
 assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('parkers-garage-v1')?.quote, copy: specialtyProfileFor('parkers-garage-v1')?.copy, services: specialtyProfileFor('parkers-garage-v1')?.services, gallery: specialtyProfileFor('parkers-garage-v1')?.gallery, beforeAfter: specialtyProfileFor('parkers-garage-v1')?.beforeAfter })), false)
+
+const cenKan = resolveSpecialtyPresentation(
+  base('cen-kan-v1', {
+    business: { name: 'Cen-Kan Services', city: 'Minneola', state: 'KS', phone: '+16208855543', address: '420 E Front St, Minneola, KS 67865' },
+    placeId: 'ChIJcdnqfVOvp4cRnVF1NtXve1k',
+    hours: 'Monday–Sunday Open 24 hours',
+    googleBusinessProfile: { placeId: 'ChIJcdnqfVOvp4cRnVF1NtXve1k', primaryCategory: 'Truck repair shop' },
+    offer: { shortText: 'Call with the vehicle type, current location and mechanical issue', badge: 'Listed 24/7' },
+    hero: { headline: '24/7 Truck & Trailer Repair in Minneola, Kansas.', subheadline: 'Listed 24 hours, seven days a week at 420 E Front St in Minneola. Call for service, or send the vehicle type, current location and mechanical issue. Call ahead to confirm service and parts availability.' },
+    branding: { logoUrl: '/brands/cen-kan-wordmark.png', logoAlt: 'Cen-Kan Services' },
+    services: [
+      { name: 'Heavy-Duty Diesel Engine Repair', description: '' },
+      { name: 'Truck and Trailer Diagnostics', description: '' },
+      { name: 'Electrical System and Battery Repairs', description: '' },
+      { name: 'Brake and Suspension Repairs', description: '' },
+      { name: 'Commercial Tire Services', description: '' },
+      { name: 'Transmission Repairs', description: '' },
+      { name: 'Cooling, Radiator, AC and Heating Repairs', description: '' },
+      { name: 'Aftertreatment and Emissions System Repairs', description: '' },
+      { name: 'Trailer, Refrigerated Trailer and DOT Inspection Inquiries', description: '' },
+      { name: 'Maintenance, Welding, Hydraulics, Alignment and Towing Inquiries', description: '' },
+    ],
+    areasServed: ['Minneola', 'Dodge City', 'Fowler', 'Meade', 'Bucklin', 'Ashland'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('cen-kan-v1')!,
+)
+assert.equal(cenKan.headline, '24/7 Truck & Trailer Repair in Minneola, Kansas.')
+assert.deepEqual(cenKan.services.map((service) => service.key), ['diesel', 'diagnostics', 'electrical', 'brakes', 'tires', 'transmission', 'cooling', 'emissions', 'trailer', 'shop'])
+assert.equal(new Set(cenKan.services.map((service) => service.image)).size, cenKan.services.length, 'service photos repeat')
+assert.deepEqual(cenKan.modules, ['truck-check', 'dispatch', 'fleet', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('cen-kan-v1')?.truckCheck?.systems.length, 5)
+assert.equal(cenKan.open24, true)
+assert.equal(cenKan.rating, undefined)
+assert.equal(specialtyProfileFor('cen-kan-v1')?.theme.bg, '#142B3A')
+assert.equal(specialtyProfileFor('cen-kan-v1')?.theme.brand, '#E8B634')
+assert.equal(specialtyProfileFor('cen-kan-v1')?.theme.surface2, '#30363B')
+assert.equal(specialtyProfileFor('cen-kan-v1')?.theme.accent, '#F4F4F4')
+assert.equal(cenKan.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJcdnqfVOvp4cRnVF1NtXve1k')
+assert.equal(cenKan.mapEmbedQuery, encodeURIComponent('420 E Front St, Minneola, KS 67865'))
+assert.match(cenKan.directionsUrl, /destination_place_id=ChIJcdnqfVOvp4cRnVF1NtXve1k/)
+assert.deepEqual(cenKan.areas.map((area) => area.slug), ['dodge-city-ks', 'fowler-ks', 'meade-ks', 'bucklin-ks', 'ashland-ks'])
+assert.equal(specialtyProfileFor('cen-kan-v1')?.emergency?.callCta, 'Call for Service')
+assert.equal(specialtyProfileFor('cen-kan-v1')?.emergency?.requestCta, 'Request Repair Assistance')
+assert.equal(specialtyProfileFor('cen-kan-v1')?.hero.directionsCta, 'Get Directions')
+assert.equal(specialtyProfileFor('cen-kan-v1')?.quote.fields.some((field) => field.key === 'location' && field.type === 'geo'), true)
+assert.equal(specialtyProfileFor('cen-kan-v1')?.quote.fields.some((field) => field.key === 'vehicle'), true)
+assert.equal(specialtyProfileFor('cen-kan-v1')?.quote.fields.some((field) => field.key === 'problem'), true)
+assert.equal(checkTemplateFit({ templateId: 'cen-kan-v1', businessName: 'Cen-Kan Services', gbpCategory: 'Truck repair shop', services: ['Heavy-Duty Diesel Engine Repair'] }).issues.length, 0)
+assert.equal(family('JR Tires & Mobile Truck And Trailer Repair', 'Truck repair shop', ['Mobile truck repair']), 'jr-tires')
+assert.equal(family('Parkers Garage LLC', 'Auto repair shop', ['General automotive repair and maintenance']), 'parkers-garage')
 
 assert.equal(family('Totally Automotive', 'Auto repair shop', ['General Automotive Repair']), 'auto')
 assert.equal(family('Ace Auto Repair', 'Auto repair shop', ['Brake repair', 'Oil change']), 'auto')

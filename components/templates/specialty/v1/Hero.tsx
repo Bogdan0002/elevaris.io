@@ -240,11 +240,19 @@ export function Hero() {
                   {emergency.requestCta}
                 </button>
               </div>
-              <button type="button" onClick={() => requestQuote(emergency.secondaryOption)} className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
-                <Icon name={profile.quote.options.find((item) => item.key === emergency.secondaryOption)?.icon || 'Truck'} className="h-4 w-4 text-[var(--brand)]" />
-                {emergency.secondaryCta}
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-              </button>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <button type="button" onClick={() => requestQuote(emergency.secondaryOption)} className="group inline-flex items-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
+                  <Icon name={profile.quote.options.find((item) => item.key === emergency.secondaryOption)?.icon || 'Truck'} className="h-4 w-4 text-[var(--brand)]" />
+                  {emergency.secondaryCta}
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </button>
+                {profile.hero.directionsCta && (
+                  <a href={presentation.directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
+                    <Navigation className="h-4 w-4 text-[var(--brand)]" />
+                    {profile.hero.directionsCta}
+                  </a>
+                )}
+              </div>
             </div>
           ) : (
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

@@ -10,10 +10,15 @@ import { config as loadEnv } from 'dotenv'
 import { applyPreviewDefaults } from '@/lib/previews/helpers'
 import { createPreview, getPreviewBySlug, updatePreview } from '@/lib/previews/repo'
 import { recordPreviewEvent } from '@/lib/previews/events'
+import { specialtyProfileFor } from '@/lib/previews/specialty'
 import { slugify } from '@/lib/utils/slugify'
 import type { PreviewConfig } from '@/lib/previews/types'
 
 loadEnv({ path: '.env.local' })
+
+const resolved = specialtyProfileFor('straightshooters-v1')
+if (!resolved) throw new Error('straightshooters-v1 profile missing')
+const profile = resolved
 
 const business = {
   name: 'Straightshooters Mobile Mechanic',
@@ -45,10 +50,10 @@ async function main() {
       shortText: 'Send the vehicle details, the symptom and where it is parked',
       badge: 'Mobile service',
     },
-    branding: { primaryColor: '#1C3A2E', accentColor: '#8C6A3D' },
+    branding: { primaryColor: profile.theme.brand, accentColor: profile.theme.accent },
     hero: {
       headline: 'No Runaround. Just Straightforward Auto Repair.',
-      subheadline: 'Professional mobile mechanic services that come to you.',
+      subheadline: 'Professional mobile mechanic services that come to you in Tuttle, Oklahoma.',
     },
     services: [
       { name: 'Mobile automotive repairs', description: 'Repair inquiries for work that can be reviewed where the vehicle is parked.' },
@@ -63,12 +68,18 @@ async function main() {
     areasServed: ['Tuttle', 'Newcastle', 'Blanchard', 'Chickasha', 'Mustang', 'Amber'],
     about: {
       story: [
-        'Straightshooters Mobile Mechanic is a mobile automotive repair business based in Tuttle, Oklahoma. The preview is built around on-site service requests: the customer sends the vehicle details, the symptom and where the vehicle is parked.',
-        'Specific repair capabilities are confirmed when the mechanic reviews the vehicle. Call or send the year, make, model, location and a description of the problem.',
+        'Straightshooters Mobile Mechanic takes mobile automotive repair inquiries in Tuttle, Oklahoma. The request starts with the vehicle details, the symptom and where the vehicle is parked.',
+        'Specific repair capabilities are confirmed when the mechanic reviews the vehicle. Call or send the year, make, model, location and a description of the problem. Nearby towns are places drivers ask about. Each stop is confirmed.',
       ].join('\n\n'),
     },
     content: {
       footerTagline: 'No runaround. Just straightforward auto repair.',
+      whyUsReasons: [
+        { icon: 'MapPinned', title: 'Mobile service requests', description: 'Send the vehicle details, the symptom and where it is parked.' },
+        { icon: 'Search', title: 'Diagnostics and no-starts', description: 'Describe what the vehicle is doing. The visit confirms the cause.' },
+        { icon: 'CircleDot', title: 'Brakes, batteries and cooling', description: 'Starting, brake, electrical and cooling inquiries can include a photo.' },
+        { icon: 'PhoneCall', title: 'Call your mechanic', description: 'Call with the vehicle location if you want to talk it through.' },
+      ],
     },
     features: { mobileService: true, insuranceHelp: false, showReviews: true, enableChat: true },
   } satisfies Partial<PreviewConfig>)

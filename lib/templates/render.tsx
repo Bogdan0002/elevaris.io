@@ -13,7 +13,6 @@ const templateComponents: Record<string, () => Promise<{ default: React.Componen
   'auto-repair-v1': () => import('@/components/templates/auto/v1/Template'),
   'heavy-equipment-v1': () => import('@/components/templates/heavy/v1/Template'),
   'tire-wheel-v1': () => import('@/components/templates/tire/v1/Template'),
-  'straightshooters-v1': () => import('@/components/templates/straightshooters/v1/Template'),
   // Specialty niches share one engine; the profile is picked from config.templateId.
   ...Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.templateId, specialty])),
   // Universal template currently maps to cleaning template (dynamic content drives niche)

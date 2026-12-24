@@ -12,6 +12,7 @@ assert.equal(family('M&M Glassworks LLC', 'Auto glass shop', ['Windshield repair
 assert.equal(family('Doctors Collision', 'Automotive Repair Shop', ['Automotive collision repair', 'Auto body repair', 'Automotive painting and refinishing']), 'doctors-collision')
 assert.equal(family('2L Motorsports', 'ATV repair shop', ['ATV repair and maintenance', 'UTV and side-by-side repair', 'Engine diagnostics and troubleshooting']), '2l-motorsports')
 assert.equal(family('Discount Auto Hub', 'Auto body shop', ['Auto body repair', 'Collision damage repairs', 'Dent and scratch repair']), 'discount-auto-hub')
+assert.equal(family('Straightshooters Mobile Mechanic', 'Auto repair shop', ['Mobile automotive repairs', 'Engine diagnostics', 'Brake repairs']), 'straightshooters')
 assert.equal(family('Colars Body Shop', 'Auto body shop', ['Automotive painting', 'Dent repair']), 'auto-body')
 assert.equal(family('P.P.F. Motorsports', 'Auto repair shop', ['Brake repair', 'Performance tuning']), 'performance')
 assert.equal(family('Piper Custom Wheels & Suspension, LLC', 'Automotive Repair Shop', ['Custom wheels', 'Suspension upgrades', 'Tire installation']), 'custom-wheels')
@@ -110,6 +111,8 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.inventory?.items.map((item) => item.option) || []),
     ...(profile.fieldCheck?.systems.map((item) => item.option) || []),
     ...(profile.fieldCheck?.symptoms.map((item) => item.option) || []),
+    ...(profile.mobileCheck?.systems.map((item) => item.option) || []),
+    ...(profile.mobileCheck?.symptoms.map((item) => item.option) || []),
     ...(profile.engineCheck?.systems.map((item) => item.option) || []),
     ...(profile.dieselCheck?.systems.map((item) => item.option) || []),
     ...(profile.dieselCheck?.symptoms.map((item) => item.option) || []),
@@ -187,6 +190,16 @@ for (const profile of SPECIALTY_PROFILES) {
         item.id === 'leveled' ? 'Level it' : item.id === 'lifted' ? 'Lift it' : item.id === 'lowered' ? 'Lower it' : 'Keep stock height'
       assert.ok(chips('stance').has(label), `${profile.key}: stance ${label} is not a form chip`)
     }
+  }
+  if (profile.mobileCheck) {
+    const systems = new Set(profile.mobileCheck.systems.map((item) => item.id))
+    for (const symptom of profile.mobileCheck.symptoms) {
+      assert.ok(symptom.systems.length, `${profile.key}: symptom ${symptom.id} has no systems`)
+      for (const system of symptom.systems) assert.ok(systems.has(system), `${profile.key}: symptom ${symptom.id} points at unknown system ${system}`)
+    }
+    const chips = (key: string) => new Set(profile.quote.fields.find((field) => field.key === key)?.options || [])
+    for (const item of profile.mobileCheck.vehicles) assert.ok(chips('vehicle').has(item.label), `${profile.key}: vehicle ${item.label} is not a form chip`)
+    for (const item of profile.mobileCheck.symptoms) assert.ok(chips('symptom').has(item.label), `${profile.key}: symptom ${item.label} is not a form chip`)
   }
   if (profile.fieldCheck) {
     const systems = new Set(profile.fieldCheck.systems.map((item) => item.id))
@@ -822,6 +835,41 @@ assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.quote.photo, true)
 assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.hero.secondaryHref, 'call')
 assert.equal(specialtyProfileFor('discount-auto-hub-v1')?.modules.includes('insurance'), false)
 assert.equal(/insurance|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('discount-auto-hub-v1')?.quote, copy: specialtyProfileFor('discount-auto-hub-v1')?.copy, services: specialtyProfileFor('discount-auto-hub-v1')?.services, panels: specialtyProfileFor('discount-auto-hub-v1')?.panels, paint: specialtyProfileFor('discount-auto-hub-v1')?.paint, bodyMap: specialtyProfileFor('discount-auto-hub-v1')?.bodyMap, paths: specialtyProfileFor('discount-auto-hub-v1')?.paths })), false)
+
+const straightshooters = resolveSpecialtyPresentation(
+  base('straightshooters-v1', {
+    business: { name: 'Straightshooters Mobile Mechanic', city: 'Tuttle', state: 'OK', phone: '+19285330889', address: '5455 Mac Rd, Tuttle, OK 73089' },
+    placeId: 'ChIJTZ_eCrJ1socROCrWLX0iSNw',
+    googleBusinessProfile: { placeId: 'ChIJTZ_eCrJ1socROCrWLX0iSNw', primaryCategory: 'Auto repair shop' },
+    offer: { shortText: 'Send the vehicle details, the symptom and where it is parked', badge: 'Mobile service' },
+    hero: { headline: 'No Runaround. Just Straightforward Auto Repair.', subheadline: 'Professional mobile mechanic services that come to you in Tuttle, Oklahoma.' },
+    services: [
+      { name: 'Mobile automotive repairs', description: '' },
+      { name: 'Engine diagnostics', description: '' },
+      { name: 'Brake repairs', description: '' },
+      { name: 'Battery, starter and alternator replacement', description: '' },
+      { name: 'Electrical troubleshooting', description: '' },
+      { name: 'Vehicle maintenance', description: '' },
+      { name: 'Cooling system repairs', description: '' },
+      { name: 'No-start diagnostics', description: '' },
+    ],
+    areasServed: ['Tuttle', 'Newcastle', 'Blanchard', 'Chickasha', 'Mustang', 'Amber'],
+    features: { mobileService: true, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('straightshooters-v1')!,
+)
+assert.equal(straightshooters.headline, 'No Runaround. Just Straightforward Auto Repair.')
+assert.deepEqual(straightshooters.services.map((service) => service.key), ['mobile', 'diagnose', 'brakes', 'battery', 'electrical', 'maintenance', 'cooling', 'nostart'])
+assert.equal(new Set(straightshooters.services.map((service) => service.image)).size, straightshooters.services.length, 'service photos repeat')
+assert.deepEqual(straightshooters.modules, ['mobile-check', 'paths', 'mobile', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('straightshooters-v1')?.mobileCheck?.systems.length, 5)
+assert.equal(straightshooters.rating, undefined)
+assert.equal(straightshooters.hours, null)
+assert.equal(straightshooters.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJTZ_eCrJ1socROCrWLX0iSNw')
+assert.deepEqual(straightshooters.areas.map((area) => area.slug), ['newcastle-ok', 'blanchard-ok', 'chickasha-ok', 'mustang-ok', 'amber-ok'])
+assert.equal(specialtyProfileFor('straightshooters-v1')?.hero.secondaryHref, 'call')
+assert.equal(specialtyProfileFor('straightshooters-v1')?.quote.fields.some((field) => field.key === 'location' && field.type === 'geo'), true)
+assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('straightshooters-v1')?.quote, copy: specialtyProfileFor('straightshooters-v1')?.copy, services: specialtyProfileFor('straightshooters-v1')?.services, mobileCheck: specialtyProfileFor('straightshooters-v1')?.mobileCheck, paths: specialtyProfileFor('straightshooters-v1')?.paths, gallery: specialtyProfileFor('straightshooters-v1')?.gallery })), false)
 
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')

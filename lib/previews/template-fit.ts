@@ -34,7 +34,6 @@ export const TEMPLATE_FAMILY: Record<string, { family: TemplateFamily; legacyCle
   'auto-repair-v1': { family: 'auto' },
   'heavy-equipment-v1': { family: 'heavy' },
   'tire-wheel-v1': { family: 'tire' },
-  'straightshooters-v1': { family: 'auto' },
   ...Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.templateId, { family: profile.key }])),
 }
 

@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -21,6 +21,7 @@ export type ModuleKey =
   | 'customize'
   | 'field-check'
   | 'atv-check'
+  | 'mobile-check'
   | 'body-map'
   | 'inventory'
   | 'build'
@@ -44,6 +45,7 @@ export type LightChoice = 'stock' | 'accent'
 export type FieldSystem = 'engine' | 'hydraulics' | 'drivetrain' | 'electrical' | 'implements'
 export type AtvSystem = 'engine' | 'electrical' | 'drivetrain' | 'suspension' | 'wheels'
 export type BodyZone = 'front' | 'side' | 'rear' | 'finish'
+export type MobileSystem = 'starting' | 'engine' | 'cooling' | 'brakes' | 'electrical'
 
 export interface ServiceSpec {
   key: string
@@ -376,6 +378,17 @@ export interface SpecialtyProfile {
     machines: Array<{ label: string; icon: string; image: number }>
     systems: Array<{ id: AtvSystem; label: string; text: string; option: string }>
     symptoms: Array<{ id: string; label: string; systems: AtvSystem[]; option: string }>
+    note: string
+    cta: string
+  }
+  /** Symptom picker that lights systems on a car or pickup and prefills the mobile service request. */
+  mobileCheck?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    vehicles: Array<{ label: string; icon: string; image: number }>
+    systems: Array<{ id: MobileSystem; label: string; text: string; option: string }>
+    symptoms: Array<{ id: string; label: string; systems: MobileSystem[]; option: string }>
     note: string
     cta: string
   }

@@ -56,9 +56,9 @@ function Price({ size = 'lg' }: { size?: 'md' | 'lg' | 'xl' }) {
 const primaryButton =
   'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] font-bold text-white shadow-lg shadow-[#FF6A55]/25 transition hover:brightness-110 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0a0c]'
 
-export function PreviewSalesCta({ attributionId, salesPath = '/cleaning', offer }: { attributionId?: string; salesPath?: string; offer?: OfferContext }) {
+export function PreviewSalesCta({ attributionId, salesPath = '/cleaning', offer, offerVariant }: { attributionId?: string; salesPath?: string; offer?: OfferContext; offerVariant?: OfferVariant }) {
   const offerContext = offer || FALLBACK_OFFER
-  const [variant, setVariant] = useState<OfferVariant>(() => offerVariantFor(attributionId))
+  const [variant, setVariant] = useState<OfferVariant>(() => offerVariantFor(attributionId, null, offerVariant))
   const [entered, setEntered] = useState(false)
   const [panelSource, setPanelSource] = useState<OfferSource | null>(null)
   const [endInView, setEndInView] = useState(false)
@@ -78,8 +78,8 @@ export function PreviewSalesCta({ attributionId, salesPath = '/cleaning', offer 
   const valueFirst = variant === 'b'
 
   useEffect(() => {
-    setVariant(offerVariantFor(attributionId, readOfferOverride(window.location.search)))
-  }, [attributionId])
+    setVariant(offerVariantFor(attributionId, readOfferOverride(window.location.search), offerVariant))
+  }, [attributionId, offerVariant])
 
   useEffect(() => {
     setCardMinimized(window.sessionStorage.getItem(CARD_MINIMIZED_KEY) === '1')

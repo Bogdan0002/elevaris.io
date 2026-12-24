@@ -69,9 +69,9 @@ export default function CleaningTemplate({ config, embedded = false }: CleaningT
       {presentation.sections.booking && <ContactSection config={config} />}
       <FooterSection config={config} />
       {config.mode !== 'production' && !embedded && config.attributionId && (
-        <PreviewAnalytics attributionId={config.attributionId} />
+        <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />
       )}
-      {config.mode !== 'production' && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} />}
+      {config.mode !== 'production' && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
       
       {showTemplateChat && (
         <Script

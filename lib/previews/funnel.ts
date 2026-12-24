@@ -154,8 +154,8 @@ export function eventVariant(row: PreviewEventRow): OfferVariant {
   return variantFromUiVersion(row.metadata?.offer_ui_version) || offerVariantFor(row.attribution_id)
 }
 
-export function variantFunnelsFromEvents(rows: PreviewEventRow[], attributionIds: string[]): Record<OfferVariant, VariantFunnel> {
-  const assigned = new Map(attributionIds.map((id) => [id, offerVariantFor(id)]))
+export function variantFunnelsFromEvents(rows: PreviewEventRow[], attributionIds: string[], assignedVariants?: Record<string, OfferVariant>): Record<OfferVariant, VariantFunnel> {
+  const assigned = new Map(attributionIds.map((id) => [id, assignedVariants?.[id] || offerVariantFor(id)]))
   const result = { a: emptyVariantFunnel('a'), b: emptyVariantFunnel('b') }
   for (const variant of ['a', 'b'] as OfferVariant[]) {
     result[variant].previews = attributionIds.filter((id) => assigned.get(id) === variant).length

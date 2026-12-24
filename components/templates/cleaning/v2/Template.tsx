@@ -71,8 +71,8 @@ export default function CleaningTemplateV2({ config, embedded = false }: { confi
         </div>
       )}
 
-      {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} />}
+      {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
+      {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 
       {showChat && (
         <Script

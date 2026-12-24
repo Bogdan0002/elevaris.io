@@ -15,8 +15,9 @@ export function hashAttribution(value: string): number {
   return hash >>> 0
 }
 
-export function offerVariantFor(attributionId?: string | null, override?: string | null): OfferVariant {
+export function offerVariantFor(attributionId?: string | null, override?: string | null, assigned?: string | null): OfferVariant {
   if (override === 'a' || override === 'b') return override
+  if (assigned === 'a' || assigned === 'b') return assigned
   if (!attributionId) return 'a'
   return hashAttribution(attributionId) % 2 === 0 ? 'a' : 'b'
 }

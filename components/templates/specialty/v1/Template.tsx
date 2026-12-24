@@ -146,8 +146,8 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
           </div>
         )}
 
-        {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} />}
+        {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 
         {showChat && (
           <Script

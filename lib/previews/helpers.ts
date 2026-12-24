@@ -141,6 +141,7 @@ export function applyPreviewDefaults(config: Partial<PreviewConfig>): PreviewCon
     schemaVersion: 2,
     mode: config.mode || 'preview',
     attributionId: config.attributionId,
+    offerVariant: config.offerVariant,
     cleaningProfile: inferCleaningProfile({ ...config, niche, services: normalizedServices }),
     googleBusinessProfile: config.googleBusinessProfile,
     slug: config.slug || '',

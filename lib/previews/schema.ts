@@ -196,6 +196,7 @@ export const previewConfigSchema = z.object({
   schemaVersion: z.literal(2).optional(),
   mode: z.enum(['preview', 'production']).optional(),
   attributionId: z.string().min(8).max(80).optional(),
+  offerVariant: z.enum(['a', 'b']).optional(),
   cleaningProfile: z.object({
     primaryCategory: cleaningCategorySchema,
     secondaryCategories: z.array(cleaningCategorySchema).max(6).optional(),

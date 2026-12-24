@@ -2,13 +2,13 @@
 
 import { useEffect } from 'react'
 import { trackPreviewEvent } from '@/lib/previews/track'
-import { offerUiVersion, offerVariantFor, readOfferOverride } from '@/lib/previews/offer-variant'
+import { offerUiVersion, offerVariantFor, readOfferOverride, type OfferVariant } from '@/lib/previews/offer-variant'
 
 /**
  * Always-on preview funnel tracker (independent of the sales CTA UI).
  * Counts unique browsers that keep the tab visible briefly.
  */
-export function PreviewAnalytics({ attributionId }: { attributionId?: string }) {
+export function PreviewAnalytics({ attributionId, offerVariant }: { attributionId?: string; offerVariant?: OfferVariant }) {
   useEffect(() => {
     const ref = attributionId?.trim()
     if (!ref) return
@@ -16,7 +16,7 @@ export function PreviewAnalytics({ attributionId }: { attributionId?: string }) 
     let visibleMs = 0
     let viewed = false
     let engaged = false
-    const variant = offerVariantFor(ref, readOfferOverride(window.location.search))
+    const variant = offerVariantFor(ref, readOfferOverride(window.location.search), offerVariant)
     const uiVersion = offerUiVersion(variant)
 
     const markEngaged = () => {
@@ -46,7 +46,7 @@ export function PreviewAnalytics({ attributionId }: { attributionId?: string }) 
       window.clearInterval(tick)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [attributionId])
+  }, [attributionId, offerVariant])
 
   return null
 }

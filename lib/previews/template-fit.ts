@@ -35,6 +35,8 @@ export const TEMPLATE_FAMILY: Record<string, { family: TemplateFamily; legacyCle
   'heavy-equipment-v1': { family: 'heavy' },
   'tire-wheel-v1': { family: 'tire' },
   ...Object.fromEntries(SPECIALTY_PROFILES.map((profile) => [profile.templateId, { family: profile.key }])),
+  // The general mechanic template stays in the auto family so specialty niches keep their own match.
+  'auto-repair-v1': { family: 'auto' },
 }
 
 const SIGNALS: Record<BaseFamily, RegExp[]> = {

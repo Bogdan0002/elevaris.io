@@ -10,7 +10,6 @@ const specialty = () => import('@/components/templates/specialty/v1/Template')
 const templateComponents: Record<string, () => Promise<{ default: React.ComponentType<TemplateProps> }>> = {
   'cleaning-v1': () => import('@/components/templates/cleaning/v1/Template'),
   'cleaning-v2': () => import('@/components/templates/cleaning/v2/Template'),
-  'auto-repair-v1': () => import('@/components/templates/auto/v1/Template'),
   'heavy-equipment-v1': () => import('@/components/templates/heavy/v1/Template'),
   'tire-wheel-v1': () => import('@/components/templates/tire/v1/Template'),
   // Specialty niches share one engine; the profile is picked from config.templateId.

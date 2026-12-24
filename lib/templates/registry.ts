@@ -58,13 +58,13 @@ export const TEMPLATE_REGISTRY: Template[] = [
   {
     id: 'auto-repair-v1',
     niche: 'auto-repair',
-    name: 'Auto Repair — Premium V1',
-    description: 'Booking-first landing for mechanics, auto repair and specialty shops',
+    name: 'Auto Repair — Workshop V1',
+    description: 'Local workshop landing for independent mechanics, with a vehicle check and a repair request',
     features: [
-      '3-step booking wizard',
-      'Symptom checker',
-      'Photo per service',
-      'Category-aware hero',
+      'Vehicle problem diagram',
+      'Repair request form',
+      'Click to call and directions',
+      'Example workshop gallery',
     ],
   },
   {
@@ -93,7 +93,7 @@ export const TEMPLATE_REGISTRY: Template[] = [
     ],
   },
   // Specialty niches: one shared engine, one profile file per niche.
-  ...SPECIALTY_PROFILES.map((profile): Template => ({
+  ...SPECIALTY_PROFILES.filter((profile) => profile.templateId !== 'auto-repair-v1').map((profile): Template => ({
     id: profile.templateId,
     niche: 'auto-repair',
     name: profile.name,

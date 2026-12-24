@@ -871,6 +871,46 @@ assert.equal(specialtyProfileFor('straightshooters-v1')?.hero.secondaryHref, 'ca
 assert.equal(specialtyProfileFor('straightshooters-v1')?.quote.fields.some((field) => field.key === 'location' && field.type === 'geo'), true)
 assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('straightshooters-v1')?.quote, copy: specialtyProfileFor('straightshooters-v1')?.copy, services: specialtyProfileFor('straightshooters-v1')?.services, mobileCheck: specialtyProfileFor('straightshooters-v1')?.mobileCheck, paths: specialtyProfileFor('straightshooters-v1')?.paths, gallery: specialtyProfileFor('straightshooters-v1')?.gallery })), false)
 
+const totally = resolveSpecialtyPresentation(
+  base('auto-repair-v1', {
+    business: { name: 'Totally Automotive', city: 'Coyle', state: 'OK', phone: '+14054711518', address: '9609 Coyle Rd, Coyle, OK 73027' },
+    placeId: 'ChIJpdNQ_T6ZsYcRgqaUXWRWOo8',
+    googleBusinessProfile: { placeId: 'ChIJpdNQ_T6ZsYcRgqaUXWRWOo8', primaryCategory: 'Auto repair shop' },
+    offer: { shortText: 'Send the year, make, model and a description of the problem', badge: 'Local auto repair' },
+    hero: { headline: 'Local Auto Repair in Coyle.', subheadline: 'Approachable automotive repair and maintenance for drivers in Coyle and nearby communities. Call, get directions, or send the year, make, model and what the vehicle is doing.' },
+    services: [
+      { name: 'General Automotive Repair', description: '' },
+      { name: 'Vehicle Diagnostics and Troubleshooting', description: '' },
+      { name: 'Preventive Maintenance', description: '' },
+      { name: 'Brake and Suspension Concerns', description: '' },
+      { name: 'Engine and Mechanical Problems', description: '' },
+      { name: 'Electrical and Starting Issues', description: '' },
+      { name: 'Vehicle Inspection and Repair Inquiries', description: '' },
+    ],
+    areasServed: ['Coyle', 'Guthrie', 'Langston', 'Mulhall', 'Orlando', 'Stillwater', 'Crescent'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('auto-repair-v1')!,
+)
+assert.equal(totally.headline, 'Local Auto Repair in Coyle.')
+assert.deepEqual(totally.services.map((service) => service.key), ['repair', 'diagnose', 'maintenance', 'brakes', 'engine', 'electrical', 'inspection'])
+assert.equal(new Set(totally.services.map((service) => service.image)).size, totally.services.length, 'service photos repeat')
+assert.deepEqual(totally.modules, ['mobile-check', 'paths', 'coverage', 'gallery'])
+assert.equal(specialtyProfileFor('auto-repair-v1')?.mobileCheck?.systems.length, 5)
+assert.equal(totally.rating, undefined)
+assert.equal(totally.hours, null)
+assert.equal(totally.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJpdNQ_T6ZsYcRgqaUXWRWOo8')
+assert.match(totally.directionsUrl, /destination_place_id=ChIJpdNQ_T6ZsYcRgqaUXWRWOo8/)
+assert.deepEqual(totally.areas.map((area) => area.slug), ['guthrie-ok', 'langston-ok', 'mulhall-ok', 'orlando-ok', 'stillwater-ok', 'crescent-ok'])
+assert.equal(specialtyProfileFor('auto-repair-v1')?.hero.primaryCta, 'Request Auto Repair')
+assert.equal(specialtyProfileFor('auto-repair-v1')?.hero.secondaryCta, 'Call Now')
+assert.equal(specialtyProfileFor('auto-repair-v1')?.hero.tertiaryCta, 'Get a Quote')
+assert.equal(specialtyProfileFor('auto-repair-v1')?.hero.directionsCta, 'Get Directions')
+assert.equal(specialtyProfileFor('auto-repair-v1')?.quote.fields.some((field) => field.key === 'year'), true)
+assert.equal(specialtyProfileFor('auto-repair-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(checkTemplateFit({ templateId: 'auto-repair-v1', businessName: 'Totally Automotive', gbpCategory: 'Auto repair shop', services: ['General Automotive Repair'] }).issues.length, 0)
+assert.equal(/24\s*\/\s*7|warranty|certified|5-star/i.test(JSON.stringify({ quote: specialtyProfileFor('auto-repair-v1')?.quote, copy: specialtyProfileFor('auto-repair-v1')?.copy, services: specialtyProfileFor('auto-repair-v1')?.services, mobileCheck: specialtyProfileFor('auto-repair-v1')?.mobileCheck, paths: specialtyProfileFor('auto-repair-v1')?.paths, gallery: specialtyProfileFor('auto-repair-v1')?.gallery })), false)
+
 assert.deepEqual(parseTireSize('225/65R17 102H'), { type: undefined, width: 225, ratio: 65, construction: 'R', rim: 17, load: 102, speed: 'H', text: '225/65R17 102H' })
 assert.equal(parseTireSize('p265/70 r17')?.text, '265/70R17')
 assert.equal(parseTireSize('p265/70 r17')?.type, 'P')

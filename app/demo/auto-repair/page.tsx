@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import AutoRepairTemplate from '@/components/templates/auto/v1/Template'
+import SpecialtyTemplate from '@/components/templates/specialty/v1/Template'
 import { AUTO_GOOGLE_CATEGORIES } from '@/lib/previews/auto-presentation'
 import { autoDemoShop } from '@/lib/previews/auto-demo'
 import { applyPreviewDefaults } from '@/lib/previews/helpers'
@@ -17,12 +17,12 @@ export default async function AutoRepairDemoPage({ searchParams }: { searchParam
     templateId: 'auto-repair-v1',
     mode: 'preview',
     business: { name: shop.name, city: 'Springfield', state: 'IL', phone: '+1 217-555-0142' },
-    offer: { shortText: 'Book online' },
+    offer: { shortText: 'Send the year, make, model and the problem' },
     services: shop.services.map((name) => ({ name, description: '' })),
     areasServed: ['Springfield', 'Chatham', 'Rochester', 'Sherman'],
     hours: 'Mon–Fri 7:30am–6pm · Sat 8am–2pm',
     googleBusinessProfile: { primaryCategory: AUTO_GOOGLE_CATEGORIES[shop.category][0] },
   })
 
-  return <AutoRepairTemplate config={config} embedded />
+  return <SpecialtyTemplate config={config} embedded />
 }

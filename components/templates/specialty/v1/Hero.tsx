@@ -34,6 +34,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'field-check': { href: '#field-check', label: 'Field check' },
   'atv-check': { href: '#atv-check', label: 'Machine check' },
   'body-map': { href: '#body-map', label: 'Damage map' },
+  'mobile-check': { href: '#mobile-check', label: 'Vehicle check' },
   inventory: { href: '#inventory', label: 'Inventory' },
   'panel-selector': { href: '#panels', label: 'Estimate' },
   paths: { href: '#paths', label: 'Repair & performance' },
@@ -283,13 +284,28 @@ export function Hero() {
               <ArrowUpRight className="h-4 w-4 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
             </a>
           ) : (
-            (profile.hero.secondaryOption || profile.hero.tertiaryOption) &&
-            phone && (
-              <a href={`tel:${formatPhoneLink(phone)}`} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
-                <Phone className="h-4 w-4 text-[var(--brand)]" />
-                Or call the shop: {formatPhoneDisplay(phone)}
-              </a>
-            )
+            (() => {
+              const secondaryIsCall = Boolean(phone) && !profile.hero.secondaryOption && !profile.hero.secondaryHref.startsWith('#')
+              const showCall = Boolean((profile.hero.secondaryOption || profile.hero.tertiaryOption) && phone && !secondaryIsCall)
+              const showDirections = Boolean(profile.hero.directionsCta)
+              if (!showCall && !showDirections) return null
+              return (
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                  {showCall && phone && (
+                    <a href={`tel:${formatPhoneLink(phone)}`} className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
+                      <Phone className="h-4 w-4 text-[var(--brand)]" />
+                      Or call the shop: {formatPhoneDisplay(phone)}
+                    </a>
+                  )}
+                  {showDirections && (
+                    <a href={presentation.directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
+                      <Navigation className="h-4 w-4 text-[var(--brand)]" />
+                      {profile.hero.directionsCta}
+                    </a>
+                  )}
+                </div>
+              )
+            })()
           )}
 
           <div className="mt-9">

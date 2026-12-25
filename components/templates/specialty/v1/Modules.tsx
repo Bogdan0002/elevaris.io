@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronsLeftRight, FileText, Lightbulb, MapPin, Phone, ShoppingCart, Star, Ticket, Truck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronsLeftRight, FileText, Lightbulb, MapPin, MessageSquare, Phone, ShoppingCart, Star, Ticket, Truck } from 'lucide-react'
 import { pexels } from '@/lib/previews/specialty/presentation'
-import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
+import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import type { AtvSystem, AudioChoice, BodyZone, DieselSystem, DrivetrainPart, EngineSystem, ExhaustPart, FieldSystem, LightChoice, LookChoice, MobileSystem, TruckSystem } from '@/lib/previews/specialty/types'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { DrivetrainDiagram } from './DrivetrainDiagram'
@@ -890,6 +890,12 @@ export function ExhaustRequest() {
                   <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
                     <Phone className="h-4 w-4 text-[var(--mark)]" />
                     Or call {formatPhoneDisplay(phone)}
+                  </a>
+                )}
+                {phone && profile.hero.textCta && (
+                  <a href={`sms:${formatSmsLink(phone)}`} className="flex items-center justify-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">
+                    <MessageSquare className="h-4 w-4 text-[var(--mark)]" />
+                    Or text {formatPhoneDisplay(phone)}
                   </a>
                 )}
               </div>

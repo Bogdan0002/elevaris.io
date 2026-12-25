@@ -54,4 +54,15 @@ assert.equal(jimsCopy.searchLabel, 'collision repair in Salem')
 assert.match(jimsCopy.visibilityBody, /collision repair in Salem/)
 assert.match(jimsCopy.missedCallExample, /Jim's Collision/)
 
+const eastEnd = offerContextFromConfig({
+  ...sample,
+  slug: 'east-end-muffler-richmond-va',
+  templateId: 'east-end-muffler-v1',
+  business: { name: 'East End Muffler', city: 'Richmond', state: 'VA', phone: '8042189419' },
+  services: [{ name: 'Muffler Repair and Replacement', description: '' }],
+} as PreviewConfig)
+const eastEndCopy = buildValueOfferCopy(eastEnd)
+assert.equal(eastEndCopy.searchLabel, 'muffler repair in Richmond')
+assert.match(eastEndCopy.visibilityBody, /muffler repair in Richmond/)
+
 console.log('value-offer tests passed')

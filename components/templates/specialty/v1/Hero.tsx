@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, Navigation, Phone, ShoppingCart, Star, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, Clock, MapPin, Menu, MessageSquare, Navigation, Phone, ShoppingCart, Star, X } from 'lucide-react'
 import type { HoursRow } from '@/lib/previews/tire-presentation'
 import type { FormField } from '@/lib/previews/specialty/types'
-import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
+import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { GeoField } from './GeoField'
 import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
@@ -134,6 +134,12 @@ export function Header() {
                 <Phone className="h-4 w-4" strokeWidth={2.5} />
                 <span className="hidden sm:inline">{formatPhoneDisplay(phone)}</span>
                 <span className="sm:hidden">{profile.emergency ? 'Call now' : 'Call'}</span>
+              </a>
+            )}
+            {phone && profile.hero.textCta && (
+              <a href={`sms:${formatSmsLink(phone)}`} className={`${ghostButton} h-10 px-3 text-xs md:h-11 md:px-4 md:text-sm`}>
+                <MessageSquare className="h-4 w-4" strokeWidth={2.5} />
+                <span>Text</span>
               </a>
             )}
             <button
@@ -286,6 +292,12 @@ export function Hero() {
                 {profile.hero.tertiaryCta}
               </button>
             )}
+            {profile.hero.textCta && phone && (
+              <a href={`sms:${formatSmsLink(phone)}`} className={`${ghostButton} h-14 px-7 text-sm`}>
+                <MessageSquare className="h-4 w-4" />
+                {profile.hero.textCta}
+              </a>
+            )}
           </div>
           )}
           {emergency ? null : shopUrl ? (
@@ -371,6 +383,7 @@ function QuoteForm() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [contact, setContact] = useState(CONTACT[0])
+  const [smsOk, setSmsOk] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const lastNonce = useRef(request.nonce)
@@ -410,6 +423,7 @@ function QuoteForm() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!name.trim() || phone.replace(/\D/g, '').length < 7) return
+    if (contact === 'Text me' && !smsOk) return
     setStep(3)
   }
 
@@ -420,7 +434,7 @@ function QuoteForm() {
   const summary = [
     optionLabel,
     vehicle,
-    ...fields.filter((field) => ['chips', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key]),
+    ...fields.filter((field) => ['chips', 'multi', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key]),
     panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'}` : '',
     photos.length ? `${photos.length} photo${photos.length === 1 ? '' : 's'}` : '',
   ].filter(Boolean)
@@ -466,6 +480,29 @@ function QuoteForm() {
             </div>
           </div>
         )
+      case 'multi': {
+        const selected = value ? value.split(', ').filter(Boolean) : []
+        return (
+          <div>
+            <p className="mb-2 text-xs font-semibold text-white/55">{field.label}</p>
+            <div className="flex flex-wrap gap-2">
+              {field.options?.map((item) => {
+                const active = selected.includes(item)
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => set(field.key, (active ? selected.filter((choice) => choice !== item) : [...selected, item]).join(', '))}
+                    className={chip(active)}
+                  >
+                    {item}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )
+      }
       case 'location':
         return config.features?.mobileService ? (
           <div>
@@ -625,6 +662,12 @@ function QuoteForm() {
                   <button key={value} type="button" onClick={() => setContact(value)} className={chip(contact === value)}>{value}</button>
                 ))}
               </div>
+              {contact === 'Text me' && (
+                <label className="flex items-start gap-2 text-xs leading-relaxed text-white/70">
+                  <input type="checkbox" checked={smsOk} onChange={(event) => setSmsOk(event.target.checked)} className="mt-0.5" required />
+                  I agree to receive a text about this request.
+                </label>
+              )}
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={() => setStep(1)} aria-label="Back" className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
                   <ArrowLeft className="h-4 w-4" />

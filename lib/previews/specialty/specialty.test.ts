@@ -38,6 +38,7 @@ assert.equal(family('Parkers Garage LLC', 'Auto repair shop', ['General automoti
 assert.equal(family('Cen-Kan Services', 'Truck repair shop', ['Heavy-duty diesel engine repair', 'Truck and trailer diagnostics', 'DOT inspections']), 'cen-kan')
 assert.equal(family('Cen-Kan Services', 'Automotive Repair Shop', ['Heavy-duty diesel engine repair', 'Commercial tire services']), 'cen-kan')
 assert.equal(family("Jim's Collision", 'Auto body shop', ['Automotive collision repair', 'Automotive painting and refinishing']), 'jims-collision')
+assert.equal(family('East End Muffler', 'Muffler shop', ['Muffler repair and replacement', 'Exhaust welding and fabrication']), 'east-end-muffler')
 assert.equal(family('Gremillion Auto & Metal Fabrications', 'Automotive Repair Shop', ['General mechanical repairs', 'Welding project inquiries', 'Custom metalwork inquiries']), 'gremillion')
 assert.equal(family('Wolfe Automotive LLC', 'Automotive Repair Shop', ['General automotive repair and diagnostics', 'Auto body and collision-related repairs', 'Custom automotive painting and refinishing', 'Powder coating']), 'wolfe-automotive')
 assert.equal(family('Wolfe Automotive LLC', 'Auto body shop', ['Auto body repair', 'Custom automotive painting']), 'wolfe-automotive')
@@ -86,6 +87,7 @@ assert.equal(pasted('Farside Auto Repair is an independent automotive repair sho
 assert.equal(pasted('Parkers Garage LLC is an independent automotive repair business located at 19379 N County Rd 3360, Stratford, Oklahoma 74872.'), 'parkers-garage')
 assert.equal(pasted('Cen-Kan Services is a heavy-duty truck, trailer and mechanical repair business located at 420 E Front St, Minneola, Kansas 67865.'), 'cen-kan')
 assert.equal(pasted("Jim's Collision is an independent automotive collision and auto body repair business located at 22 Hersey St, Salem, Massachusetts 01970."), 'jims-collision')
+assert.equal(pasted('East End Muffler is an independent automotive exhaust and muffler repair shop located at 3004 Williamsburg Rd, Richmond, VA 23231.'), 'east-end-muffler')
 assert.equal(pasted('Vince Ed Automotive Repair Service is an independent automotive repair and machine shop located in Bastrop, Louisiana.'), 'machine-shop')
 assert.equal(pasted('Alpha Engines, LLC, diesel engine repair and industrial powertrain services in McGehee, AR. Full-service FPT Powertrain dealer.'), 'diesel-engine')
 assert.equal(pasted("Charlie's Muffler is an independent automotive exhaust, muffler and vehicle repair business in Shreveport, Louisiana."), 'muffler')
@@ -1284,6 +1286,58 @@ assert.equal(specialtyProfileFor('jims-collision-v1')?.modules.includes('insuran
 assert.equal(checkTemplateFit({ templateId: 'jims-collision-v1', businessName: "Jim's Collision", gbpCategory: 'Auto body shop', services: ['Automotive Collision Repair'] }).issues.length, 0)
 assert.equal(/978-745-4400|on point|temporarily closed|preferred|direct repair|geico|mapfre|vermont mutual|5\.0|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('jims-collision-v1')?.quote, copy: specialtyProfileFor('jims-collision-v1')?.copy, services: specialtyProfileFor('jims-collision-v1')?.services, gallery: specialtyProfileFor('jims-collision-v1')?.gallery, beforeAfter: specialtyProfileFor('jims-collision-v1')?.beforeAfter, hero: specialtyProfileFor('jims-collision-v1')?.hero })), false)
 assert.match(specialtyProfileFor('jims-collision-v1')?.gallery?.intro || '', /not completed repairs from this shop/)
+
+const eastEnd = resolveSpecialtyPresentation(
+  base('east-end-muffler-v1', {
+    business: { name: 'East End Muffler', city: 'Richmond', state: 'VA', phone: '+1 (804) 218-9419', address: '3004 Williamsburg Rd, Richmond, VA 23231' },
+    placeId: 'ChIJ2d1BoHkasYkRQ4d1E53PRnU',
+    googleBusinessProfile: { placeId: 'ChIJ2d1BoHkasYkRQ4d1E53PRnU', primaryCategory: 'Muffler shop' },
+    offer: { shortText: 'Request an exhaust estimate with the vehicle details, symptoms and optional photographs', badge: 'Exhaust estimates' },
+    hero: { headline: "Richmond's Local Muffler & Exhaust Specialists.", subheadline: 'Muffler repair, exhaust repair and exhaust welding at 3004 Williamsburg Rd in Richmond, VA. Call, text, or send the vehicle and symptoms for an estimate.' },
+    branding: { logoUrl: '/brands/east-end-muffler-wordmark.png', logoAlt: 'East End Muffler' },
+    services: [
+      { name: 'Muffler Repair and Replacement', description: '' },
+      { name: 'Exhaust System Diagnostics and Repairs', description: '' },
+      { name: 'Exhaust Leak Repairs', description: '' },
+      { name: 'Exhaust Pipe Replacement', description: '' },
+      { name: 'Exhaust Welding and Fabrication', description: '' },
+      { name: 'Flex Pipe Repairs', description: '' },
+      { name: 'Catalytic Converter Replacement', description: '' },
+      { name: 'Exhaust Manifold Repairs', description: '' },
+      { name: 'Oxygen Sensor-Related Exhaust Work', description: '' },
+      { name: 'Custom Exhaust Fabrication', description: '' },
+    ],
+    areasServed: ['Richmond', 'Henrico', 'Varina', 'Sandston', 'Highland Springs', 'Montrose', 'Mechanicsville'],
+    features: { mobileService: false, insuranceHelp: false, showReviews: true, enableChat: true },
+  }),
+  specialtyProfileFor('east-end-muffler-v1')!,
+)
+assert.equal(eastEnd.headline, "Richmond's Local Muffler & Exhaust Specialists.")
+assert.deepEqual(eastEnd.services.map((service) => service.key), ['muffler', 'diagnostics', 'leak', 'pipe', 'weld', 'flex', 'converter', 'manifold', 'oxygen', 'custom'])
+assert.equal(new Set(eastEnd.services.map((service) => service.image)).size, eastEnd.services.length, 'service photos repeat')
+assert.deepEqual(eastEnd.modules, ['exhaust-check', 'exhaust-request', 'paths', 'gallery', 'coverage'])
+assert.equal(eastEnd.rating, undefined)
+assert.equal(eastEnd.hours, null)
+assert.equal(eastEnd.reviewUrl, 'https://search.google.com/local/writereview?placeid=ChIJ2d1BoHkasYkRQ4d1E53PRnU')
+assert.equal(eastEnd.mapEmbedQuery, encodeURIComponent('3004 Williamsburg Rd, Richmond, VA 23231'))
+assert.match(eastEnd.directionsUrl, /destination_place_id=ChIJ2d1BoHkasYkRQ4d1E53PRnU/)
+assert.deepEqual(eastEnd.areas.map((area) => area.slug), ['henrico-va', 'varina-va', 'sandston-va', 'highland-springs-va', 'montrose-va', 'mechanicsville-va'])
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.theme.bg, '#121416')
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.theme.brand, '#C45C26')
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.theme.accent, '#C5CDD6')
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.hero.primaryCta, 'Request an Exhaust Estimate')
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.hero.secondaryCta, 'Call the Shop')
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.hero.textCta, 'Text the Shop')
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.fields.some((field) => field.key === 'symptom' && field.type === 'multi'), true)
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.fields.some((field) => field.key === 'year'), true)
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.fields.some((field) => field.key === 'make'), true)
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.fields.some((field) => field.key === 'model'), true)
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.fields.some((field) => field.key === 'notes'), true)
+assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.photo, true)
+assert.equal(checkTemplateFit({ templateId: 'east-end-muffler-v1', businessName: 'East End Muffler', gbpCategory: 'Muffler shop', services: ['Muffler Repair and Replacement'] }).issues.length, 0)
+assert.equal(/4\.6|125 reviews|86 reviews|cash only|rarely answer|same-day|30 minutes|warranty|muffler delete|straight pipe|reopen|9 AM|9am/i.test(JSON.stringify({ quote: specialtyProfileFor('east-end-muffler-v1')?.quote, copy: specialtyProfileFor('east-end-muffler-v1')?.copy, services: specialtyProfileFor('east-end-muffler-v1')?.services, gallery: specialtyProfileFor('east-end-muffler-v1')?.gallery, hero: specialtyProfileFor('east-end-muffler-v1')?.hero, exhaustRequest: specialtyProfileFor('east-end-muffler-v1')?.exhaustRequest, coverage: specialtyProfileFor('east-end-muffler-v1')?.coverage })), false)
+assert.match(specialtyProfileFor('east-end-muffler-v1')?.gallery?.intro || '', /not repairs from this shop/)
+assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 
 assert.equal(family('Totally Automotive', 'Auto repair shop', ['General Automotive Repair']), 'auto')
 assert.equal(family('Ace Auto Repair', 'Auto repair shop', ['Brake repair', 'Oil change']), 'auto')

@@ -1,8 +1,8 @@
 'use client'
 
-import { ArrowRight, ArrowUpRight, Check, Clock, MapPin, Navigation, Phone, Star } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Clock, MapPin, MessageSquare, Navigation, Phone, Star } from 'lucide-react'
 import { pexels } from '@/lib/previews/specialty/presentation'
-import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
+import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import { useOpenStatus } from './Hero'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, metal, radius, surface, useHeading, useSpecialty } from './shared'
 
@@ -226,6 +226,12 @@ export function Visit() {
                   {formatPhoneDisplay(phone)}
                 </a>
               )}
+              {phone && profile.hero.textCta && (
+                <a href={`sms:${formatSmsLink(phone)}`} className="mt-3 flex items-center gap-3 font-semibold text-white hover:text-[var(--mark)]">
+                  <MessageSquare className="h-5 w-5 text-[var(--mark)]" />
+                  {profile.hero.textCta}
+                </a>
+              )}
               {config.business.email && (
                 <a href={`mailto:${config.business.email}`} className="mt-4 flex items-center gap-3 font-semibold text-white hover:text-[var(--mark)]">
                   {config.business.email}
@@ -262,6 +268,12 @@ export function Visit() {
                   <a href={`tel:${formatPhoneLink(phone)}`} className={`${profile.visit?.hideDirections ? brandButton : ghostButton} h-12 text-xs`}>
                     <Phone className="h-4 w-4" />
                     Call now
+                  </a>
+                )}
+                {phone && profile.hero.textCta && (
+                  <a href={`sms:${formatSmsLink(phone)}`} className={`${ghostButton} h-12 text-xs`}>
+                    <MessageSquare className="h-4 w-4" />
+                    {profile.hero.textCta}
                   </a>
                 )}
               </div>
@@ -326,6 +338,12 @@ export function FinalCta() {
               {formatPhoneDisplay(phone)}
             </a>
           )}
+          {phone && profile.hero.textCta && (
+            <a href={`sms:${formatSmsLink(phone)}`} className={`${radius} inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap border-2 border-current px-7 text-sm font-black uppercase tracking-wider transition hover:bg-black hover:text-white`}>
+              <MessageSquare className="h-4 w-4" />
+              {profile.hero.textCta}
+            </a>
+          )}
           <button type="button" onClick={() => requestQuote()} className={`${radius} inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap border-2 border-current px-7 text-sm font-black uppercase tracking-wider transition hover:bg-black hover:text-white`}>
             {profile.hero.primaryCta}
             <ArrowRight className="h-4 w-4" strokeWidth={3} />
@@ -380,6 +398,12 @@ export function Footer() {
             <a href={`tel:${formatPhoneLink(phone)}`} className="flex items-center gap-2 font-bold text-white hover:text-[var(--mark)]">
               <Phone className="h-4 w-4 text-[var(--mark)]" />
               {formatPhoneDisplay(phone)}
+            </a>
+          )}
+          {phone && profile.hero.textCta && (
+            <a href={`sms:${formatSmsLink(phone)}`} className="mt-2 flex items-center gap-2 font-bold text-white hover:text-[var(--mark)]">
+              <MessageSquare className="h-4 w-4 text-[var(--mark)]" />
+              {profile.hero.textCta}
             </a>
           )}
           {config.business.email && (

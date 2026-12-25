@@ -285,3 +285,11 @@ export function formatPhoneLink(phone: string): string {
   return phone.replace(/\s/g, '')
 }
 
+/** Digits-only number for an sms: link, keeping a leading country code. */
+export function formatSmsLink(phone: string): string {
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length === 10) return `+1${digits}`
+  if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`
+  return digits ? `+${digits}` : phone.replace(/\s/g, '')
+}
+

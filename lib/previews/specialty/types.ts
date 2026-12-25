@@ -2,7 +2,7 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'damage-selector'
@@ -68,7 +68,7 @@ export interface FormField {
   key: string
   label: string
   /** `geo` is a free-text location with an opt-in "share my location" button (browser permission prompt). */
-  type: 'text' | 'select' | 'chips' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo'
+  type: 'text' | 'select' | 'chips' | 'multi' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo'
   placeholder?: string
   options?: string[]
   showFor?: string[]
@@ -152,6 +152,8 @@ export interface SpecialtyProfile {
     primaryCta: string
     secondaryCta: string
     secondaryHref: string
+    /** Shows a click-to-text button when the shop takes estimate texts. */
+    textCta?: string
     /** Lets a darker workshop photo stay readable under the shared hero overlays. */
     photo?: 'standard' | 'open'
     /** Quote option the primary button opens; without it the form starts at "what do you need". */

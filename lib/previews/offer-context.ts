@@ -34,6 +34,7 @@ export function searchPhraseFor(templateId?: string, niche?: string): string {
   if (templateId === 'jims-collision-v1' || templateId === 'doctors-collision-v1' || templateId === 'auto-body-v1') {
     return 'collision repair'
   }
+  if (templateId === 'east-end-muffler-v1') return 'muffler repair'
   return nicheLabel(niche || 'local')
 }
 

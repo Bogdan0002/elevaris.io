@@ -17,14 +17,14 @@ export const PREVIEW_OFFER = {
   price: `$${LAUNCH_MONTHLY_PRICE}`,
   terms: ['No setup fee', 'Cancel anytime'],
   included: [
-    'Professionally designed website, customized for your business',
+    'Smart Website, customized for your business',
     'Optimized for mobile and desktop',
     'Hosting, SSL security and maintenance',
     'Connected to your own domain',
     'Quote and contact forms with email alerts',
     'Missed-call text-back',
-    'CRM to keep track of every lead',
-    'Automatic Google review requests, service-area map and local SEO basics',
+    'Mobile app and CRM to keep track of every lead',
+    'Automatic Google review requests, service-area map and local SEO',
     'Updates within the standard plan scope and ongoing support',
   ],
   steps: [

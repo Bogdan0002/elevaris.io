@@ -29,18 +29,22 @@ assert.equal(offerVariantFor('abc', null, 'b'), 'b')
 assert.equal(offerVariantFor('abc', 'a', 'b'), 'a')
 assert.equal(typeof hashAttribution('abc'), 'number')
 assert.match(copy.eyebrow, /Farside Auto Repair/)
-assert.match(copy.visibilityBody, /auto repair in Tahlequah/)
-assert.match(copy.visibilityBody, /not guaranteed/)
-assert.match(copy.busyBody, /vehicle/)
-assert.match(copy.busyBody, /text back/)
+assert.equal(copy.searchLabel, 'auto repair in Tahlequah')
+assert.match(copy.headline, /Smart Website that works for you/)
+assert.match(copy.seoTitle, /auto repair in Tahlequah/)
+assert.match(copy.seoNote, /not guaranteed/)
+assert.match(copy.busyBody, /text/)
 assert.match(copy.missedCallExample, /Farside Auto Repair/)
 assert.match(copy.reviewRequestExample, /Google review/)
-assert.match(copy.inquiryExample, /brake repair/)
+assert.match(copy.websiteBody, /Farside Auto Repair/)
+assert.match(copy.appBody, /mobile app/)
 assert.equal(blob.includes('guarantee first'), false)
 assert.equal(blob.includes('first-page'), false)
 assert.equal(blob.includes('first page'), false)
+assert.equal(blob.includes('1st'), false)
 assert.equal(blob.includes('growth plan'), false)
 assert.equal(blob.includes('$149'), false)
+assert.equal(blob.includes('turn your online presence'), false)
 
 const jims = offerContextFromConfig({
   ...sample,
@@ -51,8 +55,8 @@ const jims = offerContextFromConfig({
 } as PreviewConfig)
 const jimsCopy = buildValueOfferCopy(jims)
 assert.equal(jimsCopy.searchLabel, 'collision repair in Salem')
-assert.match(jimsCopy.visibilityBody, /collision repair in Salem/)
 assert.match(jimsCopy.missedCallExample, /Jim's Collision/)
+assert.match(jimsCopy.reviewRequestExample, /Jim's Collision/)
 
 const eastEnd = offerContextFromConfig({
   ...sample,
@@ -63,6 +67,6 @@ const eastEnd = offerContextFromConfig({
 } as PreviewConfig)
 const eastEndCopy = buildValueOfferCopy(eastEnd)
 assert.equal(eastEndCopy.searchLabel, 'muffler repair in Richmond')
-assert.match(eastEndCopy.visibilityBody, /muffler repair in Richmond/)
+assert.match(eastEndCopy.websiteBody, /East End Muffler/)
 
 console.log('value-offer tests passed')

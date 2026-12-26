@@ -1,0 +1,54 @@
+{
+  "trade": "mechanic",
+  "business": {
+    "name": "Red Fork Auto Repair",
+    "city": "Sapulpa",
+    "state": "OK",
+    "phone": "(918) 555-0142",
+    "address": "1200 S Main St, Sapulpa, OK 74066"
+  },
+  "areas": ["Sapulpa", "Kellyville", "Kiefer", "Glenpool", "Jenks", "Tulsa"],
+  "look": {
+    "base": "oxblood",
+    "brand": "#D9412B",
+    "font": "industrial",
+    "wordmark": { "shape": "hex", "letters": "RF", "top": "Red Fork", "bottom": "Auto Repair" }
+  },
+  "hero": {
+    "photo": 4489702,
+    "lines": ["It was fine", "*yesterday.*"],
+    "text": "Now it shakes, squeals or won’t start. Show us where on the truck, tell us what you drive, and we’ll call you back.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "brakes", "name": "Brakes", "text": "Squealing, grinding or a pedal that sinks. We check pads, rotors, lines and calipers before anything gets replaced." },
+    { "topic": "no-start", "name": "Won’t Start", "text": "Clicks, cranks or does nothing at all. We test the battery, the starter and the alternator, in that order." },
+    { "topic": "light", "name": "Check Engine Light", "text": "A code is where we start, not the answer. We find out what set the light off." },
+    { "topic": "cooling", "name": "Overheating", "text": "Radiators, hoses, water pumps and thermostats. If the needle is climbing, park it and call." },
+    { "topic": "steering", "name": "Steering & Suspension", "text": "Clunks over bumps, a pull to one side, a wheel that shakes at 60. We go over the front end piece by piece." },
+    { "topic": "ac", "name": "Heat & AC", "text": "Blowing warm in July or cold in January. We find the leak before we fill it back up." },
+    { "topic": "maintenance", "name": "Oil & Maintenance", "text": "Oil, filters, belts and fluids. The small stuff that keeps the big stuff from happening." }
+  ],
+  "about": {
+    "title": ["South Main,", "Sapulpa"],
+    "text": [
+      "Red Fork Auto Repair works on the cars people around here drive every day: half-ton trucks, minivans, and the sedan with 190,000 miles that still has to get to work Monday.",
+      "Call the shop, or show us the problem on this page. You don’t need to know what the part is called."
+    ],
+    "photo": 30470930
+  },
+  "facts": ["Cars, trucks and SUVs", "Send a video of the noise", "You don’t need the part’s name", "On South Main in Sapulpa"],
+  "problems": [
+    { "topic": "no-start", "says": "It just clicks." },
+    { "topic": "brakes", "says": "It grinds when I stop." },
+    { "topic": "light", "says": "A light came on." },
+    { "topic": "steering", "says": "It shakes on the highway." }
+  ],
+  "closing": "What’s it doing?",
+  "slogan": "Show us where. We’ll take it from there.",
+  "demo": {
+    "request": "It just clicks when I turn the key. 2015 F-150.",
+    "question": "What’s it doing?",
+    "reply": "My truck won’t start, it just clicks. Can you look at it tomorrow?"
+  }
+}

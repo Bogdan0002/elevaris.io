@@ -19,7 +19,7 @@ export const jrTiresProfile: SpecialtyProfile = {
   templateId: 'jr-tires-v1',
   name: 'JR Tires & Mobile Truck Repair — V1',
   description: 'Call-first Childress landing for 24/7 mobile truck, trailer, tire and roadside repair, with a breakdown request that asks for vehicle type, location and the problem',
-  features: ['Call-first roadside hero', '24/7 availability badge', 'Truck and trailer problem selector', 'Breakdown request with location', 'Mobile repair and quote paths', 'Example truck and tire gallery', 'Area SEO pages'],
+  features: ['Call-first roadside hero', '24/7 availability badge', 'Truck and trailer problem selector', 'Breakdown request with location', 'Mobile repair and quote paths', 'Truck and tire gallery', 'Area SEO pages'],
   industry: 'Mobile truck, trailer and roadside repair',
   logoIcon: 'Truck',
   theme: {
@@ -174,9 +174,9 @@ export const jrTiresProfile: SpecialtyProfile = {
     elsewhere: 'and ask whether the crew can reach that location.',
   },
   gallery: {
-    kicker: 'Example photos',
+    kicker: 'Gallery',
     title: 'Trucks, tires, trailers and roadside work',
-    intro: 'Example photographs of semi-trucks, heavy-duty tires, commercial trailers, roadside service and diesel mechanics. These are not completed jobs from this business. The owner’s photographs replace them before launch.',
+    intro: 'Semi-trucks, heavy-duty tires, commercial trailers, roadside service and diesel mechanics.',
     filters: ['All', 'Trucks', 'Tires', 'Trailers', 'Roadside'],
     items: [
       { image: 40115475, title: 'Semi-truck on the road', tag: 'Trucks' },

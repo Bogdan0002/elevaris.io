@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { LightMode, SymptomTarget, SymptomView } from '@/lib/previews/specialty/symptom-map'
 import { openPartsExplorer } from './parts-store'
-import type { PartsExploreTarget } from '@/lib/previews/specialty/types'
+import type { PartsExploreTarget, StudioTarget, ToolHref } from '@/lib/previews/specialty/types'
 
 export interface Concern {
   id: string
@@ -94,8 +94,32 @@ export function onSymptomExplorer(handler: (target: SymptomTarget) => void) {
   return () => window.removeEventListener(OPEN_EVENT, listener)
 }
 
+const STUDIO_EVENT = 'elevaris:studio'
+
+/** Scrolls to the wash or damage studio and turns it to the right place first. */
+export function openStudio(target: StudioTarget = {}) {
+  window.dispatchEvent(new CustomEvent<StudioTarget>(STUDIO_EVENT, { detail: target }))
+  document.querySelector('[data-studio-stage]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+export function onStudio(handler: (target: StudioTarget) => void) {
+  const listener = (event: Event) => handler((event as CustomEvent<StudioTarget>).detail)
+  window.addEventListener(STUDIO_EVENT, listener)
+  return () => window.removeEventListener(STUDIO_EVENT, listener)
+}
+
 /** Opens whichever on-page tool a profile leads with. */
-export function openTool(href: '#parts-finder' | '#symptom-explorer', target: { explore?: PartsExploreTarget; symptoms?: SymptomTarget } = {}) {
-  if (href === '#symptom-explorer') openSymptomExplorer(target.symptoms)
-  else openPartsExplorer(target.explore)
+export function openTool(href: ToolHref) {
+  if (href === '#symptom-explorer') openSymptomExplorer()
+  else if (href === '#parts-finder') openPartsExplorer()
+  else openStudio()
+}
+
+/** Opens the exact place a card points to. Returns false when the card belongs to the form instead. */
+export function openTarget(item?: { explore?: PartsExploreTarget; symptoms?: SymptomTarget; studio?: StudioTarget }): boolean {
+  if (item?.symptoms) openSymptomExplorer(item.symptoms)
+  else if (item?.studio) openStudio(item.studio)
+  else if (item?.explore) openPartsExplorer(item.explore)
+  else return false
+  return true
 }

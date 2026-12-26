@@ -1,0 +1,53 @@
+{
+  "trade": "collision",
+  "business": {
+    "name": "Granger Body & Paint",
+    "city": "Granger",
+    "state": "IA",
+    "phone": "(515) 555-0119",
+    "address": "1802 State St, Granger, IA 50109"
+  },
+  "areas": ["Granger", "Grimes", "Johnston", "Polk City", "Woodward", "Perry"],
+  "look": {
+    "base": "espresso",
+    "brand": "#E8A33D",
+    "font": "heritage",
+    "wordmark": { "shape": "circle", "letters": "G", "top": "Granger", "bottom": "Body & Paint" }
+  },
+  "hero": {
+    "photo": 30767226,
+    "lines": ["Bent today.", "*Straight* again soon."],
+    "text": "Deer, ditches and parking lots. Mark the damage on the truck below, add a couple of photos, and we’ll call you about the repair.",
+    "button": "Mark the damage"
+  },
+  "services": [
+    { "topic": "collision", "name": "Collision Repair", "text": "From a bent fender to a whole front end. We take it apart, straighten what can be saved and replace what can’t." },
+    { "topic": "bumper", "name": "Bumpers", "text": "Cracked, hanging or pushed in. Some we fix, some we swap, and all of them get painted to match." },
+    { "topic": "dent", "name": "Dents & Dings", "text": "Shopping carts, car doors, a kid on a bike. Show us where and how big." },
+    { "topic": "paint", "name": "Paint", "text": "One panel or the whole truck. We mix to your color, then blend it so the eye doesn’t stop anywhere." },
+    { "topic": "rust", "name": "Rust Repair", "text": "Iowa salt gets into rockers and wheel wells. We cut it out and weld in clean metal." },
+    { "topic": "insurance", "name": "Insurance Claims", "text": "Bring your claim number and the adjuster’s estimate. We’ll go through it with you, line by line." }
+  ],
+  "about": {
+    "title": ["On State Street", "in Granger"],
+    "text": [
+      "Granger Body & Paint fixes the trucks and cars that meet deer on Highway 141, slide into ditches in January, and get backed into at the grain elevator.",
+      "Mark the damage on this page and send a few photos. It saves you a trip, and we know what we’re looking at before you pull in."
+    ],
+    "photo": 35149611
+  },
+  "facts": ["Photos from your phone", "Insurance or out of pocket", "Cars, trucks and SUVs", "On State Street in Granger"],
+  "problems": [
+    { "topic": "collision", "says": "I hit a deer." },
+    { "topic": "bumper", "says": "Somebody backed into me." },
+    { "topic": "rust", "says": "My rockers are rusting out." },
+    { "topic": "dent", "says": "There’s a dent in the door." }
+  ],
+  "closing": "Show us where it’s bent.",
+  "slogan": "Deer, ditches and parking lots.",
+  "demo": {
+    "request": "Hit a deer on 141. Front fender and headlight. 2019 Ram.",
+    "question": "What happened to it?",
+    "reply": "Hit a deer last night. It still drives. Can I bring it by?"
+  }
+}

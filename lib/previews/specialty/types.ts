@@ -5,11 +5,48 @@
 import type { PartsVehicle, PartsView } from './parts-map'
 import type { SymptomTarget } from './symptom-map'
 
-export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type DamageKind = 'dent' | 'scratch' | 'crack' | 'rust' | 'hail' | 'paint'
+
+/** Where a vehicle studio opens: which side, what is already picked, and which panel. */
+export interface StudioTarget {
+  view?: 'driver' | 'front' | 'passenger' | 'rear'
+  pick?: string
+  part?: string
+}
+
+export interface StudioCopy {
+  kicker: string
+  title: [string, string]
+  intro: string
+  listTitle: string
+  emptyText: string
+  cta: string
+  note?: string
+  /** Quote options used with nothing picked and with more than one kind of thing. */
+  option: string
+  severalOption: string
+}
+
+/** Built-in logo for a shop that has none online. */
+export interface WordmarkSpec {
+  shape: 'shield' | 'hex' | 'circle' | 'plate'
+  letters: string
+  /** Icon used in the emblem instead of the letters. */
+  icon?: string
+  top: string
+  bottom?: string
+  slant?: boolean
+}
+
+export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#detail-studio' | '#damage-studio'
+
+export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler' | 'shop'
 
 export type ModuleKey =
   | 'parts-explorer'
   | 'symptom-explorer'
+  | 'detail-studio'
+  | 'damage-studio'
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
@@ -65,6 +102,8 @@ export interface ServiceSpec {
   explore?: PartsExploreTarget
   /** Opens the symptom explorer in this place instead of the form. */
   symptoms?: SymptomTarget
+  /** Opens the wash or damage studio instead of the form. */
+  studio?: StudioTarget
 }
 
 export interface QuoteOption {
@@ -98,6 +137,8 @@ export interface QuickMatchItem {
   explore?: PartsExploreTarget
   /** Opens the symptom explorer in this place instead of the form. */
   symptoms?: SymptomTarget
+  /** Opens the wash or damage studio instead of the form. */
+  studio?: StudioTarget
   /** Local picture used instead of the stock photo. */
   imageSrc?: string
   /** Button label for this answer; defaults to the hero's primary button. */
@@ -124,8 +165,8 @@ export interface Theme {
   mark?: string
   /** Optional surface treatment. Brushed adds a faint linear metal grain. */
   finish?: 'brushed'
-  /** Industrial uses condensed sign-style headings (Barlow Condensed) with Manrope text. */
-  font?: 'industrial'
+  /** Industrial is condensed sign lettering, sport is a fast slanted condensed face, heritage a sturdy slab. */
+  font?: 'industrial' | 'sport' | 'heritage'
 }
 
 export interface BeforeAfterPair {
@@ -170,6 +211,8 @@ export interface SpecialtyProfile {
   logoPlate?: 'light'
   /** Browser tab icon for this business. Without it the preview keeps the site's own icon. */
   favicon?: string
+  /** Emblem and lettering used when the shop has no logo file. */
+  wordmark?: WordmarkSpec
   /** Square shop emblem. Keeps the official mark large enough to read without a repeated wordmark. */
   logoFit?: 'emblem'
   theme: Theme
@@ -179,13 +222,15 @@ export interface SpecialtyProfile {
     imageSrc?: string
     /** Upright crop of the same photo for phones. */
     imageMobile?: string
+    /** CSS object-position of the wide photo. */
+    focus?: string
     headline: (city: string) => string
     /** Exact line breaks for the default headline. The last line is highlighted, unless words are marked *like this*. */
     lines?: string[]
     /** Replaces the "City, ST" label above the headline. */
     eyebrow?: string
     /** Sends the primary buttons to an on-page tool instead of the form. */
-    primaryHref?: '#parts-finder' | '#symptom-explorer'
+    primaryHref?: ToolHref
     subheadline: (location: string) => string
     primaryCta: string
     secondaryCta: string
@@ -286,6 +331,22 @@ export interface SpecialtyProfile {
     /** Quote options opened with nothing picked and with more than one kind of concern. */
     option: string
     severalOption: string
+  }
+  /** A muddy vehicle the visitor washes by hand, then picks what theirs needs. */
+  detailStudio?: StudioCopy & {
+    dragTitle: string
+    washingTitle: string
+    doneTitle: string
+    choiceTitle: string
+    levels: Array<{ id: string; label: string; amount: number }>
+    choices: Array<{ id: string; group: string; label: string; option: string }>
+  }
+  /** A vehicle the visitor marks with the damage they have. */
+  damageStudio?: StudioCopy & {
+    tapTitle: string
+    startTitle: string
+    startText: string
+    kinds: Array<{ id: DamageKind; label: string; option: string; tip: string }>
   }
   gallery?: { nav?: string; kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
   /** Preview inventory. Live sites hide these example units until real stock is added. */

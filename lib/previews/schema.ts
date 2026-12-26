@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { NICHE_DISPLAY_NAMES } from './niche-defaults'
+import { siteSchema } from './site/spec'
 
 // Get all valid niche keys
 const VALID_NICHES = Object.keys(NICHE_DISPLAY_NAMES) as [string, ...string[]]
@@ -256,6 +257,7 @@ export const previewConfigSchema = z.object({
   socialProof: socialProofConfigSchema,
   content: contentOverridesSchema,
   features: featuresSchema,
+  site: siteSchema.optional(),
 })
 
 /**

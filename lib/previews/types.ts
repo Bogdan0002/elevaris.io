@@ -4,6 +4,8 @@
  * painting, moving, pest control, pool service, electrical, handyman, and more
  */
 
+import type { SiteConfig } from './site/spec'
+
 // ============================================================================
 // NICHE DEFINITIONS
 // ============================================================================
@@ -338,6 +340,9 @@ export interface PreviewConfig {
     mobileService?: boolean
     insuranceHelp?: boolean
   }
+
+  /** Design and words of a data-driven site (templateId shop-<trade>-v1). See lib/previews/site. */
+  site?: SiteConfig
 }
 
 // ============================================================================

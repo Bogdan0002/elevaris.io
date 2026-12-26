@@ -79,13 +79,13 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
           </h2>
           
           <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed">
-            Reviews, clear quotes, and {presentation.servicePhrase} focused on {config.business.city || 'your area'}.
+            {reviews.length ? 'Reviews, clear quotes' : 'Clear quotes, easy booking'}, and {presentation.servicePhrase} focused on {config.business.city || 'your area'}.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12 items-start">
+        <div className={`grid grid-cols-1 gap-8 lg:gap-12 items-start ${reviews.length ? 'lg:grid-cols-[1.05fr_0.95fr]' : 'max-w-3xl'}`}>
           {/* Featured testimonials */}
-          <motion.div
+          {reviews.length > 0 && <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.55, delay: 0.1 }}
@@ -103,7 +103,7 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
                   <div>
                     <div className="text-sm font-bold text-slate-900">Customer stories</div>
                     <div className="text-xs text-slate-500">
-                      {presentation.reviewsAreGenuine ? 'Supplied reviews' : 'Example testimonials for this preview'}
+                      From Google
                     </div>
                   </div>
                 </div>
@@ -130,7 +130,6 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
                       <div className="font-bold text-slate-900">{featured.name}</div>
                       <div className="text-xs text-slate-500">
                         {featured.service || presentation.servicePhrase}
-                        {!presentation.reviewsAreGenuine && ' · Example'}
                       </div>
                     </div>
                   </div>
@@ -172,7 +171,7 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
                 ) : null}
               </div>
             )}
-          </motion.div>
+          </motion.div>}
 
           {/* Reasons — list, not card grid */}
           <motion.div

@@ -8,6 +8,7 @@ import {
   Moon, Pause, Phone, PhoneMissed, PhoneOff, Play, RotateCcw, Search, Star,
 } from 'lucide-react'
 import { PREVIEW_OFFER } from '@/lib/constants/offer'
+import { previewPrice } from '@/lib/constants/preview-price'
 import type { OfferContext } from '@/lib/previews/offer-context'
 import { trackPreviewEvent } from '@/lib/previews/track'
 import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value-offer'
@@ -16,6 +17,9 @@ import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value
 const PartPick = dynamic(() => import('./PartPick').then((module) => module.PartPick), { ssr: false })
 
 const LightPick = dynamic(() => import('./LightPick').then((module) => module.LightPick), { ssr: false })
+
+const WashPick = dynamic(() => import('./StudioPick').then((module) => module.WashPick), { ssr: false })
+const DamagePick = dynamic(() => import('./StudioPick').then((module) => module.DamagePick), { ssr: false })
 
 const ENGAGE_MS = 15000
 const RING_MS = 4500
@@ -171,7 +175,7 @@ export function SmartWebsiteDemo({
               </button>
             </div>
             <p className="mt-3 text-center text-xs text-white/45">
-              Example customer. {scene.key === 'search' ? 'Search results vary and rankings are not guaranteed.' : scene.key === 'missed' ? 'Works once your business number is connected.' : 'Nothing is sent.'}
+              {scene.key === 'search' ? 'Search results vary and rankings are not guaranteed.' : scene.key === 'missed' ? 'Works once your business number is connected.' : 'This is a demo. Nothing is sent.'}
             </p>
           </>
         ) : (
@@ -249,7 +253,7 @@ function SearchScene({ copy, context, still }: SceneProps) {
 }
 
 function SiteScene({ copy, context, site, still }: SceneProps) {
-  const beat = useBeats(copy.pick || copy.light ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
+  const beat = useBeats(copy.wash ? [1200, 1900, 4300, 6300] : copy.pick || copy.light || copy.damage ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
   return (
     <PhoneFrame time="9:42">
       <div className="relative h-full overflow-hidden bg-slate-900">
@@ -282,6 +286,10 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
               <PartPick pick={copy.pick} tapped={beat >= 3} />
             ) : beat < 4 && copy.light ? (
               <LightPick light={copy.light} tapped={beat >= 3} />
+            ) : beat < 4 && copy.wash ? (
+              <WashPick wash={copy.wash} tapped={beat >= 3} still={still} />
+            ) : beat < 4 && copy.damage ? (
+              <DamagePick damage={copy.damage} tapped={beat >= 3} />
             ) : beat < 4 ? (
               <>
                 <p className="text-xs font-semibold text-slate-500">What do you need?</p>
@@ -479,6 +487,39 @@ function ReviewScene({ copy, still }: SceneProps) {
 
 /* ---------- Recap and price ---------- */
 
+/** Today's price on a torn-off ticket, next to what the next shop will pay. The lock closes when it appears. */
+function PriceTicket({ now, next, lastDay, name, still }: { now: number; next: number; lastDay?: string; name: string; still: boolean }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#FF8A78]/45 bg-[linear-gradient(120deg,rgba(255,106,85,0.2),rgba(124,92,255,0.16))]">
+      <div className="grid grid-cols-[1.45fr_1fr]">
+        <div className="px-5 py-4">
+          <p className="text-[13px] font-semibold text-[#FFB3A6]">Today</p>
+          <p className="mt-1 whitespace-nowrap leading-none">
+            <span className="text-5xl font-extrabold tracking-tight">${now}</span>
+            <span className="ml-1 text-base font-semibold text-white/70">/month</span>
+          </p>
+        </div>
+        <div className="relative border-l border-dashed border-white/30 px-4 py-4">
+          <span className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-[#0b0b0d]" />
+          <span className="absolute -bottom-2 -left-2 h-4 w-4 rounded-full bg-[#0b0b0d]" />
+          <p className="text-[13px] font-semibold text-white/60">{lastDay ? `After ${lastDay}` : 'Going up to'}</p>
+          <p className="mt-2 whitespace-nowrap leading-none text-white/60">
+            <span className="text-3xl font-bold tracking-tight">${next}</span>
+            <span className="ml-0.5 text-sm font-semibold">/mo</span>
+          </p>
+        </div>
+      </div>
+      <p className="flex items-center gap-2.5 border-t border-white/10 bg-black/25 px-5 py-3 text-sm leading-snug text-white/85">
+        <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#FF8A78]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+          <motion.path d="M8 11V7.5a4 4 0 0 1 8 0V11" initial={still ? false : { y: -3.5, rotate: -14 }} animate={{ y: 0, rotate: 0 }} transition={{ delay: 0.55, type: 'spring', stiffness: 420, damping: 16 }} style={{ originX: 0, originY: 1 }} />
+          <rect x="5" y="11" width="14" height="9.5" rx="2.2" fill="currentColor" />
+        </svg>
+        <span>Start now and {name} stays at ${now} for as long as you keep it.</span>
+      </p>
+    </div>
+  )
+}
+
 function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onReplay, onPrice }: {
   copy: SmartWebsiteCopy
   context: OfferContext
@@ -490,6 +531,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
   onPrice: () => void
 }) {
   const [priceShown, setPriceShown] = useState(false)
+  const price = previewPrice()
   const priceRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -537,17 +579,21 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
           transition={{ duration: 0.35 }}
           className="mt-5"
         >
-          <p className="text-center leading-none">
-            <span className="text-5xl font-extrabold tracking-tight">{PREVIEW_OFFER.price}</span>
-            <span className="ml-1 text-base font-semibold text-white/65">/month</span>
-          </p>
-          <p className="mt-2 text-center text-sm text-white/70">{PREVIEW_OFFER.terms.join('. ')}. We set it up and run it for you.</p>
+          {price.next ? (
+            <PriceTicket now={price.now} next={price.next} lastDay={price.lastDay} name={context.businessName} still={still} />
+          ) : (
+            <p className="text-center leading-none">
+              <span className="text-5xl font-extrabold tracking-tight">${price.now}</span>
+              <span className="ml-1 text-base font-semibold text-white/65">/month</span>
+            </p>
+          )}
+          <p className="mt-3 text-balance text-center text-sm text-white/70">{PREVIEW_OFFER.terms.join('. ')}. We set it up and run it for you.</p>
           <a
             href={checkoutHref}
             onClick={onCheckout}
             className={`${GRADIENT} mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110`}
           >
-            Get my Smart Website live
+            {price.next ? `Lock in $${price.now} a month` : 'Get my Smart Website live'}
             <ArrowRight className="h-4 w-4" />
           </a>
           <a

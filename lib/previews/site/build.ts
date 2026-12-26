@@ -1,0 +1,164 @@
+import { randomUUID } from 'crypto'
+import { slugify } from '@/lib/utils/slugify'
+import { applyPreviewDefaults } from '../helpers'
+import type { PreviewConfig } from '../types'
+import { previewFileSchema, type PreviewFile, type SiteConfig } from './spec'
+import { tradePreset, tradeTemplateId } from './trades'
+
+// Everything between "a file about one shop" and "a preview in the database". No file system and no
+// database in here, so the script and OPS can both use it.
+
+export interface Finding { level: 'fix' | 'warn'; where: string; text: string }
+/** Another preview, as far as the comparison needs it. */
+export interface Neighbor { slug: string; headline?: string; site?: SiteConfig }
+
+const BANNED: Array<[RegExp, string]> = [
+  [/\b(example|sample|placeholder|lorem|preview|demo)\b/i, 'Write it as the shop’s real website. No "example", "sample" or "preview".'],
+  [/\b(quality (service|work|repair)|you can trust|trusted|one[- ]stop|look no further|state[- ]of[- ]the[- ]art|top[- ]notch|second to none|elevate|unleash|seamless|hassle[- ]free|peace of mind|passionate|premier|your (vehicle|car) deserves|we pride ourselves|committed to|nestled|dedicated to|expert(s|ise)?|unmatched|exceptional)\b/i, 'Every shop says this. Say something only this shop or this trade would say.'],
+  [/—/, 'No long dashes. Use a period or a comma.'],
+]
+/** Fine when true, but someone has to have checked. */
+const CLAIMS: Array<[RegExp, string]> = [
+  [/\b(certified|licensed|insured|bonded|accredited|award)/i, 'a licence, certificate or award'],
+  [/\b(warrant(y|ies)|guarantee[ds]?|money back)\b/i, 'a warranty or guarantee'],
+  [/\b(family[- ](owned|run)|veteran[- ]owned|locally owned|woman[- ]owned)\b/i, 'who owns the shop'],
+  [/\b(since (19|20)\d\d|\d+\+? years|decades|generations?)\b/i, 'how long the shop has been open'],
+  [/\b(24\/7|24[- ]hours?|around the clock|open late|same[- ]day|walk[- ]ins?)\b/i, 'hours or same-day service'],
+  [/\b(best|#1|number one|top[- ]rated|5[- ]star|five[- ]star|cheapest|lowest price)\b/i, 'being the best or cheapest'],
+  [/\bfree\b/i, 'something being free'],
+]
+const GENERIC_HEADLINE = /\b(welcome to|professional|auto repair in|services? in|your trusted|affordable|reliable)\b/i
+
+export function parsePreviewFile(raw: unknown): { file?: PreviewFile; findings: Finding[] } {
+  const parsed = previewFileSchema.safeParse(raw)
+  if (parsed.success) return { file: parsed.data, findings: [] }
+  return { findings: parsed.error.issues.map((issue) => ({ level: 'fix', where: issue.path.join('.') || 'file', text: issue.message })) }
+}
+
+const digits = (value: string) => value.replace(/\D/g, '').slice(-10)
+const words = (value: string) => value.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
+
+/** Reads the file the way a picky owner would. An empty list means it can go out. */
+export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []): Finding[] {
+  const found: Finding[] = []
+  const fix = (where: string, text: string) => found.push({ level: 'fix', where, text })
+  const warn = (where: string, text: string) => found.push({ level: 'warn', where, text })
+  const preset = tradePreset(file.trade)
+  const topics = preset.topics.map((item) => item.key)
+  const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
+
+  file.services.forEach((service, index) => { if (!topics.includes(service.topic)) fix(`services.${index}.topic`, `"${service.topic}" isn’t a topic for ${file.trade}. Use one of: ${topics.join(', ')}`) })
+  file.problems.forEach((item, index) => { if (!topics.includes(item.topic)) fix(`problems.${index}.topic`, `"${item.topic}" isn’t a topic for ${file.trade}. Use one of: ${topics.join(', ')}`) })
+  if (typeof file.hero.photo === 'number' && !preset.heroes.some((item) => item.id === file.hero.photo)) fix('hero.photo', `Pick one of the checked photos: ${preset.heroes.map((item) => item.id).join(', ')}`)
+  file.gallery?.forEach((id) => { if (!photos.includes(id)) fix('gallery', `${id} isn’t in the checked gallery for ${file.trade}: ${photos.join(', ')}`) })
+  if (file.about.photo && !photos.includes(file.about.photo) && !preset.heroes.some((item) => item.id === file.about.photo)) fix('about.photo', 'Pick a photo from the checked list')
+  if (file.about.photo && file.about.photo === file.hero.photo) fix('about.photo', 'Same photo as the first screen')
+
+  if (new Set(file.services.map((item) => words(item.name))).size !== file.services.length) fix('services', 'Two services have the same name')
+  if (new Set(file.services.map((item) => words(item.text))).size !== file.services.length) fix('services', 'Two services have the same text')
+  if (new Set(file.services.map((item) => item.topic)).size !== file.services.length) warn('services', 'Two services use the same topic, so they may share a photo')
+  if (file.services.length > 8) warn('services', 'Six cards show, the rest become small buttons. Put the six best first, and drop the filler.')
+  if (new Set(file.problems.map((item) => words(item.says))).size !== 4) fix('problems', 'Each problem needs its own words')
+
+  const headline = file.hero.lines.join(' ')
+  const accents = headline.match(/\*[^*]+\*/g) || []
+  if (file.hero.lines.some((line) => (line.match(/\*/g) || []).length % 2)) fix('hero.lines', 'A *highlight* has to start and end on the same line')
+  if (accents.length !== 1) fix('hero.lines', 'Highlight one part of the headline with stars, like "Then *wash it.*"')
+  if (GENERIC_HEADLINE.test(headline)) fix('hero.lines', 'This headline fits any shop. Say what their customer would say or feel.')
+  if (words(headline).includes(words(file.business.name))) warn('hero.lines', 'The name is already in the logo. Use the headline for the idea.')
+
+  if (!file.look.logo && !file.look.wordmark) fix('look', 'Add the real logo, or a wordmark when there is no logo online')
+  if (file.business.address && !file.business.address.toLowerCase().includes(file.business.city.toLowerCase())) warn('business.address', 'The address doesn’t mention the city')
+  if (!file.business.address && !file.business.mobile) warn('business', 'No address. Set mobile: true if they go to the customer.')
+  if (!file.business.placeId) warn('business.placeId', 'No Google Place ID, so the map and review links are a search instead of their profile')
+  if (!file.areas.some((area) => words(area) === words(file.business.city))) fix('areas', 'Put the shop’s own city in the list')
+  if (/^(\d)\1+$/.test(digits(file.business.phone))) fix('business.phone', 'That isn’t a real number')
+
+  const verified = (file.verified || []).join(' ')
+  const visible: Array<[string, string]> = [
+    ['hero.lines', headline], ['hero.text', file.hero.text], ['hero.button', file.hero.button || ''],
+    ...file.services.flatMap((item, index): Array<[string, string]> => [[`services.${index}.name`, item.name], [`services.${index}.text`, item.text]]),
+    ['about.title', file.about.title.join(' ')], ...file.about.text.map((item, index): [string, string] => [`about.text.${index}`, item]),
+    ...file.facts.map((item, index): [string, string] => [`facts.${index}`, item]), ...file.problems.map((item, index): [string, string] => [`problems.${index}`, item.says]),
+    ['closing', file.closing], ['slogan', file.slogan], ['demo', Object.values(file.demo).join(' ')],
+  ]
+  for (const [where, value] of visible) {
+    // Their own name may contain one of these words ("Premier Auto").
+    const text = value.replace(new RegExp(file.business.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
+    for (const [pattern, why] of BANNED) { const hit = pattern.exec(text); if (hit) fix(where, `"${hit[0]}": ${why}`) }
+    for (const [pattern, what] of CLAIMS) {
+      const hit = pattern.exec(text)
+      if (hit && !new RegExp(hit[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(verified)) fix(where, `"${hit[0]}" claims ${what}. Take it out, or add it to "verified" with where you read it.`)
+    }
+  }
+
+  const slug = previewSlug(file)
+  for (const other of neighbors) {
+    if (other.slug === slug) continue
+    if (other.headline && words(other.headline) === words(headline)) fix('hero.lines', `${other.slug} already has this headline`)
+    const site = other.site
+    if (!site || site.trade !== file.trade) continue
+    if (site.hero.photo === file.hero.photo && site.look.base === file.look.base) fix('look', `${other.slug} is the same trade with the same photo and background. Change one of them.`)
+    else if (site.hero.photo === file.hero.photo) warn('hero.photo', `${other.slug} opens with the same photo`)
+  }
+  return found
+}
+
+export const previewSlug = (file: Pick<PreviewFile, 'business'>) => slugify(file.business.name, file.business.city, file.business.state)
+
+export interface BuildOptions {
+  /** From the preview that is being updated, so its link and its numbers carry on. */
+  slug?: string
+  attributionId?: string
+  logoUrl?: string
+  heroUrl?: string
+}
+
+export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}): PreviewConfig {
+  const preset = tradePreset(file.trade)
+  const { business, look } = file
+  const headline = file.hero.lines.join(' ').replace(/\*/g, '')
+  const place = `${business.name} ${business.city} ${business.state}`
+  return applyPreviewDefaults({
+    mode: 'preview',
+    attributionId: options.attributionId || randomUUID(),
+    offerVariant: 'b',
+    slug: options.slug || previewSlug(file),
+    niche: 'auto-repair',
+    templateId: tradeTemplateId(file.trade),
+    business: { name: business.name, city: business.city, state: business.state, phone: business.phone, address: business.address, email: business.email },
+    placeId: business.placeId,
+    hours: business.hours,
+    googleBusinessProfile: {
+      placeId: business.placeId,
+      primaryCategory: preset.category,
+      rating: business.rating,
+      reviewCount: business.reviewCount,
+      profileUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}${business.placeId ? `&query_place_id=${business.placeId}` : ''}`,
+    },
+    offer: { shortText: preset.profile.ai.offer },
+    branding: { primaryColor: look.brand, accentColor: look.brand, logoUrl: options.logoUrl, logoAlt: business.name },
+    hero: { headline, subheadline: file.hero.text },
+    services: file.services.map(({ name, text }) => ({ name, description: text })),
+    areasServed: file.areas,
+    sampleReviews: [],
+    about: { story: file.about.text.join('\n\n') },
+    content: { footerTagline: file.slogan },
+    features: { mobileService: Boolean(business.mobile), insuranceHelp: false, showReviews: true, enableChat: true },
+    site: {
+      version: 1,
+      trade: file.trade,
+      look: { base: look.base, brand: look.brand, font: look.font, wordmark: options.logoUrl ? undefined : look.wordmark },
+      logoPlate: look.logoPlate,
+      hero: { photo: options.heroUrl || file.hero.photo, lines: file.hero.lines, button: file.hero.button },
+      topics: file.services.map(({ name, topic }) => ({ name, topic })),
+      about: { title: file.about.title, photo: file.about.photo },
+      facts: file.facts,
+      problems: file.problems,
+      gallery: file.gallery,
+      closing: file.closing,
+      mobile: business.mobile,
+      demo: file.demo,
+    },
+  } satisfies Partial<PreviewConfig>)
+}

@@ -26,9 +26,10 @@ const TIMES = ['Earliest available', 'This week', 'Drop off & leave it']
 
 interface HeaderProps {
   config: PreviewConfig
+  presentation: { reviews: unknown[] }
 }
 
-export function Header({ config }: HeaderProps) {
+export function Header({ config, presentation }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const phone = config.business.phone
@@ -43,7 +44,7 @@ export function Header({ config }: HeaderProps) {
   const links = [
     { href: '#services', label: 'Services' },
     { href: '#diagnose', label: "What's wrong?" },
-    { href: '#reviews', label: 'Reviews' },
+    ...(presentation.reviews.length ? [{ href: '#reviews', label: 'Reviews' }] : []),
     { href: '#visit', label: 'Visit' },
   ]
 

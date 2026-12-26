@@ -1,0 +1,98 @@
+import { z } from 'zod'
+import { BASE_KEYS, FONT_KEYS } from './theme'
+import { TRADE_KEYS } from './trades'
+
+// The file a person (or a small model) writes for one business. Limits are here because the design depends
+// on them: a line that is too long would break the headline or make a card uneven.
+
+const text = (max: number, min = 1) => z.string().trim().min(min).max(max)
+const wordmark = z.object({
+  shape: z.enum(['shield', 'hex', 'circle', 'plate']),
+  letters: text(3),
+  icon: z.string().max(30).optional(),
+  top: text(18),
+  bottom: text(26).optional(),
+}).strict()
+const look = z.object({
+  base: z.enum(BASE_KEYS),
+  brand: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #E65A19'),
+  font: z.enum(FONT_KEYS),
+  wordmark: wordmark.optional(),
+}).strict()
+const pair = (max: number) => z.tuple([text(max), text(max)])
+const demo = z.object({
+  /** What a customer sends after hours, e.g. "Check engine light, running rough. 2017 Silverado." */
+  request: text(90),
+  /** The question in the missed-call text, e.g. "What's your car doing?" */
+  question: text(70),
+  /** What the customer texts back. */
+  reply: text(100),
+}).strict()
+
+/** The part of the file that is stored with the preview and drives the design. */
+export const siteSchema = z.object({
+  version: z.literal(1),
+  trade: z.enum(TRADE_KEYS),
+  look,
+  /** Set when the uploaded logo is dark and needs a light plate behind it. */
+  logoPlate: z.boolean().optional(),
+  hero: z.object({
+    photo: z.union([z.number().int(), z.string().max(500)]),
+    lines: z.array(text(26)).min(2).max(3),
+    button: text(24).optional(),
+  }),
+  topics: z.array(z.object({ name: z.string(), topic: z.string() })).max(10),
+  about: z.object({ title: pair(28), photo: z.number().int().optional() }),
+  facts: z.array(text(34)).length(4),
+  problems: z.array(z.object({ topic: z.string(), says: text(44) })).max(4),
+  gallery: z.array(z.number().int()).max(9).optional(),
+  closing: text(44),
+  mobile: z.boolean().optional(),
+  demo: demo.optional(),
+})
+export type SiteConfig = z.infer<typeof siteSchema>
+
+/** The whole file: previews/<name>.json */
+export const previewFileSchema = z.object({
+  trade: z.enum(TRADE_KEYS),
+  business: z.object({
+    name: text(60),
+    city: text(40),
+    state: z.string().regex(/^[A-Z]{2}$/, 'Two letters, like OK'),
+    phone: z.string().refine((value) => value.replace(/\D/g, '').length === 10, 'Needs all 10 digits'),
+    address: text(120).optional(),
+    email: z.string().email().optional(),
+    placeId: z.string().regex(/^ChIJ[\w-]{20,}$/, 'A Google Place ID starts with ChIJ').optional(),
+    rating: z.number().min(1).max(5).optional(),
+    reviewCount: z.number().int().min(1).optional(),
+    hours: text(300).optional(),
+    /** Goes to the customer instead of the customer coming in. */
+    mobile: z.boolean().optional(),
+  }).strict(),
+  areas: z.array(text(40)).min(2).max(10),
+  look: look.extend({
+    /** Path to the logo file on this computer, or a link to it. */
+    logo: z.string().optional(),
+    logoPlate: z.boolean().optional(),
+  }).strict(),
+  hero: z.object({
+    photo: z.union([z.number().int(), z.string()]),
+    lines: z.array(text(26)).min(2).max(3),
+    text: text(200, 60),
+    button: text(24).optional(),
+  }).strict(),
+  services: z.array(z.object({ topic: z.string(), name: text(34), text: text(170, 40) }).strict()).min(4).max(10),
+  about: z.object({ title: pair(28), text: z.array(text(420, 80)).min(1).max(2), photo: z.number().int().optional() }).strict(),
+  facts: z.array(text(34)).length(4),
+  problems: z.array(z.object({ topic: z.string(), says: text(44) }).strict()).length(4),
+  /** Five photos fill the grid. The first one is shown big. */
+  gallery: z.array(z.number().int()).length(5).optional(),
+  closing: text(44),
+  slogan: text(70),
+  demo,
+  /** Facts someone checked, so words like "family owned" or "certified" are allowed. Say where it came from. */
+  verified: z.array(z.string()).optional(),
+  /** Set only after the owner of this project agreed to a new or changed component for this preview. */
+  approvedComponents: z.string().min(10).optional(),
+}).strict()
+export type PreviewFile = z.infer<typeof previewFileSchema>

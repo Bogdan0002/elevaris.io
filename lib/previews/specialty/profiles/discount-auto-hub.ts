@@ -4,8 +4,8 @@ export const discountAutoHubProfile: SpecialtyProfile = {
   key: 'discount-auto-hub',
   templateId: 'discount-auto-hub-v1',
   name: 'Discount Auto Hub — V1',
-  description: 'North Tulsa auto body landing with a photo estimate form, damaged-area selection and example before-and-after projects',
-  features: ['Damage map diagram', 'Repair estimate form', 'Vehicle details and damage photos', 'Before and after examples', 'Click to call', 'Area SEO pages'],
+  description: 'North Tulsa auto body landing with a photo estimate form, damaged-area selection and before-and-after photos',
+  features: ['Damage map diagram', 'Repair estimate form', 'Vehicle details and damage photos', 'Before and after photos', 'Click to call', 'Area SEO pages'],
   industry: 'Auto body repair',
   logoIcon: 'Car',
   theme: {
@@ -160,17 +160,17 @@ export const discountAutoHubProfile: SpecialtyProfile = {
     ],
   },
   beforeAfter: [
-    { before: 1230677, after: 6870321, label: 'Example pair: collision damage and a refinished vehicle' },
-    { before: 33749906, after: 27317283, label: 'Example pair: bumper damage and a restored exterior finish' },
+    { before: 1230677, after: 6870321, label: 'Collision damage and a refinished vehicle' },
+    { before: 33749906, after: 27317283, label: 'Bumper damage and a restored exterior finish' },
   ],
   gallery: {
     kicker: 'Project gallery',
     title: 'Bodywork, paint and restored finishes',
-    intro: 'Example photographs of collision damage, bodywork, paint booths, refinishing and workshop repair. These are not completed repairs from this shop. The owner’s before-and-after photographs replace them before launch.',
+    intro: 'Collision damage, bodywork, paint booths, refinishing and workshop repair.',
     filters: ['All', 'Collision', 'Bodywork', 'Paint', 'Restoration'],
     items: [
-      { image: 1230677, title: 'Example collision damage', tag: 'Collision' },
-      { image: 33749906, title: 'Example bumper damage', tag: 'Collision' },
+      { image: 1230677, title: 'Collision damage', tag: 'Collision' },
+      { image: 33749906, title: 'Bumper damage', tag: 'Collision' },
       { image: 4489760, title: 'Bodywork in progress', tag: 'Bodywork' },
       { image: 35149611, title: 'Dent repair on a body panel', tag: 'Bodywork' },
       { image: 10126667, title: 'Panel fit in a workshop', tag: 'Bodywork' },

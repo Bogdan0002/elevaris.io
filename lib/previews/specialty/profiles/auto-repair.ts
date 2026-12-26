@@ -8,7 +8,7 @@ export const autoRepairProfile: SpecialtyProfile = {
   templateId: 'auto-repair-v1',
   name: 'Auto Repair — Workshop V1',
   description: 'Local workshop landing for independent mechanics, with an animated vehicle check and a repair request that asks for the year, make, model and the problem',
-  features: ['Vehicle problem diagram', 'Repair request form', 'Year, make and model', 'Click to call', 'Directions', 'Example workshop gallery', 'Area SEO pages'],
+  features: ['Vehicle problem diagram', 'Repair request form', 'Year, make and model', 'Click to call', 'Directions', 'Workshop gallery', 'Area SEO pages'],
   industry: 'Auto repair shop',
   logoIcon: 'Wrench',
   theme: {
@@ -157,9 +157,9 @@ export const autoRepairProfile: SpecialtyProfile = {
     elsewhere: 'and ask whether the shop can take the vehicle.',
   },
   gallery: {
-    kicker: 'Example workshop',
+    kicker: 'In the shop',
     title: 'Vehicles, tools and repair work',
-    intro: 'Example photographs of workshop vehicles, tools and mechanical work. These are not completed jobs from this business. The owner’s photographs replace them before launch.',
+    intro: 'Workshop vehicles, tools and mechanical work.',
     filters: ['All', 'Workshop', 'Mechanical', 'Service'],
     items: [
       { image: 4489749, title: 'Technician working under a vehicle', tag: 'Workshop' },

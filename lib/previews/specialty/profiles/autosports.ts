@@ -157,7 +157,7 @@ export const autosportsProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Project gallery',
     title: 'Built to be noticed',
-    intro: 'Example body kits, audio installs, shop work and cabin lighting. Replace these with your shop photos before launch.',
+    intro: 'Body kits, audio installs, shop work and cabin lighting.',
     filters: ['All', 'Body kits', 'Audio', 'Mods', 'Interior'],
     items: [
       { image: 36816052, title: 'Widebody night build', tag: 'Body kits' },

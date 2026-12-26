@@ -8,7 +8,7 @@ export const straightshootersProfile: SpecialtyProfile = {
   templateId: 'straightshooters-v1',
   name: 'Straightshooters Mobile Mechanic — V1',
   description: 'Mobile mechanic landing for Straightshooters in Tuttle, with an animated vehicle problem check and an on-site service request',
-  features: ['Vehicle problem diagram', 'Mobile service request', 'Location and vehicle details', 'Click to call', 'Example work gallery', 'Area SEO pages'],
+  features: ['Vehicle problem diagram', 'Mobile service request', 'Location and vehicle details', 'Click to call', 'Work gallery', 'Area SEO pages'],
   industry: 'Mobile mechanic',
   logoIcon: 'Wrench',
   theme: {
@@ -159,9 +159,9 @@ export const straightshootersProfile: SpecialtyProfile = {
     elsewhere: 'and ask whether the mechanic can reach that location.',
   },
   gallery: {
-    kicker: 'Example work',
+    kicker: 'The work',
     title: 'Mobile repair, starting and everyday service',
-    intro: 'Example photographs of outdoor vehicle work, batteries, brakes and cooling service. These are not completed jobs from this business. The owner’s photographs replace them before launch.',
+    intro: 'Outdoor vehicle work, batteries, brakes and cooling service.',
     filters: ['All', 'Mobile', 'Starting', 'Service'],
     items: [
       { image: 7561181, title: 'Mechanic working on a vehicle outside', tag: 'Mobile' },

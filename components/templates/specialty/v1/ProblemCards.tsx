@@ -2,7 +2,7 @@
 
 import { ArrowRight } from 'lucide-react'
 import { pexels } from '@/lib/previews/specialty/presentation'
-import { openSymptomExplorer } from './concerns-store'
+import { openTarget } from './concerns-store'
 import { Kicker, Reveal, Title, radius, useHeading, useSpecialty } from './shared'
 
 /** Quick match as full photo cards. Each one goes straight to the matching place in the symptom explorer. */
@@ -24,7 +24,7 @@ export function ProblemCards() {
               <button
                 type="button"
                 data-problem={item.id}
-                onClick={() => (item.symptoms ? openSymptomExplorer(item.symptoms) : requestQuote(item.option, item.problem))}
+                onClick={() => openTarget(item) || requestQuote(item.option, item.problem)}
                 className={`${radius} group relative flex h-[250px] w-full flex-col justify-end overflow-hidden border border-white/10 text-left transition hover:border-[var(--mark)] sm:h-[330px] lg:h-[430px]`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}

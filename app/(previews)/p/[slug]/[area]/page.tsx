@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { getPreviewBySlug } from '@/lib/previews/repo'
 import { applyPreviewDefaults, validateConfigSafe } from '@/lib/previews/helpers'
 import { isLegacyConfig, migrateToPreviewConfig, type PreviewConfig } from '@/lib/previews/types'
-import { specialtyProfileFor } from '@/lib/previews/specialty'
+import { profileFor } from '@/lib/previews/site/compile'
 import { findArea } from '@/lib/previews/specialty/presentation'
 import { renderTemplate } from '@/lib/templates/render'
 
@@ -24,7 +24,7 @@ async function loadAreaPage(slug: string, areaSlug: string): Promise<{ config: P
   } catch {
     return null
   }
-  const profile = specialtyProfileFor(config.templateId)
+  const profile = profileFor(config)
   const area = profile ? findArea(config, areaSlug) : undefined
   if (!profile || !area) return null
   return { config, areaLabel: area.label, service: profile.areaService, icon: profile.favicon }

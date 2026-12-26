@@ -1,18 +1,25 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { concernText, concernsRequest, groupConcerns, openSymptomExplorer, useConcerns } from './concerns-store'
-import { radius } from './shared'
+import { concernText, concernsRequest, groupConcerns, openTool, useConcerns } from './concerns-store'
+import { radius, useSpecialty } from './shared'
 
 /** The concerns inside the repair request. It is the same list the symptom explorer fills. */
 export function ConcernsField({ label }: { label: string }) {
   const groups = groupConcerns(useConcerns())
+  const tool = useSpecialty().profile.hero.primaryHref || '#symptom-explorer'
+  const empty = {
+    '#symptom-explorer': ['Show us on the truck', 'Can’t find the spot? Tell us what’s happening in your own words below.'],
+    '#parts-finder': ['Show us on the truck', 'Tell us what you need in your own words below.'],
+    '#detail-studio': ['Pick what it needs', 'Not sure what it needs? Tell us how it looks in your own words below.'],
+    '#damage-studio': ['Mark the damage', 'Tell us what happened in your own words below. Photos help a lot.'],
+  }[tool]
   return (
     <div data-concerns-field className={`${radius} border border-white/10 bg-black/30 p-3`}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold text-white/70">{label}</p>
-        <button type="button" onClick={() => openSymptomExplorer()} className="py-1 text-xs font-bold text-[var(--mark)] underline-offset-4 hover:underline">
-          {groups.length ? 'Add or change' : 'Show us on the truck'}
+        <button type="button" onClick={() => openTool(tool)} className="py-1 text-xs font-bold text-[var(--mark)] underline-offset-4 hover:underline">
+          {groups.length ? 'Add or change' : empty[0]}
         </button>
       </div>
       {groups.length ? (
@@ -32,7 +39,7 @@ export function ConcernsField({ label }: { label: string }) {
           ))}
         </dl>
       ) : (
-        <p className="mt-1 text-xs leading-relaxed text-white/65">Can’t find the spot? Tell us what’s happening in your own words below.</p>
+        <p className="mt-1 text-xs leading-relaxed text-white/65">{empty[1]}</p>
       )}
     </div>
   )

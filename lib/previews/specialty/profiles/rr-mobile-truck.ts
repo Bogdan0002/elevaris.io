@@ -18,7 +18,7 @@ export const rrMobileTruckProfile: SpecialtyProfile = {
   templateId: 'rr-mobile-truck-v1',
   name: 'R&R Mobile Truck Service — V1',
   description: 'Call-first Okarche landing for mobile truck repair, diesel mechanical assistance and roadside breakdown support, with a service request that asks for vehicle details, location and the fault',
-  features: ['Call-first mobile repair hero', 'Listed 24/7 availability badge', 'Truck problem selector', 'Breakdown request with location', 'Fleet and owner-operator inquiries', 'Example truck and diesel gallery', 'Area SEO pages'],
+  features: ['Call-first mobile repair hero', 'Listed 24/7 availability badge', 'Truck problem selector', 'Breakdown request with location', 'Fleet and owner-operator inquiries', 'Truck and diesel gallery', 'Area SEO pages'],
   industry: 'Mobile truck and diesel repair',
   logoIcon: 'Truck',
   logoPlate: 'light',
@@ -183,9 +183,9 @@ export const rrMobileTruckProfile: SpecialtyProfile = {
     elsewhere: 'and ask whether the mechanic can reach that location.',
   },
   gallery: {
-    kicker: 'Example photos',
+    kicker: 'Gallery',
     title: 'Semi-trucks, diesel engines and mobile repair',
-    intro: 'Example photographs of semi-trucks, diesel engines, mobile mechanic work and heavy-duty equipment. These are not completed jobs from this business. The owner’s photographs replace them before launch.',
+    intro: 'Semi-trucks, diesel engines, mobile mechanic work and heavy-duty equipment.',
     filters: ['All', 'Trucks', 'Diesel', 'Roadside'],
     items: [
       { image: 40115475, title: 'Semi-truck on the road', tag: 'Trucks' },

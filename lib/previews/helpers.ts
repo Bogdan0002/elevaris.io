@@ -186,6 +186,7 @@ export function applyPreviewDefaults(config: Partial<PreviewConfig>): PreviewCon
     pricing: config.pricing,
     socialProof: config.socialProof,
     content: config.content,
+    site: config.site,
     features: {
       showGallery: config.features?.showGallery ?? true,
       showPricing: config.features?.showPricing ?? false,

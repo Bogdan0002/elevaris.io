@@ -8,7 +8,7 @@ export const gremillionProfile: SpecialtyProfile = {
   templateId: 'gremillion-v1',
   name: 'Gremillion Auto & Metal Fabrications — V1',
   description: 'Industrial landing for a Mansura shop that takes automotive repair inquiries and custom metal fabrication inquiries',
-  features: ['Two shop divisions', 'Adaptive quote estimator', 'Click to call', 'Example project gallery', 'Area SEO pages'],
+  features: ['Two shop divisions', 'Adaptive quote estimator', 'Click to call', 'Project gallery', 'Area SEO pages'],
   industry: 'Automotive repair & metal fabrication',
   logoIcon: 'Hammer',
   theme: {
@@ -110,7 +110,7 @@ export const gremillionProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Project gallery',
     title: 'Automotive work, welding and metal',
-    intro: 'Example photographs of automotive repair, welding, custom fabrication and metal components. These are representative images, not completed projects from this shop. The owner’s photographs replace them before launch.',
+    intro: 'Automotive repair, welding, custom fabrication and metal components.',
     filters: ['All', 'Automotive', 'Welding', 'Fabrication', 'Components'],
     items: [
       { image: 9626877, title: 'Diagnostic work under the hood', tag: 'Automotive' },

@@ -1,0 +1,745 @@
+import { agEquipmentProfile } from '../specialty/profiles/ag-equipment'
+import { autoDealerProfile } from '../specialty/profiles/auto-dealer'
+import { cottonSalvageProfile } from '../specialty/profiles/cotton-salvage'
+import { customWheelsProfile } from '../specialty/profiles/custom-wheels'
+import { glassProfile } from '../specialty/profiles/glass'
+import { machineShopProfile } from '../specialty/profiles/machine-shop'
+import { performanceProfile } from '../specialty/profiles/performance'
+import { restorationProfile } from '../specialty/profiles/restoration'
+import { roadsideProfile } from '../specialty/profiles/roadside'
+import { tireAutoProfile } from '../specialty/profiles/tire-auto'
+import { twoLMotorsportsProfile } from '../specialty/profiles/2l-motorsports'
+import { whitesAutoShopProfile } from '../specialty/profiles/whites-auto-shop'
+import type { GalleryItem, ModuleKey, QuoteOption, ServiceSpec, SpecialtyProfile } from '../specialty/types'
+
+// One entry per kind of shop. A new business picks an entry and fills in its own words; nothing here
+// may mention a real business (site.test.ts checks that).
+
+/** fx and fy say where the subject is, so phone crops keep it in the picture. */
+export interface HeroPhoto { id: number; label: string; fx?: number; fy?: number }
+
+export interface Topic extends ServiceSpec {
+  /** Button on the problem card that opens this topic. */
+  cta: string
+}
+
+export interface TradePreset {
+  label: string
+  /** What the visitor can do on the page, in one line. */
+  tool: string
+  category: string
+  /** What people type into Google, without the city. */
+  search: string
+  /** "<this> in Tulsa, OK" on the area pages. */
+  areaService: string
+  heroes: HeroPhoto[]
+  topics: Topic[]
+  /** Starting points used when the shop's file has none. */
+  problems: Array<{ topic: string; says: string }>
+  defaultHeroCta: string
+  facts: string[]
+  /** Neutral profile for everything the shop doesn't write itself. */
+  profile: SpecialtyProfile
+}
+
+const never = /(?!)/
+const topic = (key: string, icon: string, images: number[], option: string, cta: string, rest: Partial<Topic> = {}): Topic => ({ key, icon, images, match: never, blurb: '', option, cta, ...rest })
+const topicsFrom = (profile: SpecialtyProfile, cta: string, keys?: string[]): Topic[] =>
+  profile.services.filter((service) => !keys || keys.includes(service.key)).map((service) => ({ ...service, match: never, cta }))
+const heroesFrom = (profile: SpecialtyProfile): HeroPhoto[] => {
+  const seen = new Set<number>()
+  return [{ id: profile.hero.image, label: 'Main photo for this trade' }, ...(profile.gallery?.items || []).map((item) => ({ id: item.image, label: item.title }))]
+    .filter((item) => !seen.has(item.id) && seen.add(item.id)).slice(0, 8)
+}
+
+/** Fields every preset shares. The shop's file overrides the words. */
+function neutral(source: SpecialtyProfile, own: Partial<SpecialtyProfile>): SpecialtyProfile {
+  return {
+    ...source,
+    key: 'shop',
+    name: '', description: '', features: [], industry: '',
+    favicon: undefined, logoPlate: undefined, logoFit: undefined, mapEmbed: undefined, visit: undefined,
+    detect: { identity: never },
+    ...own,
+  }
+}
+
+const HOW = (steps: Array<[string, string]>) => steps.map(([title, text]) => ({ title, text }))
+
+/* ---------- Mechanics: see-through truck and working dashboard ---------- */
+
+const MECHANIC_HEROES: HeroPhoto[] = [
+  { id: 4489749, label: 'Mechanic working at a wheel, warm light, dark shop', fx: 0.5, fy: 0.45 },
+  { id: 4489702, label: 'Hazy garage with a car up on the lift and a red hood in front', fx: 0.5, fy: 0.4 },
+  { id: 4489708, label: 'Mechanic facing a black car on the lift', fx: 0.68, fy: 0.45 },
+  { id: 4489732, label: 'Mechanic fitting a wheel on a black classic', fx: 0.4, fy: 0.5 },
+  { id: 28942186, label: 'White classic pickup with the hood off, home-garage feel', fx: 0.5, fy: 0.5 },
+  { id: 7019600, label: 'Mechanic with a light under a vehicle, very dark', fx: 0.42, fy: 0.5 },
+  { id: 3807277, label: 'Mechanic leaning into an engine bay, gray tones', fx: 0.55, fy: 0.45 },
+  { id: 8985613, label: 'Mechanic in blue under a lifted car, bright', fx: 0.6, fy: 0.4 },
+  { id: 7541987, label: 'Mechanic in a plaid shirt looking into a yellow truck', fx: 0.75, fy: 0.5 },
+  { id: 29149427, label: 'Hands inside a truck engine bay', fx: 0.5, fy: 0.5 },
+]
+
+const MECHANIC_GALLERY: GalleryItem[] = [
+  { image: 28942186, title: 'Classic pickup, hood off', tag: 'Engines' },
+  { image: 30470930, title: 'New brake rotor', tag: 'Underneath' },
+  { image: 17575475, title: 'Inline six', tag: 'Engines' },
+  { image: 8985613, title: 'Up on the lift', tag: 'Underneath' },
+  { image: 32282233, title: 'Battery and charging', tag: 'Engines' },
+  { image: 4489749, title: 'Wheel end work', tag: 'Underneath' },
+  { image: 29149427, title: 'Truck engine bay', tag: 'Engines' },
+  { image: 34277923, title: 'Front brake job', tag: 'Underneath' },
+  { image: 190574, title: 'Belts and pulleys', tag: 'Engines' },
+  { image: 7019600, title: 'Checking underneath', tag: 'Underneath' },
+]
+
+const MECHANIC_TOPICS: Topic[] = [
+  topic('engine', 'Gauge', [190574, 29149427], 'engine', 'Look at the engine', { symptoms: { view: 'xray', region: 'engine' } }),
+  topic('no-start', 'BatteryWarning', [5572275, 32282233], 'electrical', 'Tell us what it does', { symptoms: { view: 'xray', region: 'electrical' } }),
+  topic('light', 'Lightbulb', [4116193], 'light', 'Find your light', { symptoms: { view: 'dash' } }),
+  topic('noise', 'Volume2', [8985618, 8985514], 'unsure', 'Find the noise', { symptoms: { view: 'xray', prompt: 'Where’s the noise?', among: ['front-brakes', 'rear-brakes', 'suspension', 'engine', 'transmission', 'exhaust'] } }),
+  topic('brakes', 'Disc', [30470930, 34277923], 'brakes', 'Show us the brakes', { symptoms: { view: 'xray', region: 'front-brakes' } }),
+  topic('transmission', 'Settings', [7568427, 29181492], 'transmission', 'Show us the transmission', { symptoms: { view: 'xray', region: 'transmission' } }),
+  topic('steering', 'MoveVertical', [8985613, 17109075], 'steering', 'Show us the front end', { symptoms: { view: 'xray', region: 'suspension' } }),
+  topic('cooling', 'Thermometer', [27665740, 14240068], 'cooling', 'Show us where it’s hot', { symptoms: { view: 'xray', region: 'cooling' } }),
+  topic('exhaust', 'Wind', [10827691, 27258913], 'exhaust', 'Show us the exhaust', { symptoms: { view: 'xray', region: 'exhaust' } }),
+  topic('ac', 'Snowflake', [10611959], 'cabin', 'Tell us about the AC', { symptoms: { view: 'xray', region: 'cabin' } }),
+  topic('maintenance', 'Droplet', [13065690, 3807517], 'maintenance', 'Book it in'),
+  topic('inspection', 'Search', [8478239, 6870332], 'unsure', 'Show us the problem', { symptoms: { view: 'xray' } }),
+  topic('machine', 'Cog', [33559286, 33559354], 'machine', 'Ask about machine work'),
+  topic('diesel', 'Truck', [7564861, 7541350], 'engine', 'Look at the engine', { symptoms: { view: 'xray', region: 'engine' } }),
+  topic('fleet', 'Truck', [18468416, 28264496], 'maintenance', 'Ask about your trucks'),
+]
+
+const mechanicProfile = neutral(whitesAutoShopProfile, {
+  logoIcon: 'Wrench',
+  hero: { ...whitesAutoShopProfile.hero, directionsCta: 'Get directions', primaryCta: 'Show us the problem', headline: () => 'Car trouble? Let’s figure it out.', subheadline: () => 'Show us what your car is doing and we’ll take it from there.' },
+  areaService: 'Auto repair',
+  quickMatch: { ...whitesAutoShopProfile.quickMatch, items: [] },
+  modules: ['symptom-explorer', 'gallery', 'paint'],
+  gallery: { nav: 'The shop', kicker: 'In the shop', title: 'Engines, brakes and pickups', intro: '', filters: [], items: MECHANIC_GALLERY },
+  paint: {
+    kicker: 'How it works', title: ['From your driveway', 'to our shop'], intro: 'The more we know before you get here, the faster we get to it.', image: 8985518, option: 'unsure', cta: 'Show us the problem',
+    steps: HOW([
+      ['Show us where', 'Tap the spot on the truck, or find the light on the dashboard.'],
+      ['Tell us what you drive', 'Year, make and model. A photo or a short video helps too.'],
+      ['We call you back', 'You hear from us about the problem and when to bring it in.'],
+    ]),
+  },
+  copy: {
+    ...whitesAutoShopProfile.copy,
+    servicesKicker: 'What we fix', servicesTitle: ['Bring us', 'the problem'], whyKicker: 'About the shop', serviceCta: 'Tell us about it',
+    aboutFallback: (name, location) => `${name} fixes cars and trucks in ${location}.`,
+  },
+  images: { about: 28942186, process: 4489702 },
+  ai: { ...whitesAutoShopProfile.ai, subject: 'an independent auto repair shop', offer: 'Show us what your car is doing and get in touch with the shop' },
+})
+
+const mechanic: TradePreset = {
+  label: 'Mechanic / general auto repair',
+  tool: 'See-through truck and working dashboard. The driver taps where the problem is.',
+  category: 'Auto repair shop',
+  search: 'mechanic',
+  areaService: 'Auto repair',
+  heroes: MECHANIC_HEROES,
+  topics: MECHANIC_TOPICS,
+  problems: [
+    { topic: 'no-start', says: 'My car won’t start.' },
+    { topic: 'noise', says: 'It makes a weird noise.' },
+    { topic: 'light', says: 'A warning light came on.' },
+    { topic: 'brakes', says: 'The brakes don’t feel right.' },
+  ],
+  defaultHeroCta: 'Show us the problem',
+  facts: ['Cars, trucks and SUVs', 'Photos and videos welcome', 'No need to know the part’s name', 'Call or send a request'],
+  profile: mechanicProfile,
+}
+
+/** Same truck and dashboard, different starting place and words. */
+function mechanicVariant(own: Partial<Omit<TradePreset, 'profile'>> & { gallery: GalleryItem[]; galleryTitle: string; how: number; modules?: ModuleKey[]; first: string[] }): TradePreset {
+  const options = mechanicProfile.quote.options
+  const visible = (option: QuoteOption) => ({ ...option, hidden: !own.first.includes(option.key) && option.key !== 'unsure' })
+  return {
+    ...mechanic,
+    ...own,
+    profile: {
+      ...mechanicProfile,
+      areaService: own.areaService || mechanic.areaService,
+      quote: { ...mechanicProfile.quote, options: [...options.filter((item) => own.first.includes(item.key)).sort((a, b) => own.first.indexOf(a.key) - own.first.indexOf(b.key)), ...options.filter((item) => !own.first.includes(item.key))].map(visible) },
+      gallery: { ...mechanicProfile.gallery!, title: own.galleryTitle, items: own.gallery },
+      paint: { ...mechanicProfile.paint!, image: own.how },
+    },
+  }
+}
+
+const transmission = mechanicVariant({
+  label: 'Transmission shop',
+  category: 'Transmission shop',
+  search: 'transmission repair',
+  areaService: 'Transmission repair',
+  first: ['transmission', 'engine', 'light', 'maintenance'],
+  heroes: [
+    { id: 7568428, label: 'Transmission gears, dark and close', fx: 0.6, fy: 0.5 },
+    { id: 29181492, label: 'Technician working on a transmission on a stand', fx: 0.4, fy: 0.5 },
+    ...MECHANIC_HEROES.filter((item) => [4489749, 8985613, 7019600].includes(item.id)),
+  ],
+  problems: [
+    { topic: 'transmission', says: 'It slips between gears.' },
+    { topic: 'transmission', says: 'It won’t go into gear.' },
+    { topic: 'noise', says: 'It whines or clunks.' },
+    { topic: 'light', says: 'A warning light came on.' },
+  ],
+  facts: ['Automatic and manual', 'Cars, trucks and SUVs', 'Videos of the noise welcome', 'Call or send a request'],
+  galleryTitle: 'Gears, clutches and rebuilds',
+  how: 29181493,
+  gallery: [
+    { image: 7568427, title: 'Gear set, up close', tag: 'Gears' },
+    { image: 29181492, title: 'On the stand', tag: 'Rebuild' },
+    { image: 32152042, title: 'Unit coming out', tag: 'Rebuild' },
+    { image: 28721763, title: 'Rebuild on the bench', tag: 'Rebuild' },
+    { image: 41610816, title: 'Clutch work', tag: 'Gears' },
+    { image: 37175105, title: 'Driveline and axles', tag: 'Driveline' },
+  ],
+})
+
+const exhaust = mechanicVariant({
+  label: 'Muffler and exhaust shop',
+  category: 'Muffler shop',
+  search: 'muffler repair',
+  areaService: 'Exhaust and muffler repair',
+  first: ['exhaust', 'engine', 'light', 'maintenance'],
+  heroes: [
+    { id: 10827691, label: 'Twin polished tips on a dark car', fx: 0.4, fy: 0.5 },
+    { id: 27258913, label: 'Chrome tip, close and dark', fx: 0.5, fy: 0.5 },
+    { id: 30090368, label: 'Rear of a red classic muscle car', fx: 0.6, fy: 0.5 },
+    { id: 20706251, label: 'Black muscle car, front three-quarter', fx: 0.45, fy: 0.5 },
+    ...MECHANIC_HEROES.filter((item) => [4489708, 8985613].includes(item.id)),
+  ],
+  problems: [
+    { topic: 'exhaust', says: 'It got really loud.' },
+    { topic: 'exhaust', says: 'Something rattles underneath.' },
+    { topic: 'exhaust', says: 'I smell exhaust.' },
+    { topic: 'light', says: 'The check engine light is on.' },
+  ],
+  facts: ['Cars, trucks and SUVs', 'Send us the sound on video', 'Repairs and custom pipes', 'Call or send a request'],
+  galleryTitle: 'Pipes, tips and welds',
+  how: 8985514,
+  gallery: [
+    { image: 10827691, title: 'Polished twin tips', tag: 'Tips' },
+    { image: 8985514, title: 'Full system from below', tag: 'Repair' },
+    { image: 30090368, title: 'Classic rear end', tag: 'Custom' },
+    { image: 5846247, title: 'Welding in the shop', tag: 'Repair' },
+    { image: 40206134, title: 'Built-in tips', tag: 'Tips' },
+    { image: 27258913, title: 'Straight and clean', tag: 'Tips' },
+  ],
+})
+
+const diesel = mechanicVariant({
+  label: 'Diesel and truck repair',
+  category: 'Diesel engine repair service',
+  search: 'diesel mechanic',
+  areaService: 'Diesel and truck repair',
+  first: ['engine', 'transmission', 'electrical', 'brakes', 'maintenance'],
+  heroes: [
+    { id: 7019604, label: 'Red semi in a dark shop with its lights on', fx: 0.62, fy: 0.5 },
+    { id: 7541350, label: 'Mechanic leaning into a yellow truck, dark', fx: 0.5, fy: 0.5 },
+    { id: 7564861, label: 'Mechanic standing over an open diesel, very dark', fx: 0.55, fy: 0.5 },
+    { id: 6720519, label: 'Mechanic at the front of a blue truck with the hood up', fx: 0.6, fy: 0.5 },
+    { id: 7541987, label: 'Mechanic in a plaid shirt looking into a yellow truck', fx: 0.75, fy: 0.5 },
+    { id: 28942186, label: 'White classic pickup with the hood off', fx: 0.5, fy: 0.5 },
+  ],
+  problems: [
+    { topic: 'diesel', says: 'It lost power on the hill.' },
+    { topic: 'no-start', says: 'It cranks but won’t start.' },
+    { topic: 'cooling', says: 'It runs hot when I tow.' },
+    { topic: 'light', says: 'A warning light came on.' },
+  ],
+  facts: ['Pickups and work trucks', 'Tell us what you haul', 'Photos and videos welcome', 'Call or send a request'],
+  galleryTitle: 'Diesels and work trucks',
+  how: 7564863,
+  gallery: [
+    { image: 7564861, title: 'Diesel, opened up', tag: 'Engines' },
+    { image: 6720519, title: 'Front end apart', tag: 'Trucks' },
+    { image: 7019604, title: 'Night in the shop', tag: 'Trucks' },
+    { image: 7541344, title: 'Head work on the bench', tag: 'Engines' },
+    { image: 28264496, title: 'Back on the road', tag: 'Trucks' },
+    { image: 6720551, title: 'Heavy brakes', tag: 'Trucks' },
+  ],
+})
+
+/* ---------- Body shops: mark the damage on the vehicle ---------- */
+
+const collisionProfile = neutral(whitesAutoShopProfile, {
+  logoIcon: 'Car',
+  symptomExplorer: undefined,
+  hero: { ...whitesAutoShopProfile.hero, directionsCta: 'Get directions', primaryHref: '#damage-studio', primaryCta: 'Show us the damage', headline: () => 'It got hit. We fix it.', subheadline: () => 'Tap the damage on the truck, add your photos and send it to the shop.' },
+  areaService: 'Collision and body repair',
+  quote: {
+    title: 'Damage estimate',
+    subtitle: 'Show us the damage. We’ll get back to you.',
+    optionsTitle: 'What happened?',
+    options: [
+      { key: 'collision', label: 'It was in an accident', icon: 'Car' },
+      { key: 'dent', label: 'Dent or ding', icon: 'CircleDot' },
+      { key: 'scratch', label: 'Scratch or scrape', icon: 'Brush' },
+      { key: 'crack', label: 'Cracked bumper or light', icon: 'RectangleHorizontal' },
+      { key: 'paint', label: 'Paint or rust', icon: 'PaintBucket' },
+      { key: 'hail', label: 'Hail damage', icon: 'Snowflake' },
+      { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+      { key: 'several', label: 'Several kinds of damage', icon: 'ClipboardList', hidden: true },
+    ],
+    fields: [
+      { key: 'concerns', label: 'Marked damage', type: 'concerns' },
+      { key: 'year', label: 'Year', type: 'year', half: true },
+      { key: 'make', label: 'Make', type: 'make', half: true },
+      { key: 'model', label: 'Model', type: 'text', placeholder: 'Model', half: true },
+      { key: 'color', label: 'Color', type: 'text', placeholder: 'Color', half: true },
+      { key: 'drives', label: 'Can you drive it?', type: 'chips', options: ['Yes', 'No', 'Not sure'] },
+      { key: 'insurance', label: 'Is insurance paying?', type: 'chips', options: ['Yes', 'No', 'Not sure yet'] },
+      { key: 'notes', label: 'What happened?', type: 'textarea', placeholder: 'What happened, in your own words' },
+    ],
+    photo: true,
+    video: true,
+    photoLabel: 'Add photos of the damage',
+    submit: 'Send to the shop',
+    summaryNoun: 'damage',
+    ticket: { heading: 'Here’s what the shop gets', title: 'New damage estimate' },
+  },
+  damageStudio: {
+    kicker: 'Show us the damage',
+    title: ['Tap where', 'it got hit'],
+    intro: 'Pick the kind of damage, then tap the spot. Your list goes straight to the shop.',
+    tapTitle: 'Tap the damage',
+    startTitle: 'Where is it?',
+    startText: 'Turn the vehicle, choose the kind of damage under it, and tap the spot. Mark as many as you need.',
+    listTitle: 'Damage list',
+    emptyText: 'Everything you mark lands here.',
+    cta: 'Get my estimate',
+    option: 'unsure',
+    severalOption: 'several',
+    kinds: [
+      { id: 'dent', label: 'Dent', option: 'dent', tip: 'Take one photo from the side, low down. The light shows how deep it is.' },
+      { id: 'scratch', label: 'Scratch', option: 'scratch', tip: 'Run a fingernail across it. If it catches, tell us in the notes.' },
+      { id: 'crack', label: 'Crack', option: 'crack', tip: 'Get close, and take one more from farther back so we can see the whole piece.' },
+      { id: 'rust', label: 'Rust', option: 'paint', tip: 'Show us how far it goes, and look underneath if you can.' },
+      { id: 'hail', label: 'Hail', option: 'hail', tip: 'Park in the shade and take the photo at an angle. The dings show up better.' },
+      { id: 'paint', label: 'Peeling paint', option: 'paint', tip: 'Tell us the color name or code if you know it. It’s often on the door jamb.' },
+    ],
+  },
+  quickMatch: { layout: 'cards', kicker: 'What happened?', title: ['Start with', 'the damage'], intro: 'Pick the one that sounds like yours.', items: [] },
+  modules: ['damage-studio', 'before-after', 'gallery', 'paint'],
+  leadModules: ['damage-studio'],
+  beforeAfter: undefined,
+  gallery: {
+    nav: 'The shop', kicker: 'In the shop', title: 'Bodywork, paint and finish', intro: '', filters: [],
+    items: [
+      { image: 33814680, title: 'Fresh out of the booth', tag: 'Paint' },
+      { image: 4489760, title: 'Masked and ready', tag: 'Body' },
+      { image: 14615263, title: 'Spraying parts', tag: 'Paint' },
+      { image: 30767226, title: 'Deep red finish', tag: 'Finish' },
+      { image: 35149611, title: 'Working out a dent', tag: 'Body' },
+      { image: 33814683, title: 'Final check', tag: 'Finish' },
+      { image: 40649187, title: 'Prep before paint', tag: 'Body' },
+      { image: 41465493, title: 'Custom paint', tag: 'Finish' },
+      { image: 18136808, title: 'Shell in the booth', tag: 'Paint' },
+    ],
+  },
+  paint: {
+    kicker: 'How it works', title: ['From the first photo', 'to the last coat'], intro: 'No guessing, and no driving around for quotes.', image: 14615263, option: 'collision', cta: 'Show us the damage',
+    steps: HOW([
+      ['Mark the damage', 'Tap it on the truck and add a few photos.'],
+      ['We look it over', 'You get a call or a text about the repair and the next step.'],
+      ['Bring it in', 'We fix it, paint it, and you pick it up.'],
+    ]),
+  },
+  copy: {
+    ...whitesAutoShopProfile.copy,
+    servicesKicker: 'What we fix', servicesTitle: ['Bent, scraped', 'or cracked'], whyKicker: 'About the shop', serviceCta: 'Show us',
+    finalTitle: 'Show us the damage.', aboutFallback: (name, location) => `${name} repairs dents, bumpers and paint in ${location}.`,
+  },
+  images: { about: 33814736, process: 4489760 },
+  ai: { ...whitesAutoShopProfile.ai, subject: 'a collision and auto body shop', categories: ['Auto body shop'], offer: 'Show us the damage and get an estimate from the shop' },
+})
+
+const COLLISION_TOPICS: Topic[] = [
+  topic('collision', 'Car', [1230677, 10126667], 'collision', 'Mark the damage', { studio: { view: 'front', pick: 'dent' } }),
+  topic('bumper', 'RectangleHorizontal', [33749906, 30250199], 'crack', 'Show us the bumper', { studio: { view: 'front', pick: 'crack', part: 'front-bumper' } }),
+  topic('dent', 'CircleDot', [35149611, 37809549], 'dent', 'Show us the dent', { studio: { view: 'driver', pick: 'dent' } }),
+  topic('scratch', 'Brush', [5233262, 6870296], 'scratch', 'Show us the scratch', { studio: { view: 'driver', pick: 'scratch' } }),
+  topic('paint', 'PaintBucket', [14615263, 6870314], 'paint', 'Show us the paint', { studio: { view: 'driver', pick: 'paint' } }),
+  topic('hail', 'Snowflake', [37809549, 35149611], 'hail', 'Mark the hail', { studio: { view: 'driver', pick: 'hail' } }),
+  topic('rust', 'Droplet', [29960489, 27531733], 'paint', 'Show us the rust', { studio: { view: 'driver', pick: 'rust' } }),
+  topic('frame', 'Construction', [33814736, 33814732], 'collision', 'Mark the damage', { studio: { view: 'front', pick: 'dent' } }),
+  topic('restoration', 'Sparkles', [41465493, 30767226], 'paint', 'Tell us about it'),
+  topic('insurance', 'FileText', [6870321], 'collision', 'Start your estimate', { studio: { view: 'rear', pick: 'dent' } }),
+]
+
+const COLLISION_HEROES: HeroPhoto[] = [
+  { id: 33814680, label: 'White sports car in a bright paint booth', fx: 0.5, fy: 0.6 },
+  { id: 41465493, label: 'Orange classic pickup with painted flames, close', fx: 0.6, fy: 0.5 },
+  { id: 30767226, label: 'Front corner of a deep red classic', fx: 0.4, fy: 0.5 },
+  { id: 33814683, label: 'White off-roader in a paint booth', fx: 0.5, fy: 0.55 },
+  { id: 4489760, label: 'Car masked for paint in an old body shop', fx: 0.55, fy: 0.5 },
+  { id: 10126667, label: 'Silver SUV with a door open in a workshop', fx: 0.5, fy: 0.5 },
+  { id: 14615263, label: 'Spray gun over dark parts', fx: 0.6, fy: 0.4 },
+  { id: 40649187, label: 'Painter next to a car in primer', fx: 0.65, fy: 0.5 },
+]
+
+const collision: TradePreset = {
+  label: 'Collision and auto body',
+  tool: 'A truck or car the visitor marks with dents, scratches, cracks, rust or hail.',
+  category: 'Auto body shop',
+  search: 'body shop',
+  areaService: 'Collision and body repair',
+  heroes: COLLISION_HEROES,
+  topics: COLLISION_TOPICS,
+  problems: [
+    { topic: 'collision', says: 'Someone hit my truck.' },
+    { topic: 'bumper', says: 'My bumper is cracked.' },
+    { topic: 'dent', says: 'There’s a dent in the door.' },
+    { topic: 'paint', says: 'The paint is peeling.' },
+  ],
+  defaultHeroCta: 'Show us the damage',
+  facts: ['Send photos from your phone', 'Insurance or out of pocket', 'Cars, trucks and SUVs', 'Bodywork and paint'],
+  profile: collisionProfile,
+}
+
+const dent: TradePreset = {
+  ...collision,
+  label: 'Dent and hail repair (PDR)',
+  category: 'Auto dent removal service',
+  search: 'dent repair',
+  areaService: 'Dent and hail repair',
+  heroes: [{ id: 5233259, label: 'Hands polishing a dark hood with light strips in the paint', fx: 0.6, fy: 0.5 }, ...COLLISION_HEROES],
+  problems: [
+    { topic: 'dent', says: 'Someone dinged my door.' },
+    { topic: 'hail', says: 'Hail got my hood.' },
+    { topic: 'scratch', says: 'A cart scraped the side.' },
+    { topic: 'bumper', says: 'I backed into a pole.' },
+  ],
+  facts: ['Door dings and hail', 'Send photos from your phone', 'Insurance or out of pocket', 'Cars, trucks and SUVs'],
+  profile: {
+    ...collisionProfile,
+    areaService: 'Dent and hail repair',
+    hero: { ...collisionProfile.hero, primaryCta: 'Show us the dent' },
+    images: { about: 37809549, process: 5233259 },
+    paint: { ...collisionProfile.paint!, title: ['From the first photo', 'to smooth again'], image: 35149611, steps: HOW([['Mark the dents', 'Tap them on the truck and add a few photos.'], ['We look them over', 'You get a call or a text with the next step.'], ['Bring it in', 'We work the metal back into shape.']]) },
+    copy: { ...collisionProfile.copy, servicesTitle: ['Dings, dents', 'and hail'] },
+  },
+}
+
+/* ---------- Detailers: wash the mud off by hand ---------- */
+
+const detailingProfile = neutral(whitesAutoShopProfile, {
+  logoIcon: 'Sparkles',
+  symptomExplorer: undefined,
+  hero: { ...whitesAutoShopProfile.hero, directionsCta: 'Get directions', primaryHref: '#detail-studio', primaryCta: 'Wash this truck', headline: () => 'Bring it in dirty.', subheadline: () => 'Wash the truck on this page, pick what yours needs, and send it over for a price.' },
+  areaService: 'Auto detailing',
+  quote: {
+    title: 'Get a detail price',
+    subtitle: 'Tell us about the vehicle. We’ll get back to you with a price.',
+    optionsTitle: 'What does it need?',
+    options: [
+      { key: 'full', label: 'The full detail', icon: 'Sparkles' },
+      { key: 'exterior', label: 'Outside only', icon: 'Droplets' },
+      { key: 'interior', label: 'Inside only', icon: 'Car' },
+      { key: 'paint', label: 'Polish or scratches', icon: 'Sun' },
+      { key: 'ceramic', label: 'Ceramic coating', icon: 'ShieldCheck' },
+      { key: 'unsure', label: 'I’m not sure', icon: 'HelpCircle' },
+      { key: 'several', label: 'My picks', icon: 'ClipboardList', hidden: true },
+    ],
+    fields: [
+      { key: 'concerns', label: 'What it needs', type: 'concerns' },
+      { key: 'year', label: 'Year', type: 'year', half: true },
+      { key: 'make', label: 'Make', type: 'make', half: true },
+      { key: 'model', label: 'Model', type: 'text', placeholder: 'Model', half: true },
+      { key: 'color', label: 'Color', type: 'text', placeholder: 'Color', half: true },
+      { key: 'when', label: 'When works for you?', type: 'select', options: ['As soon as you can', 'This week', 'This weekend', 'Next week', 'Just checking the price'] },
+      { key: 'notes', label: 'Anything else', type: 'textarea', placeholder: 'Pet hair, stains, a smell, something you’re selling it for' },
+    ],
+    photo: true,
+    photoLabel: 'Add a photo of the vehicle (optional)',
+    submit: 'Get my price',
+    summaryNoun: 'detail',
+    ticket: { heading: 'Here’s what the shop gets', title: 'New detail request' },
+  },
+  detailStudio: {
+    kicker: 'Try it',
+    title: ['Go ahead,', 'wash it'],
+    intro: 'Drag across the truck. Then pick what yours needs and we’ll send you a price.',
+    dragTitle: 'Drag to wash it',
+    washingTitle: 'Keep going',
+    doneTitle: 'That’s the feeling',
+    choiceTitle: 'Now yours',
+    listTitle: 'Your detail',
+    emptyText: 'Pick what it needs and it lands here.',
+    cta: 'Get my price',
+    option: 'full',
+    severalOption: 'several',
+    levels: [
+      { id: 'light', label: 'Just dusty', amount: 0.45 },
+      { id: 'dirty', label: 'Pretty dirty', amount: 0.78 },
+      { id: 'mud', label: 'Covered in mud', amount: 1 },
+    ],
+    choices: [
+      { id: 'exterior', group: 'Outside', label: 'Hand wash & wax', option: 'exterior' },
+      { id: 'correction', group: 'Outside', label: 'Polish out swirls', option: 'paint' },
+      { id: 'ceramic', group: 'Outside', label: 'Ceramic coating', option: 'ceramic' },
+      { id: 'wheels', group: 'Outside', label: 'Wheels & tires', option: 'exterior' },
+      { id: 'headlights', group: 'Outside', label: 'Cloudy headlights', option: 'exterior' },
+      { id: 'engine', group: 'Outside', label: 'Engine bay', option: 'exterior' },
+      { id: 'interior', group: 'Inside', label: 'Seats & carpets', option: 'interior' },
+      { id: 'pets', group: 'Inside', label: 'Pet hair & smells', option: 'interior' },
+    ],
+  },
+  quickMatch: { layout: 'cards', kicker: 'Sound familiar?', title: ['What does', 'yours look like?'], intro: 'Pick the one that sounds like yours.', items: [] },
+  modules: ['detail-studio', 'gallery', 'paint'],
+  leadModules: ['detail-studio'],
+  gallery: {
+    nav: 'Our work', kicker: 'The work', title: 'Foam, polish and shine', intro: '', filters: [],
+    items: [
+      { image: 5233259, title: 'Hand polish on a dark hood', tag: 'Paint' },
+      { image: 4870705, title: 'Wheels, by hand', tag: 'Outside' },
+      { image: 6873119, title: 'Vacuum and wipe-down', tag: 'Inside' },
+      { image: 30564616, title: 'Foam bath', tag: 'Outside' },
+      { image: 14231684, title: 'Machine polish', tag: 'Paint' },
+      { image: 6873185, title: 'Console and trim', tag: 'Inside' },
+      { image: 5233262, title: 'Bringing back the red', tag: 'Paint' },
+      { image: 5233285, title: 'Deep-cleaned seats', tag: 'Inside' },
+      { image: 6872149, title: 'Suds on the headlights', tag: 'Outside' },
+    ],
+  },
+  paint: {
+    kicker: 'How it works', title: ['Dirty this morning,', 'done tonight'], intro: 'You send it, we price it, you pick the day.', image: 28995187, option: 'full', cta: 'Pick what it needs',
+    steps: HOW([
+      ['Pick what it needs', 'Tap your list on this page and add a photo if you like.'],
+      ['We send a price', 'You get a call or a text with the price and open days.'],
+      ['Drive it home clean', 'Drop it off dirty and pick it up looking right.'],
+    ]),
+  },
+  copy: {
+    ...whitesAutoShopProfile.copy,
+    servicesKicker: 'What we do', servicesTitle: ['Inside, outside', 'and the paint'], whyKicker: 'About us', serviceCta: 'Add it to my detail',
+    finalTitle: 'Bring it in dirty.', aboutFallback: (name, location) => `${name} details cars and trucks in ${location}.`,
+  },
+  images: { about: 6873129, process: 4870705 },
+  ai: { ...whitesAutoShopProfile.ai, subject: 'an auto detailing shop', categories: ['Car detailing service'], offer: 'Pick what your car needs and get a price from the shop' },
+})
+
+const detailing: TradePreset = {
+  label: 'Auto detailing and car wash',
+  tool: 'A muddy truck or car the visitor washes clean with a finger, then picks what theirs needs.',
+  category: 'Car detailing service',
+  search: 'car detailing',
+  areaService: 'Auto detailing',
+  heroes: [
+    { id: 6873129, label: 'Detailer wiping down a black car in a dark wash bay', fx: 0.42, fy: 0.5 },
+    { id: 5233259, label: 'Hands polishing a dark hood with light strips in the paint', fx: 0.6, fy: 0.5 },
+    { id: 261985, label: 'Black coupe on pure black, very glossy', fx: 0.5, fy: 0.45 },
+    { id: 20354945, label: 'Black hatchback in a dark studio', fx: 0.48, fy: 0.5 },
+    { id: 6873119, label: 'White sports car being vacuumed', fx: 0.45, fy: 0.5 },
+    { id: 9661342, label: 'Dark blue sedan in a parking garage', fx: 0.45, fy: 0.5 },
+    { id: 5233262, label: 'Polisher on a bright red door', fx: 0.6, fy: 0.5 },
+    { id: 4870705, label: 'Hand washing a wheel with suds', fx: 0.5, fy: 0.5 },
+    { id: 20706251, label: 'Clean black muscle car outdoors', fx: 0.45, fy: 0.5 },
+  ],
+  topics: [
+    topic('full', 'Sparkles', [6873129, 20706251], 'full', 'Start with a wash', { studio: { view: 'driver' } }),
+    topic('exterior', 'Droplets', [30564616, 28995187], 'exterior', 'Wash it on screen', { studio: { view: 'driver', pick: 'exterior' } }),
+    topic('interior', 'Car', [5233285, 6873185], 'interior', 'Add the inside', { studio: { pick: 'interior' } }),
+    topic('correction', 'Sun', [14231684, 5233259], 'paint', 'Add a polish', { studio: { view: 'front', pick: 'correction' } }),
+    topic('ceramic', 'ShieldCheck', [20051453, 5233259], 'ceramic', 'Add ceramic', { studio: { view: 'front', pick: 'ceramic' } }),
+    topic('wheels', 'CircleDot', [4870705, 15002717], 'exterior', 'Add the wheels', { studio: { view: 'driver', pick: 'wheels' } }),
+    topic('headlights', 'Lightbulb', [6872149, 4870702], 'exterior', 'Add the headlights', { studio: { view: 'front', pick: 'headlights' } }),
+    topic('pets', 'Wind', [5233264, 5233285], 'interior', 'Get rid of it', { studio: { pick: 'pets' } }),
+    topic('engine', 'Cog', [29149427], 'exterior', 'Add the engine bay', { studio: { view: 'front', pick: 'engine' } }),
+    topic('fleet', 'Truck', [28264496], 'several', 'Ask about your trucks'),
+    topic('sale', 'Tag', [20706251], 'full', 'Get it ready', { studio: { view: 'driver' } }),
+  ],
+  problems: [
+    { topic: 'exterior', says: 'It’s covered in mud.' },
+    { topic: 'pets', says: 'The dog rides in back.' },
+    { topic: 'correction', says: 'The paint is all swirls.' },
+    { topic: 'sale', says: 'I’m about to sell it.' },
+  ],
+  defaultHeroCta: 'Wash this truck',
+  facts: ['Cars, trucks and SUVs', 'Inside and out', 'Price before you book', 'Call or send a request'],
+  profile: detailingProfile,
+}
+
+/* ---------- Salvage and used parts: tap the part ---------- */
+
+const salvageProfile = neutral(cottonSalvageProfile, {
+  hero: { ...cottonSalvageProfile.hero, directionsCta: 'Get directions', subheadline: () => 'Tap the part on the truck, tell us what you drive, and we’ll check the yard.' },
+  quickMatch: { ...cottonSalvageProfile.quickMatch, layout: 'cards', items: [] },
+  gallery: {
+    ...cottonSalvageProfile.gallery!, intro: '', filters: [],
+    items: cottonSalvageProfile.gallery!.items.map((item) => ({ ...item, title: item.title.replace(/^Example /, '').replace(/^./, (char) => char.toUpperCase()) })),
+  },
+  copy: { ...cottonSalvageProfile.copy, finalTitle: 'What part do you need?', aboutFallback: (name, location) => `${name} sells used auto parts in ${location}.` },
+})
+
+const salvage: TradePreset = {
+  label: 'Salvage yard and used parts',
+  tool: 'A truck and car that come apart. The visitor taps the parts they need.',
+  category: 'Salvage yard',
+  search: 'salvage yard',
+  areaService: 'Used auto parts',
+  heroes: [
+    { id: 8909589, label: 'Old pickups lined up in a yard', fx: 0.5, fy: 0.5 },
+    { id: 35521868, label: 'Yard in low evening sun', fx: 0.5, fy: 0.5 },
+    { id: 18353976, label: 'Classic cars at sunset', fx: 0.5, fy: 0.5 },
+    { id: 35503911, label: 'Cars stacked on a rack', fx: 0.5, fy: 0.5 },
+    { id: 12502073, label: 'Stacked cars, tall', fx: 0.5, fy: 0.5 },
+  ],
+  topics: topicsFrom(cottonSalvageProfile, 'Pick the part'),
+  problems: [
+    { topic: 'panels', says: 'I need a door for my truck.' },
+    { topic: 'lights', says: 'My taillight is busted.' },
+    { topic: 'engine', says: 'I’m looking for an engine.' },
+    { topic: 'glass', says: 'Someone took off my mirror.' },
+  ],
+  defaultHeroCta: 'Find your part',
+  facts: ['Tap the part you need', 'Ask for several at once', 'Photos of the old part welcome', 'We check before you drive over'],
+  profile: salvageProfile,
+}
+
+/* ---------- Trades that reuse the older tools ---------- */
+
+function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'heroes' | 'topics'> & { heroes?: HeroPhoto[]; topics?: Topic[]; modules: ModuleKey[]; cards?: string; gallery?: { title: string; items: GalleryItem[] } }): TradePreset {
+  const { modules, cards = 'Tell us about it', heroes, topics, gallery, ...rest } = own
+  return {
+    ...rest,
+    heroes: heroes || heroesFrom(source),
+    topics: topics || topicsFrom(source, cards),
+    profile: neutral(source, {
+      modules,
+      areaService: own.areaService,
+      hero: { ...source.hero, directionsCta: 'Get directions', eyebrow: undefined },
+      quickMatch: { ...source.quickMatch, layout: 'cards', kicker: 'Sound familiar?', title: ['Start with', 'your problem'], intro: 'Pick the one that sounds like yours.', items: [] },
+      gallery: gallery
+        ? { nav: 'The shop', kicker: 'In the shop', intro: '', filters: [], ...gallery }
+        : source.gallery && { ...source.gallery, intro: '', filters: [] },
+    }),
+  }
+}
+
+const tires = reuse(tireAutoProfile, {
+  label: 'Tire shop', tool: 'Tire size reader. The visitor types the numbers off the sidewall.', category: 'Tire shop', search: 'tire shop', areaService: 'Tires and tire repair',
+  heroes: [
+    { id: 4489732, label: 'Mechanic fitting a wheel on a black classic', fx: 0.4, fy: 0.5 },
+    { id: 4833561, label: 'Big tire at night', fx: 0.5, fy: 0.5 },
+    { id: 4488634, label: 'Wheel and tire up on the lift', fx: 0.5, fy: 0.5 },
+    { id: 28183941, label: 'Lifted truck with lit wheels', fx: 0.5, fy: 0.5 },
+    { id: 4489749, label: 'Mechanic working at a wheel, warm light', fx: 0.5, fy: 0.45 },
+  ],
+  gallery: { title: 'Rubber, rims and repairs', items: [
+    { image: 39375196, title: 'All-terrain on a red pickup', tag: 'Tires' },
+    { image: 17600886, title: 'Getting it back on', tag: 'Service' },
+    { image: 5640639, title: 'On the rack', tag: 'Tires' },
+    { image: 19499388, title: 'Flat, about to be fixed', tag: 'Service' },
+    { image: 38324578, title: 'On the alignment rack', tag: 'Service' },
+    { image: 9576099, title: 'Plenty of tread', tag: 'Tires' },
+    { image: 11198985, title: 'Mounted and torqued', tag: 'Service' },
+  ] },
+  modules: ['tire-size', 'gallery'], defaultHeroCta: 'Get a tire price',
+  problems: [{ topic: 'flat', says: 'I have a flat.' }, { topic: 'tires', says: 'I need four new tires.' }, { topic: 'used', says: 'I just need one used tire.' }, { topic: 'alignment', says: 'It pulls to one side.' }],
+  facts: ['New and used tires', 'Cars, trucks and trailers', 'Send a photo of the sidewall', 'Call or send a request'],
+})
+const glass = reuse(glassProfile, {
+  label: 'Auto glass', tool: 'Chip-or-crack picker that says whether it can likely be repaired.', category: 'Auto glass shop', search: 'windshield repair', areaService: 'Auto glass repair',
+  heroes: [
+    { id: 11950155, label: 'Installer in gloves setting a windshield, bright', fx: 0.4, fy: 0.5 },
+    { id: 11734702, label: 'Dark car with a smashed windshield, gray sky', fx: 0.6, fy: 0.5 },
+    { id: 7049027, label: 'Long cracks in dark glass, close', fx: 0.5, fy: 0.5 },
+    { id: 6872159, label: 'Wet windshield, dark and close', fx: 0.5, fy: 0.5 },
+    { id: 34242746, label: 'View through a windshield at night', fx: 0.6, fy: 0.4 },
+  ],
+  gallery: { title: 'Chips, cracks and clear glass', items: [
+    { image: 11950155, title: 'Setting the new glass', tag: 'Install' },
+    { image: 7049027, title: 'A crack on the move', tag: 'Damage' },
+    { image: 11734702, title: 'This one gets replaced', tag: 'Damage' },
+    { image: 2265634, title: 'Side window, in pieces', tag: 'Damage' },
+    { image: 7409799, title: 'Wipers and camera area', tag: 'Install' },
+    { image: 6872159, title: 'Clear again', tag: 'Install' },
+  ] },
+  modules: ['damage-selector', 'gallery'], defaultHeroCta: 'Check my glass',
+  problems: [{ topic: 'chip', says: 'A rock chipped it.' }, { topic: 'crack', says: 'The crack is spreading.' }, { topic: 'side-rear', says: 'Someone broke my window.' }, { topic: 'calibration', says: 'My car has cameras up there.' }],
+  facts: ['Windshields and side glass', 'Send a photo of the chip', 'Insurance or out of pocket', 'Call or send a request'],
+})
+const roadside = reuse(roadsideProfile, {
+  label: 'Roadside, towing and mobile truck repair', tool: 'Breakdown request with location, vehicle and problem.', category: 'Towing service', search: 'roadside assistance', areaService: 'Roadside help',
+  heroes: [
+    { id: 11053643, label: 'Truck on a dark road at dusk', fx: 0.4, fy: 0.55 },
+    { id: 7019604, label: 'Red semi in a dark shop with its lights on', fx: 0.62, fy: 0.5 },
+    { id: 28264496, label: 'White semi on an open highway, low sun', fx: 0.5, fy: 0.5 },
+    { id: 7018493, label: 'Mechanic working under a red truck, dark', fx: 0.6, fy: 0.5 },
+    { id: 13601011, label: 'RV alone in open country at dusk', fx: 0.5, fy: 0.5 },
+  ],
+  gallery: { title: 'Out where it broke down', items: [
+    { image: 28264496, title: 'Rolling again', tag: 'Road' },
+    { image: 7019604, title: 'Night call', tag: 'Repair' },
+    { image: 5180600, title: 'Hood up on the street', tag: 'Road' },
+    { image: 32282232, title: 'Battery and cables', tag: 'Repair' },
+    { image: 6720542, title: 'Into the front end', tag: 'Repair' },
+    { image: 18468416, title: 'The whole fleet', tag: 'Road' },
+  ] },
+  modules: ['dispatch', 'fleet', 'gallery'], defaultHeroCta: 'Get help now',
+  problems: [{ topic: 'roadside', says: 'I’m stuck on the shoulder.' }, { topic: 'engine', says: 'The truck died on me.' }, { topic: 'electrical', says: 'It won’t crank.' }, { topic: 'air', says: 'I’m losing air.' }],
+  facts: ['We come to you', 'Cars, trucks and trailers', 'Send your location in one tap', 'Call first if you’re in traffic'],
+})
+const performance = reuse(performanceProfile, {
+  label: 'Performance and custom builds', tool: 'Build planner with vehicle, goal and focus.', category: 'Auto tune up service', search: 'performance shop', areaService: 'Performance work',
+  modules: ['build', 'gallery'], defaultHeroCta: 'Plan my build',
+  problems: [{ topic: 'tuning', says: 'I want more power.' }, { topic: 'exhaust', says: 'I want it to sound right.' }, { topic: 'suspension', says: 'I want it lower.' }, { topic: 'brakes', says: 'It’s fast, but it won’t stop.' }],
+  facts: ['Street and track', 'Bring us your parts list', 'Photos of the car welcome', 'Call or send a request'],
+})
+const restoration = reuse(restorationProfile, {
+  label: 'Classic car restoration', tool: 'Project planner with vehicle, goal and focus.', category: 'Car restoration service', search: 'classic car restoration', areaService: 'Classic car restoration',
+  modules: ['build', 'gallery'], defaultHeroCta: 'Plan my project',
+  problems: [{ topic: 'restoration', says: 'It’s been in the barn for years.' }, { topic: 'swap', says: 'I want a modern engine in it.' }, { topic: 'fabrication', says: 'I can’t find the metal for it.' }, { topic: 'build', says: 'I started it and got stuck.' }],
+  facts: ['Full projects or one job', 'Send photos of the car', 'Tell us what you have so far', 'Call or send a request'],
+})
+const wheels = reuse(customWheelsProfile, {
+  label: 'Custom wheels, lift kits and accessories', tool: 'Stance builder. The visitor lifts, levels or lowers the truck.', category: 'Wheel store', search: 'custom wheels', areaService: 'Wheels and lift kits',
+  modules: ['stance', 'gallery'], defaultHeroCta: 'Build my stance',
+  problems: [{ topic: 'lift', says: 'I want it higher.' }, { topic: 'wheels', says: 'I want new wheels.' }, { topic: 'lower', says: 'I want it lower.' }, { topic: 'tires', says: 'I need tires that fit.' }],
+  facts: ['Wheels, tires and lift kits', 'See the stance first', 'Send a photo of your truck', 'Call or send a request'],
+})
+const dealer = reuse(autoDealerProfile, {
+  label: 'Used cars and truck sales', tool: 'Browsable inventory with photos and details.', category: 'Used car dealer', search: 'used cars', areaService: 'Used cars and trucks',
+  modules: ['inventory', 'gallery'], defaultHeroCta: 'See what’s on the lot',
+  problems: [{ topic: 'used', says: 'I need a car I can afford.' }, { topic: 'truck', says: 'I need a work truck.' }, { topic: 'repair', says: 'Mine needs work first.' }, { topic: 'used', says: 'My kid just got a license.' }],
+  facts: ['Cars and trucks', 'Ask about any vehicle', 'Come take a look', 'Call or send a request'],
+})
+const powersports = reuse(twoLMotorsportsProfile, {
+  label: 'ATV, UTV and motorcycle repair', tool: 'Machine check on an ATV diagram.', category: 'ATV repair shop', search: 'ATV repair', areaService: 'ATV and UTV repair',
+  modules: ['atv-check', 'gallery'], defaultHeroCta: 'Check my machine',
+  problems: [{ topic: 'diagnose', says: 'It sat all winter.' }, { topic: 'electrical', says: 'It won’t start.' }, { topic: 'drivetrain', says: 'It won’t pull.' }, { topic: 'maintenance', says: 'I’m getting ready to ride.' }],
+  facts: ['ATVs, UTVs and dirt bikes', 'Send a video of the noise', 'Tell us how you ride', 'Call or send a request'],
+})
+const farm = reuse(agEquipmentProfile, {
+  label: 'Farm and heavy equipment repair', tool: 'Machine check on a tractor diagram.', category: 'Tractor repair shop', search: 'tractor repair', areaService: 'Farm equipment repair',
+  modules: ['field-check', 'gallery'], defaultHeroCta: 'Check my machine',
+  problems: [{ topic: 'breakdown', says: 'It quit in the field.' }, { topic: 'hydraulic', says: 'The hydraulics are weak.' }, { topic: 'diesel', says: 'It’s smoking and slow.' }, { topic: 'maintenance', says: 'Planting starts soon.' }],
+  facts: ['Tractors and implements', 'Tell us the make and hours', 'Photos and videos welcome', 'Call or send a request'],
+})
+const machineShop = reuse(machineShopProfile, {
+  label: 'Automotive machine shop', tool: 'Engine check on an animated engine.', category: 'Machine shop', search: 'engine machine shop', areaService: 'Engine machine work',
+  modules: ['engine-check', 'gallery'], defaultHeroCta: 'Check my engine',
+  problems: [{ topic: 'machine', says: 'My head needs work.' }, { topic: 'rebuild', says: 'I want it rebuilt.' }, { topic: 'engine', says: 'It’s burning oil.' }, { topic: 'diagnose', says: 'I don’t know what it needs.' }],
+  facts: ['Heads, blocks and cranks', 'Tell us the engine', 'Photos of the part welcome', 'Call or send a request'],
+})
+
+export const TRADES = {
+  mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
+  tires, glass, roadside, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
+} satisfies Record<string, TradePreset>
+
+export type TradeKey = keyof typeof TRADES
+export const TRADE_KEYS = Object.keys(TRADES) as [TradeKey, ...TradeKey[]]
+export const tradePreset = (key: TradeKey): TradePreset => TRADES[key]
+export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
+
+/** The older trades run a simpler tool; these four families have the full-size one. */
+export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage']

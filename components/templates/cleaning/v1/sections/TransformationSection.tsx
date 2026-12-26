@@ -319,7 +319,7 @@ export function TransformationSection({ config }: TransformationSectionProps) {
               </h3>
 
               <p className="text-slate-600 mb-6 leading-relaxed">
-                Placeholder result for {transformations[activeSlide].label}. Approved photos can replace this after onboarding.
+                {transformations[activeSlide].label} in {config.business.city || 'your area'}
               </p>
 
               {/* Results list */}

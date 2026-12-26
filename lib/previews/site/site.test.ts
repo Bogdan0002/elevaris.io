@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { NEXT_MONTHLY_PRICE, previewPrice } from '../../constants/preview-price'
+import { STRIPE_CHECKOUT_URLS } from '../../constants/pricing'
+import { offerContextFromConfig, TRADE_SEARCH } from '../offer-context'
+import { previewConfigSchema } from '../schema'
+import { SPECIALTY_PROFILES } from '../specialty'
+import { resolveSpecialtyPresentation } from '../specialty/presentation'
+import { buildValueOfferCopy } from '../value-offer'
+import { buildPreviewConfig, checkPreviewFile, parsePreviewFile } from './build'
+import { compileSite, profileFor } from './compile'
+import type { PreviewFile } from './spec'
+import { BASES, BASE_KEYS, FONT_KEYS, buildTheme, contrast } from './theme'
+import { TRADES, TRADE_KEYS } from './trades'
+
+/* Every mix of background, letters and brand color stays readable. */
+for (const base of BASE_KEYS) for (const font of FONT_KEYS) for (const brand of ['#000000', '#FFFFFF', '#0B1424', '#D9412B', '#E8A33D', '#2F7BFF', '#1C6B3A', '#7A7A7A', '#FFE600']) {
+  const theme = buildTheme(base, brand, font)
+  assert.ok(contrast(theme.brand, theme.onBrand || '#FFFFFF') >= 3.4, `${base} ${brand}: button text`)
+  assert.ok(contrast(theme.mark || '', BASES[base].surface) >= 4.5, `${base} ${brand}: highlighted words`)
+}
+
+/** A short file for any trade, built only from what the catalog offers. */
+function fileFor(trade: (typeof TRADE_KEYS)[number]): PreviewFile {
+  const preset = TRADES[trade]
+  const pool = [...preset.problems, ...preset.problems]
+  return {
+    trade,
+    business: { name: 'Zebulon Works', city: 'Ozark', state: 'MO', phone: '(417) 555-0133', address: '10 Main St, Ozark, MO 65721' },
+    areas: ['Ozark', 'Nixa'],
+    look: { base: 'ink', brand: '#D9412B', font: 'industrial', wordmark: { shape: 'hex', letters: 'Z', top: 'Zebulon' } },
+    hero: { photo: preset.heroes[0].id, lines: ['Something here', '*broke again.*'], text: 'Tell us what happened and what you drive, and someone from the shop will call you back.' },
+    services: preset.topics.slice(0, 8).map((item, index) => ({ topic: item.key, name: `Service ${index + 1}`, text: `This is what we do for job number ${index + 1} when it comes into the shop.` })),
+    about: { title: ['Main Street,', 'Ozark'], text: ['The shop is on Main Street in Ozark, and people come here when something on their vehicle quits working.'] },
+    facts: preset.facts as PreviewFile['facts'],
+    problems: pool.slice(0, 4).map((item, index) => ({ topic: item.topic, says: index < preset.problems.length ? item.says : `${item.says.slice(0, 30)} (${index})` })),
+    closing: 'What broke?',
+    slogan: 'Tell us what broke.',
+    demo: { request: 'It broke. 2015 F-150.', question: 'What happened to it?', reply: 'It broke on the way home.' },
+  }
+}
+
+const real = Object.values(SPECIALTY_PROFILES).map((profile) => profile.name).filter((name) => name && name.length > 6)
+for (const trade of TRADE_KEYS) {
+  const preset = TRADES[trade]
+  const keys = preset.topics.map((item) => item.key)
+  const options = preset.profile.quote.options.map((item) => item.key)
+  assert.equal(new Set(keys).size, keys.length, `${trade}: a topic is listed twice`)
+  assert.equal(new Set(preset.heroes.map((item) => item.id)).size, preset.heroes.length, `${trade}: a photo is listed twice`)
+  assert.ok(preset.heroes.length >= 4, `${trade}: needs at least 4 photos for the first screen`)
+  assert.ok((preset.profile.gallery?.items.length || 0) >= 5, `${trade}: needs a gallery`)
+  for (const item of preset.problems) assert.ok(keys.includes(item.topic), `${trade}: problem points to unknown topic ${item.topic}`)
+  for (const item of preset.topics) assert.ok(options.includes(item.option), `${trade}: ${item.key} opens unknown form option ${item.option}`)
+  assert.equal(TRADE_SEARCH[trade], preset.search, `${trade}: search words differ in the offer panel`)
+
+  const file = fileFor(trade)
+  assert.deepEqual(checkPreviewFile(file).filter((item) => item.level === 'fix'), [], trade)
+  const config = previewConfigSchema.parse(buildPreviewConfig(file)) as ReturnType<typeof buildPreviewConfig>
+  assert.equal(config.site?.trade, trade)
+  const profile = profileFor(config)!
+  const view = resolveSpecialtyPresentation(config, profile)
+  assert.equal(view.headline, 'Something here broke again.')
+  assert.equal(view.services.length, file.services.length)
+  view.services.forEach((service, index) => assert.equal(service.key, file.services[index].topic, `${trade}: ${service.key} landed on the wrong service`))
+  assert.equal(profile.quickMatch.items.length, 4, `${trade}: four problem cards`)
+
+  // Whatever the preset was copied from must not show up on somebody else's site.
+  const { ai: _ai, detect: _detect, ...shown } = profile
+  const text = JSON.stringify({ shown, view, headline: String(profile.hero.headline), about: String(profile.copy.aboutFallback) })
+  for (const word of ['White’s', "White's", 'Mill Creek', 'Cotton', 'Holdenville', 'Parkers', 'Farside', 'Jim’s', 'Salem', 'Shattuck', 'Fussell', 'Vince', 'Piper', ...real.filter((name) => !name.includes('Zebulon') && /’s|'s|Salvage$|Motorsports|Collision|Garage/.test(name))]) {
+    assert.ok(!text.includes(word), `${trade}: "${word}" belongs to another shop`)
+  }
+
+  const copy = buildValueOfferCopy(offerContextFromConfig(config))
+  // Salvage shows one part being tapped, so what the customer says has to be about that part.
+  if (trade !== 'salvage') assert.equal(copy.missedReply, file.demo.reply)
+  assert.ok(copy.missedText.includes(file.demo.question), `${trade}: the missed-call text asks the shop's own question`)
+}
+
+/* The files we point to as good ones really pass. */
+for (const name of readdirSync(new URL('../../../previews', import.meta.url)).filter((item) => item.endsWith('.json'))) {
+  const { file, findings } = parsePreviewFile(JSON.parse(readFileSync(new URL(`../../../previews/${name}`, import.meta.url), 'utf8')))
+  assert.ok(file, `${name}: ${JSON.stringify(findings)}`)
+  assert.deepEqual(checkPreviewFile(file).filter((item) => item.level === 'fix'), [], name)
+}
+
+/* The check catches what owners would laugh at. */
+const base = fileFor('mechanic')
+const complains = (change: Partial<PreviewFile>, where: string) => assert.ok(checkPreviewFile({ ...base, ...change }).some((item) => item.level === 'fix' && item.where.startsWith(where)), `should complain about ${where}`)
+complains({ closing: 'Quality service you can trust' }, 'closing')
+complains({ slogan: 'Family owned since 1982' }, 'slogan')
+complains({ slogan: 'This is an example' }, 'slogan')
+complains({ hero: { ...base.hero, photo: 1 } }, 'hero.photo')
+complains({ hero: { ...base.hero, lines: ['No highlight', 'in here'] } }, 'hero.lines')
+complains({ look: { base: 'ink', brand: '#D9412B', font: 'sport' } }, 'look')
+complains({ services: base.services.map((item) => ({ ...item, topic: 'wash' })) }, 'services')
+assert.deepEqual(checkPreviewFile({ ...base, slogan: 'Family owned since 1982', verified: ['Family owned since 1982: their Facebook page'] }).filter((item) => item.level === 'fix'), [])
+const twin = buildPreviewConfig({ ...base, business: { ...base.business, name: 'Other Shop' } })
+assert.ok(checkPreviewFile(base, [{ slug: twin.slug, headline: 'Different', site: twin.site }]).some((item) => item.level === 'fix' && item.where === 'look'), 'two shops of one trade may not look the same')
+assert.equal(compileSite(twin.site!, twin).services.length, base.services.length)
+
+/* The price on the page and the price at checkout come from the same place. */
+const link = 'https://buy.stripe.com/test'
+const soon = previewPrice(new Date('2027-01-10T00:00:00Z'), link, '2027-01-31')
+assert.deepEqual([soon.now, soon.next, soon.lastDay, soon.checkoutUrl], [99, NEXT_MONTHLY_PRICE, 'January 31', STRIPE_CHECKOUT_URLS.launch])
+assert.equal(previewPrice(new Date('2027-02-01T07:00:00Z'), link, '2027-01-31').now, 99, 'still the last day on the West Coast')
+assert.deepEqual(previewPrice(new Date('2027-02-01T09:00:00Z'), link, '2027-01-31'), { now: NEXT_MONTHLY_PRICE, checkoutUrl: link })
+assert.deepEqual([previewPrice(new Date('2030-01-01'), '', '2027-01-31').now, previewPrice(new Date('2030-01-01'), link, '').now], [99, 99], 'nothing changes until both are set')
+
+console.log('site tests passed')

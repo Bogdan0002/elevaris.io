@@ -8,7 +8,7 @@ export const farsideAutoProfile: SpecialtyProfile = {
   templateId: 'farside-auto-v1',
   name: 'Farside Auto Repair — V1',
   description: 'Tahlequah workshop landing for independent automotive repair, with an animated vehicle check and a repair estimate that asks for the year, make, model and the problem',
-  features: ['Vehicle problem diagram', 'Repair estimate form', 'Year, make and model', 'Click to call', 'Directions on Highway 51', 'Example workshop gallery', 'Area SEO pages'],
+  features: ['Vehicle problem diagram', 'Repair estimate form', 'Year, make and model', 'Click to call', 'Directions on Highway 51', 'Workshop gallery', 'Area SEO pages'],
   industry: 'Independent auto repair shop',
   logoIcon: 'Wrench',
   theme: {
@@ -157,9 +157,9 @@ export const farsideAutoProfile: SpecialtyProfile = {
     elsewhere: 'and ask whether the shop can take the vehicle.',
   },
   gallery: {
-    kicker: 'Example workshop',
+    kicker: 'In the shop',
     title: 'Vehicles, tools and repair work',
-    intro: 'Example photographs of workshop vehicles, tools and mechanical work. These are not completed jobs from this business. The owner’s photographs replace them before launch.',
+    intro: 'Workshop vehicles, tools and mechanical work.',
     filters: ['All', 'Workshop', 'Mechanical', 'Service'],
     items: [
       { image: 4489702, title: 'Vehicle raised in a repair bay', tag: 'Workshop' },

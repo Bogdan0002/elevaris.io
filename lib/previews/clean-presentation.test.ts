@@ -84,7 +84,7 @@ for (const [service, key] of expectations) {
 const house = resolveCleanPresentation(preview(['House Cleaning', 'Deep Cleaning', 'Move-Out Cleaning'], 'House cleaning service'))
 assert.equal(house.headline, 'House Cleaning in Austin')
 assert.equal(new Set(house.services.map((service) => service.image)).size, 3, 'service photos are unique')
-assert.ok(house.reviews.every((review) => review.kind === 'illustrative'), 'fallback reviews are labeled examples')
+assert.equal(house.reviews.length, 0, 'nobody gets invented reviews')
 assert.equal(house.reviewsAreGenuine, false)
 assert.equal(house.beforeAfter?.genuine, false, 'preview shows an example before/after')
 

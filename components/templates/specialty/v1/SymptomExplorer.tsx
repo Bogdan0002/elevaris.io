@@ -349,7 +349,7 @@ export function SymptomExplorer() {
               <button type="submit" aria-label="Add your description" disabled={!typed.trim()} className={`${radius} flex h-12 w-12 shrink-0 items-center justify-center border border-white/25 text-white transition enabled:hover:border-white/60 disabled:opacity-40`}><Plus className="h-5 w-5" /></button>
             </form>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <button type="button" onClick={send} className={`${brandButton} h-14 w-full shrink-0 text-base sm:w-auto sm:flex-1`}>{data.cta} <ArrowRight className="h-4 w-4" strokeWidth={3} /></button>
+              <button type="button" data-studio-send onClick={send} className={`${brandButton} h-14 w-full shrink-0 text-base sm:w-auto sm:flex-1`}>{data.cta} <ArrowRight className="h-4 w-4" strokeWidth={3} /></button>
               {phone && <a href={`tel:${formatPhoneLink(phone)}`} className={`${radius} flex h-14 items-center justify-center gap-2 border border-white/25 px-5 text-sm font-bold text-white transition hover:border-white/60`}><Phone className="h-4 w-4" /> {formatPhoneDisplay(phone)}</a>}
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-white/65">{data.note}</p>

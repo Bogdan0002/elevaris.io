@@ -1,0 +1,54 @@
+{
+  "trade": "detailing",
+  "business": {
+    "name": "Bluff City Detail Co",
+    "city": "Collierville",
+    "state": "TN",
+    "phone": "(901) 555-0178",
+    "mobile": true
+  },
+  "areas": ["Collierville", "Germantown", "Bartlett", "Cordova", "Arlington", "Memphis"],
+  "look": {
+    "base": "ink",
+    "brand": "#2F7BFF",
+    "font": "sport",
+    "wordmark": { "shape": "shield", "letters": "BC", "top": "Bluff City", "bottom": "Detail Co" }
+  },
+  "hero": {
+    "photo": 6873129,
+    "lines": ["Leave it dirty.", "We’ll *come get it.*"],
+    "text": "Mud, dog hair, last week’s fries. Tell us what’s in there and we’ll clean it in your driveway while you do something else.",
+    "button": "Wash this truck"
+  },
+  "services": [
+    { "topic": "full", "name": "The Full Detail", "text": "Inside and out in one visit. Wash, wax, wheels, vacuum, seats, glass and every cup holder." },
+    { "topic": "interior", "name": "Inside Only", "text": "Carpets and seats shampooed, plastics wiped down, windows clear. The part you actually sit in." },
+    { "topic": "exterior", "name": "Wash & Wax", "text": "Foam, hand wash, dry and a coat of wax. No spinning brushes anywhere near your paint." },
+    { "topic": "correction", "name": "Swirls & Scratches", "text": "A machine polish takes the haze and spider webs out, so dark paint looks dark again." },
+    { "topic": "ceramic", "name": "Ceramic Coating", "text": "A hard, slick layer over polished paint. Water runs off and the next wash goes a lot faster." },
+    { "topic": "pets", "name": "Pet Hair & Smells", "text": "The dog had a great time. We pull the hair out of the carpet and get the smell out of the seats." },
+    { "topic": "headlights", "name": "Cloudy Headlights", "text": "Yellow lenses sanded and polished clear, so you can see the road and the car looks years newer." }
+  ],
+  "about": {
+    "title": ["Your driveway", "is the shop"],
+    "text": [
+      "Bluff City Detail Co cleans cars and trucks around Collierville and east Memphis. We come to the house or the office, so the car is getting cleaned while you’re inside.",
+      "Send the list from this page and a photo if you have one. You get a price before we show up."
+    ],
+    "photo": 6873119
+  },
+  "facts": ["We come to you", "Price before we start", "Cars, trucks and SUVs", "Dog hair welcome"],
+  "problems": [
+    { "topic": "exterior", "says": "I went off the road. On purpose." },
+    { "topic": "pets", "says": "The dog rides in back." },
+    { "topic": "correction", "says": "My black paint looks gray." },
+    { "topic": "sale", "says": "I’m selling it Saturday." }
+  ],
+  "closing": "How bad is it?",
+  "slogan": "Dirty when we get there. Not when we leave.",
+  "demo": {
+    "request": "Full detail, and there’s a lot of dog hair. 2021 Tahoe.",
+    "question": "What are you driving, and how bad is it?",
+    "reply": "2021 Tahoe. Two kids and a lab. It’s bad."
+  }
+}

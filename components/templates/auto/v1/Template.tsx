@@ -36,7 +36,7 @@ export default function AutoRepairTemplate({ config, embedded = false }: { confi
         ['--brand-rgb' as string]: hexToRgb(primary),
       }}
     >
-      <Header config={config} />
+      <Header config={config} presentation={presentation} />
       <Hero config={config} presentation={presentation} selectedService={selectedService} onSelectService={setSelectedService} />
       <TrustStrip config={config} presentation={presentation} />
       <Services config={config} presentation={presentation} onBook={book} />

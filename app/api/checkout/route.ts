@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { STRIPE_CHECKOUT_URLS } from '@/lib/constants/pricing'
+import { previewPrice } from '@/lib/constants/preview-price'
 import { OFFER_SOURCES, type OfferSource } from '@/lib/constants/offer'
 import { isValidUiVersion, recordPreviewEvent } from '@/lib/previews/events'
 import { variantFromUiVersion } from '@/lib/previews/offer-variant'
@@ -41,7 +42,9 @@ export async function GET(request: Request) {
     })
   }
 
-  const destination = new URL(PLANS[plan])
+  // Previews have their own price. Links from the main website keep the plan they show.
+  const fromPreview = plan === 'launch' && OFFER_SOURCES.includes(url.searchParams.get('src') as OfferSource)
+  const destination = new URL(fromPreview ? previewPrice().checkoutUrl : PLANS[plan])
   if (ref) destination.searchParams.set('client_reference_id', ref)
   return NextResponse.redirect(destination)
 }

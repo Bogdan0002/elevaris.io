@@ -8,7 +8,7 @@
 import { existsSync } from 'fs'
 import { createClient } from '@supabase/supabase-js'
 import { config as loadEnv } from 'dotenv'
-import { specialtyProfileFor } from '@/lib/previews/specialty'
+import { profileFor } from '@/lib/previews/site/compile'
 import { resolveSpecialtyPresentation } from '@/lib/previews/specialty/presentation'
 import type { ModuleKey } from '@/lib/previews/specialty/types'
 import type { PreviewConfig } from '@/lib/previews/types'
@@ -17,7 +17,7 @@ loadEnv({ path: '.env.local' })
 
 /** Modules a visitor taps or drags, as opposed to ones they only read. */
 const HANDS_ON: ModuleKey[] = [
-  'parts-explorer', 'symptom-explorer', 'damage-selector', 'drivetrain', 'engine-check', 'diesel-check', 'exhaust-check', 'tire-finder', 'tire-size', 'stance',
+  'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'damage-selector', 'drivetrain', 'engine-check', 'diesel-check', 'exhaust-check', 'tire-finder', 'tire-size', 'stance',
   'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'body-map', 'inventory', 'build', 'panel-selector', 'before-after',
 ]
 const GENERIC_HEADLINE = /\b(welcome to|professional .* services|quality service|your trusted|trusted .* (in|near)|best .* in)\b/i
@@ -27,7 +27,7 @@ interface Check { ok: boolean; label: string; fix: string }
 
 function check({ slug, config }: Preview, all: Preview[]): Check[] {
   const others = all.filter((item) => item.slug !== slug)
-  const profile = specialtyProfileFor(config.templateId)
+  const profile = profileFor(config)
   const view = profile ? resolveSpecialtyPresentation(config, profile) : undefined
   const place = (text: string, item: PreviewConfig) =>
     [item.business.name, item.business.city, item.business.state].filter(Boolean).reduce((rest, part) => rest.split(part!).join(''), text).toLowerCase().trim()
@@ -40,10 +40,10 @@ function check({ slug, config }: Preview, all: Preview[]): Check[] {
   const phoneDigits = (config.business.phone || '').replace(/\D/g, '')
 
   return [
-    { ok: sameTemplate === 0, label: 'Has its own profile', fix: `${sameTemplate} other previews use ${config.templateId}. Give this business its own profile.` },
-    { ok: Boolean(logo) && (!logo.startsWith('/') || existsSync(`public${logo}`)), label: 'Shows the real logo', fix: logo ? `Logo file is missing: public${logo}` : 'Find the logo online and save it in public/brands/. If there is none, say so in the handoff.' },
+    { ok: Boolean(config.site) || sameTemplate === 0, label: 'Has its own profile', fix: `${sameTemplate} other previews use ${config.templateId}. Give this business its own profile.` },
+    { ok: Boolean(config.site?.look.wordmark) || (Boolean(logo) && (!logo.startsWith('/') || existsSync(`public${logo}`))), label: 'Shows a logo', fix: logo ? `Logo file is missing: public${logo}` : 'Find the logo online and save it in public/brands/. If there is none, say so in the handoff.' },
     { ok: Boolean(view?.modules.some((module) => HANDS_ON.includes(module))), label: 'Has something to tap or drag', fix: 'Add one hands-on tool that matches how this customer describes the problem.' },
-    { ok: Boolean(view && (view.gallery.isExample || view.gallery.items.length >= 3) && view.modules.includes('gallery')), label: 'Shows the kind of work they do', fix: 'Add a gallery with photos of this exact trade, labelled as examples.' },
+    { ok: Boolean(view && (view.gallery.isExample || view.gallery.items.length >= 3) && view.modules.includes('gallery')), label: 'Shows the kind of work they do', fix: 'Add a gallery with photos of this exact trade.' },
     { ok: Boolean(headline) && !GENERIC_HEADLINE.test(headline) && sameHeadline === 0, label: 'Headline belongs to this business', fix: sameHeadline ? `${sameHeadline} other previews use the same headline.` : `Headline is generic or missing: "${headline}"` },
     { ok: config.services.length >= 3 && config.services.length <= 10 && new Set(descriptions).size === descriptions.length, label: '3 to 10 services, each with its own text', fix: `${config.services.length} services, ${new Set(descriptions).size} different descriptions.` },
     { ok: phoneDigits.length >= 10, label: 'Call button works', fix: 'Add the business phone number.' },

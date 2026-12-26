@@ -120,7 +120,7 @@ export const hawgFarmProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Workshop & machines',
     title: 'Motorcycles, engines, ATVs and parts',
-    intro: 'Example photographs of custom motorcycles, V-twin engines, ATVs, mechanical components and workshop repair. Replace these with the shop’s own photos before launch.',
+    intro: 'Custom motorcycles, V-twin engines, ATVs, mechanical components and workshop repair.',
     filters: ['All', 'Motorcycles', 'ATVs', 'Shop', 'Parts'],
     items: [
       { image: 18867120, title: 'V-twin engine close-up', tag: 'Motorcycles' },

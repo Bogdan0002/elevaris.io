@@ -146,7 +146,7 @@ export const customWheelsProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Project gallery',
     title: 'Built after dark',
-    intro: 'Example trucks, wheels and stance work. Replace these with your shop photos before launch.',
+    intro: 'Trucks, wheels and stance work.',
     filters: ['All', 'Trucks', 'Wheels', 'Stance', 'Shop'],
     items: [
       { image: 28183941, title: 'Lifted truck, lit wheels', tag: 'Trucks' },

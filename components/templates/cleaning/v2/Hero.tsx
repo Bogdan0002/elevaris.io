@@ -25,7 +25,7 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
   const links = [
     { href: '#services', label: 'Services' },
     ...(presentation.issues.length ? [{ href: '#help', label: 'Find your service' }] : []),
-    { href: '#reviews', label: 'Reviews' },
+    ...(presentation.reviews.length ? [{ href: '#reviews', label: 'Reviews' }] : []),
     { href: '#area', label: presentation.visit === 'shop' ? 'Visit' : 'Service area' },
   ]
 

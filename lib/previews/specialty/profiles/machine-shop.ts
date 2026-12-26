@@ -135,7 +135,7 @@ export const machineShopProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Workshop',
     title: 'Engine, transmission and mechanical work',
-    intro: 'Example photographs of engine components, transmission gears, diagnostics and workshop repair. Replace these with the shop’s own photos before launch.',
+    intro: 'Engine components, transmission gears, diagnostics and workshop repair.',
     filters: ['All', 'Engine', 'Shop', 'Repair'],
     items: [
       { image: 4489702, title: 'Workshop sparks under a raised car', tag: 'Shop' },

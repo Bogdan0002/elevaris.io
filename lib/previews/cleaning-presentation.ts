@@ -274,13 +274,13 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `House cleaning visits across ${cityText} and nearby neighborhoods.`,
       formPlaceholder: 'Home size, preferred frequency, pets, or rooms that need extra attention.',
       transformations: [
-        { label: 'Kitchen reset', description: 'Placeholder for a kitchen cleaning before-and-after.', icon: 'UtensilsCrossed' },
-        { label: 'Bathroom detail', description: 'Placeholder for a bathroom cleaning result.', icon: 'Bath' },
-        { label: 'Living area refresh', description: 'Placeholder for a living area cleaning result.', icon: 'Sofa' },
+        { label: 'Kitchen reset', description: '', icon: 'UtensilsCrossed' },
+        { label: 'Bathroom detail', description: '', icon: 'Bath' },
+        { label: 'Living area refresh', description: '', icon: 'Sofa' },
       ],
       gallery: [
-        { label: 'Recurring cleaning', description: 'Example of where recurring home-cleaning photos will appear.', icon: 'Home' },
-        { label: 'Deep cleaning', description: 'Example of a detailed home-cleaning showcase.', icon: 'Sparkles' },
+        { label: 'Recurring cleaning', description: '', icon: 'Home' },
+        { label: 'Deep cleaning', description: '', icon: 'Sparkles' },
       ],
       benefits: [
         { title: 'Weekly, biweekly or one-time', description: 'Book a regular clean or a one-off deep clean when you need it.', icon: 'Calendar' },
@@ -298,12 +298,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Commercial cleaning coverage around ${cityText}.`,
       formPlaceholder: 'Building type, square footage, cleaning frequency, or after-hours access.',
       transformations: [
-        { label: 'Office refresh', description: 'Placeholder for a commercial cleaning result.', icon: 'Building2' },
-        { label: 'Common areas', description: 'Placeholder for lobby and shared-space cleaning.', icon: 'Users' },
+        { label: 'Office refresh', description: '', icon: 'Building2' },
+        { label: 'Common areas', description: '', icon: 'Users' },
       ],
       gallery: [
-        { label: 'Office cleaning', description: 'Example commercial workspace visual.', icon: 'Building2' },
-        { label: 'Janitorial service', description: 'Example of a scheduled workplace cleaning.', icon: 'ClipboardList' },
+        { label: 'Office cleaning', description: '', icon: 'Building2' },
+        { label: 'Janitorial service', description: '', icon: 'ClipboardList' },
       ],
       benefits: [
         { title: 'Cleaning around your hours', description: 'Visits before opening, after closing or on a set schedule.', icon: 'Clock' },
@@ -321,12 +321,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Exterior cleaning projects around ${cityText}.`,
       formPlaceholder: 'Surface type, approximate size, and whether the property is residential or commercial.',
       transformations: [
-        { label: 'Driveway wash', description: 'Placeholder for a driveway before-and-after.', icon: 'Car' },
-        { label: 'Siding wash', description: 'Placeholder for an exterior siding result.', icon: 'Home' },
+        { label: 'Driveway wash', description: '', icon: 'Car' },
+        { label: 'Siding wash', description: '', icon: 'Home' },
       ],
       gallery: [
-        { label: 'Concrete surfaces', description: 'Example exterior surface visual.', icon: 'Square' },
-        { label: 'Outdoor living areas', description: 'Example patio and walkway visual.', icon: 'Trees' },
+        { label: 'Concrete surfaces', description: '', icon: 'Square' },
+        { label: 'Outdoor living areas', description: '', icon: 'Trees' },
       ],
       benefits: [
         { title: 'The right method for each surface', description: 'Concrete, siding and patios each get the treatment they need.', icon: 'Layers' },
@@ -344,12 +344,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Window cleaning coverage around ${cityText}.`,
       formPlaceholder: 'Number of stories, inside/outside service, screens, or storefront details.',
       transformations: [
-        { label: 'Exterior glass', description: 'Placeholder for an exterior window result.', icon: 'Square' },
-        { label: 'Storefront glass', description: 'Placeholder for a commercial window result.', icon: 'Building2' },
+        { label: 'Exterior glass', description: '', icon: 'Square' },
+        { label: 'Storefront glass', description: '', icon: 'Building2' },
       ],
       gallery: [
-        { label: 'Home windows', description: 'Example residential glass visual.', icon: 'Home' },
-        { label: 'Commercial glass', description: 'Example storefront visual.', icon: 'Building2' },
+        { label: 'Home windows', description: '', icon: 'Home' },
+        { label: 'Commercial glass', description: '', icon: 'Building2' },
       ],
       benefits: [
         { title: 'Inside, outside or both', description: 'Choose exactly which windows you want cleaned.', icon: 'Square' },
@@ -367,12 +367,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Carpet and upholstery appointments around ${cityText}.`,
       formPlaceholder: 'Rooms, carpet type, stairs, upholstery, or stain concerns.',
       transformations: [
-        { label: 'Carpet cleaning', description: 'Placeholder for a carpet before-and-after.', icon: 'Square' },
-        { label: 'Upholstery cleaning', description: 'Placeholder for a furniture cleaning result.', icon: 'Sofa' },
+        { label: 'Carpet cleaning', description: '', icon: 'Square' },
+        { label: 'Upholstery cleaning', description: '', icon: 'Sofa' },
       ],
       gallery: [
-        { label: 'Room carpets', description: 'Example carpet-cleaning visual.', icon: 'Home' },
-        { label: 'Furniture fabrics', description: 'Example upholstery visual.', icon: 'Sofa' },
+        { label: 'Room carpets', description: '', icon: 'Home' },
+        { label: 'Furniture fabrics', description: '', icon: 'Sofa' },
       ],
       benefits: [
         { title: 'Carpets, rugs & furniture', description: 'Book one item or the whole house.', icon: 'Sofa' },
@@ -390,12 +390,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Vacation rental cleaning around ${cityText}.`,
       formPlaceholder: 'Number of properties, bedrooms, turnover window, or linen needs.',
       transformations: [
-        { label: 'Guest-ready reset', description: 'Placeholder for a rental turnover result.', icon: 'Key' },
-        { label: 'Kitchen reset', description: 'Placeholder for a rental kitchen refresh.', icon: 'UtensilsCrossed' },
+        { label: 'Guest-ready reset', description: '', icon: 'Key' },
+        { label: 'Kitchen reset', description: '', icon: 'UtensilsCrossed' },
       ],
       gallery: [
-        { label: 'Turnover cleaning', description: 'Example short-term rental visual.', icon: 'Home' },
-        { label: 'Guest spaces', description: 'Example of a guest-ready room.', icon: 'Bed' },
+        { label: 'Turnover cleaning', description: '', icon: 'Home' },
+        { label: 'Guest spaces', description: '', icon: 'Bed' },
       ],
       benefits: [
         { title: 'Turnovers between guests', description: 'Cleans timed around check-out and check-in.', icon: 'Calendar' },
@@ -413,12 +413,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Post-construction cleaning around ${cityText}.`,
       formPlaceholder: 'Project type, square footage, dust level, and desired completion date.',
       transformations: [
-        { label: 'Renovation cleanup', description: 'Placeholder for a post-construction result.', icon: 'Hammer' },
-        { label: 'Detail clean', description: 'Placeholder for finished surfaces after construction.', icon: 'Sparkles' },
+        { label: 'Renovation cleanup', description: '', icon: 'Hammer' },
+        { label: 'Detail clean', description: '', icon: 'Sparkles' },
       ],
       gallery: [
-        { label: 'Construction dust', description: 'Example post-construction visual.', icon: 'HardHat' },
-        { label: 'Finished surfaces', description: 'Example of a detailed final clean.', icon: 'Sparkles' },
+        { label: 'Construction dust', description: '', icon: 'HardHat' },
+        { label: 'Finished surfaces', description: '', icon: 'Sparkles' },
       ],
       benefits: [
         { title: 'After renovations & new builds', description: 'One-time cleanups scheduled around your project.', icon: 'Hammer' },
@@ -436,12 +436,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Pressure and soft washing around ${cityText}.`,
       formPlaceholder: 'Surfaces, approximate area, staining, and property type.',
       transformations: [
-        { label: 'Concrete wash', description: 'Placeholder for a pressure-washing before-and-after.', icon: 'Car' },
-        { label: 'Siding wash', description: 'Placeholder for a soft-washing result.', icon: 'Home' },
+        { label: 'Concrete wash', description: '', icon: 'Car' },
+        { label: 'Siding wash', description: '', icon: 'Home' },
       ],
       gallery: [
-        { label: 'Driveways', description: 'Example concrete-washing visual.', icon: 'Car' },
-        { label: 'House washing', description: 'Example exterior-washing visual.', icon: 'Home' },
+        { label: 'Driveways', description: '', icon: 'Car' },
+        { label: 'House washing', description: '', icon: 'Home' },
       ],
       benefits: [
         { title: 'Pressure or soft wash', description: 'The right pressure for concrete, siding and roofs.', icon: 'Droplets' },
@@ -459,12 +459,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Roof and gutter service around ${cityText}.`,
       formPlaceholder: 'Roof type, stories, gutter length, or visible debris and staining.',
       transformations: [
-        { label: 'Roof wash', description: 'Placeholder for a roof-cleaning result.', icon: 'Home' },
-        { label: 'Gutter clearing', description: 'Placeholder for a gutter-cleaning result.', icon: 'Droplets' },
+        { label: 'Roof wash', description: '', icon: 'Home' },
+        { label: 'Gutter clearing', description: '', icon: 'Droplets' },
       ],
       gallery: [
-        { label: 'Roof surfaces', description: 'Example roof-cleaning visual.', icon: 'Home' },
-        { label: 'Gutters', description: 'Example gutter-cleaning visual.', icon: 'Droplets' },
+        { label: 'Roof surfaces', description: '', icon: 'Home' },
+        { label: 'Gutters', description: '', icon: 'Droplets' },
       ],
       benefits: [
         { title: 'Roof & gutter specialists', description: 'Roof washing and gutter clearing in one visit.', icon: 'Home' },
@@ -482,12 +482,12 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Air duct and vent cleaning around ${cityText}.`,
       formPlaceholder: 'Home or property size, number of systems, dryer vent, or access notes.',
       transformations: [
-        { label: 'Air duct cleaning', description: 'Placeholder for an air-duct before-and-after.', icon: 'Wind' },
-        { label: 'Dryer vent cleaning', description: 'Placeholder for a dryer-vent result.', icon: 'Fan' },
+        { label: 'Air duct cleaning', description: '', icon: 'Wind' },
+        { label: 'Dryer vent cleaning', description: '', icon: 'Fan' },
       ],
       gallery: [
-        { label: 'Supply ducts', description: 'Example air-duct visual.', icon: 'Wind' },
-        { label: 'Dryer vents', description: 'Example dryer-vent visual.', icon: 'Fan' },
+        { label: 'Supply ducts', description: '', icon: 'Wind' },
+        { label: 'Dryer vents', description: '', icon: 'Fan' },
       ],
       benefits: [
         { title: 'Air duct & vent specialists', description: 'Air ducts and dryer vents are all we focus on.', icon: 'Wind' },
@@ -507,10 +507,10 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
       areasIntro: `Service coverage around ${cityText}.`,
       formPlaceholder: 'Property type, service needed, and any timing notes.',
       transformations: [
-        { label: phrase, description: 'Placeholder for a service result.', icon: 'Sparkles' },
+        { label: phrase, description: '', icon: 'Sparkles' },
       ],
       gallery: [
-        { label: phrase, description: 'Example visual for this service category.', icon: 'Sparkles' },
+        { label: phrase, description: '', icon: 'Sparkles' },
       ],
       benefits: [
         { title: 'Specialists in what we do', description: 'Focused on the services listed on this page.', icon: 'CheckCircle2' },
@@ -538,61 +538,6 @@ export function splitAbout(story: string | undefined, fallback: string[]): strin
   return fallback
 }
 
-function defaultReviewsFor(variant: CleaningVariant, city: string, phrase: string): ReviewItem[] {
-  const place = city || 'town'
-  const service = shortName(phrase) || 'service'
-  if (variant === 'air-duct') {
-    return [
-      {
-        name: 'Megan R.',
-        text: `Booked dryer vent and air duct cleaning in ${place}. The crew was on time, careful with the house, and the vents already feel less dusty.`,
-        stars: 5,
-        kind: 'illustrative',
-        source: 'default',
-        service: 'Air duct cleaning',
-      },
-      {
-        name: 'James T.',
-        text: `Quote came back the same day and they explained exactly what was included. No surprise fees after the duct cleaning.`,
-        stars: 5,
-        kind: 'illustrative',
-        source: 'default',
-        service: 'Residential air ducts',
-      },
-      {
-        name: 'Priya S.',
-        text: `We needed commercial duct cleaning before a buildout. Easy request form, clear schedule, and the office air feels noticeably better.`,
-        stars: 5,
-        kind: 'illustrative',
-        source: 'default',
-        service: 'Commercial air ducts',
-      },
-    ]
-  }
-  return [
-    {
-      name: 'Alex M.',
-      text: `Great ${service.toLowerCase()} experience in ${place}. Easy to request a quote and the team showed up when they said they would.`,
-      stars: 5,
-      kind: 'illustrative',
-      source: 'default',
-    },
-    {
-      name: 'Sam K.',
-      text: `Clear pricing and careful work. Would recommend for anyone who wants ${phrase} without the runaround.`,
-      stars: 5,
-      kind: 'illustrative',
-      source: 'default',
-    },
-    {
-      name: 'Jordan P.',
-      text: `Booking took under a minute and the follow-up was quick. Exactly what we needed locally.`,
-      stars: 5,
-      kind: 'illustrative',
-      source: 'default',
-    },
-  ]
-}
 
 function defaultWhyUsFor(variant: CleaningVariant, city: string, phrase: string, benefits: PresentationBenefit[]): PresentationBenefit[] {
   if (benefits.length >= 3) return benefits
@@ -624,13 +569,7 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
   const city = config.business.city
   const pack = copyFor(variant, city, phrase)
   const bookingOptions = (names.length ? names : [phrase]).slice(0, 3).map(shortName)
-  const genuineReviews = (config.sampleReviews || []).filter((review) => review.kind === 'genuine' || review.source === 'google')
-  const illustrativeReviews = (config.sampleReviews || []).filter((review) => !genuineReviews.includes(review))
-  const reviews = genuineReviews.length
-    ? genuineReviews
-    : illustrativeReviews.length
-      ? illustrativeReviews
-      : defaultReviewsFor(variant, city, phrase)
+  const reviews = (config.sampleReviews || []).filter((review) => review.kind === 'genuine' || review.source === 'google')
   const rating = config.googleBusinessProfile?.rating ?? config.socialProof?.googleRating
   const reviewCount = config.googleBusinessProfile?.reviewCount ?? config.socialProof?.totalReviews
   const showRating = typeof rating === 'number' && rating >= 4
@@ -668,12 +607,12 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
     benefits: pack.benefits,
     transformations: names.slice(0, 3).map((name, index) => ({
       label: name,
-      description: pack.transformations[index % pack.transformations.length]?.description || `Placeholder result for ${name.toLowerCase()}.`,
+      description: '',
       icon: pack.transformations[index % pack.transformations.length]?.icon || 'Sparkles',
     })),
     gallery: names.slice(0, 4).map((name, index) => ({
       label: name,
-      description: `Preview placeholder for ${name.toLowerCase()}. Your approved photos can replace this after onboarding.`,
+      description: '',
       icon: pack.gallery[index % pack.gallery.length]?.icon || 'Camera',
     })),
     whyUs,
@@ -685,12 +624,12 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
     rating: showRating ? rating : undefined,
     reviewCount: showRating ? reviewCount : undefined,
     reviews,
-    reviewsAreGenuine: genuineReviews.length > 0,
+    reviewsAreGenuine: reviews.length > 0,
     sections: {
       about: config.features?.showAbout ?? true,
       transformation: config.features?.showGallery ?? true,
       gallery: config.features?.showGallery ?? true,
-      reviews: config.features?.showReviews ?? true,
+      reviews: reviews.length > 0 && (config.features?.showReviews ?? true),
       areas: (config.features?.showAreas ?? true) && (config.areasServed?.length || 0) > 0,
       whyUs: config.features?.showWhyUs ?? true,
       chat: config.mode !== 'production' || Boolean(config.features?.enableChat),

@@ -5,8 +5,8 @@ import { pexels } from '@/lib/previews/specialty/presentation'
 import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import { useOpenStatus } from './Hero'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, metal, radius, surface, useHeading, useSpecialty } from './shared'
-import { openSymptomExplorer, openTool } from './concerns-store'
-import { openPartsExplorer } from './parts-store'
+import { openTarget, openTool } from './concerns-store'
+import { Wordmark } from './Wordmark'
 
 export function ProofStrip() {
   const { profile } = useSpecialty()
@@ -26,9 +26,15 @@ export function ProofStrip() {
   )
 }
 
+/** More cards than this and nobody reads them. The rest stay one tap away. */
+const MAX_CARDS = 6
+
 export function Services() {
   const { presentation, profile, requestQuote } = useSpecialty()
   const heading = useHeading()
+  const cards = presentation.services.slice(0, MAX_CARDS)
+  const more = presentation.services.slice(MAX_CARDS)
+  const open = (service: (typeof cards)[number]) => openTarget(profile.services.find((item) => item.key === service.key)) || requestQuote(service.option, service.name)
   return (
     <section id="services" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -36,8 +42,8 @@ export function Services() {
           <Kicker>{profile.copy.servicesKicker}</Kicker>
           <Title parts={profile.copy.servicesTitle} />
         </Reveal>
-        <div className={`grid gap-4 sm:grid-cols-2 ${profile.theme.font === 'industrial' && presentation.services.length === 10 ? 'lg:grid-cols-5 lg:gap-3' : 'lg:grid-cols-3'}`}>
-          {presentation.services.map((service, index) => (
+        <div className={`grid gap-4 sm:grid-cols-2 ${cards.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+          {cards.map((service, index) => (
             <Reveal key={service.name} delay={(index % 3) * 0.05}>
               <article className={`${surface} group flex h-full flex-col overflow-hidden transition hover:border-[var(--brand)]`}>
                 <div className="relative h-44 overflow-hidden">
@@ -51,7 +57,7 @@ export function Services() {
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className={`${heading} text-xl text-white`}>{service.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{service.description}</p>
-                  <button type="button" onClick={() => { const spec = profile.services.find((item) => item.key === service.key); if (spec?.symptoms) openSymptomExplorer(spec.symptoms); else if (spec?.explore) openPartsExplorer(spec.explore); else requestQuote(service.option, service.name) }} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--mark)]">
+                  <button type="button" onClick={() => open(service)} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--mark)]">
                     {profile.copy.serviceCta || 'Get an estimate'}
                     <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                   </button>
@@ -60,6 +66,17 @@ export function Services() {
             </Reveal>
           ))}
         </div>
+        {more.length > 0 && (
+          <Reveal className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-semibold text-white/70">Also:</span>
+            {more.map((service) => (
+              <button key={service.name} type="button" onClick={() => open(service)} className={`${radius} inline-flex min-h-11 items-center gap-2 border border-white/15 bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-white/90 transition hover:border-[var(--brand)] hover:text-white`}>
+                <Icon name={service.icon} className="h-4 w-4 text-[var(--mark)]" />
+                {service.name}
+              </button>
+            ))}
+          </Reveal>
+        )}
       </div>
     </section>
   )
@@ -101,7 +118,7 @@ export function WhyUs() {
 }
 
 export function Reviews() {
-  const { presentation, profile, isPreview } = useSpecialty()
+  const { presentation, profile } = useSpecialty()
   const heading = useHeading()
   return (
     <section id="reviews" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
@@ -175,7 +192,7 @@ export function Reviews() {
                 <img src={pexels(profile.images.process, 1200)} alt="" loading="lazy" className="h-[320px] w-full object-cover opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
                 <p className={`${heading} absolute inset-x-0 bottom-0 p-6 text-2xl text-white md:text-3xl`}>
-                  {isPreview ? 'Your Google reviews show up right here on the live site.' : 'Real reviews from local customers, on Google.'}
+                  Real reviews from local customers, on Google.
                 </p>
               </div>
             </Reveal>
@@ -369,6 +386,8 @@ export function Footer() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className={profile.logoPlate === 'light' ? 'h-[4.5rem] w-auto max-w-[244px] object-contain' : profile.logoFit === 'emblem' ? 'h-28 w-auto max-w-[7.5rem] object-contain' : 'h-20 w-auto max-w-[260px] object-contain'} />
             </span>
+          ) : profile.wordmark ? (
+            <Wordmark spec={profile.wordmark} />
           ) : (
             <p className={`${profile.theme.heading} text-base text-white`}>{config.business.name}</p>
           )}

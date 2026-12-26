@@ -843,39 +843,6 @@ export function resolveCleanServices(config: PreviewConfig, category: CleanCateg
   })
 }
 
-function exampleReviews(meta: CleanCategoryMeta, city: string, services: CleanServiceView[]): ReviewItem[] {
-  const first = services[0]?.name || meta.label
-  const second = services[1]?.name || services[0]?.name || meta.label
-  const place = city || 'town'
-  const shop = meta.visit === 'shop'
-  return [
-    {
-      name: 'Rachel M.',
-      stars: 5,
-      text: shop
-        ? `Clean, friendly, and quick. I tried them for ${first.toLowerCase()} and I won't go anywhere else now.`
-        : `Booked ${first.toLowerCase()} online and got a quote back fast. They showed up on time and did a really careful job.`,
-      service: first,
-      kind: 'illustrative',
-      source: 'default',
-    },
-    {
-      name: 'Daniel K.',
-      stars: 5,
-      text: `Finally found a ${meta.label.toLowerCase()} company in ${place} that does exactly what they say. Easy to book and fair pricing.`,
-      kind: 'illustrative',
-      source: 'default',
-    },
-    {
-      name: 'Priya S.',
-      stars: 5,
-      text: `The ${second.toLowerCase()} came out great. Clear communication from start to finish. Already booked again.`,
-      service: second,
-      kind: 'illustrative',
-      source: 'default',
-    },
-  ]
-}
 
 const ONSITE_REASONS = [
   { title: 'Free quote, no pressure', description: 'You know the price before anything is booked. No surprises on the bill.' },
@@ -923,7 +890,7 @@ export function resolveCleanPresentation(config: PreviewConfig): CleanPresentati
 
   const supplied = (config.sampleReviews || []).filter((review) => review.text?.trim() && review.name?.trim())
   const genuine = supplied.filter((review) => review.kind === 'genuine' || review.source === 'google')
-  const reviews = genuine.length ? genuine : supplied.length ? supplied : exampleReviews(meta, city, services)
+  const reviews = genuine
 
   const rating = config.googleBusinessProfile?.rating ?? config.socialProof?.googleRating
   const reviewCount = config.googleBusinessProfile?.reviewCount ?? config.socialProof?.totalReviews

@@ -737,7 +737,6 @@ export function HeroSection({ config }: HeroSectionProps) {
                     </p>
                     <p className="mt-2 text-xs font-semibold text-slate-500">
                       — {presentation.reviews[0].name}
-                      {!presentation.reviewsAreGenuine && ' · Example review'}
                     </p>
                   </div>
                 )}

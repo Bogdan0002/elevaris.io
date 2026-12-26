@@ -289,7 +289,7 @@ export function PartsExplorer() {
                 <datalist id="parts-makes">{MAKES.map((make) => <option key={make} value={make} />)}</datalist>
               </div>
 
-              <button type="button" onClick={send} className={`${brandButton} mt-3 h-14 w-full text-base`}>
+              <button type="button" data-studio-send onClick={send} className={`${brandButton} mt-3 h-14 w-full text-base`}>
                 {data.cta}
                 <ArrowRight className="h-4 w-4" strokeWidth={3} />
               </button>

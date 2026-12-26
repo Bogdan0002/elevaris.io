@@ -384,36 +384,6 @@ export function resolveAutoServices(config: PreviewConfig): AutoServiceView[] {
     })
 }
 
-function exampleReviews(category: AutoCategory, city: string, services: AutoServiceView[]): ReviewItem[] {
-  const first = services[0]?.name || CATEGORY_LABEL[category]
-  const second = services[1]?.name || 'repair'
-  const place = city || 'town'
-  return [
-    {
-      name: 'Marcus T.',
-      stars: 5,
-      text: `Came in for ${first.toLowerCase()} and they showed me exactly what was wrong before doing anything. Fair price and done the same day.`,
-      service: first,
-      kind: 'illustrative',
-      source: 'default',
-    },
-    {
-      name: 'Jennifer L.',
-      stars: 5,
-      text: `Finally a shop in ${place} that explains things in plain English. No pressure, no surprise charges on the bill.`,
-      kind: 'illustrative',
-      source: 'default',
-    },
-    {
-      name: 'David R.',
-      stars: 5,
-      text: `Booked online in a minute, got a text when it was ready. The ${second.toLowerCase()} was done right and the car drives great.`,
-      service: second,
-      kind: 'illustrative',
-      source: 'default',
-    },
-  ]
-}
 
 const REASONS = [
   { title: 'Estimate before any work', description: 'You approve the price first. If we find something else, we call you before touching it.' },
@@ -449,7 +419,7 @@ export function resolveAutoPresentation(config: PreviewConfig): AutoPresentation
 
   const supplied = (config.sampleReviews || []).filter((review) => review.text?.trim() && review.name?.trim())
   const genuine = supplied.filter((review) => review.kind === 'genuine' || review.source === 'google')
-  const reviews = genuine.length ? genuine : supplied.length ? supplied : exampleReviews(category, city, services)
+  const reviews = genuine
 
   const rating = config.googleBusinessProfile?.rating ?? config.socialProof?.googleRating
   const reviewCount = config.googleBusinessProfile?.reviewCount ?? config.socialProof?.totalReviews

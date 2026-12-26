@@ -10,8 +10,9 @@ import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { GeoField } from './GeoField'
 import { ConcernsField } from './ConcernsField'
 import { PartsField } from './PartsField'
-import { concernText, concernsRequest, groupConcerns, openSymptomExplorer, openTool, useConcerns } from './concerns-store'
-import { openPartsExplorer, partsRequest, usePartsRequest } from './parts-store'
+import { concernText, concernsRequest, groupConcerns, openTarget, openTool, useConcerns } from './concerns-store'
+import { partsRequest, usePartsRequest } from './parts-store'
+import { Wordmark } from './Wordmark'
 import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
 
 export const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
@@ -22,6 +23,8 @@ const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, pa
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'parts-explorer': { href: '#parts-finder', label: 'Find a part' },
   'symptom-explorer': { href: '#symptom-explorer', label: 'Show the problem' },
+  'detail-studio': { href: '#detail-studio', label: 'Build your detail' },
+  'damage-studio': { href: '#damage-studio', label: 'Show the damage' },
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },
@@ -98,13 +101,15 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-[var(--preview-bar,0px)] z-40">
       <nav className={`border-b transition-all duration-300 ${scrolled ? 'border-white/10 bg-[rgba(var(--bg-rgb),0.9)] shadow-xl shadow-black/50 backdrop-blur-md' : 'border-transparent bg-gradient-to-b from-black/80 to-transparent'}`}>
-        <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 md:px-6 ${config.branding.logoUrl ? 'h-[4.75rem] md:h-24' : 'h-16 md:h-20'}`}>
+        <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 md:px-6 ${config.branding.logoUrl || profile.wordmark ? 'h-[4.75rem] md:h-24' : 'h-16 md:h-20'}`}>
           <a href={presentation.area ? `/p/${config.slug}` : '#top'} className="flex min-w-0 items-center gap-3">
             {config.branding.logoUrl ? (
               <span className={profile.logoPlate === 'light' ? `${radius} inline-flex max-w-full items-center bg-[#f4f0e8] px-1.5 py-1` : 'contents'}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className={profile.logoPlate === 'light' ? 'h-12 w-auto max-w-[156px] object-contain sm:max-w-[188px] md:h-16 md:max-w-[228px]' : profile.logoFit === 'emblem' ? 'h-[4.25rem] w-auto max-w-[4.25rem] object-contain md:h-[5.5rem] md:max-w-[5.5rem]' : 'h-14 w-auto max-w-[168px] object-contain sm:max-w-[200px] md:h-[4.5rem] md:max-w-[240px]'} />
               </span>
+            ) : profile.wordmark ? (
+              <Wordmark spec={profile.wordmark} />
             ) : (
               <span className={`${radius} flex h-10 w-10 shrink-0 items-center justify-center bg-gradient-to-br from-white/25 via-white/5 to-white/20 p-px`}>
                 <span className={`${radius} flex h-full w-full items-center justify-center bg-[var(--bg)]`}>
@@ -112,7 +117,7 @@ export function Header() {
                 </span>
               </span>
             )}
-            {!config.branding.logoUrl && <span className={`${profile.theme.heading} line-clamp-2 text-[13px] leading-tight text-white sm:text-sm md:line-clamp-1 md:text-lg`}>{config.business.name}</span>}
+            {!config.branding.logoUrl && !profile.wordmark && <span className={`${profile.theme.heading} line-clamp-2 text-[13px] leading-tight text-white sm:text-sm md:line-clamp-1 md:text-lg`}>{config.business.name}</span>}
           </a>
           <div className="hidden items-center gap-7 lg:flex">
             {links.map((link) => (
@@ -185,23 +190,26 @@ export function Hero() {
   const { config, presentation, profile, requestQuote } = useSpecialty()
   const heading = useHeading()
   const phone = config.business.phone
-  const industrial = profile.theme.font === 'industrial'
+  const industrial = profile.theme.font === 'industrial' || profile.theme.font === 'sport'
   const custom = profile.hero.lines
   const marked = Boolean(custom?.some((text) => text.includes('*')))
   const lines = custom && custom.join(' ').replace(/\*/g, '').toLowerCase() === presentation.headline.toLowerCase()
     ? custom.map((text, index) => ({ text, accent: !marked && index === custom.length - 1 }))
     : headlineLines(presentation.headline)
+  // Long lines get a smaller size so the headline never breaks in a different place than planned.
+  const reach = Math.max(12, ...lines.map((line) => line.text.replace(/\*/g, '').length * (profile.theme.font === 'heritage' ? 1.42 : profile.theme.font === 'sport' ? 1.08 : 1)))
+  const headlineSize = { ['--h-phone' as string]: `${Math.min(17, 205 / reach).toFixed(2)}vw`, ['--h-tablet' as string]: `${Math.min(6, 72 / reach).toFixed(2)}rem`, ['--h-wide' as string]: `${Math.min(7.5, 90 / reach).toFixed(2)}rem`, ['--h-short' as string]: `${Math.min(4.5, 54 / reach).toFixed(2)}rem` }
   const { url: shopUrl, label: shopLabel } = useShopLink()
   const emergency = profile.emergency
   // With its own phone crop, the photo sits above the headline on phones instead of behind it.
   const banner = Boolean(profile.hero.imageMobile && !config.hero?.backgroundImage)
 
   return (
-    <section id="top" className={`relative overflow-hidden bg-[var(--bg)] ${config.branding.logoUrl ? 'pt-[4.75rem] md:pt-24' : 'pt-16 md:pt-20'}`}>
+    <section id="top" className={`relative overflow-hidden bg-[var(--bg)] ${config.branding.logoUrl || profile.wordmark ? 'pt-[4.75rem] md:pt-24' : 'pt-16 md:pt-20'}`}>
       <picture>
         {banner && <source media="(max-width: 767px)" srcSet={profile.hero.imageMobile} />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={presentation.heroImage} alt="" className={banner ? 'absolute inset-x-0 top-[4.75rem] h-[118vw] w-full object-cover object-top md:top-0 md:h-full md:object-center' : 'absolute inset-0 h-full w-full object-cover object-center'} />
+        <img src={presentation.heroImage} alt="" style={profile.hero.focus ? { ['--focus' as string]: profile.hero.focus } : undefined} className={banner ? 'absolute inset-x-0 top-[4.75rem] h-[118vw] w-full object-cover object-top md:top-0 md:h-full md:[object-position:var(--focus,center)]' : 'absolute inset-0 h-full w-full object-cover object-center'} />
       </picture>
       {banner ? (
         <>
@@ -242,7 +250,7 @@ export function Hero() {
               </span>
             )}
           </div>
-          <h1 className={`${heading} ${banner ? 'text-[clamp(3.2rem,17vw,5.6rem)] sm:text-[6rem] lg:text-[7.5rem] [@media(min-width:1024px)_and_(max-height:760px)]:!text-[4.5rem] !leading-[0.9]' : industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
+          <h1 style={banner ? headlineSize : undefined} className={`${heading} ${banner ? 'text-[length:clamp(2.2rem,var(--h-phone),5.6rem)] sm:text-[length:var(--h-tablet)] lg:text-[length:var(--h-wide)] [@media(min-width:1024px)_and_(max-height:760px)]:!text-[length:var(--h-short)] ' + (profile.theme.font === 'heritage' ? '!leading-[1.02]' : '!leading-[0.9]') : industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
             {lines.map((line) => (
               line.text.includes('*') ? (
                 <span key={line.text} className="block">
@@ -366,7 +374,7 @@ export function Hero() {
                 <button
                   key={match.id}
                   type="button"
-                  onClick={() => (match.symptoms ? openSymptomExplorer(match.symptoms) : match.explore ? openPartsExplorer(match.explore) : requestQuote(match.option, match.problem))}
+                  onClick={() => openTarget(match) || requestQuote(match.option, match.problem)}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/85 backdrop-blur transition hover:border-[var(--brand)] hover:text-white"
                 >
                   <Icon name={match.icon} className="h-3.5 w-3.5 text-[var(--mark)]" />

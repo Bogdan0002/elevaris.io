@@ -52,7 +52,7 @@ assert.equal(general.category, 'auto-repair')
 assert.equal(general.headline, 'Auto Repair in Mesa')
 assert.ok(general.symptoms.length >= 3, 'general shops get a symptom checker')
 assert.equal(new Set(general.services.map((service) => service.image)).size, general.services.length, 'service photos are unique')
-assert.ok(general.reviews.every((review) => review.kind === 'illustrative'), 'fallback reviews are labeled examples')
+assert.equal(general.reviews.length, 0, 'nobody gets invented reviews')
 assert.equal(general.reviewsAreGenuine, false)
 
 const brakeShop = resolveAutoPresentation(preview(['Brake Repair', 'Brake Inspection'], 'Brake shop'))

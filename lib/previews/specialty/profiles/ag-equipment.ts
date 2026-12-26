@@ -145,7 +145,7 @@ export const agEquipmentProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Field & shop',
     title: 'Machines that earn their keep',
-    intro: 'Example tractors, implements, hydraulics and shop work. Replace these with the shop’s own photos before launch.',
+    intro: 'Tractors, implements, hydraulics and shop work.',
     filters: ['All', 'Field', 'Machines', 'Shop'],
     items: [
       { image: 26065627, title: 'Golden-hour field pass', tag: 'Field' },

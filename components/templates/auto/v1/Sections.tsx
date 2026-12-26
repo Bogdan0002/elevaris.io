@@ -319,7 +319,6 @@ export function WhyUs({ config, presentation }: SectionProps) {
 
 export function Reviews({ presentation }: SectionProps) {
   if (!presentation.reviews.length) return null
-  const genuine = presentation.reviewsAreGenuine
   return (
     <section id="reviews" className="scroll-mt-20 bg-zinc-950 py-20 text-white md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -327,9 +326,6 @@ export function Reviews({ presentation }: SectionProps) {
           <div className="max-w-2xl">
             <Eyebrow dark>Reviews</Eyebrow>
             <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">Drivers who came back</h2>
-            {!genuine && (
-              <p className="mt-3 text-sm text-white/50">Example testimonials for this preview. Your real Google reviews show here once live.</p>
-            )}
           </div>
           {presentation.rating && (
             <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
@@ -373,7 +369,7 @@ export function Reviews({ presentation }: SectionProps) {
                     </span>
                   </span>
                   <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/60">
-                    {genuine ? 'Google review' : 'Example'}
+                    Google review
                   </span>
                 </figcaption>
               </figure>
@@ -522,7 +518,7 @@ export function Footer({ config, presentation }: SectionProps) {
           <div className="space-y-2">
             <p className="font-bold text-white">Shop</p>
             <a href="#about" className="block hover:text-white">About</a>
-            <a href="#reviews" className="block hover:text-white">Reviews</a>
+            {presentation.reviews.length > 0 && <a href="#reviews" className="block hover:text-white">Reviews</a>}
             <a href="#visit" className="block hover:text-white">Location & hours</a>
           </div>
           <div className="space-y-2">

@@ -6,8 +6,8 @@ export const twoLMotorsportsProfile: SpecialtyProfile = {
   key: '2l-motorsports',
   templateId: '2l-motorsports-v1',
   name: '2L Motorsports — V1',
-  description: 'ATV and off-road repair landing for 2L Motorsports in Shattuck, with a machine service request and example project gallery',
-  features: ['ATV and UTV system diagram', 'ATV and UTV service request', 'Machine type, year, make and model', 'Click to call', 'Example project gallery', 'Area SEO pages'],
+  description: 'ATV and off-road repair landing for 2L Motorsports in Shattuck, with a machine service request and project gallery',
+  features: ['ATV and UTV system diagram', 'ATV and UTV service request', 'Machine type, year, make and model', 'Click to call', 'Project gallery', 'Area SEO pages'],
   industry: 'ATV repair / powersports',
   logoIcon: 'Wrench',
   theme: {
@@ -143,7 +143,7 @@ export const twoLMotorsportsProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Project gallery',
     title: 'ATVs, side-by-sides and shop work',
-    intro: 'Example photographs of ATVs, side-by-sides, off-road vehicles and mechanical workshop repair. These are not completed projects from this shop. The owner’s photographs replace them before launch.',
+    intro: 'ATVs, side-by-sides, off-road vehicles and mechanical workshop repair.',
     filters: ['All', 'ATVs', 'UTVs', 'Shop', 'Parts'],
     items: [
       { image: 15490755, title: 'ATV on a dusty trail', tag: 'ATVs' },

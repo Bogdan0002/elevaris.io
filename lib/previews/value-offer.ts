@@ -13,10 +13,13 @@ export interface SmartWebsiteCopy {
   reviewText: string
   /** Wording that only fits some businesses. The demo has neutral defaults for each. */
   siteCta?: string
-  /** A part the example customer taps on the vehicle instead of typing a message. */
+  /** A part the customer in the demo taps on the vehicle instead of typing a message. */
   pick?: { view: 'driver'; part: string; label: string; vehicle: string }
-  /** A warning light the example customer taps on the dashboard. */
+  /** A warning light the customer in the demo taps on the dashboard. */
   light?: { id: string; label: string; detail: string }
+  /** The customer in the demo washes the truck, or marks a dent on it. */
+  wash?: { label: string; detail: string }
+  damage?: { label: string; detail: string }
   inbox?: { request: string; ready: { title: string; text: string } }
   doneLabel?: string
   scenes: {
@@ -39,7 +42,66 @@ export interface DemoScene {
 export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   const copy = baseCopy(context)
   if (context.templateId === 'whites-auto-shop-v1') return { ...copy, ...symptomCopy(copy, context) }
+  if (context.trade) return tradeCopy(copy, context)
   return /salvage/.test(context.templateId || '') ? { ...copy, ...salvageCopy(copy, context) } : copy
+}
+
+/** Sites described as data: the trade picks the scene, the shop's own file picks the words. */
+function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteCopy {
+  const { trade, demo } = context
+  const own: Partial<SmartWebsiteCopy> = demo ? {
+    request: demo.request,
+    missedText: `Hey! Thanks for calling ${context.businessName}. Sorry we missed you. ${demo.question}`,
+    missedReply: demo.reply,
+  } : {}
+  // The first words of the request are the headline of the card, the rest goes under it.
+  const [label, ...more] = (demo?.request || copy.request).split(/(?<=[.!?])\s+/)
+  const detail = more.join(' ') || context.businessName
+  const tidy = label.replace(/\.$/, '')
+  if (trade === 'mechanic' || trade === 'diesel') {
+    const light = /light/i.test(demo?.request || 'light')
+    return { ...copy, ...symptomCopy(copy, context), ...own, light: light ? { id: 'check-engine', label: tidy, detail } : undefined, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
+  }
+  if (trade === 'transmission' || trade === 'exhaust') return { ...copy, ...symptomCopy(copy, context), ...own, searchQuery: copy.searchQuery, light: undefined, teasers: copy.teasers, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
+  if (trade === 'detailing') {
+    return {
+      ...copy, ...own,
+      teasers: ['What happens when you miss a call?', 'Someone wants a detail at 9 PM. Then what?', 'What if they just want a price?'],
+      siteCta: 'Get a price',
+      wash: { label: tidy, detail },
+      bookedReply: 'Saturday morning works.',
+      inbox: { request: 'New detail request', ready: { title: 'Detail booked', text: 'Saturday, 9:00 AM' } },
+      scenes: {
+        ...copy.scenes,
+        search: { ...copy.scenes.search, title: `Somebody${context.city ? ` in ${context.city}` : ''} has a dirty truck.` },
+        site: { ...copy.scenes.site, title: 'They wash it, pick what they need, and it’s yours.' },
+        missed: { ...copy.scenes.missed, title: 'Your hands are wet. The phone rings.' },
+        inbox: { title: 'What they drive and what it needs, written down.', next: 'And after the detail?' },
+        review: { ...copy.scenes.review, title: 'They love it. It asks for the review.' },
+      },
+      recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes detail requests day and night' } : item)),
+    }
+  }
+  if (trade === 'collision' || trade === 'dent') {
+    return {
+      ...copy, ...own,
+      teasers: ['What happens when you miss a call?', 'Someone gets hit at 9 PM. Then what?', 'What if they just want an estimate?'],
+      siteCta: 'Show us the damage',
+      damage: { label: tidy, detail },
+      inbox: { request: 'New damage estimate', ready: { title: 'Drop-off set', text: 'Thursday, 9:00 AM' } },
+      scenes: {
+        ...copy.scenes,
+        search: { ...copy.scenes.search, title: `A driver${context.city ? ` in ${context.city}` : ''} just got hit.` },
+        site: { ...copy.scenes.site, title: 'They mark the damage, even when you’re closed.' },
+        missed: { ...copy.scenes.missed, title: 'You’re in the booth. The phone rings.' },
+        inbox: { title: 'The damage and the photos, already written down.', next: 'And after the repair?' },
+        review: { ...copy.scenes.review, title: 'Good as new. It asks for the review.' },
+      },
+      recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes estimates day and night' } : item.key === 'inbox' ? { ...item, text: 'Keeps every estimate in one app' } : item)),
+    }
+  }
+  if (trade === 'salvage') return { ...copy, ...salvageCopy(copy, context), ...(demo ? { missedText: own.missedText } : {}) }
+  return { ...copy, ...own }
 }
 
 /** Mechanics with the symptom explorer: the driver shows the problem, and the shop gets it written down. */

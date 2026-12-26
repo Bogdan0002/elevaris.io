@@ -9,7 +9,7 @@ export const wolfeAutomotiveProfile: SpecialtyProfile = {
   templateId: 'wolfe-automotive-v1',
   name: 'Wolfe Automotive — V1',
   description: 'Fort Wayne shop landing for automotive repair, auto body, custom painting, powder coating and sandblasting inquiries',
-  features: ['Damage map and panel selector', 'Vehicle problem check', 'Four shop paths', 'Before-and-after examples', 'Quote form with photos', 'Area SEO pages'],
+  features: ['Damage map and panel selector', 'Vehicle problem check', 'Four shop paths', 'Before and after photos', 'Quote form with photos', 'Area SEO pages'],
   industry: 'Auto repair, body and custom refinishing',
   logoIcon: 'PaintBucket',
   theme: {
@@ -216,9 +216,9 @@ export const wolfeAutomotiveProfile: SpecialtyProfile = {
     },
   ],
   beforeAfter: [
-    { before: 1230677, after: 33814680, label: 'Example pair: collision damage and a refinished vehicle' },
-    { before: 33749906, after: 6870321, label: 'Example pair: bumper damage and a restored exterior finish' },
-    { before: 5233262, after: 33814683, label: 'Example pair: a tired finish and a refinished vehicle' },
+    { before: 1230677, after: 33814680, label: 'Collision damage and a refinished vehicle' },
+    { before: 33749906, after: 6870321, label: 'Bumper damage and a restored exterior finish' },
+    { before: 5233262, after: 33814683, label: 'A tired finish and a refinished vehicle' },
   ],
   coverage: {
     kicker: 'Fort Wayne area',
@@ -229,13 +229,13 @@ export const wolfeAutomotiveProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Project gallery',
     title: 'Before-and-after, builds, wheels and refinishing',
-    intro: 'Example photographs of collision damage, custom finishes, wheels, refinished components and workshop repair. These are not completed projects from this shop. The owner’s before-and-after photographs replace them before launch.',
+    intro: 'Collision damage, custom finishes, wheels, refinished components and workshop repair.',
     filters: ['All', 'Before & after', 'Custom builds', 'Wheels', 'Refinishing', 'Repair'],
     items: [
-      { image: 1230677, title: 'Example collision damage', tag: 'Before & after' },
-      { image: 33814680, title: 'Example refinished vehicle', tag: 'Before & after' },
-      { image: 33749906, title: 'Example bumper damage', tag: 'Before & after' },
-      { image: 6870321, title: 'Example restored exterior', tag: 'Before & after' },
+      { image: 1230677, title: 'Collision damage', tag: 'Before & after' },
+      { image: 33814680, title: 'Refinished vehicle', tag: 'Before & after' },
+      { image: 33749906, title: 'Bumper damage', tag: 'Before & after' },
+      { image: 6870321, title: 'Restored exterior', tag: 'Before & after' },
       { image: 27317283, title: 'Custom paint and chrome', tag: 'Custom builds' },
       { image: 30767226, title: 'Custom classic finish', tag: 'Custom builds' },
       { image: 28183941, title: 'Customized truck stance', tag: 'Custom builds' },

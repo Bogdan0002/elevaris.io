@@ -19,19 +19,12 @@ import { MobileDiagram } from './MobileDiagram'
 import { TruckDiagram } from './TruckDiagram'
 import { BodyMapDiagram } from './BodyMapDiagram'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
-import { openTool } from './concerns-store'
-import { openPartsExplorer } from './parts-store'
+import { openTarget, openTool } from './concerns-store'
 import { ProblemCards } from './ProblemCards'
 import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
 import { TireSidewall } from './TireSidewall'
 
 const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, panel.label]))
-
-function ExampleNote({ children }: { children: React.ReactNode }) {
-  const { isPreview } = useSpecialty()
-  if (!isPreview) return null
-  return <p className="mt-4 text-xs text-white/45">{children}</p>
-}
 
 export function QuickMatch() {
   return useSpecialty().profile.quickMatch.layout === 'cards' ? <ProblemCards /> : <ProblemList />
@@ -78,7 +71,7 @@ function ProblemList() {
               <div className="p-6 md:p-8">
                 <p className={`${heading} text-2xl text-white md:text-3xl`}>{active.problem}</p>
                 <p className="mt-3 leading-relaxed text-white/70">{active.answer}</p>
-                <button type="button" onClick={() => (active.explore ? openPartsExplorer(active.explore) : requestQuote(active.option, active.problem))} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
+                <button type="button" onClick={() => openTarget(active) || requestQuote(active.option, active.problem)} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
                   {active.cta || profile.hero.primaryCta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -1916,7 +1909,7 @@ export function PanelSelector() {
 
 export function BeforeAfter() {
   const { presentation } = useSpecialty()
-  const { pairs, isExample } = presentation.beforeAfter
+  const { pairs } = presentation.beforeAfter
   const [index, setIndex] = useState(0)
   const [position, setPosition] = useState(50)
   const pair = pairs[index] || pairs[0]
@@ -1968,7 +1961,6 @@ export function BeforeAfter() {
             </button>
           ))}
         </div>
-        {isExample && <ExampleNote>Example photos. The shop’s own before & after work goes here on the live site.</ExampleNote>}
       </div>
     </section>
   )
@@ -2081,15 +2073,16 @@ export function Gallery() {
   const { items, isExample } = presentation.gallery
   const filters = isExample ? profile.gallery?.filters || [] : ['All', ...Array.from(new Set(items.map((item) => item.tag).filter(Boolean) as string[]))]
   const [filter, setFilter] = useState('All')
-  const visible = filter === 'All' ? items : items.filter((item) => item.tag === filter)
+  // Eight squares fill the grid exactly (the first one counts for four on a computer).
+  const visible = (filter === 'All' ? items : items.filter((item) => item.tag === filter)).slice(0, filter !== 'All' ? 8 : items.length >= 9 ? 9 : items.length >= 5 ? 5 : items.length)
 
   return (
     <section id="gallery" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <Kicker>{profile.gallery?.kicker || (presentation.gallery.isExample ? 'Example photos' : 'Our work')}</Kicker>
-            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || (presentation.gallery.isExample ? 'The kind of work customers look for' : 'Recent projects')}</h2>
+            <Kicker>{profile.gallery?.kicker || 'Our work'}</Kicker>
+            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || 'From the shop'}</h2>
             {profile.gallery?.intro && <p className="mt-4 text-white/60">{profile.gallery.intro}</p>}
           </div>
           {filters.length > 2 && (
@@ -2123,7 +2116,6 @@ export function Gallery() {
             ))}
           </AnimatePresence>
         </motion.div>
-        {isExample && <ExampleNote>{profile.gallery?.nav ? 'Example photos. Your own photos go here on the live site.' : 'Example photos. The shop’s own completed projects go here on the live site.'}</ExampleNote>}
       </div>
     </section>
   )

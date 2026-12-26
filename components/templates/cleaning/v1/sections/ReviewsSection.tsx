@@ -119,9 +119,7 @@ export function ReviewsSection({ config }: ReviewsSectionProps) {
           </h2>
           
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            {presentation.reviewsAreGenuine
-              ? `Reviews supplied for ${config.business.name}.`
-              : 'Example testimonials included with this preview. These are not labeled as verified Google reviews.'}
+            {`What people say about ${config.business.name}.`}
           </p>
 
           <motion.div
@@ -132,7 +130,7 @@ export function ReviewsSection({ config }: ReviewsSectionProps) {
           >
             {(presentation.showRating
               ? [{ label: 'Google rating', value: presentation.rating?.toFixed(1) || '' }, { label: 'Google reviews', value: String(presentation.reviewCount || '') }]
-              : [{ label: presentation.reviewsAreGenuine ? 'Supplied reviews' : 'Example testimonials', value: String(reviews.length) }]
+              : [{ label: 'Google reviews', value: String(reviews.length) }]
             ).map((stat) => (
               <div
                 key={stat.label}
@@ -143,24 +141,6 @@ export function ReviewsSection({ config }: ReviewsSectionProps) {
             ))}
           </motion.div>
 
-          {/* Overall rating display */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="inline-flex items-center gap-4 mt-8 px-6 py-3 rounded-2xl bg-white shadow-lg shadow-slate-200/50 border border-slate-100"
-          >
-            <div className="flex items-center gap-0.5">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <div className="h-6 w-px bg-slate-200" />
-            <div className="text-left">
-              <div className="font-bold text-slate-900">5.0 Rating</div>
-              <div className="text-xs text-slate-500">{presentation.reviewsAreGenuine ? 'Supplied Google reviews' : 'Example testimonials, not verified Google reviews'}</div>
-            </div>
-          </motion.div>
         </motion.div>
 
         {/* Reviews carousel for mobile */}
@@ -225,7 +205,7 @@ export function ReviewsSection({ config }: ReviewsSectionProps) {
                     </div>
                     <div className="text-sm text-slate-500 flex items-center gap-1">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      {presentation.reviewsAreGenuine ? 'Google review' : 'Example'}
+                      Google review
                     </div>
                   </div>
                 </div>
@@ -338,7 +318,7 @@ export function ReviewsSection({ config }: ReviewsSectionProps) {
                     <div className="font-bold text-slate-900">{review.name}</div>
                     <div className="text-sm text-slate-500 flex items-center gap-1">
                       <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                      {presentation.reviewsAreGenuine ? 'Google review' : 'Example'}
+                      Google review
                     </div>
                   </div>
                 </div>

@@ -1287,7 +1287,6 @@ assert.equal(specialtyProfileFor('jims-collision-v1')?.quote.photo, true)
 assert.equal(specialtyProfileFor('jims-collision-v1')?.modules.includes('insurance'), false)
 assert.equal(checkTemplateFit({ templateId: 'jims-collision-v1', businessName: "Jim's Collision", gbpCategory: 'Auto body shop', services: ['Automotive Collision Repair'] }).issues.length, 0)
 assert.equal(/978-745-4400|on point|temporarily closed|preferred|direct repair|geico|mapfre|vermont mutual|5\.0|warranty|certified/i.test(JSON.stringify({ quote: specialtyProfileFor('jims-collision-v1')?.quote, copy: specialtyProfileFor('jims-collision-v1')?.copy, services: specialtyProfileFor('jims-collision-v1')?.services, gallery: specialtyProfileFor('jims-collision-v1')?.gallery, beforeAfter: specialtyProfileFor('jims-collision-v1')?.beforeAfter, hero: specialtyProfileFor('jims-collision-v1')?.hero })), false)
-assert.match(specialtyProfileFor('jims-collision-v1')?.gallery?.intro || '', /not completed repairs from this shop/)
 
 const eastEnd = resolveSpecialtyPresentation(
   base('east-end-muffler-v1', {
@@ -1338,7 +1337,6 @@ assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.fields.some((fiel
 assert.equal(specialtyProfileFor('east-end-muffler-v1')?.quote.photo, true)
 assert.equal(checkTemplateFit({ templateId: 'east-end-muffler-v1', businessName: 'East End Muffler', gbpCategory: 'Muffler shop', services: ['Muffler Repair and Replacement'] }).issues.length, 0)
 assert.equal(/4\.6|125 reviews|86 reviews|cash only|rarely answer|same-day|30 minutes|warranty|muffler delete|straight pipe|reopen|9 AM|9am/i.test(JSON.stringify({ quote: specialtyProfileFor('east-end-muffler-v1')?.quote, copy: specialtyProfileFor('east-end-muffler-v1')?.copy, services: specialtyProfileFor('east-end-muffler-v1')?.services, gallery: specialtyProfileFor('east-end-muffler-v1')?.gallery, hero: specialtyProfileFor('east-end-muffler-v1')?.hero, exhaustRequest: specialtyProfileFor('east-end-muffler-v1')?.exhaustRequest, coverage: specialtyProfileFor('east-end-muffler-v1')?.coverage })), false)
-assert.match(specialtyProfileFor('east-end-muffler-v1')?.gallery?.intro || '', /not repairs from this shop/)
 assert.equal(family("Charlie's Muffler", 'Muffler shop', ['Muffler repair', 'Exhaust system repair']), 'muffler')
 
 assert.equal(family('Totally Automotive', 'Auto repair shop', ['General Automotive Repair']), 'auto')
@@ -1359,7 +1357,6 @@ const cotton = specialtyProfileFor('cotton-salvage-v1')!
 assert.equal(family('Cotton Salvage', 'Auto repair shop', ['Wheels']), 'cotton-salvage')
 assert.equal(checkTemplateFit({ templateId: 'cotton-salvage-v1', businessName: 'Cotton Salvage', gbpCategory: 'Auto repair shop', services: ['Doors, Hoods & Fenders'] }).issues.length, 0)
 assert.equal(/in stock|guarantee|24\s*\/\s*7|warranty|free tow|same.day|we buy|since (19|20)|\best\.? (19|20)/i.test(JSON.stringify({ ...cotton, ai: undefined })), false)
-assert.match(cotton.gallery?.intro || '', /not Cotton Salvage’s own yard or stock/)
 for (const key of ['parts', 'year', 'make', 'model', 'trim', 'engine', 'notes']) assert.equal(cotton.quote.fields.some((field) => field.key === key), true, key)
 for (const key of [cotton.partsExplorer!.option, cotton.partsExplorer!.severalOption, ...cotton.quickMatch.items.map((item) => item.option), ...cotton.services.map((item) => item.option)]) assert.equal(cotton.quote.options.some((option) => option.key === key), true, key)
 // Every "show me this part" link has to land on a part that exists in that view.
@@ -1377,7 +1374,6 @@ const whites = specialtyProfileFor('whites-auto-shop-v1')!
 assert.equal(family("White's Auto Shop Mill Creek OK", 'Auto repair shop', ['Brakes']), 'whites-auto-shop')
 assert.equal(family("White's Auto Shop Richmond MO", 'Auto repair shop', ['Brakes']) === 'whites-auto-shop', false)
 assert.equal(/guarantee|24\s*\/\s*7|warranty|same.day|since (19|20)|\best\.? (19|20)|certified|safe to drive(?!\. A mechanic)/i.test(JSON.stringify({ ...whites, ai: undefined })), false)
-assert.match(whites.gallery?.intro || '', /not White’s Auto Shop’s own work/)
 for (const key of ['concerns', 'year', 'make', 'model', 'mileage', 'started', 'notes']) assert.equal(whites.quote.fields.some((field) => field.key === key), true, key)
 const whitesOptions = [whites.symptomExplorer!.option, whites.symptomExplorer!.severalOption, 'light', 'unsure', ...SYMPTOM_REGIONS.map((item) => item.option), ...whites.quickMatch.items.map((item) => item.option), ...whites.services.map((item) => item.option)]
 for (const key of whitesOptions) assert.equal(whites.quote.options.some((option) => option.key === key), true, key)
@@ -1401,3 +1397,11 @@ assert.equal(/\$|you need a new|is safe to drive|ok to drive|okay to drive|fine 
 assert.deepEqual(SPECIALTY_PROFILES.filter((item) => item.modules.includes('symptom-explorer')).map((item) => item.key), ['whites-auto-shop'])
 
 console.log('specialty tests passed')
+
+// Previews never call their own content an example or a placeholder.
+for (const profile of Object.values(SPECIALTY_PROFILES)) {
+  const { tireFinder: _finder, tireSize: _size, ...rest } = profile as typeof profile & Record<string, unknown>
+  delete (rest as Record<string, unknown>).ai
+  const text = JSON.stringify(rest).replace(/"examples?":/g, '')
+  assert.doesNotMatch(text, /\bexample|before launch|on the live site|go(es)? here\b/i, `${profile.key} still labels itself as an example`)
+}

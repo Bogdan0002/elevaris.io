@@ -47,12 +47,12 @@ export function GallerySection({ config }: GallerySectionProps) {
     'Full Home Reset',
   ]
   
-  const baseItems = presentation.gallery.length ? presentation.gallery : defaultItems.map((label) => ({ label, description: 'Preview placeholder.', icon: 'Camera' }))
+  const baseItems = presentation.gallery.length ? presentation.gallery : defaultItems.map((label) => ({ label, description: '', icon: 'Camera' }))
 
   const galleryItems = baseItems.map((item, index) => ({
     id: index + 1,
     label: item.label,
-    description: `${item.description} Preview placeholder, not completed work.`,
+    description: item.description,
     icon: iconCycle[index % iconCycle.length],
     size: sizeCycle[index % sizeCycle.length],
   }))

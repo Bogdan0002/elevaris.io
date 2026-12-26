@@ -1,84 +1,71 @@
 ---
 name: smart-website-preview
-description: Builds and upgrades client preview websites (elevaris.app/p/...) so each one feels made for that one business, at the level of the Jim's Collision preview. Use whenever the user asks to create, generate, improve, refresh or review a preview, demo or landing page for a business, or pastes a business name, Google profile or prospect brief.
+description: Builds and upgrades client preview websites (elevaris.app/p/...) for mechanics, body shops, detailers, salvage yards, tire shops and other vehicle businesses by writing one JSON file and running one script. Use whenever the user asks to create, generate, improve, refresh or review a preview, demo or landing page for a business, or pastes a business name, Google profile or prospect brief.
 ---
 
 # Smart Website preview
 
-The bar is https://www.elevaris.app/p/jim-s-collision-salem-ma. An owner should open the link and think "they built this for me" within three seconds. The layout can be the same as Jim's. What has to be special every time is the interactive tool, plus the real logo, colors, photos and words of that business.
+You write one file, `previews/<name>.json`. A script checks it, publishes it and takes pictures. You do not write code, change components or deploy.
 
-Reference files: `lib/previews/specialty/profiles/jims-collision.ts` and `scripts/create-jims-collision-preview.ts`.
+The design, the interactive tool, the form, the sticky card and the demo are already built. Your job is the part that makes the owner think "they made this for me": facts that are right, a headline only this shop could have, and photos and colors that fit.
 
-## Why Jim's works
-
-1. The first screen shows his exact trade, his logo, his town and his colors.
-2. A visitor can do something at once: tap the damaged panels on a car. It is how his customers describe their problem.
-3. Everything a visitor taps carries into a short estimate form with photos.
-4. It shows the kind of work he does and says plainly which photos are examples.
-5. Nothing on it is invented, so the owner has no reason to distrust it.
+If no trade below fits, or the user asks for a new tool, stop and read [EXTENDING.md](EXTENDING.md). Do not build anything until the user agrees.
 
 ## Steps
 
-### 1. Learn the business
-Search for the Google profile, Facebook page, website and directory listings. Write down: exact name, phone, address, Place ID, main trade, the services they really list, towns served, logo, colors on the sign, truck or logo, and what makes them different (mobile, 24-hour, family-run, a specialty).
+### 1. Look the business up (5 searches at most)
+Google profile, Facebook, website, directories. Write down: exact name, phone, street address, Google Place ID (starts with `ChIJ`), what they really work on, towns nearby, the logo, the colors on the sign or truck, and one thing that is theirs (the street, the kind of customer, what they drive, mobile or not).
 
-If sources disagree, leave the detail out and tell the user.
+If two sources disagree, leave that detail out and tell the user at the end. What the user wrote wins over what you find.
 
-### 2. Decide the one idea
-Finish this sentence before writing code: "A customer of this business arrives with ___ and wants ___." The headline, the hero photo and the hands-on tool all come from it.
+### 2. See what you can use
+```
+npx -y tsx scripts/preview.ts options
+npx -y tsx scripts/preview.ts options <trade>
+npx -y tsx scripts/preview.ts photos <trade>
+```
+Open the photo sheet and look at it. Pick the photo for the first screen with your eyes, not from its description.
 
-### 3. Build the interactive tool (most of the effort goes here)
-This is what makes the owner say "wow". Start from the existing module that fits how the customer describes the problem, then improve it for this business. Build a new one when none fits.
+### 3. Read one reference, then write the file
+Read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json` or `previews/_collision-reference.json`. They show the level to reach. Never copy a line from them.
 
-A good one:
-- Is a picture of the thing they work on (a car, a truck, a house, a roof, a room), not a list of buttons.
-- Makes sense without instructions and reacts the moment it is tapped: the part lights up, moves or changes.
-- Gives something back after each tap: what it could be, what the shop will check, or what photo to send. Never a diagnosis or a price.
-- Carries every choice into the quote form, so the customer does not type it again.
-- Works with a thumb on a phone and stays smooth.
-
-Before building, look at the tool on the last preview of the same trade and make this one better in at least one way a visitor would notice.
-
-| Customer says | Module |
+| Field | What makes it good |
 | --- | --- |
-| "Someone hit my car" | `panel-selector`, `before-after` |
-| "It makes a noise / won't start" | `mobile-check`, `engine-check`, `diesel-check`, `exhaust-check` |
-| "I need tires" | `tire-finder`, `tire-size` |
-| "My truck is down on the road" | `truck-check`, `dispatch` |
-| "My windshield cracked" | `damage-selector` |
-| "I want it to look like this" | `build`, `stance`, `customize` |
-| "Which one do you have?" | `inventory` |
-| House or business cleaning | `NeedPicker` in the cleaning template; add rooms, frequency or before-and-after where it fits |
+| `hero.lines` | 2 or 3 short lines, up to 26 characters each. What the customer says or feels, not what the shop is. One part in `*stars*` gets the color. |
+| `hero.text` | What happened to them, then what to do on this page. |
+| `services` | 6 or 7, best first. The first six become big cards. Each `text` says something a mechanic would say, not an ad. |
+| `problems` | Four things customers say out loud, in their words. "It just clicks." |
+| `about` | Real place, real roads, the cars people there drive. |
+| `look.base`, `look.brand` | From their logo or sign. No logo colors: pick what fits the town and the trade, and make it differ from the last preview. |
+| `look.logo` | Path or link to the real logo. Set `logoPlate: true` when it is dark. No logo online: use `wordmark`. |
+| `demo` | A real message from one of their customers: the problem, then the vehicle. |
+| `business.mobile` | `true` when they drive to the customer. |
 
-Put it in `leadModules` so it sits above the service list.
+You may assume normal things: what a shop like this works on, the towns nearby, the usual problems. You may not make up reviews, star ratings, prices, hours, years in business, licences, warranties or who owns it. If you read one of those somewhere, add it to `verified` with the source.
 
-### 4. Build it
-- New profile in `lib/previews/specialty/profiles/<slug>.ts`, registered in `index.ts` before the general profiles, with its key in `types.ts`. Do not edit another business's profile to get there.
-- Real logo in `public/brands/`, transparent background, readable on the header. No logo online: set the name in a strong wordmark and tell the user.
-- Colors from the logo or sign, not from the last preview.
-- Hero photo of the exact trade. Look at the photo before using it. A tire shop never gets a brake photo.
-- Keep the proven layout. Do not spend time redesigning it; spend it on the interactive tool.
-- Headline in the owner's language, specific to the trade. Not "Quality Service You Can Trust".
-- 4 to 8 services, each with its own photo and one short sentence.
-- `quickMatch` with four problems in the words customers use. Each opens the form with that choice filled in.
-- Script `scripts/create-<slug>-preview.ts` that keeps the slug and `attributionId` when re-run.
-- Tests in `lib/previews/specialty/specialty.test.ts`.
+Write like a person who works there. Short sentences. No long dashes.
 
-### 5. Keep it honest
-- No invented reviews, ratings, years in business, certifications, warranties, hours or 24-hour claims.
-- Stock photos are labelled as examples, never as the shop's own work.
-- A service that is not confirmed uses inquiry wording ("Ask about...").
-- No ranking promises.
+### 4. Check it
+```
+npx -y tsx scripts/preview.ts check previews/<name>.json
+```
+Fix every `FIX` line. Read the `note` lines.
 
-### 6. Keep the sales card working
-The sticky card and the Smart Website demo are shared by every template (`PreviewSalesCta`, `SmartWebsiteDemo`). The price appears only after the recap. Do not add a price anywhere else on the preview.
+### 5. Publish it
+```
+npx -y tsx scripts/preview.ts publish previews/<name>.json
+npx -y tsx scripts/preview.ts look <slug>
+```
+It is live right away. The link and its numbers stay the same when you publish again.
 
-The demo uses the page's own `h1` and first large photo, plus an example customer message from `exampleRequest` in `lib/previews/value-offer.ts`. Add a line there when the default ("can I get a quote for ...") is not how this trade's customers talk. The message must ask for something the business lists.
+### 6. Look at both pictures
+Open them and answer honestly:
+1. Cover the logo. Could this still only be this shop? If not, the headline and the text are too general.
+2. Is the first photo the right trade, and can you read the headline on it?
+3. Does any word break badly or get cut off?
+4. Would the owner find something wrong?
 
-### 7. Check it
-1. `npx -y tsx lib/previews/specialty/specialty.test.ts` and `npx -y tsx lib/previews/value-offer.test.ts`
-2. `npx -y tsx scripts/check-preview.ts <slug>`: fix every `FIX` line, or tell the user why one cannot be fixed.
-3. Open it at phone size (390x844) and laptop size (1366x640). Look at the first screen, use the hands-on tool, submit path, and the Smart Website demo to the end.
-4. Use the interactive tool as a customer would, on a phone. If it is only buttons, needs explaining, or would fit any other trade unchanged, go back to step 3.
+Fix the file and publish again. Two rounds are normal.
 
-Finish by telling the user the link, the one idea, which details came from where, and anything that could not be confirmed.
+### 7. Tell the user
+The link, the idea in one sentence, where the facts came from, and what you could not confirm. Then commit only `previews/<name>.json`.

@@ -134,7 +134,7 @@ export const jrDieselProfile: SpecialtyProfile = {
   gallery: {
     kicker: 'Shop & builds',
     title: 'Diesel trucks, engines and transmission work',
-    intro: 'Example photographs of diesel trucks, engine components, turbos and transmission work. Replace these with J&R Diesel project photos before launch.',
+    intro: 'Diesel trucks, engine components, turbos and transmission work.',
     filters: ['All', 'Trucks', 'Engine', 'Builds'],
     items: [
       { image: 7564861, title: 'Diesel engine in a workshop', tag: 'Engine' },

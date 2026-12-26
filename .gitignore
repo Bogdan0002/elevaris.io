@@ -48,3 +48,6 @@ next-env.d.ts
 
 # OS
 Thumbs.db
+
+# screenshots made by scripts/preview.ts
+/.preview-shots/

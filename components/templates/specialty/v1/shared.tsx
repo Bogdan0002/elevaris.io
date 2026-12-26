@@ -226,7 +226,8 @@ export function useHeading() {
 
 export function Title({ parts, className = '' }: { parts: [string, string]; className?: string }) {
   const heading = useHeading()
-  const industrial = useSpecialty().profile.theme.font === 'industrial'
+  const font = useSpecialty().profile.theme.font
+  const industrial = font === 'industrial' || font === 'sport'
   return (
     <h2 className={`${heading} ${industrial ? 'text-[2.9rem] sm:text-6xl md:text-7xl [&>span]:inline-block' : 'text-[2.15rem] sm:text-5xl md:text-6xl'} ${className}`}>
       <span className={metal}>{parts[0]}</span> <span className="text-[var(--mark)]">{parts[1]}</span>

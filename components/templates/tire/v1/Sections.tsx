@@ -285,7 +285,7 @@ export function WheelGallery({ presentation }: SectionProps) {
             ))}
           </AnimatePresence>
         </motion.div>
-        <p className="mt-5 text-center text-xs text-zinc-500">Styles shown are examples. Ask about current inventory, sizes and finishes.</p>
+        <p className="mt-5 text-center text-xs text-zinc-500">Ask about current inventory, sizes and finishes.</p>
       </div>
     </section>
   )
@@ -427,7 +427,6 @@ export function WhyUs({ config, presentation }: SectionProps) {
 
 export function Reviews({ config, presentation }: SectionProps) {
   const hasRating = Boolean(presentation.rating)
-  const isPreview = config.mode !== 'production'
   const highlights = (config.content?.whyUsReasons || []).filter((item) => item.title?.trim()).slice(0, 4)
   const city = config.business.city?.trim().toLowerCase()
   const areas = (config.areasServed || []).filter((area) => area.trim() && area.trim().toLowerCase() !== city).slice(0, 10)
@@ -529,7 +528,7 @@ export function Reviews({ config, presentation }: SectionProps) {
                 <img src={tireImage(6870311, 1200)} alt="" loading="lazy" className="h-[320px] w-full object-cover opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
                 <p className={`${heading} absolute inset-x-0 bottom-0 p-6 text-2xl text-white md:text-3xl`}>
-                  {isPreview ? 'Your Google reviews show up right here on the live site.' : 'Real reviews from local drivers, on Google.'}
+                  Real reviews from local drivers, on Google.
                 </p>
               </div>
             </Reveal>

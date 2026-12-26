@@ -4,8 +4,8 @@ export const doctorsCollisionProfile: SpecialtyProfile = {
   key: 'doctors-collision',
   templateId: 'doctors-collision-v1',
   name: 'Doctors Collision — V1',
-  description: 'Collision-first landing for Doctors Collision in Shreveport, with a damaged-area estimate form and example before-and-after projects',
-  features: ['Damaged panel selector', 'Collision estimate form', 'Before and after examples', 'Click to call', 'Area SEO pages'],
+  description: 'Collision-first landing for Doctors Collision in Shreveport, with a damaged-area estimate form and before-and-after photos',
+  features: ['Damaged panel selector', 'Collision estimate form', 'Before and after photos', 'Click to call', 'Area SEO pages'],
   industry: 'Automotive collision repair',
   logoIcon: 'Car',
   theme: {
@@ -106,17 +106,17 @@ export const doctorsCollisionProfile: SpecialtyProfile = {
     ],
   },
   beforeAfter: [
-    { before: 1230677, after: 33814680, label: 'Example pair: collision damage and a refinished vehicle' },
-    { before: 33749906, after: 30767226, label: 'Example pair: bumper damage and restored exterior finish' },
+    { before: 1230677, after: 33814680, label: 'Collision damage and a refinished vehicle' },
+    { before: 33749906, after: 30767226, label: 'Bumper damage and restored exterior finish' },
   ],
   gallery: {
     kicker: 'Project gallery',
     title: 'Bodywork, paint and restored finishes',
-    intro: 'Example photographs of collision damage, bodywork, paint booths, refinishing and restored vehicles. These are not completed repairs from this shop. The owner’s before-and-after photographs replace them before launch.',
+    intro: 'Collision damage, bodywork, paint booths, refinishing and restored vehicles.',
     filters: ['All', 'Collision', 'Bodywork', 'Paint', 'Restoration'],
     items: [
-      { image: 1230677, title: 'Example collision damage', tag: 'Collision' },
-      { image: 33749906, title: 'Example bumper damage', tag: 'Collision' },
+      { image: 1230677, title: 'Collision damage', tag: 'Collision' },
+      { image: 33749906, title: 'Bumper damage', tag: 'Collision' },
       { image: 33814732, title: 'Vehicle in a body shop', tag: 'Bodywork' },
       { image: 4489760, title: 'Bodywork in progress', tag: 'Bodywork' },
       { image: 33814736, title: 'Collision shop bay', tag: 'Bodywork' },

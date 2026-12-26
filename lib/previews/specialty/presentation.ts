@@ -141,8 +141,8 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
   const profileGallery = (profile.gallery?.items || []).map((item) => ({ image: pexels(item.image, 900), title: item.title, tag: item.tag }))
   const fallbackGallery = profile.services.flatMap((service) => service.images.slice(0, 1).map((image) => ({
     image: pexels(image, 900),
-    title: `Example ${service.key.replace(/-/g, ' ')}`,
-    tag: 'Example',
+    title: service.key.replace(/-/g, ' ').replace(/^./, (char) => char.toUpperCase()),
+    tag: '',
   }))).slice(0, 8)
   const gallery = ownGallery.length >= 3
     ? { items: ownGallery, isExample: false }

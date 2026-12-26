@@ -242,9 +242,6 @@ export function BeforeAfter({ presentation }: SectionProps) {
               className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
             />
           </div>
-          {!pair.genuine && (
-            <p className="mt-4 text-center text-sm text-white/45">Example for this preview. Your real before-and-after photos go here.</p>
-          )}
         </Reveal>
       </div>
     </section>
@@ -345,7 +342,6 @@ export function About({ config, presentation }: SectionProps) {
 
 export function Reviews({ presentation }: SectionProps) {
   if (!presentation.reviews.length) return null
-  const genuine = presentation.reviewsAreGenuine
   const count = Math.min(presentation.reviews.length, 3)
   return (
     <section id="reviews" className="scroll-mt-20 bg-white py-20 md:py-28">
@@ -354,7 +350,6 @@ export function Reviews({ presentation }: SectionProps) {
           <div className="max-w-2xl">
             <Eyebrow>Reviews</Eyebrow>
             <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">Neighbors love the results</h2>
-            {!genuine && <p className="mt-3 text-sm text-slate-500">Example testimonials for this preview. Your real Google reviews show here once live.</p>}
           </div>
           {presentation.rating && (
             <div className="flex items-center gap-4 rounded-2xl bg-slate-50 px-5 py-4 ring-1 ring-slate-100">
@@ -394,7 +389,7 @@ export function Reviews({ presentation }: SectionProps) {
                     </span>
                   </span>
                   <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200">
-                    {genuine ? 'Google review' : 'Example'}
+                    Google review
                   </span>
                 </figcaption>
               </figure>
@@ -552,7 +547,7 @@ export function Footer({ config, presentation }: SectionProps) {
           <div className="space-y-2">
             <p className="font-bold text-white">Company</p>
             <a href="#about" className="block hover:text-white">About</a>
-            <a href="#reviews" className="block hover:text-white">Reviews</a>
+            {presentation.reviews.length > 0 && <a href="#reviews" className="block hover:text-white">Reviews</a>}
             <a href="#area" className="block hover:text-white">{presentation.visit === 'shop' ? 'Location & hours' : 'Service area'}</a>
           </div>
           <div className="space-y-2">

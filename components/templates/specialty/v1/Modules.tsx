@@ -19,6 +19,7 @@ import { MobileDiagram } from './MobileDiagram'
 import { TruckDiagram } from './TruckDiagram'
 import { BodyMapDiagram } from './BodyMapDiagram'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
+import { openPartsExplorer } from './parts-store'
 import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
 import { TireSidewall } from './TireSidewall'
 
@@ -71,8 +72,8 @@ export function QuickMatch() {
               <div className="p-6 md:p-8">
                 <p className={`${heading} text-2xl text-white md:text-3xl`}>{active.problem}</p>
                 <p className="mt-3 leading-relaxed text-white/70">{active.answer}</p>
-                <button type="button" onClick={() => requestQuote(active.option, active.problem)} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
-                  {profile.hero.primaryCta}
+                <button type="button" onClick={() => (active.explore ? openPartsExplorer(active.explore) : requestQuote(active.option, active.problem))} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
+                  {active.cta || profile.hero.primaryCta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
               </div>
@@ -1999,8 +2000,8 @@ export function Paint() {
               </Reveal>
             ))}
           </ol>
-          <button type="button" onClick={() => requestQuote('paint')} className={`${brandButton} mt-7 h-12 px-6 text-xs`}>
-            Get a paint estimate
+          <button type="button" onClick={() => (data.cta && profile.hero.primaryHref ? openPartsExplorer() : requestQuote(data.option || 'paint'))} className={`${brandButton} mt-7 h-12 px-6 text-xs`}>
+            {data.cta || 'Get a paint estimate'}
             <ArrowRight className="h-4 w-4" strokeWidth={3} />
           </button>
         </div>
@@ -2116,7 +2117,7 @@ export function Gallery() {
             ))}
           </AnimatePresence>
         </motion.div>
-        {isExample && <ExampleNote>Example photos. The shop’s own completed projects go here on the live site.</ExampleNote>}
+        {isExample && <ExampleNote>{profile.gallery?.nav ? 'Example photos. Your own photos go here on the live site.' : 'Example photos. The shop’s own completed projects go here on the live site.'}</ExampleNote>}
       </div>
     </section>
   )

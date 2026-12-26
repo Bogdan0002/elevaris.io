@@ -11,6 +11,12 @@ export interface SmartWebsiteCopy {
   missedReply: string
   bookedReply: string
   reviewText: string
+  /** Wording that only fits some businesses. The demo has neutral defaults for each. */
+  siteCta?: string
+  /** A part the example customer taps on the vehicle instead of typing a message. */
+  pick?: { view: 'driver'; part: string; label: string; vehicle: string }
+  inbox?: { request: string; ready: { title: string; text: string } }
+  doneLabel?: string
   scenes: {
     search: DemoScene
     site: DemoScene
@@ -29,6 +35,32 @@ export interface DemoScene {
 }
 
 export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
+  const copy = baseCopy(context)
+  return /salvage/.test(context.templateId || '') ? { ...copy, ...salvageCopy(copy, context) } : copy
+}
+
+/** Salvage yards sell parts, not appointments, so the demo follows a parts request. */
+function salvageCopy(copy: SmartWebsiteCopy, context: OfferContext): Partial<SmartWebsiteCopy> {
+  const { scenes } = copy
+  return {
+    teasers: ['What happens when you miss a call?', 'Someone needs a part at 9 PM. Then what?', 'What if they don’t know the part’s name?'],
+    missedText: `Hey! Thanks for calling ${context.businessName}. Sorry we missed you. What vehicle and part are you looking for?`,
+    bookedReply: 'It’s heated, with a turn signal.',
+    siteCta: 'Find your part',
+    pick: { view: 'driver', part: 'mirror-l', label: 'Driver-side mirror', vehicle: '2016 Ford F-150' },
+    inbox: { request: 'New parts request', ready: { title: 'Ready for your answer', text: '2016 F-150 · Driver-side mirror · 1 photo' } },
+    doneLabel: 'Part picked up',
+    scenes: {
+      ...scenes,
+      site: { ...scenes.site, title: 'They tap the part, even when you’re closed.' },
+      inbox: { title: 'The vehicle and the part, already written down.', next: 'And after the sale?' },
+      review: { ...scenes.review, title: 'Part sold. It asks for the review.' },
+    },
+    recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes parts requests day and night' } : item.key === 'inbox' ? { ...item, text: 'Keeps every parts request in one app' } : item)),
+  }
+}
+
+function baseCopy(context: OfferContext): SmartWebsiteCopy {
   const name = context.businessName
   const request = exampleRequest(context)
 
@@ -68,6 +100,7 @@ export function exampleRequest(context: OfferContext): string {
   const kind = `${context.templateId || ''} ${context.niche} ${context.searchPhrase || ''}`.toLowerCase()
   const services = context.services.join(' ').toLowerCase()
 
+  if (/salvage/.test(kind)) return 'I need a driver-side mirror for a 2016 Ford F-150.'
   if (/collision|auto-body/.test(kind)) return 'Someone hit my rear bumper. Can you take a look this week?'
   if (/muffler|exhaust/.test(kind)) return 'My exhaust got really loud. Can you check it this week?'
   if (/glass|windshield/.test(kind)) return 'My windshield has a crack. Can you fix it this week?'

@@ -35,6 +35,7 @@ export function searchPhraseFor(templateId?: string, niche?: string): string {
     return 'collision repair'
   }
   if (templateId === 'east-end-muffler-v1' || templateId === 'muffler-v1') return 'muffler repair'
+  if (templateId === 'cotton-salvage-v1') return 'salvage yard'
   if (templateId === 'auto-glass-v1') return 'windshield repair'
   if (templateId === 'transmission-v1') return 'transmission repair'
   if (templateId && /tire/.test(templateId)) return 'tire shop'

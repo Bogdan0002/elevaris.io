@@ -3,6 +3,7 @@ import { checkTemplateFit, detectFamily } from '../template-fit'
 import type { PreviewConfig } from '../types'
 import { SPECIALTY_PROFILES, specialtyProfileFor } from '.'
 import { areaView, findArea, resolveSpecialtyPresentation } from './presentation'
+import { PARTS_SCENES } from './parts-map'
 import { explainTirePart, parseTireSize } from './tire-size'
 
 // Detection: what the business *is* picks the template.
@@ -125,7 +126,7 @@ for (const profile of SPECIALTY_PROFILES) {
     ...(profile.customize?.lights.map((item) => item.option) || []),
     ...(profile.industries?.items.map((item) => item.option) || []),
     ...(profile.parts ? [profile.parts.option, 'support'] : []),
-    ...(profile.paint ? ['paint'] : []),
+    ...(profile.paint ? [profile.paint.option || 'paint'] : []),
     ...(profile.drivetrain?.components.flatMap((item) => [item.option, ...(item.manual ? [item.manual.option] : [])]) || []),
     ...(profile.inventory?.items.map((item) => item.option) || []),
     ...(profile.fieldCheck?.systems.map((item) => item.option) || []),
@@ -1352,5 +1353,23 @@ assert.match(explainTirePart('type', parseTireSize('ST225/75R15')!).text, /trail
 assert.equal(parseTireSize('225/65'), null)
 assert.equal(parseTireSize('999/65R17'), null)
 assert.match(explainTirePart('speed', parseTireSize('225/65R17 102H')!).text, /130 mph/)
+
+const cotton = specialtyProfileFor('cotton-salvage-v1')!
+assert.equal(family('Cotton Salvage', 'Auto repair shop', ['Wheels']), 'cotton-salvage')
+assert.equal(checkTemplateFit({ templateId: 'cotton-salvage-v1', businessName: 'Cotton Salvage', gbpCategory: 'Auto repair shop', services: ['Doors, Hoods & Fenders'] }).issues.length, 0)
+assert.equal(/in stock|guarantee|24\s*\/\s*7|warranty|free tow|same.day|we buy|since (19|20)|\best\.? (19|20)/i.test(JSON.stringify({ ...cotton, ai: undefined })), false)
+assert.match(cotton.gallery?.intro || '', /not Cotton Salvage’s own yard or stock/)
+for (const key of ['parts', 'year', 'make', 'model', 'trim', 'engine', 'notes']) assert.equal(cotton.quote.fields.some((field) => field.key === key), true, key)
+for (const key of [cotton.partsExplorer!.option, cotton.partsExplorer!.severalOption, ...cotton.quickMatch.items.map((item) => item.option), ...cotton.services.map((item) => item.option)]) assert.equal(cotton.quote.options.some((option) => option.key === key), true, key)
+// Every "show me this part" link has to land on a part that exists in that view.
+for (const { explore } of [...cotton.services, ...cotton.quickMatch.items]) {
+  if (explore?.part) assert.equal(PARTS_SCENES[explore.vehicle || 'truck'][explore.view || 'driver'].parts.some((part) => part.key === explore.part), true, explore.part)
+}
+for (const scenes of Object.values(PARTS_SCENES)) {
+  const all = Object.values(scenes).flatMap((scene) => scene.parts)
+  for (const key of ['headlight-l', 'mirror-l', 'wheel-fl', 'windshield', 'grille', 'hood', 'engine', 'radiator', 'alternator', 'battery']) assert.equal(all.some((part) => part.key === key), true, key)
+  for (const scene of Object.values(scenes)) assert.equal(new Set(scene.parts.map((part) => part.key)).size, scene.parts.length, 'part repeats in one view')
+  for (const part of all) assert.equal(Boolean(part.label && part.tip && /^M.*Z$/.test(part.d)), true, part.key)
+}
 
 console.log('specialty tests passed')

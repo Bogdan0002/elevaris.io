@@ -17,7 +17,7 @@ loadEnv({ path: '.env.local' })
 
 /** Modules a visitor taps or drags, as opposed to ones they only read. */
 const HANDS_ON: ModuleKey[] = [
-  'damage-selector', 'drivetrain', 'engine-check', 'diesel-check', 'exhaust-check', 'tire-finder', 'tire-size', 'stance',
+  'parts-explorer', 'damage-selector', 'drivetrain', 'engine-check', 'diesel-check', 'exhaust-check', 'tire-finder', 'tire-size', 'stance',
   'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'body-map', 'inventory', 'build', 'panel-selector', 'before-after',
 ]
 const GENERIC_HEADLINE = /\b(welcome to|professional .* services|quality service|your trusted|trusted .* (in|near)|best .* in)\b/i

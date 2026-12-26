@@ -3,6 +3,7 @@ import { agEquipmentProfile } from './profiles/ag-equipment'
 import { autoRepairProfile } from './profiles/auto-repair'
 import { autoDealerProfile } from './profiles/auto-dealer'
 import { autosportsProfile } from './profiles/autosports'
+import { cottonSalvageProfile } from './profiles/cotton-salvage'
 import { customWheelsProfile } from './profiles/custom-wheels'
 import { twoLMotorsportsProfile } from './profiles/2l-motorsports'
 import { discountAutoHubProfile } from './profiles/discount-auto-hub'
@@ -32,7 +33,7 @@ import { wolfeAutomotiveProfile } from './profiles/wolfe-automotive'
 import type { SpecialtyProfile } from './types'
 
 /** Adding a niche = writing one profile file and listing it here. Order is detection priority. */
-export const SPECIALTY_PROFILES: SpecialtyProfile[] = [straightshootersProfile, discountAutoHubProfile, twoLMotorsportsProfile, doctorsCollisionProfile, gremillionProfile, wolfeAutomotiveProfile, jrTiresProfile, rrMobileTruckProfile, farsideAutoProfile, parkersGarageProfile, cenKanProfile, jimsCollisionProfile, eastEndMufflerProfile, hawgFarmProfile, glassProfile, bodyProfile, customWheelsProfile, autosportsProfile, agEquipmentProfile, autoDealerProfile, machineShopProfile, jrDieselProfile, tireAutoProfile, tireTrailerProfile, roadsideProfile, transmissionProfile, engineProfile, mufflerProfile, restorationProfile, performanceProfile, autoRepairProfile]
+export const SPECIALTY_PROFILES: SpecialtyProfile[] = [cottonSalvageProfile, straightshootersProfile, discountAutoHubProfile, twoLMotorsportsProfile, doctorsCollisionProfile, gremillionProfile, wolfeAutomotiveProfile, jrTiresProfile, rrMobileTruckProfile, farsideAutoProfile, parkersGarageProfile, cenKanProfile, jimsCollisionProfile, eastEndMufflerProfile, hawgFarmProfile, glassProfile, bodyProfile, customWheelsProfile, autosportsProfile, agEquipmentProfile, autoDealerProfile, machineShopProfile, jrDieselProfile, tireAutoProfile, tireTrailerProfile, roadsideProfile, transmissionProfile, engineProfile, mufflerProfile, restorationProfile, performanceProfile, autoRepairProfile]
 
 export function specialtyProfileFor(templateId?: string): SpecialtyProfile | undefined {
   return SPECIALTY_PROFILES.find((profile) => profile.templateId === templateId)

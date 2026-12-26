@@ -8,14 +8,17 @@ import type { FormField } from '@/lib/previews/specialty/types'
 import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { GeoField } from './GeoField'
+import { PartsField } from './PartsField'
+import { openPartsExplorer, partsRequest, usePartsRequest } from './parts-store'
 import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
 
-const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
-const MAKES = ['Chevrolet', 'Ford', 'GMC', 'Ram', 'Toyota', 'Nissan', 'Honda', 'Jeep', 'Dodge', 'Hyundai', 'Kia', 'Subaru', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Tesla']
+export const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
+export const MAKES = ['Chevrolet', 'Ford', 'GMC', 'Ram', 'Toyota', 'Nissan', 'Honda', 'Jeep', 'Dodge', 'Hyundai', 'Kia', 'Subaru', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Tesla']
 const CONTACT = ['Call me', 'Text me']
 const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, panel.label]))
 
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
+  'parts-explorer': { href: '#parts-finder', label: 'Find a part' },
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },
@@ -81,7 +84,7 @@ export function Header() {
   const links = [
     { href: '#services', label: 'Services' },
     ...presentation.modules
-      .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : MODULE_LINKS[module]))
+      .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : module === 'gallery' && profile.gallery?.nav ? { href: '#gallery', label: profile.gallery.nav } : MODULE_LINKS[module]))
       .filter(Boolean)
       .slice(0, shop.url ? 2 : 3),
     { href: '#reviews', label: 'Reviews' },
@@ -179,7 +182,11 @@ export function Hero() {
   const { config, presentation, profile, requestQuote } = useSpecialty()
   const heading = useHeading()
   const phone = config.business.phone
-  const lines = headlineLines(presentation.headline)
+  const industrial = profile.theme.font === 'industrial'
+  const custom = profile.hero.lines
+  const lines = custom && custom.join(' ').toLowerCase() === presentation.headline.toLowerCase()
+    ? custom.map((text, index) => ({ text, accent: index === custom.length - 1 }))
+    : headlineLines(presentation.headline)
   const { url: shopUrl, label: shopLabel } = useShopLink()
   const emergency = profile.emergency
 
@@ -205,7 +212,7 @@ export function Hero() {
           <div className="mb-6 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/85 backdrop-blur">
               <MapPin className="h-3.5 w-3.5 text-[var(--mark)]" />
-              {presentation.area ? `Serving ${presentation.area.label}` : presentation.location}
+              {presentation.area ? `Serving ${presentation.area.label}` : profile.hero.eyebrow || presentation.location}
             </span>
             {emergency && presentation.open24 && (
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200 backdrop-blur">
@@ -220,7 +227,7 @@ export function Hero() {
               </span>
             )}
           </div>
-          <h1 className={`${heading} ${lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
+          <h1 className={`${heading} ${industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
             {lines.map((line) => (
               <span key={line.text} className={`block ${line.accent ? 'pr-2 text-[var(--mark)]' : metal}`}>
                 {line.text}
@@ -262,7 +269,7 @@ export function Hero() {
             </div>
           ) : (
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <button type="button" onClick={() => requestQuote(profile.hero.primaryOption)} className={`${brandButton} group h-14 px-7 text-sm`}>
+            <button type="button" onClick={() => (profile.hero.primaryHref ? openPartsExplorer() : requestQuote(profile.hero.primaryOption))} className={`${brandButton} group h-14 px-7 text-sm`}>
               {profile.hero.primaryCta}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} />
             </button>
@@ -338,7 +345,7 @@ export function Hero() {
                 <button
                   key={match.id}
                   type="button"
-                  onClick={() => requestQuote(match.option, match.problem)}
+                  onClick={() => (match.explore ? openPartsExplorer(match.explore) : requestQuote(match.option, match.problem))}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/85 backdrop-blur transition hover:border-[var(--brand)] hover:text-white"
                 >
                   <Icon name={match.icon} className="h-3.5 w-3.5 text-[var(--mark)]" />
@@ -385,6 +392,7 @@ function QuoteForm() {
   const [contact, setContact] = useState(CONTACT[0])
   const [smsOk, setSmsOk] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+  const picks = usePartsRequest()
 
   const lastNonce = useRef(request.nonce)
   useEffect(() => {
@@ -431,8 +439,10 @@ function QuoteForm() {
     `${radius} border px-3 py-2 text-xs font-bold transition ${active ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`
   const input = `${radius} w-full border border-white/15 bg-black/40 px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[var(--brand)]`
   const vehicle = [values.year, values.make, values.model].filter(Boolean).join(' ')
+  const partLabels = quote.fields.some((field) => field.type === 'parts') ? picks.map((item) => item.label) : []
   const summary = [
     optionLabel,
+    ...partLabels,
     vehicle,
     ...fields.filter((field) => ['chips', 'multi', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key]),
     panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'}` : '',
@@ -519,6 +529,8 @@ function QuoteForm() {
             {towns.map((town) => <option key={town} value={town}>{town}</option>)}
           </select>
         )
+      case 'parts':
+        return <PartsField label={field.label} inputClassName={input} />
       case 'panels':
         return (
           <div className={`${radius} border border-white/10 bg-black/30 p-3`}>
@@ -687,12 +699,37 @@ function QuoteForm() {
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand)]">
                 <CheckCircle2 className="h-7 w-7 text-[var(--on-brand)]" strokeWidth={2.5} />
               </span>
-              <p className={`${heading} mt-4 text-2xl text-white`}>Request received</p>
+              <p className={`${heading} mt-4 text-2xl text-white`}>{quote.ticket?.heading || 'Request received'}</p>
               <p className="mx-auto mt-2 max-w-xs text-sm text-white/55">
                 {isPreview
                   ? `In the live site, this goes straight to the shop’s phone and CRM with the ${quote.summaryNoun} details and photos.`
                   : `Thanks ${name.split(' ')[0]}. We'll ${contact === 'Text me' ? 'text' : 'call'} you about your ${quote.summaryNoun} request.`}
               </p>
+              {quote.ticket && (
+                <div data-ticket className={`${radius} mt-5 overflow-hidden border border-white/15 bg-black/40 text-left`}>
+                  <p className={`${heading} flex items-center justify-between gap-3 bg-[var(--brand)] px-4 py-2.5 text-lg text-[var(--on-brand)]`}>
+                    {quote.ticket.title}
+                    <span className="text-sm">{partLabels.length ? `${partLabels.length} part${partLabels.length === 1 ? '' : 's'}` : ''}</span>
+                  </p>
+                  <dl className="divide-y divide-white/10 text-sm">
+                    {([
+                      ['Request', optionLabel],
+                      ['Parts', partLabels.join(', ')],
+                      ['Vehicle', vehicle],
+                      ...fields.filter((field) => field.type === 'text' && field.key !== 'model').map((field) => [field.label, values[field.key] || '']),
+                      ['Details', values.notes || ''],
+                      ['Photos', photos.length ? `${photos.length} attached` : ''],
+                      ['Customer', `${name} · ${phone}`],
+                      ['Reply by', contact === 'Text me' ? 'Text' : 'Phone call'],
+                    ] as Array<[string, string]>).filter(([, value]) => value).map(([label, value]) => (
+                      <div key={label} className="grid grid-cols-[84px_1fr] gap-3 px-4 py-2.5">
+                        <dt className="text-white/60">{label}</dt>
+                        <dd className="min-w-0 break-words font-semibold text-white">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
               {config.business.phone && (
                 <a href={`tel:${formatPhoneLink(config.business.phone)}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--mark)]">
                   <Phone className="h-4 w-4" />
@@ -704,6 +741,7 @@ function QuoteForm() {
                 onClick={() => {
                   setStep(0)
                   setPanels([])
+                  partsRequest.clear()
                   setValues({})
                 }}
                 className="mt-4 block w-full text-xs font-semibold text-white/45 hover:text-white/75"

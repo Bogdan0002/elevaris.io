@@ -5,6 +5,7 @@ import { pexels } from '@/lib/previews/specialty/presentation'
 import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import { useOpenStatus } from './Hero'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, metal, radius, surface, useHeading, useSpecialty } from './shared'
+import { openPartsExplorer } from './parts-store'
 
 export function ProofStrip() {
   const { profile } = useSpecialty()
@@ -49,7 +50,7 @@ export function Services() {
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className={`${heading} text-xl text-white`}>{service.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{service.description}</p>
-                  <button type="button" onClick={() => requestQuote(service.option, service.name)} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--mark)]">
+                  <button type="button" onClick={() => { const explore = profile.services.find((spec) => spec.key === service.key)?.explore; if (explore) openPartsExplorer(explore); else requestQuote(service.option, service.name) }} className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-[var(--mark)]">
                     {profile.copy.serviceCta || 'Get an estimate'}
                     <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                   </button>
@@ -344,7 +345,7 @@ export function FinalCta() {
               {profile.hero.textCta}
             </a>
           )}
-          <button type="button" onClick={() => requestQuote()} className={`${radius} inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap border-2 border-current px-7 text-sm font-black uppercase tracking-wider transition hover:bg-black hover:text-white`}>
+          <button type="button" onClick={() => (profile.hero.primaryHref ? openPartsExplorer() : requestQuote())} className={`${radius} inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap border-2 border-current px-7 text-sm font-black uppercase tracking-wider transition hover:bg-black hover:text-white`}>
             {profile.hero.primaryCta}
             <ArrowRight className="h-4 w-4" strokeWidth={3} />
           </button>

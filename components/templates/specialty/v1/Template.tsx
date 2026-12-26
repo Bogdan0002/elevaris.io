@@ -16,10 +16,14 @@ import { Header, Hero } from './Hero'
 import { Coverage, Dispatch, Fleet } from './Emergency'
 import { AtvCheck, BeforeAfter, BodyMap, Build, Customize, DamageSelector, DieselCheck, Drivetrain, EngineCheck, EngineRequest, ExhaustCheck, ExhaustRequest, FieldCheck, Gallery, Industries, Insurance, Mobile, MobileCheck, PanelSelector, Paint, Parts, Paths, QuickMatch, RepairVsReplace, Reputation, Stance, TireFinder, TireSize, TruckCheck } from './Modules'
 import { Inventory } from './Inventory'
+import { PartsExplorer } from './PartsExplorer'
+import { industrialFonts } from './fonts'
+import { openPartsExplorer } from './parts-store'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
 import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
 
 const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
+  'parts-explorer': PartsExplorer,
   'damage-selector': DamageSelector,
   drivetrain: Drivetrain,
   'engine-check': EngineCheck,
@@ -55,7 +59,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['parts-explorer', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
@@ -76,9 +80,11 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
     (module) => isPreview || !((module === 'gallery' && presentation.gallery.isExample) || (module === 'before-after' && presentation.beforeAfter.isExample)),
   )
   const leadSet = profile.leadModules ? new Set(profile.leadModules) : LEAD_MODULES
-  const lead = modules.filter((module) => leadSet.has(module))
+  // The parts explorer is the reason to be on the page, so it comes straight after the hero.
+  const first: ModuleKey[] = modules.filter((module) => module === 'parts-explorer')
+  const lead = modules.filter((module) => leadSet.has(module) && !first.includes(module))
   // The rating band sits where reviews do and stands in for them until real reviews are imported.
-  const rest = modules.filter((module) => !leadSet.has(module) && module !== 'reputation')
+  const rest = modules.filter((module) => !leadSet.has(module) && !first.includes(module) && module !== 'reputation')
   const reputation = modules.includes('reputation') && Boolean(presentation.rating)
   const render = (module: ModuleKey) => {
     const Module = MODULES[module]
@@ -88,7 +94,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
   return (
     <SpecialtyContext.Provider value={value}>
       <div
-        className="min-h-screen overflow-x-hidden bg-[var(--bg)] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-[var(--on-brand)]"
+        className={`min-h-screen overflow-x-hidden bg-[var(--bg)] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-[var(--on-brand)] ${theme.font === 'industrial' ? `${industrialFonts} [font-family:var(--font-industrial-body),sans-serif] [&_.sign-heading]:[font-family:var(--font-industrial),sans-serif]` : ''}`}
         style={{
           ['--bg' as string]: theme.bg,
           ['--bg-rgb' as string]: hexToRgb(theme.bg),
@@ -113,6 +119,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
         <Header />
         <Hero />
         <ProofStrip />
+        {first.map(render)}
         <QuickMatch />
         {lead.map(render)}
         <Services />
@@ -137,11 +144,11 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
             )}
             <button
               type="button"
-              onClick={() => requestQuote(profile.emergency?.requestOption)}
+              onClick={() => (profile.hero.primaryHref ? openPartsExplorer() : requestQuote(profile.emergency?.requestOption))}
               className={`${radius} flex h-12 items-center justify-center gap-2 font-bold uppercase ${profile.emergency ? 'border border-white/25' : 'bg-[var(--brand)] text-[var(--on-brand)]'}`}
             >
               <Tag className="h-4 w-4" />
-              {profile.emergency ? 'Get help' : 'Estimate'}
+              {profile.emergency ? 'Get help' : profile.hero.primaryHref ? 'Find a part' : 'Estimate'}
             </button>
           </div>
         )}

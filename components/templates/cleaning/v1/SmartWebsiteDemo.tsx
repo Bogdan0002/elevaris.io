@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight, CalendarCheck, Camera, Check, CheckCheck, ChevronDown, Globe, Inbox, Lock, MapPin, MessageSquare,
@@ -10,6 +11,9 @@ import { PREVIEW_OFFER } from '@/lib/constants/offer'
 import type { OfferContext } from '@/lib/previews/offer-context'
 import { trackPreviewEvent } from '@/lib/previews/track'
 import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value-offer'
+
+// Only parts businesses show the vehicle, so nobody else downloads it.
+const PartPick = dynamic(() => import('./PartPick').then((module) => module.PartPick), { ssr: false })
 
 const ENGAGE_MS = 15000
 const RING_MS = 4500
@@ -243,7 +247,7 @@ function SearchScene({ copy, context, still }: SceneProps) {
 }
 
 function SiteScene({ copy, context, site, still }: SceneProps) {
-  const beat = useBeats([1500, 2300, 4900, 5700], still)
+  const beat = useBeats(copy.pick ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
   return (
     <PhoneFrame time="9:42">
       <div className="relative h-full overflow-hidden bg-slate-900">
@@ -260,7 +264,7 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
         <div className="relative px-4 pt-3">
           <p className="line-clamp-3 text-balance text-xl font-extrabold leading-tight text-white">{site.headline || context.businessName}</p>
           <span className={`${GRADIENT} relative mt-3 inline-flex rounded-lg px-4 py-2.5 text-xs font-bold text-white`}>
-            Request a quote
+            {copy.siteCta || 'Request a quote'}
             {beat === 1 && <Tap />}
           </span>
         </div>
@@ -272,7 +276,9 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
             transition={{ type: 'spring', stiffness: 220, damping: 26 }}
             className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-4 shadow-2xl"
           >
-            {beat < 4 ? (
+            {beat < 4 && copy.pick ? (
+              <PartPick pick={copy.pick} tapped={beat >= 3} />
+            ) : beat < 4 ? (
               <>
                 <p className="text-xs font-semibold text-slate-500">What do you need?</p>
                 <div className="mt-1.5 min-h-[62px] rounded-lg border border-slate-200 p-2.5">
@@ -383,9 +389,9 @@ function TextBack({ copy, still }: Pick<SceneProps, 'copy' | 'context' | 'still'
 function InboxScene({ copy, still }: SceneProps) {
   const beat = useBeats([500, 1700, 3100], still)
   const rows = [
-    { icon: Globe, tone: 'bg-[#7B63FF]', title: 'New quote request', text: copy.request, time: '9:42 PM' },
+    { icon: Globe, tone: 'bg-[#7B63FF]', title: copy.inbox?.request || 'New quote request', text: copy.request, time: '9:42 PM' },
     { icon: MessageSquare, tone: 'bg-[#FF6A55]', title: `${copy.customer} replied`, text: copy.bookedReply, time: '2:15 PM' },
-    { icon: CalendarCheck, tone: 'bg-emerald-500', title: 'Job booked', text: `${copy.customer} · Thursday, 9:00 AM`, time: 'Now' },
+    { icon: CalendarCheck, tone: 'bg-emerald-500', title: copy.inbox?.ready.title || 'Job booked', text: copy.inbox?.ready.text || `${copy.customer} · Thursday, 9:00 AM`, time: 'Now' },
   ]
   return (
     <PhoneFrame time="7:05">
@@ -426,7 +432,7 @@ function ReviewScene({ copy, still }: SceneProps) {
         <div className="flex items-center justify-between rounded-2xl bg-slate-100 px-3.5 py-3">
           <span>
             <span className="block text-sm font-bold text-slate-900">{copy.customer}</span>
-            <span className="block text-xs text-slate-500">{beat >= 1 ? 'Job done' : 'In progress'}</span>
+            <span className="block text-xs text-slate-500">{beat >= 1 ? copy.doneLabel || 'Job done' : 'In progress'}</span>
           </span>
           <span className={`relative flex h-7 w-12 items-center rounded-full px-1 transition-colors ${beat >= 1 ? 'justify-end bg-emerald-500' : 'justify-start bg-slate-300'}`}>
             <motion.span layout={!still} className="h-5 w-5 rounded-full bg-white shadow" />

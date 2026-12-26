@@ -2,9 +2,12 @@
 // The shared engine (components/templates/specialty/v1) renders any profile, so adding a niche
 // means adding a profile file instead of a new template.
 
-export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+import type { PartsVehicle, PartsView } from './parts-map'
+
+export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
+  | 'parts-explorer'
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
@@ -56,6 +59,8 @@ export interface ServiceSpec {
   match: RegExp
   blurb: string
   option: string
+  /** Opens the parts explorer on this part instead of the form. */
+  explore?: PartsExploreTarget
 }
 
 export interface QuoteOption {
@@ -67,8 +72,8 @@ export interface QuoteOption {
 export interface FormField {
   key: string
   label: string
-  /** `geo` is a free-text location with an opt-in "share my location" button (browser permission prompt). */
-  type: 'text' | 'select' | 'chips' | 'multi' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo'
+  /** `parts` is the list shared with the parts explorer. `geo` is a free-text location with an opt-in "share my location" button (browser permission prompt). */
+  type: 'text' | 'select' | 'chips' | 'multi' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo' | 'parts'
   placeholder?: string
   options?: string[]
   showFor?: string[]
@@ -83,6 +88,17 @@ export interface QuickMatchItem {
   option: string
   answer: string
   image: number
+  /** Opens the parts explorer in this position instead of the form. */
+  explore?: PartsExploreTarget
+  /** Button label for this answer; defaults to the hero's primary button. */
+  cta?: string
+}
+
+export interface PartsExploreTarget {
+  vehicle?: PartsVehicle
+  view?: PartsView
+  part?: string
+  apart?: boolean
 }
 
 export interface Theme {
@@ -98,6 +114,8 @@ export interface Theme {
   mark?: string
   /** Optional surface treatment. Brushed adds a faint linear metal grain. */
   finish?: 'brushed'
+  /** Industrial uses condensed sign-style headings (Barlow Condensed) with Manrope text. */
+  font?: 'industrial'
 }
 
 export interface BeforeAfterPair {
@@ -148,6 +166,12 @@ export interface SpecialtyProfile {
     /** Local hero photograph when the stock crop needs the vehicle in frame. */
     imageSrc?: string
     headline: (city: string) => string
+    /** Exact line breaks for the default headline; the last line is highlighted. */
+    lines?: string[]
+    /** Replaces the "City, ST" label above the headline. */
+    eyebrow?: string
+    /** Sends the primary buttons to an on-page tool instead of the form. */
+    primaryHref?: '#parts-finder'
     subheadline: (location: string) => string
     primaryCta: string
     secondaryCta: string
@@ -194,6 +218,8 @@ export interface SpecialtyProfile {
     photoLabels?: Record<string, string>
     submit: string
     summaryNoun: string
+    /** Shows the finished request as the organized card the business receives. */
+    ticket?: { title: string; heading: string }
   }
   quickMatch: {
     kicker: string
@@ -220,7 +246,18 @@ export interface SpecialtyProfile {
   }
   images: { about: number; process: number }
   beforeAfter?: BeforeAfterPair[]
-  gallery?: { kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
+  /** Tap-a-part vehicle that builds a parts request and hands it to the form. */
+  partsExplorer?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    cta: string
+    note: string
+    /** Quote options opened with one part and with more than one. */
+    option: string
+    severalOption: string
+  }
+  gallery?: { nav?: string; kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
   /** Preview inventory. Live sites hide these example units until real stock is added. */
   inventory?: {
     kicker: string
@@ -320,7 +357,7 @@ export interface SpecialtyProfile {
     symptoms: Array<{ id: string; label: string; parts: DrivetrainPart[]; manual?: boolean }>
     note: string
   }
-  paint?: { kicker: string; title: [string, string]; intro: string; image: number; steps: Array<{ title: string; text: string }> }
+  paint?: { option?: string; cta?: string; kicker: string; title: [string, string]; intro: string; image: number; steps: Array<{ title: string; text: string }> }
   pathsCopy?: { kicker: string; title: [string, string]; nav?: string }
   paths?: Array<{
     key: string

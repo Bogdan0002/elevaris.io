@@ -1,9 +1,7 @@
 export type OfferVariant = 'a' | 'b'
 
-export const OFFER_VARIANT_UI: Record<OfferVariant, 'v2' | 'v3'> = {
-  a: 'v2',
-  b: 'v3',
-}
+/** v4 = Smart Website demo: no price on the bar, price revealed after the recap. Both variants see it. */
+export const SMART_WEBSITE_UI_VERSION = 'v4'
 
 /** Stable 32-bit hash so the same preview always lands in the same experience. */
 export function hashAttribution(value: string): number {
@@ -22,8 +20,9 @@ export function offerVariantFor(attributionId?: string | null, override?: string
   return hashAttribution(attributionId) % 2 === 0 ? 'a' : 'b'
 }
 
-export function offerUiVersion(variant: OfferVariant): 'v2' | 'v3' {
-  return OFFER_VARIANT_UI[variant]
+/** Version stored on new events. The variant is stored separately, so v4 can be compared with v2 and v3. */
+export function offerUiVersion(_variant: OfferVariant): string {
+  return SMART_WEBSITE_UI_VERSION
 }
 
 export function variantFromUiVersion(version?: string | null): OfferVariant | null {

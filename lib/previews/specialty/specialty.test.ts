@@ -341,7 +341,7 @@ const deadClutch = resolveSpecialtyPresentation(
   transmission,
 )
 assert.deepEqual(deadClutch.services.map((service) => service.option), ['transmission', 'clutch', 'drivetrain', 'drivetrain', 'truck'])
-assert.deepEqual(deadClutch.modules, ['drivetrain', 'mobile'])
+assert.deepEqual(deadClutch.modules, ['drivetrain', 'gallery', 'mobile'])
 assert.deepEqual(deadClutch.hours?.map((row) => row.hours), ['8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', '8 AM – 6 PM', 'Closed'])
 assert.deepEqual(deadClutch.areas.map((area) => area.slug), ['monroe-la', 'west-monroe-la', 'northeast-louisiana'])
 
@@ -396,7 +396,7 @@ const pokeys = resolveSpecialtyPresentation(
 )
 assert.deepEqual(pokeys.services.map((service) => service.option), ['tires', 'used', 'tires', 'flat', 'wheel', 'wheel', 'brakes', 'oil', 'suspension', 'repair'])
 assert.equal(new Set(pokeys.services.map((service) => service.image)).size, pokeys.services.length, 'service photos repeat')
-assert.deepEqual(pokeys.modules, ['paths', 'tire-size'])
+assert.deepEqual(pokeys.modules, ['paths', 'tire-size', 'gallery'])
 assert.ok(pokeys.hours?.every((row) => row.hours === 'Open 24 hours'))
 assert.deepEqual(pokeys.areas.map((area) => area.slug), ['ponchatoula-la', 'tangipahoa-parish-la'])
 
@@ -422,7 +422,7 @@ const jefferson = resolveSpecialtyPresentation(
 )
 assert.deepEqual(jefferson.services.map((service) => service.option), ['quote', 'install', 'repair', 'availability', 'spare', 'trailer', 'trailer', 'availability'])
 assert.equal(new Set(jefferson.services.map((service) => service.image)).size, jefferson.services.length, 'service photos repeat')
-assert.deepEqual(jefferson.modules, ['tire-finder', 'paths', 'tire-size', 'reputation'])
+assert.deepEqual(jefferson.modules, ['tire-finder', 'paths', 'tire-size', 'gallery', 'reputation'])
 assert.equal(jefferson.rating, 4.9)
 assert.deepEqual(jefferson.hours?.map((row) => row.hours), ['7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 6 PM', '7 AM – 4 PM', 'Closed'])
 assert.deepEqual(jefferson.areas.map((area) => area.slug), ['marshall-tx', 'marion-county-tx', 'east-texas'])
@@ -452,7 +452,7 @@ const rescue = resolveSpecialtyPresentation(
 assert.deepEqual(rescue.services.map((service) => service.option), ['emergency', 'emergency', 'emergency', 'service', 'emergency', 'diagnostic', 'service', 'fleet', 'emergency', 'service'])
 assert.equal(new Set(rescue.services.map((service) => service.image)).size, rescue.services.length, 'service photos repeat')
 assert.equal(rescue.open24, true)
-assert.deepEqual(rescue.modules, ['dispatch', 'fleet', 'coverage', 'reputation'])
+assert.deepEqual(rescue.modules, ['dispatch', 'fleet', 'gallery', 'coverage', 'reputation'])
 assert.deepEqual(rescue.areas.map((area) => area.slug), ['westwego-la', 'greater-new-orleans-la'])
 
 // Restoration: service, restoration, swaps and builds each land on their own request.
@@ -505,7 +505,7 @@ const alpha = resolveSpecialtyPresentation(
   }),
   specialtyProfileFor('diesel-engine-v1')!,
 )
-assert.deepEqual(alpha.modules, ['engine-check', 'engine-request', 'industries', 'parts', 'coverage'])
+assert.deepEqual(alpha.modules, ['engine-check', 'engine-request', 'industries', 'parts', 'gallery', 'coverage'])
 assert.equal(alpha.rating, undefined)
 assert.deepEqual(alpha.hours?.map((row) => row.hours), ['7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 12 PM', 'Closed'])
 assert.deepEqual(alpha.areas.map((area) => area.slug), ['dumas-ar', 'monticello-ar', 'lake-village-ar', 'dermott-ar', 'pine-bluff-ar', 'arkansas-delta'])
@@ -532,7 +532,7 @@ const charlie = resolveSpecialtyPresentation(
 )
 assert.deepEqual(charlie.services.map((service) => service.option), ['estimate', 'estimate', 'estimate', 'estimate', 'custom', 'performance', 'estimate', 'estimate', 'truck', 'estimate'])
 assert.equal(new Set(charlie.services.map((service) => service.image)).size, charlie.services.length, 'service photos repeat')
-assert.deepEqual(charlie.modules, ['exhaust-check', 'exhaust-request', 'paths', 'coverage'])
+assert.deepEqual(charlie.modules, ['exhaust-check', 'exhaust-request', 'paths', 'gallery', 'coverage'])
 assert.equal(charlie.rating, undefined)
 assert.deepEqual(charlie.areas.map((area) => area.slug), ['bossier-city-la', 'greenwood-la', 'blanchard-la', 'keithville-la', 'stonewall-la', 'haughton-la', 'northwest-louisiana'])
 

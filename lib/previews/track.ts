@@ -52,7 +52,8 @@ export function trackPreviewEvent(
   attributionId: string | undefined,
   options: { beacon?: boolean; source?: string; uiVersion?: string; variant?: string; depth?: number } = {},
 ) {
-  if (!attributionId || navigator.webdriver) return
+  // Local review visits would otherwise count as prospects in the real funnel.
+  if (!attributionId || navigator.webdriver || window.location.hostname === 'localhost') return
   const body = JSON.stringify({
     event,
     attributionId,

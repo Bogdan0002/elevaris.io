@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { offerContextFromConfig } from './offer-context'
 import { hashAttribution, offerUiVersion, offerVariantFor } from './offer-variant'
-import { buildValueOfferCopy } from './value-offer'
+import { buildValueOfferCopy, exampleRequest } from './value-offer'
 import type { PreviewConfig } from './types'
 
 const sample = {
@@ -23,21 +23,19 @@ const blob = JSON.stringify(copy).toLowerCase()
 
 assert.equal(context.businessName, 'Farside Auto Repair')
 assert.equal(offerVariantFor('same-preview'), offerVariantFor('same-preview'))
-assert.notEqual(offerUiVersion('a'), offerUiVersion('b'))
+assert.equal(offerUiVersion('a'), 'v4')
+assert.equal(offerUiVersion('b'), 'v4')
 assert.equal(offerVariantFor('abc', 'b'), 'b')
 assert.equal(offerVariantFor('abc', null, 'b'), 'b')
 assert.equal(offerVariantFor('abc', 'a', 'b'), 'a')
 assert.equal(typeof hashAttribution('abc'), 'number')
-assert.match(copy.eyebrow, /Farside Auto Repair/)
-assert.equal(copy.searchLabel, 'auto repair in Tahlequah')
-assert.match(copy.headline, /Smart Website that works for you/)
-assert.match(copy.seoTitle, /auto repair in Tahlequah/)
-assert.match(copy.seoNote, /not guaranteed/)
-assert.match(copy.busyBody, /text/)
-assert.match(copy.missedCallExample, /Farside Auto Repair/)
-assert.match(copy.reviewRequestExample, /Google review/)
-assert.match(copy.websiteBody, /Farside Auto Repair/)
-assert.match(copy.appBody, /mobile app/)
+assert.equal(copy.searchQuery, 'auto repair near me')
+assert.match(copy.scenes.search.title, /Tahlequah/)
+assert.match(copy.missedText, /Farside Auto Repair/)
+assert.match(copy.reviewText, /Google review/)
+assert.equal(copy.request, 'My brakes are grinding. Can you check them this week?')
+// The bar and the demo must never give the price away before the recap.
+assert.equal(/\$|price|month|99/.test(blob), false)
 assert.equal(blob.includes('guarantee first'), false)
 assert.equal(blob.includes('first-page'), false)
 assert.equal(blob.includes('first page'), false)
@@ -54,9 +52,9 @@ const jims = offerContextFromConfig({
   services: [{ name: 'Automotive Collision Repair', description: '' }],
 } as PreviewConfig)
 const jimsCopy = buildValueOfferCopy(jims)
-assert.equal(jimsCopy.searchLabel, 'collision repair in Salem')
-assert.match(jimsCopy.missedCallExample, /Jim's Collision/)
-assert.match(jimsCopy.reviewRequestExample, /Jim's Collision/)
+assert.equal(jimsCopy.searchQuery, 'collision repair near me')
+assert.match(jimsCopy.request, /bumper/)
+assert.match(jimsCopy.missedText, /Jim's Collision/)
 
 const eastEnd = offerContextFromConfig({
   ...sample,
@@ -66,7 +64,13 @@ const eastEnd = offerContextFromConfig({
   services: [{ name: 'Muffler Repair and Replacement', description: '' }],
 } as PreviewConfig)
 const eastEndCopy = buildValueOfferCopy(eastEnd)
-assert.equal(eastEndCopy.searchLabel, 'muffler repair in Richmond')
-assert.match(eastEndCopy.websiteBody, /East End Muffler/)
+assert.equal(eastEndCopy.searchQuery, 'muffler repair near me')
+assert.match(eastEndCopy.request, /exhaust/)
+
+// A shop is never shown a request for work it does not list.
+const machine = { businessName: 'V&E', city: '', state: '', niche: 'auto-repair', templateId: 'machine-shop-v1', services: ['Cylinder Head Machining'] }
+assert.equal(exampleRequest(machine), 'Hi, can I get a quote for Cylinder Head Machining?')
+assert.equal(exampleRequest({ ...machine, niche: 'cleaning', templateId: 'cleaning-v2', services: ['House Cleaning'] }), '3 bedrooms, 2 baths. Can you come every other week?')
+assert.equal(exampleRequest({ ...machine, niche: 'cleaning', templateId: 'cleaning-v1', services: ['Vent Hood Cleaning'] }), 'Hi, can I get a quote for Vent Hood Cleaning?')
 
 console.log('value-offer tests passed')

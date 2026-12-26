@@ -2081,8 +2081,8 @@ export function Gallery() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <Kicker>{profile.gallery?.kicker || 'Our work'}</Kicker>
-            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || 'Recent projects'}</h2>
+            <Kicker>{profile.gallery?.kicker || (presentation.gallery.isExample ? 'Example photos' : 'Our work')}</Kicker>
+            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || (presentation.gallery.isExample ? 'The kind of work customers look for' : 'Recent projects')}</h2>
             {profile.gallery?.intro && <p className="mt-4 text-white/60">{profile.gallery.intro}</p>}
           </div>
           {filters.length > 2 && (

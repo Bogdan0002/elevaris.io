@@ -13,7 +13,10 @@ Each event is stored once per attribution id and browser (`elevaris_vid` in loca
 | `preview_engaged` | 30 seconds visible or scrolled halfway |
 | `offer_impression` | The sticky sales bar (mobile) or offer card (desktop) was ≥60% on screen for 1.5s with the tab visible (offer UI v2+) |
 | `offer_opened` | The visitor opened the detailed offer panel (not a purchase click) |
-| `cta_clicked` | "Get my website live — $99/mo" clicked inside the offer panel (purchase CTA) |
+| `offer_engaged` | 15 seconds with the offer panel open |
+| `offer_scroll` | v4: progress through the Smart Website demo. Depth 25 = customer request, 50 = missed call, 75 = inbox, 100 = recap. Before v4: scroll depth of the panel |
+| `pricing_viewed` | v4: the visitor tapped "See what it costs" after the recap. Before v4: the price block scrolled into view |
+| `cta_clicked` | The checkout button inside the offer panel (purchase CTA) |
 | `sales_page_viewed` | `/cleaning` pricing loaded with the attribution id |
 | `sales_inquiry` | GoHighLevel booking or form completed on `/schedule-a-call` or `/contact-us` (relies on GHL's undocumented `postMessage`) |
 | `checkout_started` | `/api/checkout` redirect |
@@ -21,11 +24,17 @@ Each event is stored once per attribution id and browser (`elevaris_vid` in loca
 
 ## Offer UI version and source
 
-Events from the preview carry `metadata.offer_ui_version` (`OFFER_UI_VERSION` in `lib/constants/offer.ts`, currently `v2`) and, for offer interactions, `metadata.source`: `mobile_bar`, `desktop_card`, `end_section` or `offer_panel`. Rows recorded before the v2 deploy have no metadata and are the v1 widget. `checkout_started` gets the same fields from the `ui`/`src` query params.
+Events from the preview carry `metadata.offer_ui_version` (`SMART_WEBSITE_UI_VERSION` in `lib/previews/offer-variant.ts`, currently `v4`) and, for offer interactions, `metadata.source`: `mobile_bar`, `desktop_card`, `end_section` or `offer_panel`. Rows recorded before the v2 deploy have no metadata and are the v1 widget. `checkout_started` gets the same fields from the `ui`/`src` query params.
 
 Versioned events use the key `attribution:event:visitor:v2`, so a visitor first seen under v1 is recorded again under v2. The ops funnel strips the suffix and still counts each visitor once.
 
+### v4: Smart Website demo
+
+No price on the sticky bar, desktop card or end section. "See how it works" plays a short demo of the prospect's own site, then a recap, then the price on tap. Compare it with v2 (price on the bar) using `offer_opened` / `offer_impression` first, then `pricing_viewed` / `offer_opened`, then `checkout_started`.
+
 ## Internal traffic
+
+Previews opened on `localhost` send no browser events.
 
 Opening the ops console (with a valid session or `?key=`) sets a signed, HttpOnly `elevaris_internal` cookie on `.elevaris.app` for 180 days. Preview events and `/api/checkout` from that browser are not recorded, including on `/p/...`. The marker grants no ops access. To exclude a phone, open the ops console on it once.
 

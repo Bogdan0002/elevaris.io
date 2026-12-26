@@ -34,7 +34,11 @@ export function searchPhraseFor(templateId?: string, niche?: string): string {
   if (templateId === 'jims-collision-v1' || templateId === 'doctors-collision-v1' || templateId === 'auto-body-v1') {
     return 'collision repair'
   }
-  if (templateId === 'east-end-muffler-v1') return 'muffler repair'
+  if (templateId === 'east-end-muffler-v1' || templateId === 'muffler-v1') return 'muffler repair'
+  if (templateId === 'auto-glass-v1') return 'windshield repair'
+  if (templateId === 'transmission-v1') return 'transmission repair'
+  if (templateId && /tire/.test(templateId)) return 'tire shop'
+  if (niche === 'cleaning') return 'cleaning service'
   return nicheLabel(niche || 'local')
 }
 

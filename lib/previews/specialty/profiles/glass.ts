@@ -73,7 +73,7 @@ export const glassProfile: SpecialtyProfile = {
       { id: 'unsure', problem: 'Repair or replace?', detail: 'Not sure how bad it is', icon: 'HelpCircle', option: 'unsure', answer: 'As a rule of thumb, chips smaller than a quarter and cracks under about 6 inches can often be repaired. A photo settles it, so add one to your request.', image: 11734702 },
     ],
   },
-  modules: ['damage-selector', 'repair-vs-replace', 'before-after', 'mobile', 'insurance'],
+  modules: ['damage-selector', 'repair-vs-replace', 'before-after', 'gallery', 'mobile', 'insurance'],
   damage: {
     kicker: 'Glass damage selector',
     title: ['Show us where', 'it’s damaged'],

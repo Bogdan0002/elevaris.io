@@ -1,0 +1,684 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import {
+  ArrowRight, CalendarCheck, Camera, Check, CheckCheck, ChevronDown, Globe, Inbox, Lock, MapPin, MessageSquare,
+  Moon, Pause, Phone, PhoneMissed, PhoneOff, Play, RotateCcw, Search, Star,
+} from 'lucide-react'
+import { PREVIEW_OFFER } from '@/lib/constants/offer'
+import type { OfferContext } from '@/lib/previews/offer-context'
+import { trackPreviewEvent } from '@/lib/previews/track'
+import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value-offer'
+
+const ENGAGE_MS = 15000
+const RING_MS = 4500
+
+type SceneKey = keyof SmartWebsiteCopy['scenes']
+const SCENES: Array<{ key: SceneKey; ms: number }> = [
+  { key: 'search', ms: 6500 },
+  { key: 'site', ms: 8500 },
+  { key: 'missed', ms: 13500 },
+  { key: 'inbox', ms: 7000 },
+  { key: 'review', ms: 8000 },
+]
+const RECAP = SCENES.length
+const RECAP_ICONS = { search: Search, site: Globe, missed: PhoneMissed, inbox: Inbox, review: Star }
+const GRADIENT = 'bg-gradient-to-r from-[#FF6A55] to-[#7B63FF]'
+
+/** What the prospect is already looking at behind the panel, so the demo shows their own site. */
+interface SiteLook {
+  image?: string
+  /** Background of the page's main button, used when the page has no photo. */
+  brand?: string
+  headline?: string
+}
+
+interface SceneProps {
+  copy: SmartWebsiteCopy
+  context: OfferContext
+  site: SiteLook
+  still: boolean
+}
+
+export function SmartWebsiteDemo({
+  context, attributionId, uiVersion, variant, source, checkoutHref, onCheckout, onContact,
+}: {
+  context: OfferContext
+  attributionId?: string
+  uiVersion: string
+  variant: string
+  source: string
+  checkoutHref: string
+  onCheckout: () => void
+  onContact: () => void
+}) {
+  const copy = buildValueOfferCopy(context)
+  const still = Boolean(useReducedMotion())
+  const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  const [missed, setMissed] = useState(false)
+  const [site, setSite] = useState<SiteLook>({})
+  const furthest = useRef(0)
+  const auto = playing && !still
+
+  useEffect(() => setSite(readSiteLook()), [])
+
+  const go = useCallback((next: number) => {
+    setMissed(false)
+    setIndex(Math.max(0, Math.min(RECAP, next)))
+  }, [])
+
+  useEffect(() => {
+    if (!attributionId) return
+    let visibleMs = 0
+    const tick = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      visibleMs += 1000
+      if (visibleMs < ENGAGE_MS) return
+      window.clearInterval(tick)
+      trackPreviewEvent('offer_engaged', attributionId, { source, uiVersion, variant })
+    }, 1000)
+    return () => window.clearInterval(tick)
+  }, [attributionId, source, uiVersion, variant])
+
+  // Reuses offer_scroll as demo progress: 25/50/75 = scenes 2/3/4 reached, 100 = the recap.
+  useEffect(() => {
+    if (index <= furthest.current) return
+    const depths: Record<number, number> = { 1: 25, 2: 50, 3: 75, [RECAP]: 100 }
+    furthest.current = index
+    if (depths[index]) trackPreviewEvent('offer_scroll', attributionId, { source, uiVersion, variant, depth: depths[index] })
+  }, [index, attributionId, source, uiVersion, variant])
+
+  const scene = SCENES[index]
+  const sceneCopy = scene ? copy.scenes[scene.key] : null
+  const title = scene?.key === 'missed' && missed ? copy.scenes.missed.afterTitle : sceneCopy?.title
+  const props: SceneProps = { copy, context, site, still }
+
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="mx-auto max-w-lg px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-3">
+        <div className="flex gap-1.5">
+          {[...SCENES, null].map((item, position) => (
+            <button
+              key={item?.key || 'recap'}
+              type="button"
+              aria-label={`Go to step ${position + 1} of ${RECAP + 1}`}
+              aria-current={position === index ? 'step' : undefined}
+              onClick={() => go(position)}
+              className="flex-1 py-2"
+            >
+              <span className="block h-1 overflow-hidden rounded-full bg-white/15">
+                {position < index && <span className="block h-full bg-white" />}
+                {position === index && (
+                  <motion.span
+                    key={`${index}-${auto}`}
+                    className="block h-full origin-left bg-white"
+                    initial={{ scaleX: item && auto ? 0 : 1 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: item && auto ? item.ms / 1000 : 0, ease: 'linear' }}
+                    onAnimationComplete={() => { if (item && auto) go(index + 1) }}
+                  />
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {scene && sceneCopy ? (
+          <>
+            <motion.h2
+              key={title}
+              id="elevaris-offer-title"
+              initial={still ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="flex min-h-[64px] items-center justify-center text-balance text-center text-[25px] font-bold leading-[1.15] tracking-tight md:text-[28px]"
+            >
+              {title}
+            </motion.h2>
+
+            <div className="relative mt-2 h-[min(48dvh,400px)] min-h-[310px] overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top,rgba(255,106,85,0.38),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(123,99,255,0.42),transparent_65%)] bg-[#17131a] px-6 pt-5">
+              <div key={scene.key} className="h-full">
+                {scene.key === 'search' && <SearchScene {...props} />}
+                {scene.key === 'site' && <SiteScene {...props} />}
+                {scene.key === 'missed' && <MissedScene {...props} missed={missed} onMissed={() => setMissed(true)} />}
+                {scene.key === 'inbox' && <InboxScene {...props} />}
+                {scene.key === 'review' && <ReviewScene {...props} />}
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center gap-2.5">
+              {!still && (
+                <button
+                  type="button"
+                  aria-label={playing ? 'Pause' : 'Play'}
+                  onClick={() => setPlaying((value) => !value)}
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/15 text-white/80 transition hover:bg-white/10"
+                >
+                  {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+                </button>
+              )}
+              <button type="button" onClick={() => go(index + 1)} className={`${GRADIENT} group flex h-14 flex-1 items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110 active:scale-[0.98]`}>
+                {sceneCopy.next}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </button>
+            </div>
+            <p className="mt-3 text-center text-xs text-white/45">
+              Example customer. {scene.key === 'search' ? 'Search results vary and rankings are not guaranteed.' : scene.key === 'missed' ? 'Works once your business number is connected.' : 'Nothing is sent.'}
+            </p>
+          </>
+        ) : (
+          <Recap
+            copy={copy}
+            context={context}
+            still={still}
+            checkoutHref={checkoutHref}
+            onCheckout={onCheckout}
+            onContact={onContact}
+            onReplay={() => { setPlaying(true); go(0) }}
+            onPrice={() => trackPreviewEvent('pricing_viewed', attributionId, { source, uiVersion, variant })}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Scenes ---------- */
+
+function SearchScene({ copy, context, still }: SceneProps) {
+  const beat = useBeats([1900, 2700, 4300], still)
+  return (
+    <PhoneFrame>
+      <div className="p-3">
+        <div className="flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-2.5 shadow-sm">
+          <Search className="h-4 w-4 shrink-0 text-slate-400" />
+          <Typed text={copy.searchQuery} still={still} className="truncate text-sm text-slate-800" />
+        </div>
+        <div className="relative mt-3 h-20 overflow-hidden rounded-xl bg-[#e6eee6]">
+          <span className="absolute -left-4 top-8 h-2.5 w-[120%] -rotate-6 bg-white" />
+          <span className="absolute left-1/3 top-0 h-full w-2 rotate-12 bg-white" />
+          <span className="absolute left-2/3 top-0 h-full w-3 -rotate-[20deg] bg-[#fdf0c4]" />
+          <MapPin className="absolute left-[18%] top-3 h-5 w-5 text-slate-400" />
+          <MapPin className="absolute left-[78%] top-9 h-5 w-5 text-slate-400" />
+          {beat >= 1 && (
+            <motion.span
+              initial={still ? false : { y: -40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+              className="absolute left-[46%] top-4"
+            >
+              <MapPin className="h-9 w-9 fill-[#FF6A55] text-white" />
+            </motion.span>
+          )}
+        </div>
+        <div className="mt-3 space-y-2">
+          <Skeleton />
+          {beat >= 2 && (
+            <motion.div
+              initial={still ? false : { opacity: 0, y: 26, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+              className="rounded-xl border-2 border-[#FF6A55] bg-white p-3 shadow-lg"
+            >
+              <p className="truncate text-[15px] font-bold text-slate-900">{context.businessName}</p>
+              <p className="truncate text-xs text-slate-500">{context.city || 'Near you'}</p>
+              <div className="mt-2 flex gap-2 text-xs font-semibold">
+                <span className="relative flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-white">
+                  <Globe className="h-3.5 w-3.5" /> Website
+                  {beat >= 3 && <Tap />}
+                </span>
+                <span className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-100 py-2 text-slate-700">
+                  <Phone className="h-3.5 w-3.5" /> Call
+                </span>
+              </div>
+            </motion.div>
+          )}
+          <Skeleton />
+        </div>
+      </div>
+    </PhoneFrame>
+  )
+}
+
+function SiteScene({ copy, context, site, still }: SceneProps) {
+  const beat = useBeats([1500, 2300, 4900, 5700], still)
+  return (
+    <PhoneFrame time="9:42">
+      <div className="relative h-full overflow-hidden bg-slate-900">
+        {site.image
+          ? <img src={site.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          : <div className="absolute inset-0 bg-slate-800" style={{ background: site.brand }} />}
+        <div className={`absolute inset-0 bg-gradient-to-t ${site.image ? 'from-black/85 via-black/45 to-black/50' : 'from-black/60 via-black/30 to-black/35'}`} />
+        <div className="relative flex items-center justify-between gap-2 p-3">
+          <p className="truncate text-xs font-bold text-white">{context.businessName}</p>
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-semibold text-white">
+            <Moon className="h-3 w-3" /> 9:42 PM · Closed
+          </span>
+        </div>
+        <div className="relative px-4 pt-3">
+          <p className="line-clamp-3 text-balance text-xl font-extrabold leading-tight text-white">{site.headline || context.businessName}</p>
+          <span className={`${GRADIENT} relative mt-3 inline-flex rounded-lg px-4 py-2.5 text-xs font-bold text-white`}>
+            Request a quote
+            {beat === 1 && <Tap />}
+          </span>
+        </div>
+
+        {beat >= 2 && (
+          <motion.div
+            initial={still ? false : { y: '100%' }}
+            animate={{ y: 0 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+            className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-4 shadow-2xl"
+          >
+            {beat < 4 ? (
+              <>
+                <p className="text-xs font-semibold text-slate-500">What do you need?</p>
+                <div className="mt-1.5 min-h-[62px] rounded-lg border border-slate-200 p-2.5">
+                  <Typed text={copy.request} still={still} speed={34} className="text-sm leading-snug text-slate-800" />
+                </div>
+                <div className="mt-2 flex h-9 items-center gap-2">
+                  {beat >= 3 && (
+                    <motion.span
+                      initial={still ? false : { scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-700"
+                    >
+                      <Camera className="h-3.5 w-3.5" /> 2 photos added
+                    </motion.span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="flex min-h-[126px] flex-col items-center justify-center text-center">
+                <Pop still={still}><Check className="h-7 w-7" strokeWidth={3} /></Pop>
+                <p className="mt-2 text-base font-bold text-slate-900">Request sent to you</p>
+                <p className="text-xs text-slate-500">While you were closed</p>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </div>
+    </PhoneFrame>
+  )
+}
+
+function MissedScene({ copy, context, still, missed, onMissed }: SceneProps & { missed: boolean; onMissed: () => void }) {
+  // Letting it ring is the point: the call is missed whether or not the visitor taps.
+  const miss = useRef(onMissed)
+  miss.current = onMissed
+  useEffect(() => {
+    if (missed) return
+    const timer = window.setTimeout(() => miss.current(), RING_MS)
+    return () => window.clearTimeout(timer)
+  }, [missed])
+
+  if (missed) return <TextBack copy={copy} context={context} still={still} />
+
+  return (
+    <PhoneFrame dark time="2:14">
+      <div className="flex h-full flex-col items-center px-4 pb-4 pt-4 text-white">
+        <p className="text-xs text-white/60">Incoming call</p>
+        <p className="mt-0.5 text-2xl font-semibold">{copy.customer}</p>
+        <p className="text-xs text-white/60">{context.city || 'New customer'}</p>
+        <div className="relative my-auto flex h-20 w-20 items-center justify-center">
+          {!still && [0, 0.6].map((delay) => (
+            <motion.span
+              key={delay}
+              className="absolute inset-0 rounded-full border-2 border-white/40"
+              animate={{ scale: [1, 1.8], opacity: [0.7, 0] }}
+              transition={{ duration: 1.4, repeat: Infinity, delay }}
+            />
+          ))}
+          <motion.span
+            animate={still ? undefined : { rotate: [0, -12, 12, -12, 12, 0] }}
+            transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 0.7 }}
+            className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500"
+          >
+            <Phone className="h-7 w-7 fill-white" />
+          </motion.span>
+        </div>
+        <button
+          type="button"
+          onClick={onMissed}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-red-500 text-sm font-bold transition active:scale-95"
+        >
+          <PhoneOff className="h-4 w-4" /> I can’t answer right now
+        </button>
+      </div>
+    </PhoneFrame>
+  )
+}
+
+function TextBack({ copy, still }: Pick<SceneProps, 'copy' | 'context' | 'still'>) {
+  const beat = useBeats([900, 2100, 4400], still)
+  return (
+    <PhoneFrame time="2:14">
+      <div className="flex h-full flex-col gap-2.5 p-3">
+        <p className="mx-auto flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600">
+          <PhoneMissed className="h-3.5 w-3.5" /> Missed call · {copy.customer}
+        </p>
+        {beat === 1 && (
+          <span className="ml-auto flex gap-1 rounded-2xl rounded-br-md bg-[#7B63FF] px-4 py-3.5">
+            {[0, 1, 2].map((dot) => (
+              <motion.span key={dot} className="h-1.5 w-1.5 rounded-full bg-white" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: dot * 0.15 }} />
+            ))}
+          </span>
+        )}
+        {beat >= 2 && (
+          <Bubble still={still} side="right">
+            {copy.missedText}
+            <span className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80">
+              <CheckCheck className="h-3.5 w-3.5" /> Sent automatically
+            </span>
+          </Bubble>
+        )}
+        {beat >= 3 && <Bubble still={still} side="left">{copy.missedReply}</Bubble>}
+      </div>
+    </PhoneFrame>
+  )
+}
+
+function InboxScene({ copy, still }: SceneProps) {
+  const beat = useBeats([500, 1700, 3100], still)
+  const rows = [
+    { icon: Globe, tone: 'bg-[#7B63FF]', title: 'New quote request', text: copy.request, time: '9:42 PM' },
+    { icon: MessageSquare, tone: 'bg-[#FF6A55]', title: `${copy.customer} replied`, text: copy.bookedReply, time: '2:15 PM' },
+    { icon: CalendarCheck, tone: 'bg-emerald-500', title: 'Job booked', text: `${copy.customer} · Thursday, 9:00 AM`, time: 'Now' },
+  ]
+  return (
+    <PhoneFrame time="7:05">
+      <div className="h-full bg-slate-100 p-3">
+        <p className="px-1 text-lg font-bold text-slate-900">Your customers</p>
+        <div className="mt-2.5 space-y-2.5">
+          {rows.map((row, position) => beat > position && (
+            <motion.div
+              key={row.title}
+              initial={still ? false : { opacity: 0, y: -24, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+              className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow-sm"
+            >
+              <span className={`${row.tone} flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white`}>
+                <row.icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-sm font-bold text-slate-900">{row.title}</span>
+                  <span className="shrink-0 text-[11px] text-slate-500">{row.time}</span>
+                </span>
+                <span className="line-clamp-1 text-xs text-slate-600">{row.text}</span>
+              </span>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </PhoneFrame>
+  )
+}
+
+function ReviewScene({ copy, still }: SceneProps) {
+  const beat = useBeats([800, 1700, 3400], still)
+  return (
+    <PhoneFrame time="4:30">
+      <div className="flex h-full flex-col gap-3 p-3">
+        <div className="flex items-center justify-between rounded-2xl bg-slate-100 px-3.5 py-3">
+          <span>
+            <span className="block text-sm font-bold text-slate-900">{copy.customer}</span>
+            <span className="block text-xs text-slate-500">{beat >= 1 ? 'Job done' : 'In progress'}</span>
+          </span>
+          <span className={`relative flex h-7 w-12 items-center rounded-full px-1 transition-colors ${beat >= 1 ? 'justify-end bg-emerald-500' : 'justify-start bg-slate-300'}`}>
+            <motion.span layout={!still} className="h-5 w-5 rounded-full bg-white shadow" />
+          </span>
+        </div>
+        {beat >= 2 && (
+          <Bubble still={still} side="right">
+            {copy.reviewText}
+            <span className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-white/80">
+              <CheckCheck className="h-3.5 w-3.5" /> Sent automatically
+            </span>
+          </Bubble>
+        )}
+        {beat >= 3 && (
+          <motion.div
+            initial={still ? false : { opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 20 }}
+            className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-lg"
+          >
+            <p className="text-sm font-bold text-slate-900">{copy.customer} left a Google review</p>
+            <div className="mt-2 flex justify-center gap-1">
+              {[0, 1, 2, 3, 4].map((star) => (
+                <motion.span
+                  key={star}
+                  initial={still ? false : { scale: 0, rotate: -40 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 14, delay: still ? 0 : 0.35 + star * 0.14 }}
+                >
+                  <Star className="h-7 w-7 fill-amber-400 text-amber-400" />
+                </motion.span>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </PhoneFrame>
+  )
+}
+
+/* ---------- Recap and price ---------- */
+
+function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onReplay, onPrice }: {
+  copy: SmartWebsiteCopy
+  context: OfferContext
+  still: boolean
+  checkoutHref: string
+  onCheckout: () => void
+  onContact: () => void
+  onReplay: () => void
+  onPrice: () => void
+}) {
+  const [priceShown, setPriceShown] = useState(false)
+  const priceRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (priceShown) priceRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' })
+  }, [priceShown, still])
+
+  return (
+    <div className="pt-3">
+      <h2 id="elevaris-offer-title" className="text-balance text-center text-[28px] font-bold leading-tight tracking-tight">{copy.recapTitle}</h2>
+      <p className="mt-1.5 text-center text-[15px] text-white/65">Your Smart Website for {context.businessName}</p>
+
+      <ul className="mt-5 space-y-2">
+        {copy.recap.map((item, position) => {
+          const Icon = RECAP_ICONS[item.key]
+          return (
+            <motion.li
+              key={item.key}
+              initial={still ? false : { opacity: 0, x: -18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.35, delay: still ? 0 : 0.15 + position * 0.13 }}
+              className="flex items-center gap-3 rounded-xl bg-white/[0.06] px-3.5 py-3"
+            >
+              <Icon className="h-5 w-5 shrink-0 text-[#FF8A78]" />
+              <span className="flex-1 text-[15px] font-semibold">{item.text}</span>
+              <Check className="h-4 w-4 shrink-0 text-emerald-400" strokeWidth={3} />
+            </motion.li>
+          )
+        })}
+      </ul>
+
+      {!priceShown ? (
+        <button
+          type="button"
+          onClick={() => { setPriceShown(true); onPrice() }}
+          className={`${GRADIENT} group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110 active:scale-[0.98]`}
+        >
+          See what it costs
+          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+        </button>
+      ) : (
+        <motion.div
+          ref={priceRef}
+          initial={still ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="mt-5"
+        >
+          <p className="text-center leading-none">
+            <span className="text-5xl font-extrabold tracking-tight">{PREVIEW_OFFER.price}</span>
+            <span className="ml-1 text-base font-semibold text-white/65">/month</span>
+          </p>
+          <p className="mt-2 text-center text-sm text-white/70">{PREVIEW_OFFER.terms.join('. ')}. We set it up and run it for you.</p>
+          <a
+            href={checkoutHref}
+            onClick={onCheckout}
+            className={`${GRADIENT} mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110`}
+          >
+            Get my Smart Website live
+            <ArrowRight className="h-4 w-4" />
+          </a>
+          <a
+            href={PREVIEW_OFFER.contact.phoneHref}
+            onClick={onContact}
+            className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 text-[15px] font-semibold transition hover:bg-white/10"
+          >
+            <Phone className="h-4 w-4" />
+            Talk to {PREVIEW_OFFER.contact.name} first
+          </a>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/55">
+            <Lock className="h-3.5 w-3.5" /> Secure checkout by Stripe
+          </p>
+          <details className="group mt-3 rounded-xl border border-white/10 px-4 py-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-white/80">
+              Everything that’s included
+              <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+            </summary>
+            <ul className="mt-3 space-y-2 pb-1">
+              {PREVIEW_OFFER.included.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm leading-snug text-white/80">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={3} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </motion.div>
+      )}
+
+      <button type="button" onClick={onReplay} className="mx-auto mt-3 flex items-center gap-2 p-2 text-sm font-semibold text-white/60 transition hover:text-white">
+        <RotateCcw className="h-3.5 w-3.5" /> Watch again
+      </button>
+    </div>
+  )
+}
+
+/* ---------- Pieces ---------- */
+
+function PhoneFrame({ children, dark = false, time = '2:10' }: { children: ReactNode; dark?: boolean; time?: string }) {
+  return (
+    <div className={`mx-auto flex h-full max-w-[310px] flex-col overflow-hidden rounded-t-[2rem] border-[6px] border-b-0 border-black shadow-2xl ${dark ? 'bg-[#1c1c22]' : 'bg-white'}`}>
+      <div className={`flex shrink-0 items-center justify-between px-5 pb-1 pt-2 text-[11px] font-semibold ${dark ? 'text-white' : 'text-slate-900'}`}>
+        <span>{time}</span>
+        <span className="h-4 w-16 rounded-full bg-black" />
+        <span className="h-2.5 w-5 rounded-[3px] border border-current p-px"><span className="block h-full w-2/3 rounded-[1px] bg-current" /></span>
+      </div>
+      <div className="min-h-0 flex-1">{children}</div>
+    </div>
+  )
+}
+
+function Bubble({ children, side, still }: { children: ReactNode; side: 'left' | 'right'; still: boolean }) {
+  return (
+    <motion.div
+      initial={still ? false : { opacity: 0, y: 16, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-snug ${
+        side === 'right' ? 'ml-auto origin-bottom-right rounded-br-md bg-[#6A50F5] text-white' : 'mr-auto origin-bottom-left rounded-bl-md bg-slate-200 text-slate-900'
+      }`}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function Pop({ children, still }: { children: ReactNode; still: boolean }) {
+  return (
+    <motion.span
+      initial={still ? false : { scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 15 }}
+      className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white"
+    >
+      {children}
+    </motion.span>
+  )
+}
+
+function Tap() {
+  return (
+    <motion.span
+      aria-hidden
+      initial={{ scale: 0.4, opacity: 0.9 }}
+      animate={{ scale: 1.7, opacity: 0 }}
+      transition={{ duration: 0.8, repeat: 1 }}
+      className="absolute left-1/2 top-1/2 -ml-5 -mt-5 h-10 w-10 rounded-full bg-[#FF6A55]"
+    />
+  )
+}
+
+function Skeleton() {
+  return (
+    <div className="rounded-xl bg-slate-50 p-3">
+      <span className="block h-2.5 w-1/2 rounded-full bg-slate-200" />
+      <span className="mt-2 block h-2 w-1/3 rounded-full bg-slate-200" />
+    </div>
+  )
+}
+
+function Typed({ text, still, speed = 55, className }: { text: string; still: boolean; speed?: number; className?: string }) {
+  const [count, setCount] = useState(still ? text.length : 0)
+  useEffect(() => {
+    if (still) { setCount(text.length); return }
+    const timer = window.setInterval(() => setCount((value) => {
+      if (value >= text.length) window.clearInterval(timer)
+      return Math.min(value + 1, text.length)
+    }), speed)
+    return () => window.clearInterval(timer)
+  }, [text, still, speed])
+  return (
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>{text.slice(0, count)}{count < text.length && <span className="ml-px inline-block h-[1em] w-0.5 translate-y-0.5 bg-[#FF6A55]" />}</span>
+    </span>
+  )
+}
+
+/** Counts up as each time (ms) passes. With reduced motion the scene shows its finished state at once. */
+function useBeats(times: number[], still: boolean): number {
+  const [beat, setBeat] = useState(still ? times.length : 0)
+  const schedule = times.join(',')
+  useEffect(() => {
+    const list = schedule.split(',').map(Number)
+    if (still) { setBeat(list.length); return }
+    const timers = list.map((ms, position) => window.setTimeout(() => setBeat(position + 1), ms))
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [schedule, still])
+  return beat
+}
+
+/** Reads the hero photo and headline from the page, so every template works without extra config or downloads. */
+function readSiteLook(): SiteLook {
+  const outside = (node: Element) => !node.closest('[data-elevaris-offer]')
+  const headline = Array.from(document.querySelectorAll<HTMLElement>('h1')).find(outside)?.innerText.replace(/\s+/g, ' ').trim()
+  const image = Array.from(document.querySelectorAll('img')).find((node) => outside(node) && node.clientWidth >= 280 && node.clientHeight >= 160 && (!node.complete || node.naturalWidth >= 500))
+  const button = Array.from(document.querySelectorAll<HTMLElement>('main a, main button, section a, section button'))
+    .filter((node) => outside(node) && node.clientWidth >= 140)
+    .map((node) => getComputedStyle(node))
+    .find((style) => style.backgroundImage.includes('gradient') || !/^(transparent|rgba\(.*, 0(\.\d+)?\)|rgb\(255, 255, 255\))$/.test(style.backgroundColor))
+  const brand = button && (button.backgroundImage.includes('gradient') ? button.backgroundImage : button.backgroundColor)
+  return { headline, brand, image: image?.currentSrc || image?.src }
+}

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPreviewBySlug } from '@/lib/previews/repo'
 import { applyPreviewDefaults, validateConfigSafe } from '@/lib/previews/helpers'
@@ -7,6 +8,19 @@ import { renderTemplate } from '@/lib/templates/render'
 // Force dynamic rendering for preview pages
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
+
+export async function generateMetadata({ params }: PreviewPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const row = await getPreviewBySlug(slug).catch(() => null)
+  if (!row) return {}
+  const config = applyPreviewDefaults(isLegacyConfig(row.config) ? migrateToPreviewConfig(row.config) : row.config)
+  const name = config.business?.name?.trim()
+  if (!name) return {}
+  return {
+    title: `${name} — Your Smart Website Preview`,
+    description: config.hero?.subheadline || `${name} website preview by Elevaris.`,
+  }
+}
 
 interface PreviewPageProps {
   params: Promise<{ slug: string }>

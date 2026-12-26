@@ -2,7 +2,7 @@ import { LAUNCH_MONTHLY_PRICE } from './pricing'
 
 // Stored on funnel events for before/after comparison.
 // v1 = small collapsed widget, v2 = current price-first sticky bar + offer panel (Variant A),
-// v3 = value-first presentation (Variant B).
+// v3 = value-first presentation (Variant B), v4 = Smart Website demo with the price after the recap (current, see offer-variant.ts).
 export const OFFER_UI_VERSION = 'v2'
 export const VALUE_OFFER_UI_VERSION = 'v3'
 

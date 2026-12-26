@@ -8,6 +8,7 @@ import { PreviewSalesCta } from './PreviewSalesCta'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from './PreviewAnalytics'
 import { HeroSection } from './sections/HeroSection'
+import { NeedPicker } from './sections/NeedPicker'
 import { AboutSection } from './sections/AboutSection'
 import { ServicesSection } from './sections/ServicesSection'
 import { TransformationSection } from './sections/TransformationSection'
@@ -59,6 +60,7 @@ export default function CleaningTemplate({ config, embedded = false }: CleaningT
       
       <Navbar config={config} />
       <HeroSection config={config} />
+      <NeedPicker config={config} />
       {presentation.sections.about && <AboutSection config={config} />}
       <ServicesSection config={config} />
       {presentation.sections.transformation && <TransformationSection config={config} />}

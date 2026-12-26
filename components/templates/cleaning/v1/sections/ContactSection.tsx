@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useInView } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Container } from '@/components/site/Container'
 import { 
   Phone, 
@@ -41,6 +41,16 @@ export function ContactSection({ config }: ContactSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [focusedField, setFocusedField] = useState<string | null>(null)
+  const [photos, setPhotos] = useState<string[]>([])
+
+  useEffect(() => {
+    const onQuote = (event: Event) => {
+      const service = (event as CustomEvent<string>).detail
+      if (service) setFormState((current) => ({ ...current, service }))
+    }
+    window.addEventListener('elevaris-quote', onQuote)
+    return () => window.removeEventListener('elevaris-quote', onQuote)
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -272,6 +282,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                     onClick={() => {
                       setIsSubmitted(false)
                       setFormState({ name: '', phone: '', email: '', service: '', message: '' })
+                      setPhotos([])
                     }}
                     className="text-sm font-semibold flex items-center gap-2 mx-auto"
                     style={{ color: primaryColor }}
@@ -393,8 +404,26 @@ export function ContactSection({ config }: ContactSectionProps) {
                         borderColor: focusedField === 'message' ? primaryColor : '#e2e8f0',
                       }}
                       placeholder={presentation.formPlaceholder}
-                      disabled={isPreview}
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                      Photographs of the job (optional)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files || []).slice(0, 4)
+                        setPhotos(files.map((file) => file.name))
+                      }}
+                      className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold"
+                    />
+                    {photos.length > 0 && (
+                      <p className="mt-2 text-xs text-slate-500">{photos.length} photograph{photos.length === 1 ? '' : 's'} added for this request.</p>
+                    )}
                   </div>
 
                   <motion.button

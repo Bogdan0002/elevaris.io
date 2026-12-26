@@ -1,60 +1,89 @@
-import { jobNoun, locationLabel, type OfferContext } from './offer-context'
+import type { OfferContext } from './offer-context'
 
-export interface ValueOfferCopy {
-  eyebrow: string
-  headline: string
-  intro: string
-  searchLabel: string
-  seoTitle: string
-  seoBody: string
-  seoNote: string
-  websiteTitle: string
-  websiteBody: string
-  busyTitle: string
-  busyBody: string
-  missedCallExample: string
-  missedCallNote: string
-  reputationTitle: string
-  reputationBody: string
-  reviewRequestExample: string
-  reviewRequestNote: string
-  appTitle: string
-  appBody: string
-  appItems: string[]
-  closeTitle: string
-  closeBody: string
+/** Everything the Smart Website demo needs to feel like it was made for this one business. */
+export interface SmartWebsiteCopy {
+  /** Questions the sticky bar rotates through. They open a loop; the demo answers it. */
+  teasers: string[]
+  searchQuery: string
+  customer: string
+  request: string
+  missedText: string
+  missedReply: string
+  bookedReply: string
+  reviewText: string
+  scenes: {
+    search: DemoScene
+    site: DemoScene
+    missed: DemoScene & { afterTitle: string }
+    inbox: DemoScene
+    review: DemoScene
+  }
+  recapTitle: string
+  recap: Array<{ key: 'search' | 'site' | 'missed' | 'inbox' | 'review'; text: string }>
 }
 
-export function buildValueOfferCopy(context: OfferContext): ValueOfferCopy {
+export interface DemoScene {
+  title: string
+  /** Label on the button that leads to the next scene. */
+  next: string
+}
+
+export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   const name = context.businessName
-  const place = locationLabel(context) || 'your area'
-  const city = context.city || 'your area'
-  const niche = context.searchPhrase || 'local'
-  const job = jobNoun(context.niche)
-  const searchLabel = `${niche} in ${city}`
+  const request = exampleRequest(context)
 
   return {
-    eyebrow: `Elevaris × ${name}`,
-    headline: 'A Smart Website that works for you.',
-    intro: `${name} does not need another brochure page. Nearby customers already search, call, and choose a shop. This system is built to help ${name} get found, answer faster, and turn finished work into the next job.`,
-    searchLabel,
-    seoTitle: `Show up when someone searches for ${searchLabel}.`,
-    seoBody: `Right now, a customer looking for ${searchLabel} may never see ${name}. The Smart Website gives Google a real page for the business, with the services, area, and contact details people use to choose a shop.`,
-    seoNote: 'Local SEO is included. Search results vary, and rankings are not guaranteed.',
-    websiteTitle: 'Give them a place to call, text, or request the job.',
-    websiteBody: `The preview is the website for ${name}. A visitor can tap to call, send a text, or request a ${job} estimate with the details and photographs.`,
-    busyTitle: 'A missed call still gets a text back.',
-    busyBody: `If ${name} cannot answer, the caller gets a text and can reply instead of calling the next shop.`,
-    missedCallExample: `Sorry we missed your call to ${name}. What can we help with? Reply to this text and we'll get back to you.`,
-    missedCallNote: 'Example text the caller receives after a missed call.',
-    reputationTitle: 'After the job, ask for the Google review.',
-    reputationBody: `When the work is done, ${name} sends a review request with the Google review link while the visit is still fresh. Reviews help the next customer in ${place} choose the shop.`,
-    reviewRequestExample: `Thanks for choosing ${name}. If you have a minute, a Google review helps other customers in ${place} find the shop.`,
-    reviewRequestNote: 'Example review request sent after the job.',
-    appTitle: 'Run it from your phone.',
-    appBody: `New requests, missed-call texts, and follow-ups land in one place. ${name} can check them from the mobile app, even when the shop is busy.`,
-    appItems: ['New estimate request', 'Missed-call text', 'Review request sent'],
-    closeTitle: 'This is built to bring in more jobs.',
-    closeBody: `A shop without a website is easy to skip. The Smart Website helps ${name} get found, catch the call, collect the review, and keep the next customer moving. That is how extra inquiries turn into extra work over time.`,
+    teasers: [
+      'What happens when you miss a call?',
+      'What happens when you’re closed?',
+      'What happens after the job is done?',
+    ],
+    searchQuery: `${context.searchPhrase || 'local service'} near me`,
+    customer: 'Mike R.',
+    request,
+    missedText: `Hi, this is ${name}. Sorry we missed your call. What can we help you with?`,
+    missedReply: request,
+    bookedReply: 'Thursday morning works for me.',
+    reviewText: `Thanks for choosing ${name}! Could you leave us a quick Google review?`,
+    scenes: {
+      search: { title: `A customer${context.city ? ` in ${context.city}` : ''} starts searching.`, next: 'What do they see?' },
+      site: { title: 'They ask for the job, even when you’re closed.', next: 'What if they call instead?' },
+      missed: { title: 'You’re busy. The phone rings.', afterTitle: 'Your website texts them back.', next: 'Where does it all go?' },
+      inbox: { title: 'Every customer lands on your phone.', next: 'And after the job?' },
+      review: { title: 'Job done. It asks for the review.', next: 'So what do I get?' },
+    },
+    recapTitle: 'That’s what makes it smart.',
+    recap: [
+      { key: 'search', text: 'Helps local customers find you' },
+      { key: 'site', text: 'Takes requests day and night' },
+      { key: 'missed', text: 'Texts back when you miss a call' },
+      { key: 'inbox', text: 'Keeps every customer in one app' },
+      { key: 'review', text: 'Asks for Google reviews for you' },
+    ],
   }
+}
+
+/** A message a real customer of this kind of business could send. Falls back to the first listed service. */
+export function exampleRequest(context: OfferContext): string {
+  const kind = `${context.templateId || ''} ${context.niche} ${context.searchPhrase || ''}`.toLowerCase()
+  const services = context.services.join(' ').toLowerCase()
+
+  if (/collision|auto-body/.test(kind)) return 'Someone hit my rear bumper. Can you take a look this week?'
+  if (/muffler|exhaust/.test(kind)) return 'My exhaust got really loud. Can you check it this week?'
+  if (/glass|windshield/.test(kind)) return 'My windshield has a crack. Can you fix it this week?'
+  if (/transmission/.test(kind)) return 'My truck is slipping between gears. Can you check it?'
+  if (/tire/.test(kind)) return 'I need 4 tires for my truck. Can you get me in this week?'
+  if (/detailing/.test(kind)) return 'Can you do a full detail on my SUV this weekend?'
+  if (/window-cleaning/.test(kind)) return 'Can you clean the windows on a two-story house?'
+  if (/pressure-washing/.test(kind)) return 'Can you pressure wash my driveway this week?'
+  if (/roofing/.test(kind)) return 'We found a leak after the rain. Can someone take a look?'
+  if (/hvac/.test(kind)) return 'My AC stopped cooling. Can someone come out this week?'
+  if (/plumbing/.test(kind)) return 'My kitchen sink is leaking. Can someone come out?'
+  if (/landscaping/.test(kind)) return 'Can you give me a price for weekly mowing?'
+  if (kind.includes('auto-repair') && /brake/.test(services)) return 'My brakes are grinding. Can you check them this week?'
+  if (/\bcleaning-v|^\s*cleaning/.test(kind) && /house|home|residential|maid|deep clean/.test(services)) {
+    return '3 bedrooms, 2 baths. Can you come every other week?'
+  }
+  const service = context.services[0]
+  return service ? `Hi, can I get a quote for ${service}?` : 'Hi, can I get a quote this week?'
 }

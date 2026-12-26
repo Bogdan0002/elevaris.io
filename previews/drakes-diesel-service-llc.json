@@ -1,0 +1,57 @@
+{
+  "trade": "diesel",
+  "business": {
+    "name": "Drake's Diesel Service LLC",
+    "city": "Henryetta",
+    "state": "OK",
+    "phone": "(918) 652-5894",
+    "address": "407199 US-266, Henryetta, OK 74437",
+    "email": "drakecrosby1998@gmail.com",
+    "placeId": "ChIJCSlJ1LE1tIcRsBjiaPoNHmQ"
+  },
+  "areas": ["Henryetta", "Dewar", "Schulter", "Hitchita", "Morris", "Okmulgee", "Checotah", "Eufaula"],
+  "look": {
+    "base": "graphite",
+    "brand": "#C81D25",
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "DD", "top": "Drake's Diesel", "bottom": "Henryetta" }
+  },
+  "hero": {
+    "photo": 7564861,
+    "lines": ["Lost power", "coming into", "*Henryetta.*"],
+    "text": "Hard start, lost power, smoke or a dash light. Tap the truck, tell us what you drive and what it is doing, then we will call you back.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "diesel", "name": "Loss of Power", "text": "It will not pull the grade, or it falls flat when you get on it. Tell us if that happens loaded, empty, or only when it is hot." },
+    { "topic": "no-start", "name": "Won't Start", "text": "Slow crank, cranks and never fires, or nothing at all. Say if it did it cold this morning or after the truck sat." },
+    { "topic": "engine", "name": "Engine Problems", "text": "Knock, miss, rough idle, or a diesel that does not sound like itself. Tell us when it started and what changed." },
+    { "topic": "exhaust", "name": "Unusual Smoke", "text": "Black, white, or blue smoke. Say when you see it: at startup, at idle, or when you get on the throttle." },
+    { "topic": "cooling", "name": "Overheating", "text": "The gauge is climbing, or it runs hot once the load is on. If it is steaming, park it and tell us when it started." },
+    { "topic": "light", "name": "Warning Lights", "text": "Check engine, oil pressure, or another diesel light on the dash. The light is a start. We still need what the truck is doing." },
+    { "topic": "maintenance", "name": "Diesel Maintenance", "text": "Oil, filters, fuel filters, and the service a work diesel needs so a small miss does not turn into a down truck." }
+  ],
+  "about": {
+    "title": ["On US-266,", "in Henryetta"],
+    "text": [
+      "Drake's Diesel Service LLC is on US-266 in Henryetta, near the I-40 corridor. Drivers bring diesel-powered vehicles in when the engine is acting up and the truck still has a job waiting.",
+      "Show us the problem on this page. You do not need the part name. Tell us what it is doing and what you drive, and we will call you back."
+    ],
+    "photo": 7541344
+  },
+  "facts": ["Diesel-powered vehicles", "On US-266 in Henryetta", "Near the I-40 corridor", "Tap the truck, then tell us"],
+  "problems": [
+    { "topic": "diesel", "says": "It won't pull the hill." },
+    { "topic": "no-start", "says": "It cranks and never fires." },
+    { "topic": "exhaust", "says": "It's blowing black smoke." },
+    { "topic": "light", "says": "A dash light came on." }
+  ],
+  "gallery": [7564861, 7541344, 6720519, 7019604, 6720551],
+  "closing": "What's the diesel doing?",
+  "slogan": "Tell us what the diesel is doing.",
+  "demo": {
+    "request": "Lost power on the grade. 2016 Ram 2500.",
+    "question": "What's the diesel doing?",
+    "reply": "My Ram lost power on the hill. Can I bring it in?"
+  }
+}

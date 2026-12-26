@@ -574,7 +574,7 @@ function QuoteForm() {
           </div>
         )}
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {step === 0 && (
             <motion.div key="option" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
               <p className="mb-3 text-sm font-semibold text-white/85">{quote.optionsTitle}</p>

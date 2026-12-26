@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { Container } from '@/components/site/Container'
 import { normalizeServices } from '@/lib/previews/helpers'
 import { getNicheHeadlines } from '@/lib/previews/defaults'
-import { resolveCleaningPresentation } from '@/lib/previews/cleaning-presentation'
+import { previewSafeCopy, resolveCleaningPresentation } from '@/lib/previews/cleaning-presentation'
 import type { PreviewConfig } from '@/lib/previews/types'
 import { 
   Home, 
@@ -271,12 +271,12 @@ export function ServicesSection({ config }: ServicesSectionProps) {
                     </h3>
                     
                     <p className="text-slate-600 mb-6 leading-relaxed text-[15px]">
-                      {service.description}
+                      {previewSafeCopy(service.description || `${service.name} inquiries.`, `${service.name} inquiries. Send the details and the business will confirm the next step.`, config.mode)}
                     </p>
 
                     {/* Features list */}
                     <ul className="space-y-3 mb-6">
-                      {(service.features || []).map((feature, i) => (
+                      {(service.features || []).filter((feature) => config.mode === 'production' || previewSafeCopy(feature, '', config.mode)).map((feature, i) => (
                         <motion.li
                           key={i}
                           className="flex items-center gap-3 text-sm text-slate-700"
@@ -376,7 +376,9 @@ export function ServicesSection({ config }: ServicesSectionProps) {
                 {presentation.quoteHeadline}
               </h3>
               <p className="text-slate-600 mb-6 max-w-xl mx-auto">
-                Tell us a little about your property and what you need, and we&apos;ll get back to you with a quote.
+                {presentation.variant === 'detailing'
+                  ? "Tell us about the vehicle and what you need, and we'll get back to you with a quote."
+                  : "Tell us a little about the job and what you need, and we'll get back to you with a quote."}
               </p>
               
               <motion.a

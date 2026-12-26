@@ -1,6 +1,6 @@
 import type { CleaningPreviewConfig, PreviewConfig, BusinessNiche, ReviewItem, ServiceItem } from './types'
 import { getDefaultServices, getColorPalettes } from './niche-defaults'
-import { inferCleaningProfile } from './cleaning-presentation'
+import { filterPreviewServices, inferCleaningProfile } from './cleaning-presentation'
 
 /**
  * Default branding colors if not provided
@@ -39,16 +39,36 @@ export function normalizeServices(services: ServiceItem[] | string[], niche: Bus
   if (!services || services.length === 0) {
     return getDefaultServices(niche)
   }
-  
-  // If already ServiceItem[], return as-is
-  if (typeof services[0] === 'object' && 'name' in services[0]) {
-    return services as ServiceItem[]
+
+  const items = (typeof services[0] === 'object' && services[0] && 'name' in services[0]
+    ? services as ServiceItem[]
+    : (services as string[]).map((serviceName) => ({
+        name: serviceName,
+        description: '',
+      })))
+    .filter((service) => typeof service.name === 'string' && service.name.trim().length > 0)
+
+  return items.length ? items : getDefaultServices(niche)
+}
+
+function previewIdentityText(config: Partial<PreviewConfig>): string {
+  const serviceNames = (config.services || []).map((service) => typeof service === 'string' ? service : service.name).filter(Boolean)
+  return [
+    config.business?.name,
+    config.googleBusinessProfile?.primaryCategory,
+    ...(config.googleBusinessProfile?.additionalCategories || []),
+    ...serviceNames,
+  ].filter(Boolean).join(' ')
+}
+
+export function resolvePreviewTemplateId(config: Partial<PreviewConfig>, niche: BusinessNiche): string {
+  const stored = config.templateId || `${niche}-v1`
+  if (!/^(cleaning-v1|cleaning-v2|universal-v1)$/.test(stored)) return stored
+  const text = previewIdentityText(config)
+  if (/\b(auto repair|automotive repair|auto sales and repair)\b/i.test(text) && !/\b(detail|car wash|spa)\b/i.test(text)) {
+    return 'auto-repair-v1'
   }
-  
-  return (services as string[]).map((serviceName) => ({
-    name: serviceName,
-    description: '',
-  }))
+  return stored
 }
 
 /**
@@ -131,11 +151,14 @@ export function applyDefaults(
  * Apply defaults for the new multi-niche PreviewConfig
  */
 export function applyPreviewDefaults(config: Partial<PreviewConfig>): PreviewConfig {
-  const niche = config.niche || 'cleaning'
+  const storedNiche = config.niche || 'cleaning'
+  const templateId = resolvePreviewTemplateId(config, storedNiche)
+  const niche = templateId === 'auto-repair-v1' ? 'auto-repair' : storedNiche
   const defaultColors = getNicheDefaultColors(niche)
-  const normalizedServices = config.services?.length
+  const listedServices = config.services?.length
     ? normalizeServices(config.services, niche)
     : getDefaultServices(niche)
+  const normalizedServices = filterPreviewServices({ ...config, mode: config.mode || 'preview' }, listedServices)
   
   return {
     schemaVersion: 2,
@@ -146,7 +169,7 @@ export function applyPreviewDefaults(config: Partial<PreviewConfig>): PreviewCon
     googleBusinessProfile: config.googleBusinessProfile,
     slug: config.slug || '',
     niche,
-    templateId: config.templateId || `${niche}-v1`,
+    templateId,
     business: {
       name: config.business?.name || '',
       city: config.business?.city || '',

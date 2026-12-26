@@ -29,8 +29,9 @@ assert.equal(offerVariantFor('abc', null, 'b'), 'b')
 assert.equal(offerVariantFor('abc', 'a', 'b'), 'a')
 assert.equal(typeof hashAttribution('abc'), 'number')
 assert.match(copy.eyebrow, /Farside Auto Repair/)
-assert.equal(copy.searchLabel, 'auto repair in Tahlequah')
-assert.match(copy.headline, /Smart Website that works for you/)
+assert.equal(copy.searchLabel, 'auto repair near me')
+assert.match(copy.cardTitle, /What happens if you miss a call/)
+assert.match(copy.slides[0].title, /Tahlequah/)
 assert.match(copy.seoTitle, /auto repair in Tahlequah/)
 assert.match(copy.seoNote, /not guaranteed/)
 assert.match(copy.busyBody, /text/)
@@ -54,7 +55,7 @@ const jims = offerContextFromConfig({
   services: [{ name: 'Automotive Collision Repair', description: '' }],
 } as PreviewConfig)
 const jimsCopy = buildValueOfferCopy(jims)
-assert.equal(jimsCopy.searchLabel, 'collision repair in Salem')
+assert.equal(jimsCopy.searchLabel, 'collision repair near me')
 assert.match(jimsCopy.missedCallExample, /Jim's Collision/)
 assert.match(jimsCopy.reviewRequestExample, /Jim's Collision/)
 
@@ -66,7 +67,7 @@ const eastEnd = offerContextFromConfig({
   services: [{ name: 'Muffler Repair and Replacement', description: '' }],
 } as PreviewConfig)
 const eastEndCopy = buildValueOfferCopy(eastEnd)
-assert.equal(eastEndCopy.searchLabel, 'muffler repair in Richmond')
+assert.equal(eastEndCopy.searchLabel, 'muffler repair near me')
 assert.match(eastEndCopy.websiteBody, /East End Muffler/)
 
 console.log('value-offer tests passed')

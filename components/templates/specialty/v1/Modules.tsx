@@ -64,7 +64,7 @@ export function QuickMatch() {
               </button>
             ))}
           </div>
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             <motion.div key={active.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }} className={`${surface} overflow-hidden`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pexels(active.image, 1200)} alt="" loading="lazy" className="h-56 w-full object-cover md:h-72" />
@@ -282,7 +282,7 @@ export function Drivetrain() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${manual}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this part' : 'Most likely starting point'}</p>
@@ -391,7 +391,7 @@ export function EngineCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
@@ -500,7 +500,7 @@ export function DieselCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
@@ -750,7 +750,7 @@ export function ExhaustCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this part' : 'A starting point, not a diagnosis'}</p>
@@ -971,7 +971,7 @@ export function TireSize() {
                 </button>
               ))}
             </div>
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
               <motion.div key={`${part}-${size.text}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className={`${radius} mt-4 border border-white/10 bg-[var(--bg)] p-6`}>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{info.label}</p>
                 <p className={`${heading} mt-2 text-4xl text-white md:text-5xl`}>{info.value}</p>
@@ -1459,7 +1459,7 @@ export function Build() {
                   )
                 })}
               </div>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 <motion.p
                   key={vehicle.label}
                   initial={{ opacity: 0, y: 6 }}
@@ -1607,7 +1607,7 @@ export function TireFinder() {
                   )
                 })}
               </div>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 <motion.p
                   key={vehicle.label}
                   initial={{ opacity: 0, y: 6 }}
@@ -2081,8 +2081,8 @@ export function Gallery() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <Kicker>{profile.gallery?.kicker || 'Our work'}</Kicker>
-            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || 'Recent projects'}</h2>
+            <Kicker>{profile.gallery?.kicker || (presentation.gallery.isExample ? 'Example photos' : 'Our work')}</Kicker>
+            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || (presentation.gallery.isExample ? 'The kind of work customers look for' : 'Recent projects')}</h2>
             {profile.gallery?.intro && <p className="mt-4 text-white/60">{profile.gallery.intro}</p>}
           </div>
           {filters.length > 2 && (
@@ -2418,7 +2418,7 @@ export function FieldCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${machine.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
@@ -2562,7 +2562,7 @@ export function AtvCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${machine.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
@@ -2701,7 +2701,7 @@ export function MobileCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--bg)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${vehicle.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
@@ -2865,7 +2865,7 @@ export function TruckCheck() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--surface)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}-${vehicle.label}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this system' : 'A starting point, not a diagnosis'}</p>
@@ -2970,7 +2970,7 @@ export function BodyMap() {
               </div>
             </div>
             <div className={`${radius} flex flex-1 flex-col border border-white/10 bg-[var(--surface)] p-6`}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {shown ? (
                   <motion.div key={`${shown.id}-${Boolean(focus)}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{focus ? 'About this area' : 'Where the damage usually shows'}</p>

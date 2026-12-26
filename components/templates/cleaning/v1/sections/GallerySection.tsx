@@ -52,9 +52,10 @@ export function GallerySection({ config }: GallerySectionProps) {
   const galleryItems = baseItems.map((item, index) => ({
     id: index + 1,
     label: item.label,
-    description: `${item.description} Preview placeholder, not completed work.`,
+    description: `${item.description} Example photo, not completed work.`,
     icon: iconCycle[index % iconCycle.length],
     size: sizeCycle[index % sizeCycle.length],
+    image: typeof (item as { image?: string }).image === 'string' ? (item as { image?: string }).image : undefined,
   }))
 
   return (
@@ -111,7 +112,7 @@ export function GallerySection({ config }: GallerySectionProps) {
           </h2>
           
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            A look at the work we do. Your own job photos will go here once the site is set up.
+            Example photographs for this kind of work. These are not completed jobs from this business. The owner’s photographs replace them during onboarding.
           </p>
         </motion.div>
 
@@ -149,13 +150,19 @@ export function GallerySection({ config }: GallerySectionProps) {
                       : '0 4px 6px rgba(0, 0, 0, 0.03)',
                   }}
                 >
-                  {/* Background gradient placeholder */}
+                  {item.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.image} alt={`Example photo for ${item.label}. This is not completed work from ${config.business.name}.`} className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
                   <div
                     className="absolute inset-0"
                     style={{
                       background: `linear-gradient(135deg, ${primaryColor}25, ${accentColor}25)`,
                     }}
                   />
+                  )}
+                  <div className={`absolute inset-0 ${item.image ? 'bg-gradient-to-t from-black/75 via-black/20 to-black/10' : ''}`} />
+                  {!item.image && (
                   <div
                     className="absolute inset-0 opacity-60"
                     style={{
@@ -163,6 +170,7 @@ export function GallerySection({ config }: GallerySectionProps) {
                       backgroundSize: '26px 26px',
                     }}
                   />
+                  )}
                   
                   {/* Content */}
                   <div className="absolute inset-0 p-4 md:p-6 flex flex-col justify-between">
@@ -187,11 +195,11 @@ export function GallerySection({ config }: GallerySectionProps) {
                     
                     {/* Text */}
                     <div>
-                      <p className="font-bold text-sm md:text-base text-slate-900">
+                      <p className={`font-bold text-sm md:text-base ${item.image ? 'text-white' : 'text-slate-900'}`}>
                         {item.label}
                       </p>
                       {(item.size === 'large' || item.size === 'tall' || item.size === 'medium') && (
-                        <p className="text-xs md:text-sm text-slate-600 mt-1 line-clamp-2">
+                        <p className={`text-xs md:text-sm mt-1 line-clamp-2 ${item.image ? 'text-white/80' : 'text-slate-600'}`}>
                           {item.description}
                         </p>
                       )}
@@ -258,7 +266,7 @@ export function GallerySection({ config }: GallerySectionProps) {
           
           <p className="text-sm text-slate-500 mt-4 flex items-center justify-center gap-2">
             <Camera className="w-4 h-4" style={{ color: primaryColor }} />
-            Preview placeholders — not photos of completed work
+            Example photos — not photographs of completed work from this business
           </p>
         </motion.div>
       </Container>

@@ -65,7 +65,7 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
           </div>
           
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 leading-tight">
-            Real results from{' '}
+            How quoting works at{' '}
             <span 
               style={{
                 background: `linear-gradient(135deg, ${primaryColor}, ${accentColor})`,
@@ -79,12 +79,12 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
           </h2>
           
           <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed">
-            Reviews, clear quotes, and {presentation.servicePhrase} focused on {config.business.city || 'your area'}.
+            Clear quotes and {presentation.servicePhrase} focused on {config.business.city || 'your area'}.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12 items-start">
-          {/* Featured testimonials */}
+        <div className={`grid grid-cols-1 gap-8 lg:gap-12 items-start ${presentation.reviewsAreGenuine ? 'lg:grid-cols-[1.05fr_0.95fr]' : ''}`}>
+          {presentation.reviewsAreGenuine && (
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -102,9 +102,7 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-900">Customer stories</div>
-                    <div className="text-xs text-slate-500">
-                      {presentation.reviewsAreGenuine ? 'Supplied reviews' : 'Example testimonials for this preview'}
-                    </div>
+                    <div className="text-xs text-slate-500">Supplied reviews</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-0.5">
@@ -130,7 +128,6 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
                       <div className="font-bold text-slate-900">{featured.name}</div>
                       <div className="text-xs text-slate-500">
                         {featured.service || presentation.servicePhrase}
-                        {!presentation.reviewsAreGenuine && ' · Example'}
                       </div>
                     </div>
                   </div>
@@ -173,6 +170,7 @@ export function WhyUsSection({ config }: WhyUsSectionProps) {
               </div>
             )}
           </motion.div>
+          )}
 
           {/* Reasons — list, not card grid */}
           <motion.div

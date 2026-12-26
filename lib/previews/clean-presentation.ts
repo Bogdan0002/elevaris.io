@@ -342,7 +342,7 @@ export const CLEAN_SERVICE_SPECS: CleanServiceSpec[] = [
     images: [8774511, 8774365, 11213239],
     match: /laundry|wash.?(and|&|n).?fold|fluff|linen|ironing|pick.?up/i,
     blurb: 'Drop off your laundry and pick it up washed, dried, and neatly folded.',
-    includes: ['Washed to your preferences', 'Dried and neatly folded', 'Ready when promised'],
+    includes: ['Washed to your preferences', 'Dried and neatly folded', 'Pickup details confirmed with the business'],
     issues: ['No time for laundry', 'Bedding and towels piling up'],
   },
   {
@@ -505,13 +505,13 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
     subheadline: 'Tell us about your home and get a free quote. Careful, reliable cleaning on a schedule that fits your week.',
     finalHeadline: 'Come home to a clean house.',
     promises: [
-      { icon: 'ClipboardCheck', title: 'Free quote up front', text: 'Know the price before we book' },
+      { icon: 'ClipboardCheck', title: 'Request a quote', text: 'Send the home size and how often you need cleaning' },
       { icon: 'ListChecks', title: 'Room-by-room checklist', text: 'Kitchens, baths, and every room' },
       { icon: 'CalendarCheck', title: 'Your schedule', text: 'Weekly, biweekly, or one time' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us about your home in a minute. We send a clear price.' },
-      { title: 'We clean', text: 'We show up on time and clean room by room.' },
+      { title: 'Get a quote', text: 'Tell us about your home. The business confirms the price after reviewing the details.' },
+      { title: 'We clean', text: 'Confirm the visit window, then the work is scheduled.' },
       { title: 'You relax', text: 'Walk into a fresh, clean home. Book the next one when you like.' },
     ],
   },
@@ -540,7 +540,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
       { icon: 'Clock', title: 'Fast turnaround', text: 'Back to normal quickly' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us what needs cleaning. We send a clear price.' },
+      { title: 'Get a quote', text: 'Tell us what needs cleaning. The business confirms the price after reviewing the details.' },
       { title: 'We deep clean', text: 'We treat problem spots and clean everything carefully.' },
       { title: 'Enjoy the results', text: 'Fresh, clean, and ready to use again.' },
     ],
@@ -550,13 +550,13 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
     subheadline: 'Bring back the curb appeal. Send a few details and get a free quote, with no pressure.',
     finalHeadline: 'Curb appeal, restored.',
     promises: [
-      { icon: 'ClipboardCheck', title: 'Free quote up front', text: 'Know the price before we start' },
+      { icon: 'ClipboardCheck', title: 'Request a quote', text: 'Send the property details before anyone starts' },
       { icon: 'ShieldCheck', title: 'Surface-safe methods', text: 'The right approach for each surface' },
       { icon: 'Home', title: 'Homes & businesses', text: 'Residential and commercial' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us about the property. We send a clear price.' },
-      { title: 'We clean it', text: 'We show up on time and protect plants, paint, and trim.' },
+      { title: 'Get a quote', text: 'Tell us about the property. The business confirms the price after reviewing the details.' },
+      { title: 'We clean it', text: 'Confirm the visit, then protect plants, paint, and trim while the work is done.' },
       { title: 'See the difference', text: 'A property that looks cared for again.' },
     ],
   },
@@ -585,7 +585,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
       { icon: 'Home', title: 'Clean, careful work', text: 'Floors and furniture protected' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us about your home. We send a clear price.' },
+      { title: 'Get a quote', text: 'Tell us about your home. The business confirms the price after reviewing the details.' },
       { title: 'We clean & check', text: 'We clean the full system and check how it is running.' },
       { title: 'Breathe easier', text: 'We show you the results before we leave.' },
     ],
@@ -610,7 +610,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
     subheadline: 'Point at it and it’s gone. We do the lifting, loading, and hauling. Get a free quote in a minute.',
     finalHeadline: 'Clear the clutter.',
     promises: [
-      { icon: 'ClipboardCheck', title: 'Upfront pricing', text: 'Know the price before we load' },
+      { icon: 'ClipboardCheck', title: 'Request a quote', text: 'Send what needs to go before anything is loaded' },
       { icon: 'Truck', title: 'We do the lifting', text: 'You just point' },
       { icon: 'Recycle', title: 'Donate & recycle', text: 'Less goes to the landfill' },
     ],
@@ -630,7 +630,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
       { icon: 'Clock', title: 'Minimal downtime', text: 'Back in service quickly' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us about the tank. We send a clear price.' },
+      { title: 'Get a quote', text: 'Tell us about the tank. The business confirms the price after reviewing the details.' },
       { title: 'Drain & clean', text: 'We remove sludge, scrub, and disinfect.' },
       { title: 'Back in service', text: 'Refilled and ready, with notes on its condition.' },
     ],
@@ -645,7 +645,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
       { icon: 'CalendarCheck', title: 'Reliable visits', text: 'Same day each week' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us about your pool. We send a clear price.' },
+      { title: 'Get a quote', text: 'Tell us about your pool. The business confirms the price after reviewing the details.' },
       { title: 'We clean & balance', text: 'Skim, brush, vacuum, and test the water.' },
       { title: 'Just swim', text: 'A clear pool, ready when you are.' },
     ],
@@ -656,7 +656,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
     finalHeadline: 'Get your time back.',
     promises: [
       { icon: 'Sparkles', title: 'Fresh & clean', text: 'Handled with care' },
-      { icon: 'Clock', title: 'Ready when promised', text: 'Clear turnaround times' },
+      { icon: 'Clock', title: 'Ask about timing', text: 'Confirm pickup time with the business' },
       { icon: 'MapPin', title: 'Easy to find', text: 'Convenient local spot' },
     ],
     steps: [
@@ -690,7 +690,7 @@ const KIND_COPY: Record<CleanWizardKind, KindCopy> = {
       { icon: 'MapPin', title: 'At your slip or ramp', text: 'We come to the boat' },
     ],
     steps: [
-      { title: 'Get a quote', text: 'Tell us about your boat. We send a clear price.' },
+      { title: 'Get a quote', text: 'Tell us about your boat. The business confirms the price after reviewing the details.' },
       { title: 'We clean & polish', text: 'Hull, deck, and interior handled with care.' },
       { title: 'Hit the water', text: 'Clean, shiny, and protected from the sun.' },
     ],
@@ -878,16 +878,16 @@ function exampleReviews(meta: CleanCategoryMeta, city: string, services: CleanSe
 }
 
 const ONSITE_REASONS = [
-  { title: 'Free quote, no pressure', description: 'You know the price before anything is booked. No surprises on the bill.' },
-  { title: 'On time, every time', description: 'We confirm your window and show up when we said we would.' },
-  { title: 'Careful with your property', description: 'We protect floors, furniture, and surfaces, and clean up after ourselves.' },
-  { title: 'Book in under a minute', description: 'Pick a service, answer two quick questions, and we will confirm by text.' },
+  { title: 'Quote request first', description: 'Send the job details and wait for the business to confirm the price.' },
+  { title: 'Visit details', description: 'The business confirms the window before the appointment.' },
+  { title: 'Job notes', description: 'Share rooms, surfaces, and anything the crew should know before arriving.' },
+  { title: 'Call or send a request', description: 'Pick a service, add the details, and wait for a reply.' },
 ]
 
 const SHOP_REASONS = [
   { title: 'Friendly local team', description: 'Real people who know their regulars and take care with every order.' },
-  { title: 'Clear, fair prices', description: 'Simple pricing with no surprises at the counter.' },
-  { title: 'Ready when promised', description: 'We tell you when it will be ready, and we stick to it.' },
+  { title: 'Ask about pricing', description: 'Request a quote and confirm the price with the business.' },
+  { title: 'Ask about timing', description: 'Confirm when the work will be ready before you drop it off.' },
   { title: 'Easy to get to', description: 'Convenient location and straightforward hours.' },
 ]
 

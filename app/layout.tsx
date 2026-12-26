@@ -3,6 +3,7 @@ import { Inter } from "next/font/google"
 import "./globals.css"
 import { ConditionalNavbar } from "@/components/site/ConditionalNavbar"
 import { AgencyChat } from "@/components/site/AgencyChat"
+import { growthSiteEnabled } from "@/lib/growth/flag"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -17,25 +18,36 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://elevaris.app'),
   title: {
-    default: "Elevaris - Premium Web Development & Digital Marketing Solutions",
+    default: growthSiteEnabled() ? "Elevaris Growth for Local Service Businesses | Elevaris" : "Elevaris - Premium Web Development & Digital Marketing Solutions",
     template: "%s | Elevaris"
   },
   description:
-    "Transform your business with Elevaris' premium web development, SEO optimization, UI/UX design, and digital advertising services. We build fast, modern websites that convert visitors into customers.",
-  keywords: [
-    "web development",
-    "digital marketing",
-    "SEO optimization",
-    "UI/UX design",
-    "website design",
-    "custom websites",
-    "digital advertising",
-    "CRM integration",
-    "GoHighLevel",
-    "business automation",
-    "lead generation",
-    "responsive web design"
-  ],
+    growthSiteEnabled()
+      ? "Help local customers find you and turn more inquiries into booked work with a managed website, missed-call texts and follow-ups from Elevaris Growth."
+      : "Transform your business with Elevaris' premium web development, SEO optimization, UI/UX design, and digital advertising services. We build fast, modern websites that convert visitors into customers.",
+  keywords: growthSiteEnabled()
+    ? [
+        "local service businesses",
+        "Elevaris Growth",
+        "missed call texts",
+        "quote follow-up",
+        "local search setup",
+        "managed website",
+      ]
+    : [
+        "web development",
+        "digital marketing",
+        "SEO optimization",
+        "UI/UX design",
+        "website design",
+        "custom websites",
+        "digital advertising",
+        "CRM integration",
+        "GoHighLevel",
+        "business automation",
+        "lead generation",
+        "responsive web design",
+      ],
   authors: [{ name: "Elevaris" }],
   creator: "Elevaris",
   publisher: "Elevaris",
@@ -53,14 +65,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://elevaris.app",
-    title: "Elevaris - Premium Web Development & Digital Marketing",
-    description: "Transform your business with premium web solutions. Fast, modern websites that drive real results.",
+    title: growthSiteEnabled()
+      ? "Elevaris Growth for Local Service Businesses | Elevaris"
+      : "Elevaris - Premium Web Development & Digital Marketing",
+    description: growthSiteEnabled()
+      ? "Help local customers find you and turn more inquiries into booked work with a managed website, missed-call texts and follow-ups from Elevaris Growth."
+      : "Transform your business with premium web solutions. Fast, modern websites that drive real results.",
     siteName: "Elevaris",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Elevaris - Premium Web Development & Digital Marketing",
-    description: "Transform your business with premium web solutions. Fast, modern websites that drive real results.",
+    title: growthSiteEnabled()
+      ? "Elevaris Growth for Local Service Businesses | Elevaris"
+      : "Elevaris - Premium Web Development & Digital Marketing",
+    description: growthSiteEnabled()
+      ? "Help local customers find you and turn more inquiries into booked work with a managed website, missed-call texts and follow-ups from Elevaris Growth."
+      : "Transform your business with premium web solutions. Fast, modern websites that drive real results.",
   },
   robots: {
     index: true,

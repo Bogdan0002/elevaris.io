@@ -9,6 +9,7 @@ import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
+import { PreviewCallBar } from '../../cleaning/v1/sections/PreviewCallBar'
 import { Header, Hero } from './Hero'
 import { Area, Equipment, FinalCta, Footer, Process, ProofStrip, Reviews, Services, ShopOrField } from './Sections'
 import { scrollToRequest } from './shared'
@@ -23,7 +24,7 @@ export default function HeavyEquipmentTemplate({ config, embedded = false }: { c
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden bg-[#0b0b0c] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-black"
+      className={`min-h-screen overflow-x-hidden bg-[#0b0b0c] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-black ${isPreview && !embedded ? 'pb-48 md:pb-28' : ''}`}
       style={{
         ['--brand' as string]: primary,
         ['--brand-rgb' as string]: hexToRgb(primary),
@@ -56,6 +57,7 @@ export default function HeavyEquipmentTemplate({ config, embedded = false }: { c
         </div>
       )}
 
+      {isPreview && !embedded && <PreviewCallBar config={config} onQuote={scrollToRequest} quoteLabel="Request" dark />}
       {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
       {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 

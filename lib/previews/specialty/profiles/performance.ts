@@ -144,7 +144,7 @@ export const performanceProfile: SpecialtyProfile = {
     finalTitle: 'Bring it in.',
     slogan: 'Daily drivers fixed. Weekend cars built.',
     aboutFallback: (name, location) => `${name} is an auto repair and performance shop in ${location}. We handle everyday repair and maintenance as well as tuning, exhaust, suspension and custom work.`,
-    facts: ['Everyday repair and performance work under one roof', 'Quotes before any work starts', 'Builds planned around your goals', 'Bodywork and paint in-house'],
+    facts: ['Everyday repair and performance work under one roof', 'Quote requests welcome', 'Builds planned around your goals', 'Bodywork and paint in-house'],
   },
   images: { about: 15085608, process: 8985514 },
   ai: {

@@ -101,7 +101,7 @@ export function Hero({ config, presentation, equipment, onEquipment }: HeroProps
   return (
     <section id="top" className="relative overflow-hidden bg-[#0b0b0c] pt-16 md:pt-20">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={presentation.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={presentation.heroImage} alt={config.mode === 'production' ? '' : 'Example photo. This is not completed work from this shop.'} className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0c]/95 via-[#0b0b0c]/70 to-[#0b0b0c]/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0c] via-transparent to-black/50" />
       <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:56px_56px]" />
@@ -128,6 +128,9 @@ export function Hero({ config, presentation, equipment, onEquipment }: HeroProps
             ))}
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 md:text-lg">{presentation.subheadline}</p>
+          {config.mode !== 'production' && (
+            <p className="mt-3 text-xs text-white/55">Example photo. The shop’s own photographs replace this during onboarding.</p>
+          )}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
@@ -213,7 +216,7 @@ function RepairForm({ config, equipment, onEquipment, hasMobile }: { config: Pre
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="text-lg font-black uppercase tracking-wide text-white">Request a repair</p>
-            <p className="mt-0.5 text-xs text-zinc-400">Takes about 60 seconds</p>
+            <p className="mt-0.5 text-xs text-zinc-400">Machine, symptoms and location</p>
           </div>
           {step < 3 && <span className="border border-zinc-700 px-2 py-1 text-[11px] font-bold text-zinc-400">{step + 1}/3</span>}
         </div>
@@ -225,7 +228,7 @@ function RepairForm({ config, equipment, onEquipment, hasMobile }: { config: Pre
           </div>
         )}
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {step === 0 && (
             <motion.div key="equipment" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
               <p className="mb-3 text-sm font-semibold text-zinc-200">What needs repair?</p>
@@ -292,6 +295,10 @@ function RepairForm({ config, equipment, onEquipment, hasMobile }: { config: Pre
               </div>
               <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" autoComplete="name" className={input} required />
               <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone number" type="tel" autoComplete="tel" className={input} required />
+              <label className="block text-xs font-semibold text-zinc-400">
+                Photographs of the equipment (optional)
+                <input type="file" accept="image/*" multiple className="mt-2 block w-full text-xs text-zinc-400" />
+              </label>
               <div className="flex gap-2 pt-1">
                 <button type="button" onClick={() => setStep(1)} aria-label="Back" className="flex h-12 w-12 items-center justify-center border border-zinc-700 text-zinc-300 hover:border-zinc-500">
                   <ArrowLeft className="h-4 w-4" />

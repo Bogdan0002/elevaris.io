@@ -78,7 +78,7 @@ export const engineProfile: SpecialtyProfile = {
       { id: 'season', problem: 'Getting ready for the season', detail: 'Maintenance before you need it', icon: 'CalendarCheck', option: 'maintenance', answer: 'Maintenance before planting, harvest or a big job is cheaper than a breakdown in the middle of it.', image: 34185303 },
     ],
   },
-  modules: ['engine-check', 'engine-request', 'industries', 'parts', 'coverage'],
+  modules: ['engine-check', 'engine-request', 'industries', 'parts', 'gallery', 'coverage'],
   engineCheck: {
     kicker: 'Engine check',
     title: ['Where does it', 'usually start?'],

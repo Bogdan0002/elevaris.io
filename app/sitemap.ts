@@ -4,10 +4,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://elevaris.app'
   const lastModified = new Date()
 
-  // Define all routes
   const routes = [
     '',
-    '/home',
     '/web-development',
     '/seo-strategies',
     '/ux-ui-design',
@@ -15,6 +13,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/ongoing-support',
     '/cleaning',
     '/auto-repair',
+    '/pool-cleaning',
+    '/car-detailing',
+    '/construction',
+    '/hvac',
+    '/landscaping',
+    '/pmu-artists',
+    '/roofing',
     '/contact-us',
     '/schedule-a-call',
     '/privacy-policy',
@@ -24,9 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified,
-    changeFrequency: route === '' || route === '/home' ? 'daily' : 'weekly',
-    priority: route === '' || route === '/home' ? 1.0 : 0.8,
+    changeFrequency: route === '' ? 'daily' : 'weekly',
+    priority: route === '' ? 1.0 : 0.8,
   }))
 }
-
-

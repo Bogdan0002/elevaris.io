@@ -102,10 +102,10 @@ export const roadsideProfile: SpecialtyProfile = {
       { id: 'rv', problem: 'RV or motorhome broke down', detail: 'Stuck on the road mid-trip', icon: 'Caravan', option: 'emergency', answer: 'Tell us the make, the chassis if you know it, and what happened. We’ll tell you if we can help where you are.', image: 13601011 },
     ],
   },
-  modules: ['dispatch', 'fleet', 'coverage', 'reputation'],
+  modules: ['dispatch', 'fleet', 'gallery', 'coverage', 'reputation'],
   dispatch: {
     kicker: 'Roadside request',
-    title: ['Stranded?', 'Send it in 30 seconds'],
+    title: ['Stranded?', 'Send the location'],
     intro: 'Where you are, what you drive and what’s wrong. Everything the crew needs before they roll.',
     vehicles: [
       { label: 'Semi / tractor-trailer', icon: 'Truck', image: 40115475 },

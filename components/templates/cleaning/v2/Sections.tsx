@@ -23,8 +23,8 @@ export function PromiseStrip({ presentation }: SectionProps) {
   const items = [
     ...presentation.promises,
     presentation.rating
-      ? { icon: 'Star', title: `${presentation.rating.toFixed(1)} on Google`, text: presentation.reviewCount ? `${presentation.reviewCount} local reviews` : 'Rated by local customers' }
-      : { icon: 'CalendarCheck', title: 'Quick replies', text: 'Request online any time' },
+      ? { icon: 'Star', title: `${presentation.rating.toFixed(1)} on Google`, text: presentation.reviewCount ? `${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'Google review' : 'Google reviews'}` : 'Rated by local customers' }
+      : { icon: 'CalendarCheck', title: 'Request a quote', text: 'Call or send the job details' },
   ]
   return (
     <section className="relative z-10 bg-white pb-6">
@@ -134,7 +134,7 @@ export function IssuePicker({ config, presentation, onBook }: BookableProps) {
             ))}
           </div>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             <motion.div
               key={current.label}
               initial={{ opacity: 0, y: 16 }}
@@ -295,7 +295,7 @@ export function About({ config, presentation }: SectionProps) {
                       <Star key={index} className="h-4 w-4 fill-amber-400 text-amber-400" />
                     ))}
                   </div>
-                  <p className="text-xs text-slate-500">Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} reviews` : ''}</p>
+                  <p className="text-xs text-slate-500">Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}</p>
                 </div>
               </div>
             ) : (
@@ -343,8 +343,24 @@ export function About({ config, presentation }: SectionProps) {
   )
 }
 
-export function Reviews({ presentation }: SectionProps) {
-  if (!presentation.reviews.length) return null
+export function Reviews({ config, presentation }: SectionProps) {
+  if (!presentation.reviewsAreGenuine) {
+    const reviewUrl = config.placeId ? `https://search.google.com/local/reviews?placeid=${encodeURIComponent(config.placeId)}` : undefined
+    return (
+      <section id="reviews" className="scroll-mt-20 bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-3xl px-4 text-center md:px-6">
+          <Eyebrow>Reviews</Eyebrow>
+          <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">Find {config.business.name} on Google</h2>
+          <p className="mt-4 text-lg text-slate-600">Verified Google reviews show up here on the live site. This preview does not invent customer quotes.</p>
+          {reviewUrl && (
+            <a href={reviewUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-white">
+              Read reviews on Google
+            </a>
+          )}
+        </div>
+      </section>
+    )
+  }
   const genuine = presentation.reviewsAreGenuine
   const count = Math.min(presentation.reviews.length, 3)
   return (
@@ -353,8 +369,7 @@ export function Reviews({ presentation }: SectionProps) {
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <Eyebrow>Reviews</Eyebrow>
-            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">Neighbors love the results</h2>
-            {!genuine && <p className="mt-3 text-sm text-slate-500">Example testimonials for this preview. Your real Google reviews show here once live.</p>}
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">What customers said on Google</h2>
           </div>
           {presentation.rating && (
             <div className="flex items-center gap-4 rounded-2xl bg-slate-50 px-5 py-4 ring-1 ring-slate-100">
@@ -365,7 +380,7 @@ export function Reviews({ presentation }: SectionProps) {
                     <Star key={index} className="h-4 w-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <p className="mt-1 text-xs text-slate-500">Google{presentation.reviewCount ? ` · ${presentation.reviewCount} reviews` : ''}</p>
+                <p className="mt-1 text-xs text-slate-500">Google{presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}</p>
               </div>
             </div>
           )}
@@ -503,7 +518,7 @@ export function FinalCta({ config, presentation }: SectionProps) {
         <Sparkles className="mx-auto h-10 w-10 text-white/80" />
         <h2 className="mt-5 text-4xl font-black tracking-tight md:text-6xl">{presentation.finalHeadline}</h2>
         <p className="mx-auto mt-5 max-w-xl text-lg text-white/85">
-          {presentation.visit === 'shop' ? 'Stop by today, or send a quick request and we will get back to you.' : 'Get your free quote in about 30 seconds, or call and talk to us directly.'}
+          {presentation.visit === 'shop' ? 'Stop by, or send a request and wait for a reply.' : 'Send the job details, or call and talk with the business directly.'}
         </p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <button

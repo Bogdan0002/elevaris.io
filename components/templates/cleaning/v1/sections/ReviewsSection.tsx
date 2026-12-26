@@ -45,6 +45,21 @@ export function ReviewsSection({ config }: ReviewsSectionProps) {
 
   if (reviews.length === 0) return null
 
+  if (!presentation.reviewsAreGenuine) {
+    return (
+      <section id="reviews" className="bg-white py-16 md:py-24">
+        <Container className="max-w-3xl text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: primaryColor }}>Reviews</p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">Find {config.business.name} on Google</h2>
+          <p className="mt-4 text-lg text-slate-600">Verified Google reviews show up here on the live site. This preview does not invent customer quotes.</p>
+          <a href={reviewUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl px-5 text-sm font-bold text-white" style={{ background: primaryColor }}>
+            Read reviews on Google
+          </a>
+        </Container>
+      </section>
+    )
+  }
+
   return (
     <section 
       id="reviews" 

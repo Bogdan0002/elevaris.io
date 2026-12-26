@@ -122,14 +122,7 @@ export function Reviews() {
               </div>
             ) : (
               <div>
-                {profile.copy.showUnratedStars !== false && (
-                  <div className="flex">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <Star key={index} className="h-5 w-5 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                )}
-                <p className={`${profile.copy.showUnratedStars === false ? '' : 'mt-3 '}text-white/75`}>See what local customers say about us on Google, or share your own experience.</p>
+                <p className="text-white/75">See what local customers say about us on Google, or share your own experience.</p>
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-2 [&>a]:whitespace-nowrap">

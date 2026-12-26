@@ -14,9 +14,10 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const phone = config.business.phone
+  const solid = scrolled || open
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16)
+    const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -32,7 +33,7 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
   return (
     <header
       className={`fixed inset-x-0 top-[var(--preview-bar,0px)] z-40 transition-all duration-300 ${
-        scrolled ? 'bg-white/95 shadow-[0_8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md' : 'bg-white/85 backdrop-blur-md'
+        solid ? 'bg-white/95 shadow-[0_8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md' : 'bg-gradient-to-b from-slate-950/80 to-transparent'
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:h-[76px] md:px-6">
@@ -45,11 +46,11 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
               <Sparkles className="h-5 w-5 text-white" />
             </span>
           )}
-          <span className="truncate text-base font-extrabold tracking-tight text-slate-900 md:text-lg">{config.business.name}</span>
+          <span className={`truncate text-base font-extrabold tracking-tight md:text-lg ${solid ? 'text-slate-900' : 'text-white'}`}>{config.business.name}</span>
         </a>
         <div className="hidden items-center gap-7 lg:flex">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="text-sm font-semibold text-slate-600 transition hover:text-slate-900">
+            <a key={link.href} href={link.href} className={`text-sm font-semibold transition ${solid ? 'text-slate-600 hover:text-slate-900' : 'text-white/80 hover:text-white'}`}>
               {link.label}
             </a>
           ))}
@@ -58,9 +59,9 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
           {phone && (
             <a
               href={`tel:${formatPhoneLink(phone)}`}
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-slate-800 transition hover:bg-slate-100 md:inline-flex"
+              className={`hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-bold transition md:inline-flex ${solid ? 'text-slate-800 hover:bg-slate-100' : 'text-white hover:bg-white/10'}`}
             >
-              <Phone className="h-4 w-4 text-[var(--brand)]" />
+              <Phone className={`h-4 w-4 ${solid ? 'text-[var(--brand)]' : 'text-white'}`} />
               {formatPhoneDisplay(phone)}
             </a>
           )}
@@ -68,7 +69,7 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
             <a
               href={`tel:${formatPhoneLink(phone)}`}
               aria-label="Call"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 md:hidden"
+              className={`flex h-10 w-10 items-center justify-center rounded-full md:hidden ${solid ? 'border border-slate-200 bg-white text-slate-800' : 'border border-white/25 bg-white/10 text-white'}`}
             >
               <Phone className="h-4 w-4" />
             </a>
@@ -84,7 +85,7 @@ export function Header({ config, presentation }: { config: PreviewConfig; presen
             type="button"
             aria-label="Menu"
             onClick={() => setOpen((value) => !value)}
-            className="hidden h-10 w-10 items-center justify-center rounded-full text-slate-800 sm:flex lg:hidden"
+            className={`flex h-10 w-10 items-center justify-center rounded-full lg:hidden ${solid ? 'text-slate-800' : 'text-white'}`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -124,43 +125,37 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
   const location = [config.business.city, config.business.state].filter(Boolean).join(', ')
 
   return (
-    <section id="top" className="relative overflow-hidden bg-white">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(var(--brand-rgb),0.10),transparent_55%)]" />
-
+    <section id="top" className="relative overflow-hidden bg-slate-950 text-white">
       <motion.div
         initial={{ opacity: 0, scale: 1.04 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
-        className="relative mt-16 h-60 overflow-hidden sm:h-80 md:mt-[76px] lg:absolute lg:mt-0 lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[50%] lg:rounded-bl-[4rem]"
+        className="absolute inset-0"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={presentation.heroImage} alt={presentation.categoryLabel} className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/0 to-white/0 lg:bg-gradient-to-r lg:from-white/30 lg:via-transparent" />
-        <div className="absolute inset-0 hidden bg-gradient-to-t from-slate-950/45 via-transparent to-transparent lg:block" />
+        <img src={presentation.heroImage} alt={`Example photo for ${presentation.categoryLabel}. This is not a photograph of completed work from ${config.business.name}.`} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-950/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/50" />
       </motion.div>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 md:px-6 lg:min-h-[760px] lg:grid-cols-[1fr_440px] lg:gap-16 lg:pb-20 lg:pt-32">
-        <div className="-mt-10 lg:mt-0 lg:max-w-[min(34rem,calc(50vw_-_5rem))]">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-28 md:px-6 md:pb-20 md:pt-32 lg:min-h-[760px] lg:grid-cols-[1fr_440px] lg:gap-16">
+        <div className="lg:max-w-xl">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-md ring-1 ring-slate-100"
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3.5 py-1.5 text-xs font-bold text-white/90 backdrop-blur"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
             {presentation.visit === 'shop'
               ? location ? `Serving ${location}` : 'Serving locally'
-              : `Booking now${location ? ` · ${location}` : ''}`}
+              : `Quote requests${location ? ` · ${location}` : ''}`}
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="max-w-xl text-[2.5rem] font-black leading-[1.04] tracking-tight text-slate-900 sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]"
+            className="max-w-xl text-[2.5rem] font-black leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]"
           >
             {presentation.headline}
           </motion.h1>
@@ -169,7 +164,7 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-5 max-w-lg text-lg leading-relaxed text-slate-600 md:text-xl"
+            className="mt-5 max-w-lg text-lg leading-relaxed text-white/80 md:text-xl"
           >
             {presentation.subheadline}
           </motion.p>
@@ -191,9 +186,9 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
             {phone && (
               <a
                 href={`tel:${formatPhoneLink(phone)}`}
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-7 text-base font-bold text-slate-900 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 text-base font-bold text-white backdrop-blur transition hover:bg-white/15"
               >
-                <Phone className="h-5 w-5 text-[var(--brand)]" />
+                <Phone className="h-5 w-5" />
                 {formatPhoneDisplay(phone)}
               </a>
             )}
@@ -203,7 +198,7 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.45 }}
-            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-slate-600"
+            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-white/80"
           >
             {presentation.rating ? (
               <span className="flex items-center gap-2">
@@ -212,8 +207,8 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
                     <Star key={index} className="h-4 w-4 fill-amber-400 text-amber-400" />
                   ))}
                 </span>
-                <span className="font-extrabold text-slate-900">{presentation.rating.toFixed(1)}</span>
-                on Google{presentation.reviewCount ? ` · ${presentation.reviewCount} reviews` : ''}
+                <span className="font-extrabold text-white">{presentation.rating.toFixed(1)}</span>
+                on Google{presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}
               </span>
             ) : null}
             {presentation.promises.slice(0, 2).map((promise) => (
@@ -223,6 +218,7 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
               </span>
             ))}
           </motion.div>
+          <p className="mt-5 text-xs text-white/55">Example photo. The business’s own photographs replace this during onboarding.</p>
         </div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.25 }}>
@@ -241,6 +237,7 @@ function QuoteCard({ config, presentation, selectedService, onSelectService }: H
   const [time, setTime] = useState(wizard.times[0])
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [photos, setPhotos] = useState(0)
 
   useEffect(() => {
     if (selectedService) setStep((current) => (current === 2 ? current : 1))
@@ -260,6 +257,7 @@ function QuoteCard({ config, presentation, selectedService, onSelectService }: H
     setStep(0)
     setName('')
     setPhone('')
+    setPhotos(0)
     onSelectService('')
   }
 
@@ -273,7 +271,7 @@ function QuoteCard({ config, presentation, selectedService, onSelectService }: H
           <h2 className="text-xl font-extrabold tracking-tight">{presentation.visit === 'shop' ? 'Send a quick request' : 'Get your free quote'}</h2>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500">
             <Clock className="h-3.5 w-3.5" />
-            Takes about 30 seconds
+            Share the details, then wait for a reply
           </p>
         </div>
         <span className="rounded-full bg-[rgba(var(--brand-rgb),0.08)] px-2.5 py-1 text-xs font-bold text-[var(--brand)]">
@@ -284,7 +282,7 @@ function QuoteCard({ config, presentation, selectedService, onSelectService }: H
         <motion.div className="h-full rounded-full bg-[var(--brand)]" animate={{ width: `${((step + 1) / 3) * 100}%` }} transition={{ duration: 0.4 }} />
       </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {step === 0 && (
           <motion.div key="service" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
             <p className="mb-3 text-sm font-semibold text-slate-700">What can we help with?</p>
@@ -324,6 +322,17 @@ function QuoteCard({ config, presentation, selectedService, onSelectService }: H
               <Field label="Your name" value={name} onChange={setName} placeholder="Alex" />
               <Field label="Mobile" value={phone} onChange={setPhone} placeholder="(555) 123-4567" type="tel" />
             </div>
+            <label className="block text-sm font-semibold text-slate-700">
+              Photographs of the job (optional)
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="mt-2 block w-full text-sm text-slate-600"
+                onChange={(event) => setPhotos(event.target.files?.length || 0)}
+              />
+              {photos > 0 && <span className="mt-1 block text-xs font-medium text-slate-500">{photos} photograph{photos === 1 ? '' : 's'} selected. {isPreview ? 'Demo only.' : ''}</span>}
+            </label>
             <button
               type="submit"
               className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand)] py-3.5 text-base font-bold text-white shadow-[0_14px_34px_-10px_rgba(var(--brand-rgb),0.55)] transition hover:brightness-110 active:scale-[0.98]"
@@ -348,15 +357,16 @@ function QuoteCard({ config, presentation, selectedService, onSelectService }: H
             >
               <CheckCircle2 className="h-9 w-9 text-white" />
             </motion.div>
-            <h3 className="mt-4 text-xl font-extrabold">Request received</h3>
+            <h3 className="mt-4 text-xl font-extrabold">{isPreview ? 'Demo request saved' : 'Request received'}</h3>
             <div className="mx-auto mt-4 max-w-xs space-y-1.5 rounded-2xl bg-slate-50 p-4 text-left text-sm">
               <Row label="Service" value={selectedService || SOMETHING_ELSE} />
               <Row label={wizard.sizeLabel} value={size} />
               <Row label={wizard.timeLabel} value={time} />
+              {photos > 0 && <Row label="Photographs" value={String(photos)} />}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-slate-600">
               {isPreview
-                ? 'Preview only, nothing was sent. On the live site, this request lands on your phone instantly and the customer gets an automatic text back.'
+                ? 'Preview only. Nothing was sent.'
                 : `Thanks${name ? `, ${name}` : ''}! We will text or call you shortly with your quote.`}
             </p>
             <button type="button" onClick={reset} className="mt-4 text-sm font-semibold text-[var(--brand)] hover:underline">

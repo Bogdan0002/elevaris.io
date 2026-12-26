@@ -73,7 +73,7 @@ export const glassProfile: SpecialtyProfile = {
       { id: 'unsure', problem: 'Repair or replace?', detail: 'Not sure how bad it is', icon: 'HelpCircle', option: 'unsure', answer: 'As a rule of thumb, chips smaller than a quarter and cracks under about 6 inches can often be repaired. A photo settles it, so add one to your request.', image: 11734702 },
     ],
   },
-  modules: ['damage-selector', 'repair-vs-replace', 'before-after', 'mobile', 'insurance'],
+  modules: ['damage-selector', 'repair-vs-replace', 'before-after', 'gallery', 'mobile', 'insurance'],
   damage: {
     kicker: 'Glass damage selector',
     title: ['Show us where', 'it’s damaged'],
@@ -119,7 +119,7 @@ export const glassProfile: SpecialtyProfile = {
     finalTitle: 'See the road clearly again.',
     slogan: 'See the road clearly again.',
     aboutFallback: (name, location) => `${name} is a local auto glass and windshield repair specialist in ${location}. We focus on automotive glass, so you get a straight answer and a clear estimate.`,
-    facts: ['Specialized in automotive glass', 'Straightforward estimates before any work', 'Send a photo for a faster answer', 'Windshields, side windows and rear glass'],
+    facts: ['Specialized in automotive glass', 'Estimate requests welcome', 'Send a photo for a faster answer', 'Windshields, side windows and rear glass'],
   },
   images: { about: 11950155, process: 7409799 },
   ai: {

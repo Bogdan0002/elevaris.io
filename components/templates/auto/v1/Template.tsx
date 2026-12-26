@@ -9,6 +9,7 @@ import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
+import { PreviewCallBar } from '../../cleaning/v1/sections/PreviewCallBar'
 import { Header, Hero } from './Hero'
 import { FinalCta, Footer, Process, Reviews, Services, SymptomChecker, TrustStrip, Visit, WhyUs } from './Sections'
 import { scrollToBooking } from './shared'
@@ -29,7 +30,7 @@ export default function AutoRepairTemplate({ config, embedded = false }: { confi
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden bg-white font-sans text-zinc-900 antialiased"
+      className={`min-h-screen overflow-x-hidden bg-white font-sans text-zinc-900 antialiased ${isPreview && !embedded ? 'pb-48 md:pb-28' : ''}`}
       style={{
         ['--brand' as string]: primary,
         ['--brand-accent' as string]: accent,
@@ -65,11 +66,12 @@ export default function AutoRepairTemplate({ config, embedded = false }: { confi
             className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] font-bold text-white"
           >
             <CalendarCheck className="h-4 w-4" />
-            Book
+            Quote
           </button>
         </div>
       )}
 
+      {isPreview && !embedded && <PreviewCallBar config={config} onQuote={scrollToBooking} quoteLabel="Quote" dark />}
       {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
       {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 

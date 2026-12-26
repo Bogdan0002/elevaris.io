@@ -97,7 +97,7 @@ export const QUICK_MATCHES: QuickMatch[] = [
   { id: 'worn', problem: 'Worn or bald tires', detail: 'Low tread, cracks or a failed inspection', icon: 'Circle', quote: 'new', answer: 'Tell us your size and budget. We quote new and, when available, quality used options so you can choose.' },
   { id: 'vibration', problem: 'Shaking or vibration', detail: 'Steering wheel shakes at speed', icon: 'Gauge', quote: 'mounting', answer: 'Vibration usually means an out-of-balance wheel or uneven wear. A balance and rotation often fixes it.' },
   { id: 'upgrade', problem: 'Upgrade my look', detail: 'New wheels, bigger tires, a fresh stance', icon: 'Sparkles', quote: 'wheels', answer: 'Pick a style and size. We check fitment for your vehicle and quote wheels alone or as a mounted package.', requires: ['wheels', 'custom', 'packages'] },
-  { id: 'brakes', problem: 'Squeaking brakes', detail: 'Grinding, squealing or a soft pedal', icon: 'Disc', quote: 'brakes', answer: 'We inspect pads and rotors and quote the repair before any work starts.', requires: ['brakes'] },
+  { id: 'brakes', problem: 'Squeaking brakes', detail: 'Grinding, squealing or a soft pedal', icon: 'Disc', quote: 'brakes', answer: 'Tell the shop the symptoms. They can inspect pads and rotors and reply with a quote.', requires: ['brakes'] },
 ]
 
 export type WheelStyle = 'black' | 'chrome' | 'gold' | 'truck'
@@ -255,7 +255,7 @@ export function resolveTirePresentation(config: PreviewConfig): TirePresentation
     headline: config.hero?.headline?.trim() || `Tires & Wheels in ${business.city || 'Your Area'}`,
     subheadline:
       config.hero?.subheadline?.trim() ||
-      `New and used tires, custom wheels and fast tire service in ${location || 'your area'}. Tell us your vehicle and we quote it fast.`,
+      `New and used tires, custom wheels and tire service in ${location || 'your area'}. Tell us your vehicle, tire size and what you need.`,
     heroImage: config.hero?.backgroundImage || tireImage(32609646, 2000),
     services,
     offers,
@@ -272,7 +272,7 @@ export function resolveTirePresentation(config: PreviewConfig): TirePresentation
     openEveryDay: Boolean(hours && hours.every((row) => row.hours !== 'Closed')),
     about: story.length
       ? story
-      : [`${business.name} is a tire and wheel shop in ${location || 'your area'}. We help drivers find the right tires for their vehicle and budget, and fix tire problems fast.`],
+      : [`${business.name} is a tire and wheel shop in ${location || 'your area'}. Send the vehicle, tire size and what you need, and the shop can reply with next steps.`],
     slogan: config.content?.footerTagline || 'Roll out on the right set.',
   }
 }

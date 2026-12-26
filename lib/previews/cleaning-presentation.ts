@@ -30,6 +30,9 @@ export type CleaningVariant =
   | 'pressure-washing'
   | 'roof-gutter'
   | 'air-duct'
+  | 'kitchen-exhaust'
+  | 'detailing'
+  | 'lawn'
   | 'specialized'
 
 export interface PresentationStat {
@@ -47,6 +50,120 @@ export interface PresentationCard {
   label: string
   description: string
   icon: string
+  image?: string
+}
+
+export interface CleaningSurface {
+  id: string
+  label: string
+  detail: string
+}
+
+const pexels = (id: number, width = 1400) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`
+
+const VARIANT_PHOTOS: Record<CleaningVariant, number[]> = {
+  residential: [6195129, 6197122, 6195125, 5591854],
+  commercial: [6195111, 5591852, 28576631, 6195129],
+  exterior: [6195275, 4176235, 4176226, 31569140],
+  window: [4097999, 6195275, 4176235, 4176226],
+  carpet: [9244165, 19482473, 6195129, 6197122],
+  vacation: [6195129, 6197122, 27176673, 5591776],
+  'post-construction': [6195125, 5591854, 6195111, 28576631],
+  'pressure-washing': [6195275, 4176235, 4176226, 31569140],
+  'roof-gutter': [31569140, 31598081, 36054139, 6195275],
+  'air-duct': [32588555, 6471914, 14150330, 34019841],
+  'kitchen-exhaust': [2696064, 2544829, 1267320, 3184183],
+  detailing: [5233258, 6870296, 35149470, 14615262],
+  lawn: [280222, 259588, 1453499, 1301856],
+  specialized: [4097999, 6195275, 6195129, 32588555],
+}
+
+const VARIANT_SURFACES: Record<CleaningVariant, CleaningSurface[]> = {
+  residential: [
+    { id: 'kitchen', label: 'Kitchen', detail: 'Counters, appliances and the floor' },
+    { id: 'bath', label: 'Bathrooms', detail: 'Showers, sinks and fixtures' },
+    { id: 'rooms', label: 'Bedrooms and living areas', detail: 'Dusting, floors and surfaces' },
+    { id: 'whole', label: 'Whole home', detail: 'A first clean, repeat visit or move-out' },
+  ],
+  commercial: [
+    { id: 'office', label: 'Office floors', detail: 'Desks, floors and shared rooms' },
+    { id: 'restroom', label: 'Restrooms', detail: 'Fixtures, floors and supplies' },
+    { id: 'entry', label: 'Lobby or entry', detail: 'Glass, floors and reception' },
+    { id: 'after-hours', label: 'After-hours visit', detail: 'Tell us the building and the schedule' },
+  ],
+  exterior: [
+    { id: 'driveway', label: 'Driveway', detail: 'Concrete, stains and edges' },
+    { id: 'siding', label: 'Siding', detail: 'The sides of the house' },
+    { id: 'patio', label: 'Patio or walkway', detail: 'Outdoor living surfaces' },
+    { id: 'fence', label: 'Fence', detail: 'Wood, vinyl or metal' },
+  ],
+  window: [
+    { id: 'inside', label: 'Inside glass', detail: 'Interior windows and tracks' },
+    { id: 'outside', label: 'Outside glass', detail: 'Exterior windows and frames' },
+    { id: 'screens', label: 'Screens', detail: 'Screens and sills' },
+    { id: 'storefront', label: 'Storefront', detail: 'Shop or office glass' },
+  ],
+  carpet: [
+    { id: 'rooms', label: 'Carpeted rooms', detail: 'Bedrooms, stairs or living areas' },
+    { id: 'sofa', label: 'Sofa or chairs', detail: 'Upholstery and cushions' },
+    { id: 'rug', label: 'Area rug', detail: 'Size and fiber if you know them' },
+    { id: 'stairs', label: 'Stairs', detail: 'Treads, risers and landings' },
+  ],
+  vacation: [
+    { id: 'turnover', label: 'Turnover clean', detail: 'Between guest stays' },
+    { id: 'kitchen', label: 'Kitchen and baths', detail: 'The rooms guests use most' },
+    { id: 'linens', label: 'Linens and restock', detail: 'If that is part of the visit' },
+    { id: 'whole', label: 'Whole rental', detail: 'The full property' },
+  ],
+  'post-construction': [
+    { id: 'dust', label: 'Fine dust', detail: 'Surfaces after the crew leaves' },
+    { id: 'floors', label: 'Floors', detail: 'Dust, debris and residue' },
+    { id: 'glass', label: 'Windows and fixtures', detail: 'Glass, hardware and trim' },
+    { id: 'whole', label: 'Whole property', detail: 'A final clean before move-in' },
+  ],
+  'pressure-washing': [
+    { id: 'driveway', label: 'Driveway', detail: 'Concrete and oil spots' },
+    { id: 'house', label: 'House wash', detail: 'Siding and trim' },
+    { id: 'patio', label: 'Patio', detail: 'Outdoor living surfaces' },
+    { id: 'fence', label: 'Fence or deck', detail: 'Wood, vinyl or composite' },
+  ],
+  'roof-gutter': [
+    { id: 'gutters', label: 'Gutters', detail: 'Leaves and downspouts' },
+    { id: 'roof', label: 'Roof surface', detail: 'Moss, streaks or debris' },
+    { id: 'downspout', label: 'Downspouts', detail: 'Clogs and drainage' },
+    { id: 'whole', label: 'Roof and gutters', detail: 'Both on the same visit' },
+  ],
+  'air-duct': [
+    { id: 'vents', label: 'Supply vents', detail: 'The vents you can see' },
+    { id: 'returns', label: 'Return vents', detail: 'Dust at the returns' },
+    { id: 'dryer', label: 'Dryer vent', detail: 'The dryer exhaust path' },
+    { id: 'whole', label: 'Whole system', detail: 'Ducts, vents and returns' },
+  ],
+  'kitchen-exhaust': [
+    { id: 'hood', label: 'Vent hood', detail: 'The hood and canopy over the line' },
+    { id: 'exhaust', label: 'Exhaust system', detail: 'Ducts, fans and filters' },
+    { id: 'equipment', label: 'Kitchen equipment', detail: 'Appliances, walls and nearby surfaces' },
+    { id: 'floor', label: 'Floor or grease trap', detail: 'Kitchen floors, drains or traps' },
+  ],
+  detailing: [
+    { id: 'interior', label: 'Interior', detail: 'Seats, carpets, dash and glass' },
+    { id: 'exterior', label: 'Exterior', detail: 'Paint, wheels and trim' },
+    { id: 'full', label: 'Interior and exterior', detail: 'A full detail request' },
+    { id: 'other', label: 'Something else', detail: 'Describe the vehicle and the finish you want' },
+  ],
+  lawn: [
+    { id: 'mowing', label: 'Mowing', detail: 'Routine cuts and the size of the lawn' },
+    { id: 'edging', label: 'Trimming and edging', detail: 'Beds, fences and walkways' },
+    { id: 'landscape', label: 'Landscaping', detail: 'Beds, plants or a seasonal cleanup' },
+    { id: 'other', label: 'Something else', detail: 'Describe the property and how often you need a visit' },
+  ],
+  specialized: [
+    { id: 'job', label: 'The main job', detail: 'The service you came for' },
+    { id: 'extra', label: 'An extra area', detail: 'Something nearby that also needs work' },
+    { id: 'photos', label: 'I can send photos', detail: 'Add photographs on the quote form' },
+    { id: 'other', label: 'Something else', detail: 'Describe it in the request' },
+  ],
 }
 
 export interface CleaningPresentation {
@@ -68,6 +185,8 @@ export interface CleaningPresentation {
   benefits: PresentationBenefit[]
   transformations: PresentationCard[]
   gallery: PresentationCard[]
+  heroImage: string
+  surfaces: CleaningSurface[]
   whyUs: PresentationBenefit[]
   formPlaceholder: string
   contactHeadline: string
@@ -118,9 +237,45 @@ function includesAny(text: string, words: string[]): boolean {
   return words.some((word) => text.includes(word))
 }
 
+const KITCHEN_EXHAUST = ['vent hood', 'hood clean', 'exhaust hood', 'grease trap', 'kitchen exhaust', 'restaurant hood', 'commercial kitchen']
+const UNVERIFIED_CLAIM = /fire code|health code|fire hazard|fire risk|fast turnaround|quick turnaround|same[- ]day|same[- ]week|certified|guarantee|24\s*\/\s*7|emergency|under a minute|clear pricing before|no surprise|compliance documentation|minimizing downtime/i
+
+const CLEANING_LEFTOVER = /house cleaning|commercial cleaning|deep cleaning|move[- ]?in|move[- ]?out|janitorial|residential cleaning/i
+const DETAILING_IDENTITY = /detailing|auto spa|detail spa/i
+const LAWN_IDENTITY = /lawn care|landscap|lawn mow|mowing/i
+
+export function filterPreviewServices(
+  config: Partial<Pick<PreviewConfig, 'mode' | 'business' | 'googleBusinessProfile'>>,
+  services: ServiceItem[],
+): ServiceItem[] {
+  if ((config.mode || 'preview') === 'production') return services
+  const identity = [
+    config.business?.name,
+    config.googleBusinessProfile?.primaryCategory,
+    ...(config.googleBusinessProfile?.additionalCategories || []),
+  ].filter(Boolean).join(' ')
+  let kept = services
+  if (DETAILING_IDENTITY.test(identity)) {
+    kept = services.filter((service) => !CLEANING_LEFTOVER.test(service.name))
+  } else if (LAWN_IDENTITY.test(identity)) {
+    kept = services.filter((service) => !CLEANING_LEFTOVER.test(service.name) && !/house cleaning|driveway|siding/i.test(service.name))
+  } else if (includesAny(identity.toLowerCase(), KITCHEN_EXHAUST)) {
+    kept = services.filter((service) => !/house cleaning|driveway|siding|pressure wash/i.test(service.name))
+  }
+  return kept.length ? kept : services
+}
+
+export function previewSafeCopy(value: string, fallback: string, mode?: PreviewConfig['mode']): string {
+  if (mode === 'production') return value
+  return UNVERIFIED_CLAIM.test(value) ? fallback : value
+}
+
 function variantFromName(name: string): CleaningVariant | null {
   const text = name.toLowerCase()
   if (includesAny(text, ['air duct', 'duct clean', 'dryer vent'])) return 'air-duct'
+  if (includesAny(text, KITCHEN_EXHAUST)) return 'kitchen-exhaust'
+  if (includesAny(text, ['detailing', 'auto spa', 'detail spa'])) return 'detailing'
+  if (includesAny(text, ['lawn care', 'landscap', 'lawn mow', 'mowing'])) return 'lawn'
   if (includesAny(text, ['window'])) return 'window'
   if (includesAny(text, ['carpet', 'upholstery'])) return 'carpet'
   if (includesAny(text, ['pressure wash', 'soft wash', 'power wash'])) return 'pressure-washing'
@@ -130,9 +285,14 @@ function variantFromName(name: string): CleaningVariant | null {
 }
 
 function variantForCategory(category: CleaningCategory, text: string): CleaningVariant {
+  if (includesAny(text, ['air duct', 'duct clean', 'dryer vent'])) return 'air-duct'
+  if (includesAny(text, KITCHEN_EXHAUST)) return 'kitchen-exhaust'
   if (category === 'exterior-cleaning' && includesAny(text, ['pressure wash', 'soft wash', 'power wash'])) return 'pressure-washing'
   if (category === 'exterior-cleaning' && includesAny(text, ['roof clean', 'gutter', 'moss removal'])) return 'roof-gutter'
   if (category === 'mixed-specialized' && includesAny(text, ['air duct', 'duct clean', 'dryer vent'])) return 'air-duct'
+  if (includesAny(text, KITCHEN_EXHAUST)) return 'kitchen-exhaust'
+  if (includesAny(text, ['detailing', 'auto spa', 'detail spa'])) return 'detailing'
+  if (includesAny(text, ['lawn care', 'landscap', 'lawn mow', 'mowing'])) return 'lawn'
   if (category === 'commercial-janitorial') return 'commercial'
   if (category === 'window-cleaning') return 'window'
   if (category === 'carpet-upholstery') return 'carpet'
@@ -146,6 +306,9 @@ function variantForCategory(category: CleaningCategory, text: string): CleaningV
 export function inferVariant(text: string, category?: CleaningCategory): CleaningVariant {
   if (category) return variantForCategory(category, text)
   if (includesAny(text, ['air duct', 'duct clean', 'dryer vent', 'hvac duct', 'vent clean'])) return 'air-duct'
+  if (includesAny(text, KITCHEN_EXHAUST)) return 'kitchen-exhaust'
+  if (includesAny(text, ['detailing', 'auto spa', 'detail spa'])) return 'detailing'
+  if (includesAny(text, ['lawn care', 'landscap', 'lawn mow', 'mowing'])) return 'lawn'
   if (includesAny(text, ['pressure wash', 'soft wash', 'power wash'])) return 'pressure-washing'
   if (includesAny(text, ['roof clean', 'gutter', 'moss removal'])) return 'roof-gutter'
   if (includesAny(text, ['window'])) return 'window'
@@ -165,6 +328,16 @@ export function inferVariant(text: string, category?: CleaningCategory): Cleanin
 }
 
 export function inferCleaningProfile(config: Partial<PreviewConfig>): CleaningProfile {
+  const named = variantFromName(config.business?.name || '')
+  if (named) {
+    const primaryCategory = categoryForVariant(named)
+    return {
+      primaryCategory,
+      secondaryCategories: config.cleaningProfile?.secondaryCategories || [],
+      ...CATEGORY_DEFAULTS[primaryCategory],
+    }
+  }
+
   if (config.cleaningProfile?.primaryCategory) {
     const defaults = CATEGORY_DEFAULTS[config.cleaningProfile.primaryCategory]
     return {
@@ -175,7 +348,7 @@ export function inferCleaningProfile(config: Partial<PreviewConfig>): CleaningPr
   }
 
   const text = haystack(config)
-  const variant = variantFromName(config.business?.name || '') || inferVariant(text)
+  const variant = inferVariant(text)
   const primaryCategory = categoryForVariant(variant)
   const defaults = CATEGORY_DEFAULTS[primaryCategory]
   return {
@@ -196,6 +369,9 @@ function categoryForVariant(variant: CleaningVariant): CleaningCategory {
     case 'roof-gutter':
     case 'exterior': return 'exterior-cleaning'
     case 'air-duct':
+    case 'kitchen-exhaust':
+    case 'detailing':
+    case 'lawn':
     case 'specialized': return 'mixed-specialized'
     default: return 'residential-cleaning'
   }
@@ -210,6 +386,9 @@ function phraseFor(variant: CleaningVariant, names: string[]): string {
   if (primary && variant !== 'residential') return primary.toLowerCase()
   switch (variant) {
     case 'air-duct': return 'air duct cleaning'
+    case 'kitchen-exhaust': return 'vent hood cleaning'
+    case 'detailing': return 'auto detailing'
+    case 'lawn': return 'lawn care'
     case 'pressure-washing': return 'pressure washing'
     case 'roof-gutter': return 'roof and gutter cleaning'
     case 'window': return 'window cleaning'
@@ -227,7 +406,7 @@ function titleCase(value: string): string {
   return value.replace(/\b([a-z])/g, (char) => char.toUpperCase()).replace(/\b(And|Or|Of|For|In)\b/g, (word) => word.toLowerCase())
 }
 
-const SERVICE_TITLES: Record<Exclude<CleaningVariant, 'specialized'>, { title: string; quote: string }> = {
+const SERVICE_TITLES: Record<Exclude<CleaningVariant, 'specialized' | 'kitchen-exhaust' | 'detailing' | 'lawn'>, { title: string; quote: string }> = {
   residential: { title: 'House Cleaning', quote: 'Cleaning' },
   commercial: { title: 'Commercial Cleaning', quote: 'Cleaning' },
   exterior: { title: 'Exterior Cleaning', quote: 'Exterior Cleaning' },
@@ -241,8 +420,19 @@ const SERVICE_TITLES: Record<Exclude<CleaningVariant, 'specialized'>, { title: s
 }
 
 function serviceTitleFor(variant: CleaningVariant, phrase: string): { title: string; quote: string } {
-  if (variant === 'specialized') return { title: titleCase(phrase), quote: titleCase(shortName(phrase)) || 'Service' }
+  if (variant === 'specialized' || variant === 'kitchen-exhaust' || variant === 'detailing' || variant === 'lawn') return { title: titleCase(phrase), quote: titleCase(shortName(phrase)) || 'Service' }
   return SERVICE_TITLES[variant]
+}
+
+function surfacesFor(variant: CleaningVariant, names: string[]): CleaningSurface[] {
+  if ((variant === 'kitchen-exhaust' || variant === 'specialized' || variant === 'lawn' || variant === 'detailing') && names.length >= 2) {
+    return names.slice(0, 6).map((name, index) => ({
+      id: `listed-${index}`,
+      label: name,
+      detail: 'Include this service in the quote request',
+    }))
+  }
+  return VARIANT_SURFACES[variant]
 }
 
 function copyFor(variant: CleaningVariant, city: string, phrase: string) {
@@ -496,6 +686,75 @@ function copyFor(variant: CleaningVariant, city: string, phrase: string) {
         { title: 'Local, same-week options', description: `Fast turnaround for homes around ${cityText}.`, icon: 'Clock' },
       ],
     },
+    'kitchen-exhaust': {
+      headline: `Vent Hood Cleaning in ${cityText}`,
+      subheadline: `Commercial kitchen exhaust, hood and related cleaning requests in ${cityText}.`,
+      aboutHeadline,
+      bookingTitle: 'Request a Kitchen Exhaust Quote',
+      bookingSubtitle: 'Choose the kitchen service',
+      dispatchLabel: 'Kitchen visit requested',
+      contactHeadline: 'Ready to Request a Kitchen Cleaning Quote?',
+      areasIntro: `Kitchen exhaust and related cleaning around ${cityText}.`,
+      formPlaceholder: 'Kitchen type, hood size if you know it, grease buildup, and access notes.',
+      transformations: [
+        { label: 'Vent hood', description: 'Placeholder for a vent-hood cleaning result.', icon: 'Wind' },
+        { label: 'Kitchen exhaust', description: 'Placeholder for an exhaust-system cleaning result.', icon: 'Fan' },
+      ],
+      gallery: [
+        { label: 'Vent hoods', description: 'Example commercial kitchen visual.', icon: 'Wind' },
+        { label: 'Kitchen equipment', description: 'Example kitchen equipment visual.', icon: 'Sparkles' },
+      ],
+      benefits: [
+        { title: 'Kitchen exhaust requests', description: 'Hoods, ducts, filters and related kitchen cleaning.', icon: 'Wind' },
+        { title: 'Send the kitchen details', description: 'Tell the business what needs cleaning and add photographs if you have them.', icon: 'Camera' },
+      ],
+    },
+    lawn: {
+      headline: `Lawn Care in ${cityText}`,
+      subheadline: `Mowing, trimming and landscaping requests for properties in ${cityText}.`,
+      aboutHeadline,
+      bookingTitle: 'Request a Lawn Care Quote',
+      bookingSubtitle: 'Choose the lawn or landscape service',
+      dispatchLabel: 'Visit requested',
+      contactHeadline: 'Ready to Request a Lawn Care Quote?',
+      areasIntro: `Lawn care and landscaping around ${cityText}.`,
+      formPlaceholder: 'Property location, approximate lawn size, and how often you need a visit.',
+      transformations: [
+        { label: 'Mowed lawn', description: 'Placeholder for a mowing result.', icon: 'Leaf' },
+        { label: 'Landscape beds', description: 'Placeholder for a landscaping result.', icon: 'Flower2' },
+      ],
+      gallery: [
+        { label: 'Lawn care', description: 'Example lawn visual.', icon: 'Leaf' },
+        { label: 'Landscaping', description: 'Example landscape visual.', icon: 'Flower2' },
+      ],
+      benefits: [
+        { title: 'Property details first', description: 'Send the location, approximate size and how often you need a visit.', icon: 'MapPin' },
+        { title: 'Photos help the quote', description: 'Add photographs of the lawn or beds if you have them.', icon: 'Camera' },
+      ],
+    },
+    detailing: {
+      headline: `Auto Detailing in ${cityText}`,
+      subheadline: `Interior, exterior and full-detail requests for drivers in ${cityText}.`,
+      aboutHeadline,
+      bookingTitle: 'Request a Detail Quote',
+      bookingSubtitle: 'Choose the vehicle service',
+      dispatchLabel: 'Detail visit requested',
+      contactHeadline: 'Ready to Request a Detail Quote?',
+      areasIntro: `Auto detailing around ${cityText}.`,
+      formPlaceholder: 'Vehicle size, package, condition, and whether you want mobile or in-shop if both are offered.',
+      transformations: [
+        { label: 'Interior detail', description: 'Placeholder for an interior detailing result.', icon: 'Car' },
+        { label: 'Exterior detail', description: 'Placeholder for an exterior detailing result.', icon: 'Sparkles' },
+      ],
+      gallery: [
+        { label: 'Interior detailing', description: 'Example vehicle interior visual.', icon: 'Car' },
+        { label: 'Exterior detailing', description: 'Example vehicle exterior visual.', icon: 'Sparkles' },
+      ],
+      benefits: [
+        { title: 'Vehicle details first', description: 'Send the vehicle size, package and condition before the visit.', icon: 'Car' },
+        { title: 'Photos help the quote', description: 'Add photographs of the interior or finish if you have them.', icon: 'Camera' },
+      ],
+    },
     specialized: {
       headline: `${shortName(phrase)} in ${cityText}`.replace(/^./, (char) => char.toUpperCase()),
       subheadline: `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)} for customers in ${cityText}.`,
@@ -598,7 +857,7 @@ function defaultWhyUsFor(variant: CleaningVariant, city: string, phrase: string,
   if (benefits.length >= 3) return benefits
   const place = city || 'your area'
   const extras: PresentationBenefit[] = [
-    { title: 'Local & responsive', description: `Fast replies for customers around ${place}.`, icon: 'MapPin' },
+    { title: 'Local contact', description: `Customers around ${place} can call or send a quote request.`, icon: 'MapPin' },
     { title: 'Clear next steps', description: 'Request a quote, confirm details, and schedule with confidence.', icon: 'CheckCircle2' },
     { title: `Focused on ${shortName(phrase) || 'the job'}`, description: 'We stick to the services listed on this page.', icon: 'Sparkles' },
   ]
@@ -607,7 +866,7 @@ function defaultWhyUsFor(variant: CleaningVariant, city: string, phrase: string,
       ...benefits,
       { title: 'Transparent quotes', description: 'Know what is included before we arrive.', icon: 'BadgeCheck' },
       { title: 'Residential & commercial', description: 'Homes, offices, and dryer vents covered.', icon: 'Building2' },
-      { title: 'Same-week availability', description: `Often able to schedule quickly around ${place}.`, icon: 'Clock' },
+      { title: 'Scheduling details', description: `Send the property details and ask about a visit around ${place}.`, icon: 'Clock' },
     ].slice(0, 6)
   }
   return [...benefits, ...extras].slice(0, 6)
@@ -617,9 +876,10 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
   const profile = inferCleaningProfile(config)
   const names = serviceNames(config)
   const text = haystack(config)
-  const variant = config.cleaningProfile
-    ? inferVariant(`${profile.primaryCategory} ${text}`, profile.primaryCategory)
-    : variantFromName(config.business.name) || inferVariant(text, profile.primaryCategory)
+  const variant = variantFromName(config.business.name)
+    || (config.cleaningProfile
+      ? inferVariant(`${profile.primaryCategory} ${text}`, profile.primaryCategory)
+      : inferVariant(text, profile.primaryCategory))
   const phrase = phraseFor(variant, names)
   const city = config.business.city
   const pack = copyFor(variant, city, phrase)
@@ -637,16 +897,30 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
   const stats: PresentationStat[] = []
   if (showRating && rating) stats.push({ label: 'Google rating', value: rating.toFixed(1) })
   if (reviewCount) stats.push({ label: 'Google reviews', value: String(reviewCount) })
-  if (names.length) stats.push({ label: 'Our cleaning services', value: String(names.length) })
+  if (names.length) stats.push({ label: variant === 'lawn' || variant === 'detailing' ? 'Listed services' : 'Our cleaning services', value: String(names.length) })
   if (config.areasServed?.length) stats.push({ label: 'Service areas', value: String(config.areasServed.length) })
 
-  const aboutFallback = [
-    `${config.business.name} provides ${phrase} for ${profile.audience === 'residential' ? 'homes' : profile.audience === 'commercial' ? 'businesses' : 'homes and businesses'} in ${city || 'the local area'}. Tell us what you need and we'll put together a quote that fits your property.`,
-    `Booking is simple: call us or send a quick request, and we'll get back to you to confirm the details and find a time that works.`,
-  ]
+  const aboutFallback = variant === 'detailing'
+    ? [
+        `${config.business.name} provides ${phrase} for drivers in ${city || 'the local area'}. Send the vehicle size, package and condition, and the shop can reply with next steps.`,
+        `Call or send a request with the job details. The business will confirm the price and a time that works.`,
+      ]
+    : variant === 'lawn'
+      ? [
+          `${config.business.name} provides ${phrase} for properties in ${city || 'the local area'}. Send the location, approximate size and how often you need a visit.`,
+          `Call or send a request with the job details. The business will confirm the price and a time that works.`,
+        ]
+      : [
+          `${config.business.name} provides ${phrase} for ${profile.audience === 'residential' ? 'homes' : profile.audience === 'commercial' ? 'businesses' : 'homes and businesses'} in ${city || 'the local area'}. Tell us what you need and we'll put together a quote that fits the job.`,
+          `Call or send a request with the job details. The business will confirm the price and a time that works.`,
+        ]
   const titles = serviceTitleFor(variant, phrase)
   const whyUs = config.content?.whyUsReasons?.length
-    ? config.content.whyUsReasons.map((reason) => ({ title: reason.title, description: reason.description, icon: reason.icon || 'CheckCircle2' }))
+    ? config.content.whyUsReasons.map((reason) => ({
+        title: reason.title,
+        description: previewSafeCopy(reason.description, 'Send the job details and wait for the business to reply.', config.mode),
+        icon: reason.icon || 'CheckCircle2',
+      }))
     : defaultWhyUsFor(variant, city, phrase, pack.benefits)
 
   return {
@@ -654,11 +928,11 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
     variant,
     servicePhrase: phrase,
     serviceTitle: titles.title,
-    quoteHeadline: `Need a ${titles.quote} Quote?`,
-    headline: config.hero?.headline || pack.headline,
-    subheadline: config.hero?.subheadline || pack.subheadline,
+    quoteHeadline: `Need ${/^[aeiou]/i.test(titles.quote) ? 'an' : 'a'} ${titles.quote} Quote?`,
+    headline: previewSafeCopy(config.hero?.headline || pack.headline, pack.headline, config.mode),
+    subheadline: previewSafeCopy(config.hero?.subheadline || pack.subheadline, pack.subheadline, config.mode),
     aboutHeadline: config.content?.aboutHeadline || pack.aboutHeadline,
-    aboutParagraphs: splitAbout(config.about?.story, aboutFallback),
+    aboutParagraphs: splitAbout(config.about?.story, aboutFallback).map((paragraph) => previewSafeCopy(paragraph, aboutFallback[0], config.mode)),
     bookingTitle: pack.bookingTitle,
     bookingSubtitle: pack.bookingSubtitle,
     bookingOptions,
@@ -671,11 +945,14 @@ export function resolveCleaningPresentation(config: PreviewConfig): CleaningPres
       description: pack.transformations[index % pack.transformations.length]?.description || `Placeholder result for ${name.toLowerCase()}.`,
       icon: pack.transformations[index % pack.transformations.length]?.icon || 'Sparkles',
     })),
-    gallery: names.slice(0, 4).map((name, index) => ({
+    gallery: (names.length ? names : [phrase]).slice(0, 4).map((name, index) => ({
       label: name,
-      description: `Preview placeholder for ${name.toLowerCase()}. Your approved photos can replace this after onboarding.`,
+      description: `Example photo for ${name.toLowerCase()}. These are not photographs of completed work from this business.`,
       icon: pack.gallery[index % pack.gallery.length]?.icon || 'Camera',
+      image: pexels(VARIANT_PHOTOS[variant][index % VARIANT_PHOTOS[variant].length]),
     })),
+    heroImage: pexels(VARIANT_PHOTOS[variant][0], 1800),
+    surfaces: surfacesFor(variant, names),
     whyUs,
     formPlaceholder: pack.formPlaceholder,
     contactHeadline: pack.contactHeadline,

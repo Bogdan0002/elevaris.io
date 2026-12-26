@@ -39,7 +39,7 @@ export function TrustStrip({ presentation }: SectionProps) {
     { icon: MessageSquareText, title: 'Plain-English updates', text: 'Know what is urgent and what can wait' },
     presentation.rating
       ? { icon: Star, title: `${presentation.rating.toFixed(1)} on Google`, text: presentation.reviewCount ? `${presentation.reviewCount} reviews from local drivers` : 'Rated by local drivers' }
-      : { icon: CalendarCheck, title: 'Book in 60 seconds', text: 'Online, day or night' },
+      : { icon: CalendarCheck, title: 'Request service', text: 'Send the vehicle details' },
   ]
   return (
     <section className="border-y border-white/10 bg-zinc-900 text-white">
@@ -277,7 +277,7 @@ export function WhyUs({ config, presentation }: SectionProps) {
                   <BadgeCheck className="h-6 w-6 text-[var(--brand)]" />
                 </span>
                 <div>
-                  <p className="text-sm font-extrabold text-zinc-900">Estimate before any work</p>
+                  <p className="text-sm font-extrabold text-zinc-900">Estimate request</p>
                   <p className="text-xs text-zinc-500">You approve every repair</p>
                 </div>
               </div>
@@ -317,8 +317,24 @@ export function WhyUs({ config, presentation }: SectionProps) {
   )
 }
 
-export function Reviews({ presentation }: SectionProps) {
-  if (!presentation.reviews.length) return null
+export function Reviews({ config, presentation }: SectionProps) {
+  if (!presentation.reviewsAreGenuine) {
+    const reviewUrl = config.placeId ? `https://search.google.com/local/reviews?placeid=${encodeURIComponent(config.placeId)}` : undefined
+    return (
+      <section id="reviews" className="scroll-mt-20 bg-zinc-950 py-16 text-white md:py-24">
+        <div className="mx-auto max-w-3xl px-4 text-center md:px-6">
+          <Eyebrow dark>Reviews</Eyebrow>
+          <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">Find {config.business.name} on Google</h2>
+          <p className="mt-4 text-lg text-white/65">Verified Google reviews show up here on the live site. This preview does not invent customer quotes.</p>
+          {reviewUrl && (
+            <a href={reviewUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-[var(--brand)] px-5 text-sm font-bold text-white">
+              Read reviews on Google
+            </a>
+          )}
+        </div>
+      </section>
+    )
+  }
   const genuine = presentation.reviewsAreGenuine
   return (
     <section id="reviews" className="scroll-mt-20 bg-zinc-950 py-20 text-white md:py-28">
@@ -326,10 +342,7 @@ export function Reviews({ presentation }: SectionProps) {
         <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <Eyebrow dark>Reviews</Eyebrow>
-            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">Drivers who came back</h2>
-            {!genuine && (
-              <p className="mt-3 text-sm text-white/50">Example testimonials for this preview. Your real Google reviews show here once live.</p>
-            )}
+            <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">What customers said on Google</h2>
           </div>
           {presentation.rating && (
             <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">

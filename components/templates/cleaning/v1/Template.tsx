@@ -7,7 +7,10 @@ import { resolveCleaningPresentation } from '@/lib/previews/cleaning-presentatio
 import { PreviewSalesCta } from './PreviewSalesCta'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from './PreviewAnalytics'
-import { HeroSection } from './sections/HeroSection'
+import { CinematicHero } from './sections/CinematicHero'
+import { NeedPicker } from './sections/NeedPicker'
+import { SurfacePicker } from './sections/SurfacePicker'
+import { PreviewCallBar } from './sections/PreviewCallBar'
 import { AboutSection } from './sections/AboutSection'
 import { ServicesSection } from './sections/ServicesSection'
 import { TransformationSection } from './sections/TransformationSection'
@@ -40,7 +43,7 @@ export default function CleaningTemplate({ config, embedded = false }: CleaningT
 
   return (
     <div 
-      className="min-h-screen bg-white text-slate-900 overflow-x-hidden"
+      className={`min-h-screen bg-white text-slate-900 overflow-x-hidden ${config.mode !== 'production' && !embedded ? 'pb-48 md:pb-28' : ''}`}
       style={{
         // CSS variables for dynamic theming
         ['--primary-color' as string]: primaryColor,
@@ -58,7 +61,9 @@ export default function CleaningTemplate({ config, embedded = false }: CleaningT
       />
       
       <Navbar config={config} />
-      <HeroSection config={config} />
+      <CinematicHero config={config} />
+      <NeedPicker config={config} />
+      <SurfacePicker config={config} />
       {presentation.sections.about && <AboutSection config={config} />}
       <ServicesSection config={config} />
       {presentation.sections.transformation && <TransformationSection config={config} />}
@@ -71,6 +76,7 @@ export default function CleaningTemplate({ config, embedded = false }: CleaningT
       {config.mode !== 'production' && !embedded && config.attributionId && (
         <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />
       )}
+      {config.mode !== 'production' && !embedded && <PreviewCallBar config={config} />}
       {config.mode !== 'production' && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
       
       {showTemplateChat && (

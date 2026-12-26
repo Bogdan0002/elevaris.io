@@ -12,12 +12,40 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { GlowButton } from "@/components/brand/GlowButton"
 import { navLinks, ctaButton } from "@/lib/constants/nav"
+import { growthSiteEnabled } from "@/lib/growth/flag"
+import { GROWTH_INDUSTRIES } from "@/lib/growth/industries"
 import { cn } from "@/lib/utils"
 import { SparklesCore } from "@/components/ui/sparkles"
+
+const growthNavLinks = [
+  { label: "How it works", href: "/#how-it-works" },
+  {
+    label: "Industries",
+    children: GROWTH_INDUSTRIES.map((industry) => ({
+      label: industry.navLabel,
+      href: `/${industry.slug}`,
+    })),
+  },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "About us", href: "/#about" },
+  { label: "Contact", href: "/contact-us" },
+]
+
+const growthCta = { label: "Get a free preview", href: "/contact-us?intent=preview" }
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [previewVisitor, setPreviewVisitor] = useState(false)
+  const links = growthSiteEnabled() ? growthNavLinks : navLinks
+  const cta = growthSiteEnabled()
+    ? (previewVisitor ? { label: "See my plan", href: "/#pricing" } : growthCta)
+    : ctaButton
+  const homeHref = growthSiteEnabled() ? "/" : "/home"
+
+  useEffect(() => {
+    setPreviewVisitor(/(?:^|;\s*)elevaris_ref=/.test(document.cookie))
+  }, [])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,7 +91,7 @@ export function Navbar() {
 
         <div className="flex w-full items-center justify-between">
           {/* Logo */}
-          <Link href="/home" className="flex items-center">
+          <Link href={homeHref} className="flex items-center">
             <Image
               src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/vcgPZLa7MnNoipCvFFDA/media/48482e69-0d38-4a97-97f8-10e512f222a3.png"
               alt="Elevaris Web Solutions Logo"
@@ -75,15 +103,15 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex md:items-center md:gap-8">
-            {navLinks.map((link) => {
+          <div className="hidden lg:flex lg:items-center lg:gap-6">
+            {links.map((link) => {
               if (link.children) {
                 return (
                   <div key={link.label} className="relative group">
-                    <button className="text-sm font-medium text-foreground-secondary hover:text-foreground transition-colors">
+                    <button className="whitespace-nowrap text-sm font-medium text-foreground-secondary hover:text-foreground transition-colors">
                       {link.label}
                     </button>
-                    <div className="absolute left-0 top-full mt-2 w-48 rounded-lg border border-border bg-background-soft p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all shadow-card">
+                    <div className="absolute left-0 top-full mt-2 w-64 rounded-lg border border-border bg-background-soft p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all shadow-card">
                       {link.children.map((child) => (
                         <Link
                           key={child.label}
@@ -101,7 +129,7 @@ export function Navbar() {
                 <Link
                   key={link.label}
                   href={link.href || "#"}
-                  className="text-sm font-medium text-foreground-secondary hover:text-foreground transition-colors"
+                  className="whitespace-nowrap text-sm font-medium text-foreground-secondary hover:text-foreground transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -110,15 +138,15 @@ export function Navbar() {
             <GlowButton 
               variant="primary" 
               size="sm"
-              href={ctaButton.href}
+              href={cta.href}
             >
-              {ctaButton.label}
+              {cta.label}
             </GlowButton>
           </div>
 
           {/* Mobile Menu */}
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild className="md:hidden">
+            <SheetTrigger asChild className="lg:hidden">
               <button
                 className="text-foreground"
                 aria-label="Open menu"
@@ -128,7 +156,7 @@ export function Navbar() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] bg-background-soft border-l border-border">
               <div className="mt-8 flex flex-col gap-4">
-                {navLinks.map((link) => {
+                {links.map((link) => {
                   if (link.children) {
                     return (
                       <Accordion key={link.label} type="single" collapsible>
@@ -167,11 +195,11 @@ export function Navbar() {
                 })}
                 <div className="pt-4">
                   <Link
-                    href={ctaButton.href}
+                    href={cta.href}
                     onClick={() => setIsOpen(false)}
                     className="w-full inline-flex items-center justify-center h-12 px-7 bg-gradient-to-r from-primary via-[#ff7a59] to-[#7b63ff] text-white font-semibold rounded-xl transition-all duration-200 hover:shadow-[0_0_30px_rgba(255,106,85,0.5)] active:scale-[0.98]"
                   >
-                    {ctaButton.label}
+                    {cta.label}
                   </Link>
                 </div>
               </div>

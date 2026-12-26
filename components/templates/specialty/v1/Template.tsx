@@ -10,6 +10,7 @@ import { specialtyProfileFor } from '@/lib/previews/specialty'
 import { resolveSpecialtyPresentation } from '@/lib/previews/specialty/presentation'
 import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
+import { PreviewCallBar } from '../../cleaning/v1/sections/PreviewCallBar'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
 import { Header, Hero } from './Hero'
@@ -88,7 +89,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
   return (
     <SpecialtyContext.Provider value={value}>
       <div
-        className="min-h-screen overflow-x-hidden bg-[var(--bg)] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-[var(--on-brand)]"
+        className={`min-h-screen overflow-x-hidden bg-[var(--bg)] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-[var(--on-brand)] ${isPreview && !embedded ? 'pb-48 md:pb-28' : ''}`}
         style={{
           ['--bg' as string]: theme.bg,
           ['--bg-rgb' as string]: hexToRgb(theme.bg),
@@ -146,6 +147,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
           </div>
         )}
 
+        {isPreview && !embedded && <PreviewCallBar config={config} onQuote={() => requestQuote(profile.emergency?.requestOption)} quoteLabel={profile.emergency ? 'Get help' : 'Estimate'} dark />}
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
         {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 

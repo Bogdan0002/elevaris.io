@@ -77,7 +77,8 @@ const MECHANIC_HEROES: HeroPhoto[] = [
   { id: 7019600, label: 'Mechanic with a light under a vehicle, very dark', fx: 0.42, fy: 0.5 },
   { id: 3807277, label: 'Mechanic leaning into an engine bay, gray tones', fx: 0.55, fy: 0.45 },
   { id: 8985613, label: 'Mechanic in blue under a lifted car, bright', fx: 0.6, fy: 0.4 },
-  { id: 7541987, label: 'Mechanic in a plaid shirt looking into a yellow truck', fx: 0.75, fy: 0.5 },
+  { id: 7541350, label: 'Mechanic lifting the front of a big yellow truck', fx: 0.5, fy: 0.5 },
+  { id: 7541987, label: 'Mechanic in a plaid shirt looking into a yellow truck, dark on a phone', fx: 0.75, fy: 0.5 },
   { id: 29149427, label: 'Hands inside a truck engine bay', fx: 0.5, fy: 0.5 },
 ]
 
@@ -242,7 +243,7 @@ const diesel = mechanicVariant({
   first: ['engine', 'transmission', 'electrical', 'brakes', 'maintenance'],
   heroes: [
     { id: 7019604, label: 'Red semi in a dark shop with its lights on', fx: 0.62, fy: 0.5 },
-    { id: 7541350, label: 'Mechanic leaning into a yellow truck, dark', fx: 0.5, fy: 0.5 },
+    { id: 7541350, label: 'Mechanic lifting the front of a big yellow truck', fx: 0.5, fy: 0.5 },
     { id: 7564861, label: 'Mechanic standing over an open diesel, very dark', fx: 0.55, fy: 0.5 },
     { id: 6720519, label: 'Mechanic at the front of a blue truck with the hood up', fx: 0.6, fy: 0.5 },
     { id: 7541987, label: 'Mechanic in a plaid shirt looking into a yellow truck', fx: 0.75, fy: 0.5 },

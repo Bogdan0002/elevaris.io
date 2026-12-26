@@ -9,8 +9,8 @@ import { tradePreset, tradeTemplateId } from './trades'
 // database in here, so the script and OPS can both use it.
 
 export interface Finding { level: 'fix' | 'warn'; where: string; text: string }
-/** Another preview, as far as the comparison needs it. */
-export interface Neighbor { slug: string; headline?: string; site?: SiteConfig }
+/** Another preview, as far as the comparison needs it. `lines` holds its finished sentences. */
+export interface Neighbor { slug: string; headline?: string; site?: SiteConfig; lines?: string[] }
 
 const BANNED: Array<[RegExp, string]> = [
   [/\b(example|sample|placeholder|lorem|preview|demo)\b/i, 'Write it as the shop’s real website. No "example", "sample" or "preview".'],
@@ -63,7 +63,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   const headline = file.hero.lines.join(' ')
   const accents = headline.match(/\*[^*]+\*/g) || []
   if (file.hero.lines.some((line) => (line.match(/\*/g) || []).length % 2)) fix('hero.lines', 'A *highlight* has to start and end on the same line')
-  if (accents.length !== 1) fix('hero.lines', 'Highlight one part of the headline with stars, like "Then *wash it.*"')
+  if (accents.length !== 1) fix('hero.lines', `Put stars around one part of one line, like "Then *wash it.*" (found ${accents.length})`)
   if (GENERIC_HEADLINE.test(headline)) fix('hero.lines', 'This headline fits any shop. Say what their customer would say or feel.')
   if (words(headline).includes(words(file.business.name))) warn('hero.lines', 'The name is already in the logo. Use the headline for the idea.')
 
@@ -96,6 +96,8 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   for (const other of neighbors) {
     if (other.slug === slug) continue
     if (other.headline && words(other.headline) === words(headline)) fix('hero.lines', `${other.slug} already has this headline`)
+    const taken = new Set((other.lines || []).map(words))
+    for (const [where, value] of visible) if (words(value).split(' ').length > 3 && taken.has(words(value))) fix(where, `Copied from ${other.slug}. Write this shop’s own line.`)
     const site = other.site
     if (!site || site.trade !== file.trade) continue
     if (site.hero.photo === file.hero.photo && site.look.base === file.look.base) fix('look', `${other.slug} is the same trade with the same photo and background. Change one of them.`)
@@ -103,6 +105,11 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   }
   return found
 }
+
+/** Every sentence of a file, to compare new files with. */
+export const sentencesOf = (file: PreviewFile): string[] => [
+  file.hero.lines.join(' '), file.hero.text, ...file.services.map((item) => item.text), ...file.about.text, ...file.problems.map((item) => item.says), file.closing, file.slogan, file.demo.request, file.demo.question, file.demo.reply,
+]
 
 export const previewSlug = (file: Pick<PreviewFile, 'business'>) => slugify(file.business.name, file.business.city, file.business.state)
 

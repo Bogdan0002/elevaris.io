@@ -7,7 +7,7 @@ import { previewConfigSchema } from '../schema'
 import { SPECIALTY_PROFILES } from '../specialty'
 import { resolveSpecialtyPresentation } from '../specialty/presentation'
 import { buildValueOfferCopy } from '../value-offer'
-import { buildPreviewConfig, checkPreviewFile, parsePreviewFile } from './build'
+import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, sentencesOf } from './build'
 import { compileSite, profileFor } from './compile'
 import type { PreviewFile } from './spec'
 import { BASES, BASE_KEYS, FONT_KEYS, buildTheme, contrast } from './theme'
@@ -97,6 +97,7 @@ complains({ services: base.services.map((item) => ({ ...item, topic: 'wash' })) 
 assert.deepEqual(checkPreviewFile({ ...base, slogan: 'Family owned since 1982', verified: ['Family owned since 1982: their Facebook page'] }).filter((item) => item.level === 'fix'), [])
 const twin = buildPreviewConfig({ ...base, business: { ...base.business, name: 'Other Shop' } })
 assert.ok(checkPreviewFile(base, [{ slug: twin.slug, headline: 'Different', site: twin.site }]).some((item) => item.level === 'fix' && item.where === 'look'), 'two shops of one trade may not look the same')
+assert.ok(checkPreviewFile(base, [{ slug: 'reference', lines: sentencesOf(base) }]).some((item) => item.text.startsWith('Copied from')), 'copied sentences are caught')
 assert.equal(compileSite(twin.site!, twin).services.length, base.services.length)
 
 /* The price on the page and the price at checkout come from the same place. */

@@ -10,12 +10,12 @@
  */
 
 import { execSync } from 'child_process'
-import { existsSync, mkdirSync, readFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs'
 import { basename, extname, join, resolve } from 'path'
 import { config as loadEnv } from 'dotenv'
 import type { Page } from 'playwright-core'
 import { PREVIEW_OFFER } from '@/lib/constants/offer'
-import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, previewSlug, type Finding, type Neighbor } from '@/lib/previews/site/build'
+import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, previewSlug, sentencesOf, type Finding, type Neighbor } from '@/lib/previews/site/build'
 import type { PreviewFile } from '@/lib/previews/site/spec'
 import { BASES, FONTS } from '@/lib/previews/site/theme'
 import { FLAGSHIP_TRADES, TRADES, TRADE_KEYS, type TradeKey } from '@/lib/previews/site/trades'
@@ -50,7 +50,7 @@ function options(trade?: string) {
   for (const item of preset.topics) console.log(`  ${item.key.padEnd(15)} button: ${item.cta}`)
   console.log('\nhero.photo'); for (const item of preset.heroes) console.log(`  ${String(item.id).padEnd(10)} ${item.label}`)
   console.log('\ngallery and about.photo'); for (const item of preset.profile.gallery?.items || []) console.log(`  ${String(item.image).padEnd(10)} ${item.title}`)
-  console.log(`\nproblems that work\n${preset.problems.map((item) => `  ${item.topic}: ${item.says}`).join('\n')}\n\nhero.button if left out: ${preset.defaultHeroCta}`)
+  console.log(`\nproblems, to show how they work. Write your own words.\n${preset.problems.map((item) => `  ${item.topic}: ${item.says}`).join('\n')}\n\nhero.button if left out: ${preset.defaultHeroCta}`)
 }
 
 async function browser() {
@@ -103,6 +103,11 @@ function changedEngine(): string[] {
 async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }> {
   const { file } = read(path)
   const neighbors: Neighbor[] = (await rows()).map(({ slug, config }) => ({ slug, headline: config.hero?.headline, site: config.site }))
+  // The other files in the folder, so nobody hands in a reference with a new name on it.
+  for (const name of readdirSync('previews').filter((item) => item.endsWith('.json') && resolve('previews', item) !== resolve(path!))) {
+    const other = parsePreviewFile(JSON.parse(readFileSync(join('previews', name), 'utf8').replace(/^\uFEFF/, ''))).file
+    if (other && previewSlug(other) !== previewSlug(file)) neighbors.push({ slug: `previews/${name}`, lines: sentencesOf(other) })
+  }
   const findings = checkPreviewFile(file, neighbors)
   const { logo } = file.look
   if (logo && !/^https:\/\//.test(logo) && !existsSync(logo)) findings.push({ level: 'fix', where: 'look.logo', text: `No file at ${logo}` })
@@ -208,7 +213,7 @@ async function look(slug?: string) {
         if (!(await page.locator('[data-concerns-field]').count())) say('what the customer picked did not reach the form')
       }
     } else say('no problem cards')
-    for (const [id, name] of [['services', 'services'], ['about', 'about'], ['gallery', 'gallery']]) {
+    for (const [id, name] of [['services', 'services'], ['about', 'about'], ['gallery', 'gallery'], ['reviews', 'reviews'], ['visit', 'find us']]) {
       const part = page.locator(`#${id}`).first()
       if (!(await part.count())) continue
       await part.evaluate((node) => node.scrollIntoView({ block: 'start' })); await page.waitForTimeout(1300)
@@ -237,7 +242,7 @@ async function look(slug?: string) {
   await app.close()
   console.log(`Look at both pictures:\n  ${resolve(SHOTS, `${slug}-phone.png`)}\n  ${resolve(SHOTS, `${slug}-laptop.png`)}`)
   if (problems.length) { console.log(`\n${Array.from(new Set(problems)).map((text) => `FIX   ${text}`).join('\n')}`); process.exitCode = 1 }
-  else console.log('\nEverything works.')
+  else console.log('\nThe page, the tool and the demo work. Whether it reads and looks right is for you to judge from the pictures.')
 }
 
 async function inspect(page: Page, own: PreviewConfig, strangers: string[], say: (text: string) => void) {

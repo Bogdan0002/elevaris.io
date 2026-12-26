@@ -16,6 +16,10 @@ If no trade below fits, or the user asks for a new tool, stop and read [EXTENDIN
 ### 1. Look the business up (5 searches at most)
 Google profile, Facebook, website, directories. Write down: exact name, phone, street address, Google Place ID (starts with `ChIJ`), what they really work on, towns nearby, the logo, the colors on the sign or truck, and one thing that is theirs (the street, the kind of customer, what they drive, mobile or not).
 
+If search isn't available, go on with what the user wrote and say so at the end.
+
+On Windows, use `curl.exe`, not `curl`, to download a logo.
+
 If two sources disagree, leave that detail out and tell the user at the end. What the user wrote wins over what you find.
 
 ### 2. See what you can use
@@ -27,11 +31,11 @@ npx -y tsx scripts/preview.ts photos <trade>
 Open the photo sheet and look at it. Pick the photo for the first screen with your eyes, not from its description.
 
 ### 3. Read one reference, then write the file
-Read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json` or `previews/_collision-reference.json`. They show the level to reach. Never copy a line from them.
+Read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json` or `previews/_collision-reference.json`. They show the level to reach. The check refuses lines copied from them.
 
 | Field | What makes it good |
 | --- | --- |
-| `hero.lines` | 2 or 3 short lines, up to 26 characters each. What the customer says or feels, not what the shop is. One part in `*stars*` gets the color. |
+| `hero.lines` | 2 or 3 short lines, up to 26 characters each. What the customer says or feels, not what the shop is. Put `*stars*` around one part of one line. That part gets the color. |
 | `hero.text` | What happened to them, then what to do on this page. |
 | `services` | 6 or 7, best first. The first six become big cards. Each `text` says something a mechanic would say, not an ad. |
 | `problems` | Four things customers say out loud, in their words. "It just clicks." |

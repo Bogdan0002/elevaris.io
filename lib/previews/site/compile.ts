@@ -81,6 +81,8 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       const found = topicOf(key)
       return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)] }] : []
     }),
+    // Don't ask about machine work when the shop didn't list it.
+    quote: site.topics.some((item) => item.topic === 'machine') ? base.quote : { ...base.quote, options: base.quote.options.map((item) => (item.key === 'machine' && base.quote.options.length > 7 ? { ...item, hidden: true } : item)) },
     quickMatch: {
       ...base.quickMatch,
       items: (site.problems.length ? site.problems : preset.problems).flatMap((item, index) => {

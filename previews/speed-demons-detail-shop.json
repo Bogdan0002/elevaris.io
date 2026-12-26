@@ -1,0 +1,55 @@
+{
+  "trade": "detailing",
+  "business": {
+    "name": "Speed Demon's Detail Shop",
+    "city": "Ardmore",
+    "state": "OK",
+    "phone": "(580) 530-4715",
+    "address": "810 D St SE, Ardmore, OK 73401"
+  },
+  "areas": ["Ardmore", "Lone Grove", "Dickson", "Springer", "Gene Autry", "Wilson", "Marietta", "Healdton"],
+  "look": {
+    "base": "oxblood",
+    "brand": "#FF4A1C",
+    "font": "sport",
+    "wordmark": { "shape": "hex", "letters": "SD", "top": "Speed Demon's", "bottom": "Detail Shop" }
+  },
+  "hero": {
+    "photo": 6873119,
+    "lines": ["Came off I-35 dirty.", "Make it *look fast.*"],
+    "text": "Bugs on the bumper, red dirt in the wheel wells, crumbs in the seats. Wash it on this page, pick what yours needs, and send it over.",
+    "button": "Wash this truck"
+  },
+  "services": [
+    { "topic": "full", "name": "Inside and Out", "text": "Wash, wheels, vacuum, seats, glass. Cars and trucks, the whole thing in one drop-off." },
+    { "topic": "interior", "name": "The Cab and Seats", "text": "Dirt packed in the mats, dust on the dash, trash in the doors. We get the cab back to clean." },
+    { "topic": "exterior", "name": "Wash and Wax", "text": "Foam, hand wash, dry, wax. Highway film and Oklahoma dust come off the paint." },
+    { "topic": "wheels", "name": "Wheels and Tires", "text": "Brake dust in the spokes, mud on the sidewalls. We clean the wheels so the truck looks finished." },
+    { "topic": "engine", "name": "Engine Bay", "text": "Grease and dust on the covers and the plastic. We clean the bay so it looks like someone cares." },
+    { "topic": "correction", "name": "Swirls in the Paint", "text": "A machine polish takes the haze out of dark paint so the car looks sharp in the sun again." },
+    { "topic": "sale", "name": "Ready to Sell", "text": "Inside and out before the photos. A clean truck or car is easier to hand over." }
+  ],
+  "about": {
+    "title": ["On D Street SE,", "in Ardmore"],
+    "text": [
+      "Speed Demon's Detail Shop is at 810 D St SE in Ardmore. People bring cars and trucks in off I-35, from Lone Grove, Dickson and the lake roads, when the paint is dull and the cab is a mess.",
+      "Drop it dirty. Pick what it needs on this page and add a photo if you have one. We will call or text you back about the job."
+    ],
+    "photo": 4870705
+  },
+  "facts": ["Cars and trucks", "Inside and out", "On D Street SE", "Drop it at the shop"],
+  "problems": [
+    { "topic": "exterior", "says": "Bugs all over the bumper." },
+    { "topic": "interior", "says": "The cab is full of dirt." },
+    { "topic": "correction", "says": "The paint looks dull." },
+    { "topic": "sale", "says": "I'm selling the truck." }
+  ],
+  "gallery": [4870705, 30564616, 5233285, 5233259, 6872149],
+  "closing": "How dirty is it?",
+  "slogan": "Dirty when it rolls in. Sharp when it rolls out.",
+  "demo": {
+    "request": "Full detail, inside and out. 2019 Ram 1500.",
+    "question": "What are you driving, and how dirty is it?",
+    "reply": "2019 Ram. Red dirt and a messy cab."
+  }
+}

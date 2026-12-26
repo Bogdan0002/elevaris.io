@@ -1,0 +1,54 @@
+{
+  "trade": "mechanic",
+  "business": {
+    "name": "L & M Auto & Truck Repair",
+    "city": "Seminole",
+    "state": "OK",
+    "phone": "(405) 382-1131",
+    "address": "1418 Boren Blvd, Seminole, OK 74868"
+  },
+  "areas": ["Seminole", "Bowlegs", "Wewoka", "Konawa", "Maud", "Shawnee"],
+  "look": {
+    "base": "graphite",
+    "brand": "#E8A317",
+    "font": "industrial",
+    "wordmark": { "shape": "shield", "letters": "L&M", "top": "L & M", "bottom": "Auto & Truck" }
+  },
+  "hero": {
+    "photo": 7541350,
+    "lines": ["That truck", "has to work", "*tomorrow.*"],
+    "text": "Oil field town. A down truck can’t wait. Car, pickup or bigger, show us where it’s acting up and we’ll call you back.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "diesel", "name": "Truck Engines", "text": "Low power, hard starts or smoke. Tell us if it does it empty, loaded or only when it’s hot." },
+    { "topic": "cooling", "name": "Overheating", "text": "Runs fine empty and climbs when you tow. We look at the radiator, fan clutch, hoses and water pump." },
+    { "topic": "no-start", "name": "Won’t Start", "text": "One click, a slow crank or nothing. We test the batteries, cables and starter before we sell you any of them." },
+    { "topic": "brakes", "name": "Brakes", "text": "A grind, a soft pedal or a pull when you stop loaded. Pads, rotors, lines and calipers all get looked at." },
+    { "topic": "steering", "name": "Front End", "text": "Lease roads beat up ball joints and tie rods. If it wanders or clunks, tell us which side and when you hear it." },
+    { "topic": "transmission", "name": "Transmission", "text": "Slipping, banging into gear or slow to go in reverse. Check the fluid with us before it gets worse." },
+    { "topic": "light", "name": "Check Engine Light", "text": "The code tells us where to start looking. It doesn’t tell us which part to buy." }
+  ],
+  "about": {
+    "title": ["Boren Blvd,", "Seminole"],
+    "text": [
+      "Seminole is an oil field town, and trucks here put in long days. L & M Auto & Truck Repair works on pickups as much as cars, and on some bigger trucks too.",
+      "Driving a car? Bring it on. Got a bigger truck? Call first and tell us what it is."
+    ],
+    "photo": 29149427
+  },
+  "facts": ["Cars and pickups", "Some bigger trucks", "Trucks as much as cars", "On Boren Blvd in Seminole"],
+  "problems": [
+    { "topic": "diesel", "says": "It’s got no power." },
+    { "topic": "cooling", "says": "It runs hot when I tow." },
+    { "topic": "no-start", "says": "It won’t turn over." },
+    { "topic": "steering", "says": "The front end’s loose." }
+  ],
+  "closing": "Truck acting up?",
+  "slogan": "Cars, pickups and some bigger trucks.",
+  "demo": {
+    "request": "It runs hot as soon as I hook up the trailer. 2016 Ram 2500.",
+    "question": "What’s your truck doing?",
+    "reply": "My pickup runs hot when I tow. Can I bring it by tomorrow?"
+  }
+}

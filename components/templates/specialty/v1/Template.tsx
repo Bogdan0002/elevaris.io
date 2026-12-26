@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ComponentType } from 'react'
+import dynamic from 'next/dynamic'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import { Phone, Tag } from 'lucide-react'
@@ -18,12 +19,16 @@ import { AtvCheck, BeforeAfter, BodyMap, Build, Customize, DamageSelector, Diese
 import { Inventory } from './Inventory'
 import { PartsExplorer } from './PartsExplorer'
 import { industrialFonts } from './fonts'
-import { openPartsExplorer } from './parts-store'
+import { openTool } from './concerns-store'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
 import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
 
-const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
+// Loaded on its own, so shops without it don't download the vehicle and dashboard.
+const SymptomExplorer = dynamic(() => import('./SymptomExplorer').then((module) => module.SymptomExplorer))
+
+const MODULES: Record<ModuleKey, ComponentType> = {
   'parts-explorer': PartsExplorer,
+  'symptom-explorer': SymptomExplorer,
   'damage-selector': DamageSelector,
   drivetrain: Drivetrain,
   'engine-check': EngineCheck,
@@ -59,7 +64,7 @@ const MODULES: Record<ModuleKey, () => JSX.Element | null> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['parts-explorer', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
@@ -80,8 +85,8 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
     (module) => isPreview || !((module === 'gallery' && presentation.gallery.isExample) || (module === 'before-after' && presentation.beforeAfter.isExample)),
   )
   const leadSet = profile.leadModules ? new Set(profile.leadModules) : LEAD_MODULES
-  // The parts explorer is the reason to be on the page, so it comes straight after the hero.
-  const first: ModuleKey[] = modules.filter((module) => module === 'parts-explorer')
+  // An explorer is the reason to be on the page, so it comes straight after the hero.
+  const first: ModuleKey[] = modules.filter((module) => module === 'parts-explorer' || module === 'symptom-explorer')
   const lead = modules.filter((module) => leadSet.has(module) && !first.includes(module))
   // The rating band sits where reviews do and stands in for them until real reviews are imported.
   const rest = modules.filter((module) => !leadSet.has(module) && !first.includes(module) && module !== 'reputation')
@@ -144,11 +149,11 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
             )}
             <button
               type="button"
-              onClick={() => (profile.hero.primaryHref ? openPartsExplorer() : requestQuote(profile.emergency?.requestOption))}
+              onClick={() => (profile.hero.primaryHref ? openTool(profile.hero.primaryHref) : requestQuote(profile.emergency?.requestOption))}
               className={`${radius} flex h-12 items-center justify-center gap-2 font-bold uppercase ${profile.emergency ? 'border border-white/25' : 'bg-[var(--brand)] text-[var(--on-brand)]'}`}
             >
               <Tag className="h-4 w-4" />
-              {profile.emergency ? 'Get help' : profile.hero.primaryHref ? 'Find a part' : 'Estimate'}
+              {profile.emergency ? 'Get help' : profile.hero.primaryHref === '#symptom-explorer' ? 'Show us' : profile.hero.primaryHref ? 'Find a part' : 'Estimate'}
             </button>
           </div>
         )}

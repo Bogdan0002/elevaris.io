@@ -19,7 +19,9 @@ import { MobileDiagram } from './MobileDiagram'
 import { TruckDiagram } from './TruckDiagram'
 import { BodyMapDiagram } from './BodyMapDiagram'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
+import { openTool } from './concerns-store'
 import { openPartsExplorer } from './parts-store'
+import { ProblemCards } from './ProblemCards'
 import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
 import { TireSidewall } from './TireSidewall'
 
@@ -32,6 +34,10 @@ function ExampleNote({ children }: { children: React.ReactNode }) {
 }
 
 export function QuickMatch() {
+  return useSpecialty().profile.quickMatch.layout === 'cards' ? <ProblemCards /> : <ProblemList />
+}
+
+function ProblemList() {
   const { profile, requestQuote } = useSpecialty()
   const heading = useHeading()
   const { quickMatch } = profile
@@ -2000,7 +2006,7 @@ export function Paint() {
               </Reveal>
             ))}
           </ol>
-          <button type="button" onClick={() => (data.cta && profile.hero.primaryHref ? openPartsExplorer() : requestQuote(data.option || 'paint'))} className={`${brandButton} mt-7 h-12 px-6 text-xs`}>
+          <button type="button" onClick={() => (data.cta && profile.hero.primaryHref ? openTool(profile.hero.primaryHref) : requestQuote(data.option || 'paint'))} className={`${brandButton} mt-7 h-12 px-6 text-xs`}>
             {data.cta || 'Get a paint estimate'}
             <ArrowRight className="h-4 w-4" strokeWidth={3} />
           </button>

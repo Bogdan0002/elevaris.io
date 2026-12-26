@@ -85,7 +85,20 @@ assert.equal(cotton.request, 'I need a driver-side mirror for a 2016 Ford F-150.
 assert.equal(cotton.missedText, 'Hey! Thanks for calling Cotton Salvage. Sorry we missed you. What vehicle and part are you looking for?')
 assert.equal(cotton.pick?.part, 'mirror-l')
 assert.equal(/\$|price|month|99|in stock|inventory|guarantee/i.test(JSON.stringify(cotton)), false)
+const whites = buildValueOfferCopy(offerContextFromConfig({
+  ...sample,
+  slug: 'whites-auto-shop-mill-creek-ok',
+  templateId: 'whites-auto-shop-v1',
+  business: { name: "White's Auto Shop", city: 'Mill Creek', state: 'OK', phone: '4052687402' },
+  services: [{ name: 'Brakes', description: '' }],
+} as PreviewConfig))
+assert.equal(whites.searchQuery, 'mechanic in Mill Creek')
+assert.equal(whites.missedText, "Hey! Thanks for calling White's Auto Shop. Sorry we missed you. What vehicle are you having trouble with?")
+assert.equal(whites.missedReply, 'I have a 2017 Chevy Silverado. The check engine light came on and it’s running rough.')
+assert.equal(whites.light?.id, 'check-engine')
+assert.equal(/\$|price|month|99|guarantee/i.test(JSON.stringify(whites)), false)
 // Everyone else keeps the standard demo.
+assert.equal(copy.light || jimsCopy.light || cotton.light, undefined)
 assert.equal(copy.pick || copy.siteCta || copy.inbox || jimsCopy.pick || jimsCopy.siteCta, undefined)
 
 console.log('value-offer tests passed')

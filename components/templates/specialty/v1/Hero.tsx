@@ -8,7 +8,9 @@ import type { FormField } from '@/lib/previews/specialty/types'
 import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
 import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
 import { GeoField } from './GeoField'
+import { ConcernsField } from './ConcernsField'
 import { PartsField } from './PartsField'
+import { concernText, concernsRequest, groupConcerns, openSymptomExplorer, openTool, useConcerns } from './concerns-store'
 import { openPartsExplorer, partsRequest, usePartsRequest } from './parts-store'
 import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
 
@@ -19,6 +21,7 @@ const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, pa
 
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'parts-explorer': { href: '#parts-finder', label: 'Find a part' },
+  'symptom-explorer': { href: '#symptom-explorer', label: 'Show the problem' },
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },
@@ -184,17 +187,29 @@ export function Hero() {
   const phone = config.business.phone
   const industrial = profile.theme.font === 'industrial'
   const custom = profile.hero.lines
-  const lines = custom && custom.join(' ').toLowerCase() === presentation.headline.toLowerCase()
-    ? custom.map((text, index) => ({ text, accent: index === custom.length - 1 }))
+  const marked = Boolean(custom?.some((text) => text.includes('*')))
+  const lines = custom && custom.join(' ').replace(/\*/g, '').toLowerCase() === presentation.headline.toLowerCase()
+    ? custom.map((text, index) => ({ text, accent: !marked && index === custom.length - 1 }))
     : headlineLines(presentation.headline)
   const { url: shopUrl, label: shopLabel } = useShopLink()
   const emergency = profile.emergency
+  // With its own phone crop, the photo sits above the headline on phones instead of behind it.
+  const banner = Boolean(profile.hero.imageMobile && !config.hero?.backgroundImage)
 
   return (
     <section id="top" className={`relative overflow-hidden bg-[var(--bg)] ${config.branding.logoUrl ? 'pt-[4.75rem] md:pt-24' : 'pt-16 md:pt-20'}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={presentation.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
-      {profile.hero.photo === 'open' ? (
+      <picture>
+        {banner && <source media="(max-width: 767px)" srcSet={profile.hero.imageMobile} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={presentation.heroImage} alt="" className={banner ? 'absolute inset-x-0 top-[4.75rem] h-[118vw] w-full object-cover object-top md:top-0 md:h-full md:object-center' : 'absolute inset-0 h-full w-full object-cover object-center'} />
+      </picture>
+      {banner ? (
+        <>
+          <div className="absolute inset-x-0 top-[4.75rem] h-[calc(118vw+1px)] bg-[linear-gradient(to_bottom,rgba(var(--bg-rgb),0.1)_0%,rgba(var(--bg-rgb),0.2)_26%,rgba(var(--bg-rgb),0.82)_52%,var(--bg)_84%)] md:hidden" />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.76)] via-35% to-[rgba(var(--bg-rgb),0.08)] md:block" />
+          <div className="absolute inset-0 hidden bg-gradient-to-t from-[var(--bg)] via-transparent to-black/40 md:block" />
+        </>
+      ) : profile.hero.photo === 'open' ? (
         <>
           <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.72)] to-[rgba(var(--bg-rgb),0.18)]" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-black/40" />
@@ -207,9 +222,9 @@ export function Hero() {
       )}
       <div className="absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-[rgba(var(--brand-rgb),0.2)] blur-[140px]" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 md:px-6 md:pb-24 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+      <div className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 ${banner ? 'pt-[35vw] [@media(min-width:1024px)_and_(max-height:760px)]:!pt-7' : 'pt-10'} md:px-6 md:pb-24 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12`}>
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <div className="mb-6 flex flex-wrap gap-2">
+          <div className={`${banner ? 'mb-4 md:mb-6 [@media(min-width:1024px)_and_(max-height:760px)]:!mb-3' : 'mb-6'} flex flex-wrap gap-2`}>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white/85 backdrop-blur">
               <MapPin className="h-3.5 w-3.5 text-[var(--mark)]" />
               {presentation.area ? `Serving ${presentation.area.label}` : profile.hero.eyebrow || presentation.location}
@@ -227,14 +242,20 @@ export function Hero() {
               </span>
             )}
           </div>
-          <h1 className={`${heading} ${industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
+          <h1 className={`${heading} ${banner ? 'text-[clamp(3.2rem,17vw,5.6rem)] sm:text-[6rem] lg:text-[7.5rem] [@media(min-width:1024px)_and_(max-height:760px)]:!text-[4.5rem] !leading-[0.9]' : industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
             {lines.map((line) => (
-              <span key={line.text} className={`block ${line.accent ? 'pr-2 text-[var(--mark)]' : metal}`}>
-                {line.text}
-              </span>
+              line.text.includes('*') ? (
+                <span key={line.text} className="block">
+                  {line.text.split('*').map((part, index) => part && <span key={part} className={index % 2 ? 'text-[var(--mark)]' : metal}>{part}</span>)}
+                </span>
+              ) : (
+                <span key={line.text} className={`block ${line.accent ? 'pr-2 text-[var(--mark)]' : metal}`}>
+                  {line.text}
+                </span>
+              )
             ))}
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">{presentation.subheadline}</p>
+          <p className={`${banner ? 'mt-4 text-white/85 md:mt-6 [@media(min-width:1024px)_and_(max-height:760px)]:!mt-4 [@media(min-width:1024px)_and_(max-height:760px)]:!max-w-2xl' : 'mt-6 text-white/75'} max-w-xl text-base leading-relaxed md:text-lg`}>{presentation.subheadline}</p>
           {emergency ? (
             <div className="mt-8">
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -268,8 +289,8 @@ export function Hero() {
               </div>
             </div>
           ) : (
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <button type="button" onClick={() => (profile.hero.primaryHref ? openPartsExplorer() : requestQuote(profile.hero.primaryOption))} className={`${brandButton} group h-14 px-7 text-sm`}>
+          <div className={`${banner ? 'mt-6 md:mt-8 [@media(min-width:1024px)_and_(max-height:760px)]:!mt-5' : 'mt-8'} flex flex-col gap-3 sm:flex-row sm:flex-wrap`}>
+            <button type="button" onClick={() => (profile.hero.primaryHref ? openTool(profile.hero.primaryHref) : requestQuote(profile.hero.primaryOption))} className={`${brandButton} group h-14 px-7 text-sm`}>
               {profile.hero.primaryCta}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} />
             </button>
@@ -345,7 +366,7 @@ export function Hero() {
                 <button
                   key={match.id}
                   type="button"
-                  onClick={() => (match.explore ? openPartsExplorer(match.explore) : requestQuote(match.option, match.problem))}
+                  onClick={() => (match.symptoms ? openSymptomExplorer(match.symptoms) : match.explore ? openPartsExplorer(match.explore) : requestQuote(match.option, match.problem))}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/85 backdrop-blur transition hover:border-[var(--brand)] hover:text-white"
                 >
                   <Icon name={match.icon} className="h-3.5 w-3.5 text-[var(--mark)]" />
@@ -386,13 +407,14 @@ function QuoteForm() {
   const [option, setOption] = useState<string | null>(null)
   const [values, setValues] = useState<Record<string, string>>({})
   const [panels, setPanels] = useState<string[]>([])
-  const [photos, setPhotos] = useState<Array<{ name: string; url: string }>>([])
+  const [photos, setPhotos] = useState<Array<{ name: string; url: string; video?: boolean }>>([])
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [contact, setContact] = useState(CONTACT[0])
   const [smsOk, setSmsOk] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const picks = usePartsRequest()
+  const concerns = useConcerns()
 
   const lastNonce = useRef(request.nonce)
   useEffect(() => {
@@ -418,9 +440,9 @@ function QuoteForm() {
   const addPhotos = (files: FileList | null) => {
     if (!files) return
     const next = Array.from(files)
-      .filter((file) => file.type.startsWith('image/'))
+      .filter((file) => file.type.startsWith('image/') || (quote.video && file.type.startsWith('video/')))
       .slice(0, 4 - photos.length)
-      .map((file) => ({ name: file.name, url: URL.createObjectURL(file) }))
+      .map((file) => ({ name: file.name, url: URL.createObjectURL(file), video: file.type.startsWith('video/') }))
     setPhotos((current) => [...current, ...next])
   }
   const removePhoto = (url: string) => {
@@ -440,13 +462,16 @@ function QuoteForm() {
   const input = `${radius} w-full border border-white/15 bg-black/40 px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[var(--brand)]`
   const vehicle = [values.year, values.make, values.model].filter(Boolean).join(' ')
   const partLabels = quote.fields.some((field) => field.type === 'parts') ? picks.map((item) => item.label) : []
+  const concernGroups = quote.fields.some((field) => field.type === 'concerns') ? groupConcerns(concerns).map((group) => ({ area: group.area, text: group.items.map(concernText).join(', ') })) : []
+  const fileNoun = photos.some((photo) => photo.video) ? 'file' : 'photo'
   const summary = [
     optionLabel,
     ...partLabels,
+    ...concernGroups.map((group) => `${group.area}: ${group.text}`),
     vehicle,
     ...fields.filter((field) => ['chips', 'multi', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key]),
     panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'}` : '',
-    photos.length ? `${photos.length} photo${photos.length === 1 ? '' : 's'}` : '',
+    photos.length ? `${photos.length} ${fileNoun}${photos.length === 1 ? '' : 's'}` : '',
   ].filter(Boolean)
 
   const renderField = (field: FormField) => {
@@ -529,6 +554,8 @@ function QuoteForm() {
             {towns.map((town) => <option key={town} value={town}>{town}</option>)}
           </select>
         )
+      case 'concerns':
+        return <ConcernsField label={field.label} />
       case 'parts':
         return <PartsField label={field.label} inputClassName={input} />
       case 'panels':
@@ -591,7 +618,7 @@ function QuoteForm() {
             <motion.div key="option" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
               <p className="mb-3 text-sm font-semibold text-white/85">{quote.optionsTitle}</p>
               <div className="grid grid-cols-2 gap-2">
-                {quote.options.map((item) => (
+                {quote.options.filter((item) => !item.hidden).map((item) => (
                   <button
                     key={item.key}
                     type="button"
@@ -629,12 +656,14 @@ function QuoteForm() {
               )}
               {quote.photo && (
                 <div>
-                  <input ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={(event) => { addPhotos(event.target.files); event.target.value = '' }} />
+                  <input ref={fileInput} type="file" accept={quote.video ? 'image/*,video/*' : 'image/*'} multiple className="hidden" onChange={(event) => { addPhotos(event.target.files); event.target.value = '' }} />
                   <div className="flex flex-wrap items-center gap-2">
                     {photos.map((photo) => (
                       <span key={photo.url} className={`${radius} relative h-14 w-14 overflow-hidden border border-white/15`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={photo.url} alt={photo.name} className="h-full w-full object-cover" />
+                        {photo.video
+                          ? <video src={photo.url} muted playsInline preload="metadata" aria-label={photo.name} className="h-full w-full object-cover" />
+                          // eslint-disable-next-line @next/next/no-img-element
+                          : <img src={photo.url} alt={photo.name} className="h-full w-full object-cover" />}
                         <button type="button" aria-label="Remove photo" onClick={() => removePhoto(photo.url)} className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white">
                           <X className="h-3 w-3" />
                         </button>
@@ -643,7 +672,7 @@ function QuoteForm() {
                     {photos.length < 4 && (
                       <button type="button" onClick={() => fileInput.current?.click()} className={`${radius} flex min-h-14 flex-1 items-center justify-center gap-2 border border-dashed border-white/25 px-3 py-3 text-xs font-semibold text-white/70 transition hover:border-[var(--brand)] hover:text-white`}>
                         <Camera className="h-4 w-4 text-[var(--mark)]" />
-                        {photos.length ? 'Add another photo' : (option && quote.photoLabels?.[option]) || quote.photoLabel}
+                        {photos.length ? (quote.video ? 'Add another' : 'Add another photo') : (option && quote.photoLabels?.[option]) || quote.photoLabel}
                       </button>
                     )}
                   </div>
@@ -709,16 +738,17 @@ function QuoteForm() {
                 <div data-ticket className={`${radius} mt-5 overflow-hidden border border-white/15 bg-black/40 text-left`}>
                   <p className={`${heading} flex items-center justify-between gap-3 bg-[var(--brand)] px-4 py-2.5 text-lg text-[var(--on-brand)]`}>
                     {quote.ticket.title}
-                    <span className="text-sm">{partLabels.length ? `${partLabels.length} part${partLabels.length === 1 ? '' : 's'}` : ''}</span>
+                    <span className="text-sm">{partLabels.length ? `${partLabels.length} part${partLabels.length === 1 ? '' : 's'}` : concernGroups.length ? `${concerns.length} concern${concerns.length === 1 ? '' : 's'}` : ''}</span>
                   </p>
                   <dl className="divide-y divide-white/10 text-sm">
                     {([
                       ['Request', optionLabel],
                       ['Parts', partLabels.join(', ')],
+                      ...concernGroups.map((group) => [group.area, group.text]),
                       ['Vehicle', vehicle],
-                      ...fields.filter((field) => field.type === 'text' && field.key !== 'model').map((field) => [field.label, values[field.key] || '']),
+                      ...fields.filter((field) => (field.type === 'text' && field.key !== 'model') || (concernGroups.length > 0 && field.type === 'select')).map((field) => [field.label, values[field.key] || '']),
                       ['Details', values.notes || ''],
-                      ['Photos', photos.length ? `${photos.length} attached` : ''],
+                      [fileNoun === 'file' ? 'Files' : 'Photos', photos.length ? `${photos.length} attached` : ''],
                       ['Customer', `${name} · ${phone}`],
                       ['Reply by', contact === 'Text me' ? 'Text' : 'Phone call'],
                     ] as Array<[string, string]>).filter(([, value]) => value).map(([label, value]) => (
@@ -742,6 +772,7 @@ function QuoteForm() {
                   setStep(0)
                   setPanels([])
                   partsRequest.clear()
+                  concernsRequest.clear()
                   setValues({})
                 }}
                 className="mt-4 block w-full text-xs font-semibold text-white/45 hover:text-white/75"

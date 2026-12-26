@@ -15,6 +15,8 @@ import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value
 // Only parts businesses show the vehicle, so nobody else downloads it.
 const PartPick = dynamic(() => import('./PartPick').then((module) => module.PartPick), { ssr: false })
 
+const LightPick = dynamic(() => import('./LightPick').then((module) => module.LightPick), { ssr: false })
+
 const ENGAGE_MS = 15000
 const RING_MS = 4500
 
@@ -247,7 +249,7 @@ function SearchScene({ copy, context, still }: SceneProps) {
 }
 
 function SiteScene({ copy, context, site, still }: SceneProps) {
-  const beat = useBeats(copy.pick ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
+  const beat = useBeats(copy.pick || copy.light ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
   return (
     <PhoneFrame time="9:42">
       <div className="relative h-full overflow-hidden bg-slate-900">
@@ -278,6 +280,8 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
           >
             {beat < 4 && copy.pick ? (
               <PartPick pick={copy.pick} tapped={beat >= 3} />
+            ) : beat < 4 && copy.light ? (
+              <LightPick light={copy.light} tapped={beat >= 3} />
             ) : beat < 4 ? (
               <>
                 <p className="text-xs font-semibold text-slate-500">What do you need?</p>

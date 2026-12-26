@@ -4,6 +4,7 @@ import type { PreviewConfig } from '../types'
 import { SPECIALTY_PROFILES, specialtyProfileFor } from '.'
 import { areaView, findArea, resolveSpecialtyPresentation } from './presentation'
 import { PARTS_SCENES } from './parts-map'
+import { SYMPTOM_REGIONS, WARNING_LIGHTS, regionById } from './symptom-map'
 import { explainTirePart, parseTireSize } from './tire-size'
 
 // Detection: what the business *is* picks the template.
@@ -1371,5 +1372,32 @@ for (const scenes of Object.values(PARTS_SCENES)) {
   for (const scene of Object.values(scenes)) assert.equal(new Set(scene.parts.map((part) => part.key)).size, scene.parts.length, 'part repeats in one view')
   for (const part of all) assert.equal(Boolean(part.label && part.tip && /^M.*Z$/.test(part.d)), true, part.key)
 }
+
+const whites = specialtyProfileFor('whites-auto-shop-v1')!
+assert.equal(family("White's Auto Shop Mill Creek OK", 'Auto repair shop', ['Brakes']), 'whites-auto-shop')
+assert.equal(family("White's Auto Shop Richmond MO", 'Auto repair shop', ['Brakes']) === 'whites-auto-shop', false)
+assert.equal(/guarantee|24\s*\/\s*7|warranty|same.day|since (19|20)|\best\.? (19|20)|certified|safe to drive(?!\. A mechanic)/i.test(JSON.stringify({ ...whites, ai: undefined })), false)
+assert.match(whites.gallery?.intro || '', /not White’s Auto Shop’s own work/)
+for (const key of ['concerns', 'year', 'make', 'model', 'mileage', 'started', 'notes']) assert.equal(whites.quote.fields.some((field) => field.key === key), true, key)
+const whitesOptions = [whites.symptomExplorer!.option, whites.symptomExplorer!.severalOption, 'light', 'unsure', ...SYMPTOM_REGIONS.map((item) => item.option), ...whites.quickMatch.items.map((item) => item.option), ...whites.services.map((item) => item.option)]
+for (const key of whitesOptions) assert.equal(whites.quote.options.some((option) => option.key === key), true, key)
+// Every "show me" link has to land on a real place, light or symptom.
+for (const { symptoms } of [...whites.services, ...whites.quickMatch.items]) {
+  if (symptoms?.region) assert.equal(Boolean(regionById(symptoms.region)), true, symptoms.region)
+  if (symptoms?.symptom) assert.equal(Boolean(regionById(symptoms.region)?.symptoms.some((item) => item.id === symptoms.symptom)), true, symptoms.symptom)
+  for (const id of symptoms?.among || []) assert.equal(Boolean(regionById(id)), true, id)
+}
+assert.equal(SYMPTOM_REGIONS.length, 10)
+assert.deepEqual(WARNING_LIGHTS.map((item) => item.id).sort(), ['abs', 'airbag', 'battery', 'brake', 'check-engine', 'coolant', 'oil', 'tpms', 'traction'])
+for (const region of SYMPTOM_REGIONS) {
+  assert.equal(/^M.*Z$/.test(region.outside) && /^M.*Z$/.test(region.xray) && (!region.hood || /^M.*Z$/.test(region.hood.d)), true, region.id)
+  assert.equal(region.id === 'dashboard' || (region.symptoms.length >= 4 && Boolean(region.tip)), true, region.id)
+}
+// Dangerous signs always come with what to do, and nothing diagnoses, prices or clears a vehicle to drive.
+for (const [region, symptom] of [['cooling', 'gauge'], ['cooling', 'steam'], ['front-brakes', 'pedal'], ['rear-brakes', 'grind'], ['exhaust', 'smoke'], ['engine', 'knock']]) assert.equal(Boolean(regionById(region)?.symptoms.find((item) => item.id === symptom)?.stop), true, symptom)
+for (const light of WARNING_LIGHTS) assert.equal(Boolean(light.stop || (light.modes?.steady && light.modes.flashing)), true, light.id)
+assert.equal(/\$|you need a new|is safe to drive|ok to drive|okay to drive|fine to drive|keep driving|guarantee|estimate/i.test(JSON.stringify([SYMPTOM_REGIONS, WARNING_LIGHTS])), false)
+// The tool stays on White's until it is rolled out on purpose.
+assert.deepEqual(SPECIALTY_PROFILES.filter((item) => item.modules.includes('symptom-explorer')).map((item) => item.key), ['whites-auto-shop'])
 
 console.log('specialty tests passed')

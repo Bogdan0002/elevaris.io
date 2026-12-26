@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getPreviewBySlug } from '@/lib/previews/repo'
 import { applyPreviewDefaults, validateConfigSafe } from '@/lib/previews/helpers'
 import { isLegacyConfig, migrateToPreviewConfig } from '@/lib/previews/types'
+import { specialtyProfileFor } from '@/lib/previews/specialty'
 import { renderTemplate } from '@/lib/templates/render'
 
 // Force dynamic rendering for preview pages
@@ -16,9 +17,11 @@ export async function generateMetadata({ params }: PreviewPageProps): Promise<Me
   const config = applyPreviewDefaults(isLegacyConfig(row.config) ? migrateToPreviewConfig(row.config) : row.config)
   const name = config.business?.name?.trim()
   if (!name) return {}
+  const icon = specialtyProfileFor(config.templateId)?.favicon
   return {
     title: `${name} — Your Smart Website Preview`,
     description: config.hero?.subheadline || `${name} website preview by Elevaris.`,
+    ...(icon ? { icons: { icon, shortcut: icon, apple: icon } } : {}),
   }
 }
 

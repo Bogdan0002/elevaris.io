@@ -3,11 +3,13 @@
 // means adding a profile file instead of a new template.
 
 import type { PartsVehicle, PartsView } from './parts-map'
+import type { SymptomTarget } from './symptom-map'
 
-export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
+export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler'
 
 export type ModuleKey =
   | 'parts-explorer'
+  | 'symptom-explorer'
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
@@ -61,19 +63,23 @@ export interface ServiceSpec {
   option: string
   /** Opens the parts explorer on this part instead of the form. */
   explore?: PartsExploreTarget
+  /** Opens the symptom explorer in this place instead of the form. */
+  symptoms?: SymptomTarget
 }
 
 export interface QuoteOption {
   key: string
   label: string
   icon: string
+  /** Only reached from an on-page tool, so the first step stays short. */
+  hidden?: boolean
 }
 
 export interface FormField {
   key: string
   label: string
-  /** `parts` is the list shared with the parts explorer. `geo` is a free-text location with an opt-in "share my location" button (browser permission prompt). */
-  type: 'text' | 'select' | 'chips' | 'multi' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo' | 'parts'
+  /** `parts` is the list shared with the parts explorer, `concerns` the one shared with the symptom explorer. `geo` is a free-text location with an opt-in "share my location" button (browser permission prompt). */
+  type: 'text' | 'select' | 'chips' | 'multi' | 'textarea' | 'year' | 'make' | 'location' | 'panels' | 'geo' | 'parts' | 'concerns'
   placeholder?: string
   options?: string[]
   showFor?: string[]
@@ -90,6 +96,10 @@ export interface QuickMatchItem {
   image: number
   /** Opens the parts explorer in this position instead of the form. */
   explore?: PartsExploreTarget
+  /** Opens the symptom explorer in this place instead of the form. */
+  symptoms?: SymptomTarget
+  /** Local picture used instead of the stock photo. */
+  imageSrc?: string
   /** Button label for this answer; defaults to the hero's primary button. */
   cta?: string
 }
@@ -158,6 +168,8 @@ export interface SpecialtyProfile {
   logoIcon?: string
   /** Light plate behind a dark logo so black artwork stays visible on a dark header and footer. */
   logoPlate?: 'light'
+  /** Browser tab icon for this business. Without it the preview keeps the site's own icon. */
+  favicon?: string
   /** Square shop emblem. Keeps the official mark large enough to read without a repeated wordmark. */
   logoFit?: 'emblem'
   theme: Theme
@@ -165,13 +177,15 @@ export interface SpecialtyProfile {
     image: number
     /** Local hero photograph when the stock crop needs the vehicle in frame. */
     imageSrc?: string
+    /** Upright crop of the same photo for phones. */
+    imageMobile?: string
     headline: (city: string) => string
-    /** Exact line breaks for the default headline; the last line is highlighted. */
+    /** Exact line breaks for the default headline. The last line is highlighted, unless words are marked *like this*. */
     lines?: string[]
     /** Replaces the "City, ST" label above the headline. */
     eyebrow?: string
     /** Sends the primary buttons to an on-page tool instead of the form. */
-    primaryHref?: '#parts-finder'
+    primaryHref?: '#parts-finder' | '#symptom-explorer'
     subheadline: (location: string) => string
     primaryCta: string
     secondaryCta: string
@@ -213,6 +227,8 @@ export interface SpecialtyProfile {
     options: QuoteOption[]
     fields: FormField[]
     photo: boolean
+    /** Lets the photo button take short videos too. */
+    video?: boolean
     photoLabel: string
     /** Upload button copy keyed by quote option, used when the form adapts to the project type. */
     photoLabels?: Record<string, string>
@@ -222,6 +238,8 @@ export interface SpecialtyProfile {
     ticket?: { title: string; heading: string }
   }
   quickMatch: {
+    /** `cards` shows large photo cards that go straight to the matching place. */
+    layout?: 'cards'
     kicker: string
     title: [string, string]
     intro: string
@@ -233,6 +251,7 @@ export interface SpecialtyProfile {
   copy: {
     servicesKicker: string
     servicesTitle: [string, string]
+    whyKicker?: string
     whyTitle: [string, string]
     reviewsTitle: [string, string]
     finalKicker: string
@@ -254,6 +273,17 @@ export interface SpecialtyProfile {
     cta: string
     note: string
     /** Quote options opened with one part and with more than one. */
+    option: string
+    severalOption: string
+  }
+  /** See-through vehicle and working dashboard that collect what the driver noticed. Regions, symptoms and lights live in symptom-map.ts. */
+  symptomExplorer?: {
+    kicker: string
+    title: [string, string]
+    intro: string
+    cta: string
+    note: string
+    /** Quote options opened with nothing picked and with more than one kind of concern. */
     option: string
     severalOption: string
   }

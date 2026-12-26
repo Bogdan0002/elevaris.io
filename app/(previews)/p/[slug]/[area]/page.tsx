@@ -15,7 +15,7 @@ interface AreaPageProps {
   searchParams: Promise<{ embed?: string }>
 }
 
-async function loadAreaPage(slug: string, areaSlug: string): Promise<{ config: PreviewConfig; areaLabel: string; service: string } | null> {
+async function loadAreaPage(slug: string, areaSlug: string): Promise<{ config: PreviewConfig; areaLabel: string; service: string; icon?: string } | null> {
   const row = await getPreviewBySlug(slug).catch(() => null)
   if (!row) return null
   const config = applyPreviewDefaults(isLegacyConfig(row.config) ? migrateToPreviewConfig(row.config) : row.config)
@@ -27,7 +27,7 @@ async function loadAreaPage(slug: string, areaSlug: string): Promise<{ config: P
   const profile = specialtyProfileFor(config.templateId)
   const area = profile ? findArea(config, areaSlug) : undefined
   if (!profile || !area) return null
-  return { config, areaLabel: area.label, service: profile.areaService }
+  return { config, areaLabel: area.label, service: profile.areaService, icon: profile.favicon }
 }
 
 export async function generateMetadata({ params }: AreaPageProps): Promise<Metadata> {
@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: AreaPageProps): Promise<Metad
   return {
     title: `${page.service} in ${page.areaLabel} | ${page.config.business.name}`,
     description: `${page.service} for drivers in ${page.areaLabel} from ${page.config.business.name} in ${page.config.business.city}, ${page.config.business.state}.`,
+    ...(page.icon ? { icons: { icon: page.icon, shortcut: page.icon, apple: page.icon } } : {}),
   }
 }
 

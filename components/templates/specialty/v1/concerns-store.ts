@@ -1,0 +1,101 @@
+'use client'
+
+import { useSyncExternalStore } from 'react'
+import type { LightMode, SymptomTarget, SymptomView } from '@/lib/previews/specialty/symptom-map'
+import { openPartsExplorer } from './parts-store'
+import type { PartsExploreTarget } from '@/lib/previews/specialty/types'
+
+export interface Concern {
+  id: string
+  /** Heading it is grouped under, e.g. "Engine". */
+  area: string
+  /** Short wording for the request, e.g. "Running rough". */
+  label: string
+  /** Quote option that fits this concern. */
+  option: string
+  /** Where to go back to when it is edited. */
+  target?: SymptomTarget
+  mode?: LightMode
+}
+
+// One list shared by the explorer and the repair request, so a change in either place updates both.
+const EMPTY: Concern[] = []
+let concerns: Concern[] = EMPTY
+const listeners = new Set<() => void>()
+
+function commit(next: Concern[]) {
+  concerns = next
+  listeners.forEach((listener) => listener())
+}
+
+export const concernsRequest = {
+  /** Adds a concern, or updates it when it is already listed (for example steady to flashing). */
+  put(concern: Concern) {
+    commit(concerns.some((item) => item.id === concern.id) ? concerns.map((item) => (item.id === concern.id ? concern : item)) : [...concerns, concern])
+  },
+  /** Something the customer described because it is not on the picture. */
+  putText(text: string) {
+    const label = text.trim().slice(0, 240)
+    if (label) concernsRequest.put({ id: `typed:${label.toLowerCase()}`, area: 'In your words', label, option: 'unsure' })
+  },
+  remove(id: string) {
+    commit(concerns.filter((item) => item.id !== id))
+  },
+  clear() {
+    if (concerns.length) commit(EMPTY)
+  },
+}
+
+export function useConcerns(): Concern[] {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => concerns,
+    () => EMPTY,
+  )
+}
+
+export interface ConcernGroup {
+  area: string
+  items: Concern[]
+}
+
+export function groupConcerns(list: Concern[]): ConcernGroup[] {
+  const groups: ConcernGroup[] = []
+  list.forEach((item) => {
+    const group = groups.find((entry) => entry.area === item.area)
+    if (group) group.items.push(item)
+    else groups.push({ area: item.area, items: [item] })
+  })
+  return groups
+}
+
+export const concernText = (item: Concern) => (item.mode ? `${item.label} (${item.mode})` : item.label)
+
+/** The one form option that fits everything picked, or the "several" option. */
+export function optionFor(list: Concern[], several: string, fallback: string): string {
+  if (!list.length) return fallback
+  return list.every((item) => item.option === list[0].option) ? list[0].option : several
+}
+
+const OPEN_EVENT = 'elevaris:symptom-explorer'
+
+/** Scrolls to the explorer and turns it to the right place first. */
+export function openSymptomExplorer(target: SymptomTarget = {}) {
+  window.dispatchEvent(new CustomEvent<SymptomTarget>(OPEN_EVENT, { detail: target }))
+  document.getElementById('symptom-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+export function onSymptomExplorer(handler: (target: SymptomTarget) => void) {
+  const listener = (event: Event) => handler((event as CustomEvent<SymptomTarget>).detail)
+  window.addEventListener(OPEN_EVENT, listener)
+  return () => window.removeEventListener(OPEN_EVENT, listener)
+}
+
+/** Opens whichever on-page tool a profile leads with. */
+export function openTool(href: '#parts-finder' | '#symptom-explorer', target: { explore?: PartsExploreTarget; symptoms?: SymptomTarget } = {}) {
+  if (href === '#symptom-explorer') openSymptomExplorer(target.symptoms)
+  else openPartsExplorer(target.explore)
+}

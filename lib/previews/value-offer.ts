@@ -15,6 +15,8 @@ export interface SmartWebsiteCopy {
   siteCta?: string
   /** A part the example customer taps on the vehicle instead of typing a message. */
   pick?: { view: 'driver'; part: string; label: string; vehicle: string }
+  /** A warning light the example customer taps on the dashboard. */
+  light?: { id: string; label: string; detail: string }
   inbox?: { request: string; ready: { title: string; text: string } }
   doneLabel?: string
   scenes: {
@@ -36,7 +38,33 @@ export interface DemoScene {
 
 export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   const copy = baseCopy(context)
+  if (context.templateId === 'whites-auto-shop-v1') return { ...copy, ...symptomCopy(copy, context) }
   return /salvage/.test(context.templateId || '') ? { ...copy, ...salvageCopy(copy, context) } : copy
+}
+
+/** Mechanics with the symptom explorer: the driver shows the problem, and the shop gets it written down. */
+function symptomCopy(copy: SmartWebsiteCopy, context: OfferContext): Partial<SmartWebsiteCopy> {
+  const { scenes } = copy
+  return {
+    teasers: ['What happens when you miss a call?', 'A warning light comes on at 9 PM. Then what?', 'What if they can’t explain the problem?'],
+    searchQuery: `mechanic in ${context.city || 'my town'}`,
+    request: 'Check engine light, running rough. 2017 Chevy Silverado.',
+    missedText: `Hey! Thanks for calling ${context.businessName}. Sorry we missed you. What vehicle are you having trouble with?`,
+    missedReply: 'I have a 2017 Chevy Silverado. The check engine light came on and it’s running rough.',
+    siteCta: 'Show us the problem',
+    light: { id: 'check-engine', label: 'Check engine light', detail: 'Steady, and it’s running rough' },
+    inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: '2017 Silverado · Thursday, 9:00 AM' } },
+    doneLabel: 'Truck picked up',
+    scenes: {
+      ...scenes,
+      search: { ...scenes.search, title: `A driver${context.city ? ` in ${context.city}` : ''} needs a mechanic.` },
+      site: { ...scenes.site, title: 'They show you the problem, even when you’re closed.' },
+      missed: { ...scenes.missed, title: 'You’re under a truck. The phone rings.' },
+      inbox: { title: 'The vehicle and the symptoms, already written down.', next: 'And after the repair?' },
+      review: { ...scenes.review, title: 'Repair done. It asks for the review.' },
+    },
+    recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes repair requests day and night' } : item.key === 'inbox' ? { ...item, text: 'Keeps every repair request in one app' } : item)),
+  }
 }
 
 /** Salvage yards sell parts, not appointments, so the demo follows a parts request. */

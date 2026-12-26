@@ -138,15 +138,9 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     .filter((item) => item.beforeAfter?.before && item.beforeAfter.after)
     .map((item) => ({ before: item.beforeAfter!.before, after: item.beforeAfter!.after, label: item.caption || item.alt }))
 
-  const profileGallery = (profile.gallery?.items || []).map((item) => ({ image: pexels(item.image, 900), title: item.title, tag: item.tag }))
-  const fallbackGallery = profile.services.flatMap((service) => service.images.slice(0, 1).map((image) => ({
-    image: pexels(image, 900),
-    title: `Example ${service.key.replace(/-/g, ' ')}`,
-    tag: 'Example',
-  }))).slice(0, 8)
   const gallery = ownGallery.length >= 3
     ? { items: ownGallery, isExample: false }
-    : { items: profileGallery.length ? profileGallery : fallbackGallery, isExample: true }
+    : { items: (profile.gallery?.items || []).map((item) => ({ image: pexels(item.image, 900), title: item.title, tag: item.tag })), isExample: true }
   const beforeAfter = ownPairs.length
     ? { pairs: ownPairs, isExample: false }
     : { pairs: (profile.beforeAfter || []).map((pair) => ({ before: pexels(pair.before, 1400), after: pexels(pair.after, 1400), label: pair.label })), isExample: true }

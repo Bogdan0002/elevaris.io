@@ -82,7 +82,7 @@ export const transmissionProfile: SpecialtyProfile = {
       { id: 'clutch', problem: 'Clutch problems', detail: 'Slips, drags, chatters or feels soft', icon: 'Disc', option: 'clutch', answer: 'A clutch that slips under load, grabs high or feels soft is usually worn or has a hydraulic problem. Tell us how it feels and when it started.', image: 41610816 },
     ],
   },
-  modules: ['drivetrain', 'gallery', 'mobile'],
+  modules: ['drivetrain', 'mobile'],
   drivetrain: {
     kicker: 'Symptom checker',
     title: ['Where is the', 'problem coming from?'],

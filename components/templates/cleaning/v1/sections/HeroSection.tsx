@@ -505,8 +505,8 @@ export function HeroSection({ config }: HeroSectionProps) {
                         </div>
                       </div>
                       <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 flex items-center justify-between mb-28 md:mb-14">
-                        <span>Send the job details</span>
-                        <span className="text-emerald-600">Preview form</span>
+                        <span>Book in 60 seconds</span>
+                        <span className="text-emerald-600">No credit card</span>
                       </div>
                     </div>
                     <div className="flex flex-col gap-4">
@@ -725,7 +725,7 @@ export function HeroSection({ config }: HeroSectionProps) {
                   </div>
                 </div>
 
-                {presentation.reviewsAreGenuine && presentation.reviews[0] && (
+                {presentation.reviews[0] && (
                   <div className="mb-6 rounded-2xl bg-slate-50/80 border border-slate-100 px-5 py-4">
                     <div className="flex items-center gap-1 mb-2">
                       {[...Array(presentation.reviews[0].stars || 5)].map((_, i) => (

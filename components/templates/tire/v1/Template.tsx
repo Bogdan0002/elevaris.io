@@ -9,7 +9,6 @@ import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../../cleaning/v1/PreviewSalesCta'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../../cleaning/v1/PreviewAnalytics'
-import { PreviewCallBar } from '../../cleaning/v1/sections/PreviewCallBar'
 import { Header, Hero } from './Hero'
 import { FinalCta, Footer, Packages, ProofStrip, QuickMatch, Reviews, Services, TireOptions, Visit, WheelGallery, WhyUs } from './Sections'
 import { QuoteContext, scrollToQuote, type QuoteRequest, type QuoteValues } from './shared'
@@ -31,7 +30,7 @@ export default function TireWheelTemplate({ config, embedded = false }: { config
   return (
     <QuoteContext.Provider value={quote}>
       <div
-        className={`min-h-screen overflow-x-hidden bg-[#09090b] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-white ${isPreview && !embedded ? 'pb-48 md:pb-28' : ''}`}
+        className="min-h-screen overflow-x-hidden bg-[#09090b] font-sans text-white antialiased selection:bg-[var(--brand)] selection:text-white"
         style={{
           ['--brand' as string]: primary,
           ['--brand-rgb' as string]: hexToRgb(primary),
@@ -68,7 +67,6 @@ export default function TireWheelTemplate({ config, embedded = false }: { config
           </div>
         )}
 
-        {isPreview && !embedded && <PreviewCallBar config={config} onQuote={() => requestQuote()} dark />}
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
         {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 

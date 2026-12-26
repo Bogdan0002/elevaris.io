@@ -99,7 +99,7 @@ export function QuickMatch({ presentation }: SectionProps) {
               </button>
             ))}
           </div>
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             <motion.div
               key={match.id}
               initial={{ opacity: 0, y: 12 }}
@@ -221,7 +221,7 @@ export function TireOptions({ config, presentation }: SectionProps) {
   )
 }
 
-export function WheelGallery({ config, presentation }: SectionProps) {
+export function WheelGallery({ presentation }: SectionProps) {
   const { requestQuote } = useQuote()
   const [style, setStyle] = useState<WheelStyle | 'all'>('all')
   const items = useMemo(() => WHEEL_SHOWCASE.filter((item) => style === 'all' || item.style === style), [style])
@@ -240,9 +240,6 @@ export function WheelGallery({ config, presentation }: SectionProps) {
               <span className={chrome}>Change the</span> <span className="text-[var(--brand)]">whole look</span>
             </h2>
             <p className="mt-4 max-w-xl text-zinc-400">Aftermarket wheels for cars, trucks and SUVs. Pick a style you like and ask for sizes, fitment and price.</p>
-            {config.mode !== 'production' && (
-              <p className="mt-2 text-xs text-zinc-500">Example photos. These are not wheels installed by this shop.</p>
-            )}
           </div>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
             {WHEEL_STYLES.map((item) => (
@@ -389,7 +386,7 @@ export function WhyUs({ config, presentation }: SectionProps) {
     offers.sameDay && 'Same-day installation options',
     presentation.openEveryDay ? 'Open 7 days a week' : presentation.hours && 'Convenient weekday and weekend hours',
     offers.brakes && 'Brake service while your wheels are off',
-    'Quote requests can include the vehicle and tire size',
+    'Straight answers on price before any work',
   ].filter(Boolean) as string[]
 
   return (
@@ -457,7 +454,12 @@ export function Reviews({ config, presentation }: SectionProps) {
               </div>
             ) : (
               <div>
-                <p className="text-zinc-300">See what local drivers say about us on Google, or share your own experience.</p>
+                <div className="flex">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Star key={index} className="h-5 w-5 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <p className="mt-3 text-zinc-300">See what local drivers say about us on Google, or share your own experience.</p>
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-2 [&>a]:whitespace-nowrap">

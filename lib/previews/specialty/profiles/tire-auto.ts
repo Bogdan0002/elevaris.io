@@ -88,7 +88,7 @@ export const tireAutoProfile: SpecialtyProfile = {
       { id: 'oil', problem: 'Oil change due', detail: 'Sticker reminder or dash message', icon: 'Droplets', option: 'oil', answer: 'Tell us your vehicle and mileage. We can check tires and brakes while it’s in.', image: 13065700 },
     ],
   },
-  modules: ['paths', 'tire-size', 'gallery'],
+  modules: ['paths', 'tire-size'],
   pathsCopy: { kicker: 'Two sides of one shop', title: ['Tires.', 'Auto care.'], nav: 'Tires & auto' },
   paths: [
     {

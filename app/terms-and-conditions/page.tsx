@@ -3,8 +3,6 @@
 import { motion } from "framer-motion"
 import { Container } from "@/components/site/Container"
 import { Footer } from "@/components/site/Footer"
-import { GrowthFooter } from "@/components/growth/GrowthFooter"
-import { growthSiteEnabled } from "@/lib/growth/flag"
 import { FileText, Sparkles } from "lucide-react"
 
 const footerData = {
@@ -206,7 +204,7 @@ export default function TermsAndConditionsPage() {
         </Container>
       </section>
 
-      {growthSiteEnabled() ? <GrowthFooter /> : <Footer {...footerData} />}
+      <Footer {...footerData} />
     </>
   )
 }

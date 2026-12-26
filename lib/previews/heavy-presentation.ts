@@ -35,12 +35,12 @@ export const HEAVY_SERVICE_SPECS: HeavyServiceSpec[] = [
   { key: 'cooling', icon: 'Thermometer', images: [7541351, 7006667], match: /cool|radiator|overheat/i, blurb: 'Overheating diagnosed and radiators, pumps and hoses repaired before they cost you an engine.' },
   { key: 'electrical', icon: 'Zap', images: [7006667, 7541356], match: /electric|wiring|battery|starter|alternator/i, blurb: 'No-starts, charging faults and wiring problems tracked down and fixed at the source.' },
   { key: 'fuel', icon: 'Fuel', images: [7541356, 6720519], match: /fuel|injector|injection/i, blurb: 'Hard starts, smoke and power loss traced through injectors, pumps and filters.' },
-  { key: 'agriculture', icon: 'Tractor', images: [12982186, 33786999, 14976214], match: /agri|farm|tractor|combine|harvest/i, blurb: 'Tractor, combine and farm machinery repair inquiries. Send the machine, symptoms and location.' },
+  { key: 'agriculture', icon: 'Tractor', images: [12982186, 33786999, 14976214], match: /agri|farm|tractor|combine|harvest/i, blurb: 'Tractors, combines and farm machinery repaired so you never lose a season.' },
   { key: 'construction', icon: 'Construction', images: [15109998, 10071297, 11973729], match: /construction|excavator|skid|dozer|loader|backhoe|earthmov/i, blurb: 'Excavators, skid steers, dozers and loaders repaired in the shop or on your job site.' },
-  { key: 'mobile', icon: 'Truck', images: [31103436, 12809823], match: /mobile|on.?site|field|breakdown|roadside/i, blurb: 'Mobile repair inquiries for job sites, farms or yards. Confirm the location with the shop.' },
+  { key: 'mobile', icon: 'Truck', images: [31103436, 12809823], match: /mobile|on.?site|field|breakdown|roadside/i, blurb: 'We come to your job site, farm or yard, so broken equipment does not have to be hauled in.' },
   { key: 'diesel', icon: 'Cog', images: [6720519, 7541356], match: /diesel|engine/i, blurb: 'Diesel engines diagnosed and repaired, from injectors and turbos to full overhauls.' },
-  { key: 'truck', icon: 'Truck', images: [7019604, 7541351], match: /truck|semi|18.?wheeler|trailer/i, blurb: 'Heavy-duty and commercial truck repair inquiries. Send the vehicle, symptoms and location.' },
-  { key: 'diagnostics', icon: 'Gauge', images: [7541356, 6720519], match: /diagnos|troubleshoot|inspection/i, blurb: 'Diagnostic inquiries. The shop confirms the cause after inspecting the equipment.' },
+  { key: 'truck', icon: 'Truck', images: [7019604, 7541351], match: /truck|semi|18.?wheeler|trailer/i, blurb: 'Heavy-duty and commercial trucks repaired fast, because a parked truck makes no money.' },
+  { key: 'diagnostics', icon: 'Gauge', images: [7541356, 6720519], match: /diagnos|troubleshoot|inspection/i, blurb: 'Accurate diagnostics that find the real problem the first time, not a parts-cannon guess.' },
   { key: 'maintenance', icon: 'ShieldCheck', images: [7541351, 7006667], match: /prevent|maintenance|fleet|service plan/i, blurb: 'Scheduled maintenance that catches small problems before they turn into downtime.' },
   { key: 'heavy', icon: 'HardHat', images: [11973729, 12809823, 15109998], match: /heavy|equipment|machinery|machine/i, blurb: 'Heavy-duty equipment of every make repaired by mechanics who work on it every day.' },
   { key: 'automotive', icon: 'Car', images: [3807277, 7541356], match: /auto|car\b|cars\b|vehicle|pickup/i, blurb: 'Everyday cars, pickups and SUVs repaired by the same experienced mechanics.' },
@@ -51,7 +51,7 @@ const GENERAL_SPEC: HeavyServiceSpec = {
   icon: 'Wrench',
   images: [12809823, 7541351],
   match: /./,
-  blurb: 'Mechanical repair inquiries. Send the machine details and wait for the shop to reply.',
+  blurb: 'Mechanical repairs done right the first time.',
 }
 
 export const HEAVY_EQUIPMENT_TYPES = [
@@ -67,8 +67,8 @@ export const HEAVY_EQUIPMENT_TYPES = [
 
 const DEFAULT_THEMES = [
   { title: 'Mechanical expertise', description: 'Mechanics who know heavy equipment and diesel inside out.' },
-  { title: 'Diagnostic requests', description: 'Send the symptoms and wait for the shop to confirm the cause.' },
-  { title: 'Quote requests', description: 'The shop can review the details and reply with next steps.' },
+  { title: 'Accurate diagnostics', description: 'The real problem found the first time.' },
+  { title: 'Fair pricing', description: 'Honest quotes before any work starts.' },
   { title: 'Professional service', description: 'Clear communication from call to handoff.' },
   { title: 'On-site repairs', description: 'Repairs done where the equipment sits.' },
 ]
@@ -109,24 +109,16 @@ function asServiceItems(services: PreviewConfig['services']): ServiceItem[] {
   )
 }
 
-const HEAVY_CLAIM = /never lose|makes no money|first time|without guesswork|upfront pricing|customers call fair|repaired fast|done right|parts-cannon|less downtime|back to work faster|quote it fast/i
-
-function previewSafeHeavy(value: string, fallback: string, mode?: PreviewConfig['mode']): string {
-  if (mode === 'production') return value
-  return HEAVY_CLAIM.test(value) ? fallback : value
-}
-
 export function resolveHeavyServices(config: PreviewConfig): HeavyServiceView[] {
   const used = new Set<number>()
   return asServiceItems(config.services).map((service) => {
     const spec = heavyServiceSpecFor(service.name)
     const id = spec.images.find((candidate) => !used.has(candidate)) ?? spec.images[0]
     used.add(id)
-    const stored = service.description?.trim() || spec.blurb
     return {
       key: spec.key,
       name: service.name,
-      description: previewSafeHeavy(stored, spec.blurb, config.mode),
+      description: service.description?.trim() || spec.blurb,
       icon: service.icon || spec.icon,
       image: service.image || heavyImage(id, 900),
     }
@@ -141,21 +133,14 @@ export function resolveHeavyPresentation(config: PreviewConfig): HeavyPresentati
   const reviews = (config.sampleReviews || []).filter((review) => review.kind === 'genuine')
 
   return {
-    headline: previewSafeHeavy(config.hero?.headline || `Heavy Equipment & Diesel Repair in ${business.city}`, `Heavy Equipment Repair in ${business.city}`, config.mode),
-    subheadline: previewSafeHeavy(
-      config.hero?.subheadline || `Heavy-duty equipment, diesel engine and mobile repair in ${location}. Send the machine, symptoms and location.`,
-      `Heavy-duty equipment, diesel engine and mobile repair in ${location}. Send the machine, symptoms and location.`,
-      config.mode,
-    ),
+    headline: config.hero?.headline || `Heavy Equipment & Diesel Repair in ${business.city}`,
+    subheadline: config.hero?.subheadline || `Heavy-duty equipment, diesel engine and mobile repair in ${location}. Less downtime, back to work faster.`,
     heroImage: config.hero?.backgroundImage || heavyImage(39482368, 2000),
     aboutImage: config.about?.image || heavyImage(12809823, 1200),
-    slogan: previewSafeHeavy(config.content?.footerTagline || 'Send the machine details for a quote.', 'Send the machine details for a quote.', config.mode),
+    slogan: config.content?.footerTagline || 'Back to work, faster.',
     services,
     themes: config.content?.whyUsReasons?.length
-      ? config.content.whyUsReasons.map(({ title, description }) => ({
-          title,
-          description: previewSafeHeavy(description, 'Send the machine details and wait for the shop to reply.', config.mode),
-        }))
+      ? config.content.whyUsReasons.map(({ title, description }) => ({ title, description }))
       : DEFAULT_THEMES,
     badges: config.socialProof?.badges || [],
     rating: config.googleBusinessProfile?.rating ?? config.socialProof?.googleRating,

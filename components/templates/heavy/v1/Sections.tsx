@@ -35,7 +35,7 @@ export function ProofStrip({ presentation }: SectionProps) {
     presentation.reviewCount && { icon: MessageSquareQuote, value: String(presentation.reviewCount), label: 'Google reviews' },
     ...presentation.badges.map((badge) => ({ icon: Award, value: badge.label, label: badge.description })),
     presentation.hasMobile && { icon: Truck, value: 'Mobile', label: 'On-site repairs' },
-    { icon: ClipboardCheck, value: 'Quote', label: 'Repair request' },
+    { icon: ClipboardCheck, value: 'Quote', label: 'Before any work' },
   ].filter(Boolean) as Array<{ icon: typeof Star; value: string; label: string }>
 
   return (
@@ -55,7 +55,7 @@ export function ProofStrip({ presentation }: SectionProps) {
   )
 }
 
-export function Services({ config, presentation }: SectionProps) {
+export function Services({ presentation }: SectionProps) {
   const featured = presentation.services.slice(0, 3)
   const rest = presentation.services.slice(3)
 
@@ -70,7 +70,7 @@ export function Services({ config, presentation }: SectionProps) {
             </h2>
           </div>
           <p className="max-w-md text-zinc-400">
-            From diesel engines to hydraulics, in the shop or out in the field. Send the machine details for a quote.
+            From diesel engines to hydraulics, in the shop or out in the field. One call, the right mechanic, less downtime.
           </p>
         </Reveal>
 
@@ -102,9 +102,6 @@ export function Services({ config, presentation }: SectionProps) {
           ))}
         </div>
 
-        {config.mode !== 'production' && (
-          <p className="mt-4 text-center text-xs text-white/50">Example photos for this kind of work. These are not completed repairs from this shop.</p>
-        )}
         {rest.length > 0 && (
           <div className="mt-4 flex flex-wrap justify-center gap-4">
             {rest.map((service, index) => (
@@ -152,7 +149,7 @@ export function ShopOrField({ config, presentation }: SectionProps) {
       title: 'Bring it to the shop',
       kicker: 'In-shop repair',
       image: heavyImage(7541351, 1200),
-      points: [config.business.address || `Located in ${presentation.location}`, 'Engine, hydraulic and drivetrain work', 'Send the machine details for a quote'],
+      points: [config.business.address || `Located in ${presentation.location}`, 'Engine, hydraulic and drivetrain work', 'Clear quote before any work starts'],
       cta: 'Schedule equipment repair',
     },
   ].filter(Boolean) as Array<{ icon: typeof Truck; title: string; kicker: string; image: string; points: string[]; cta: string }>
@@ -247,8 +244,8 @@ export function Process({ presentation }: SectionProps) {
   const steps = [
     { icon: Phone, title: 'Call or request', text: 'Tell us the machine, the symptoms and where it is.' },
     { icon: Search, title: 'Accurate diagnosis', text: presentation.hasMobile ? 'On-site or in the shop, we find the real cause.' : 'We find the real cause before replacing parts.' },
-    { icon: ClipboardCheck, title: 'Quote request', text: 'The shop reviews the details and replies.' },
-    { icon: Timer, title: 'Next step', text: 'The shop confirms the repair plan with you.' },
+    { icon: ClipboardCheck, title: 'Clear quote', text: 'You approve the price before any work starts.' },
+    { icon: Timer, title: 'Back to work', text: 'Repaired, tested and handed back fast.' },
   ]
 
   return (

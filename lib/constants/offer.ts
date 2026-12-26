@@ -17,7 +17,7 @@ export const PREVIEW_OFFER = {
   price: `$${LAUNCH_MONTHLY_PRICE}`,
   terms: ['No setup fee', 'Cancel anytime'],
   included: [
-    'Custom website for your business',
+    'Smart Website, customized for your business',
     'Optimized for mobile and desktop',
     'Hosting, SSL security and maintenance',
     'Connected to your own domain',

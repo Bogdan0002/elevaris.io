@@ -120,7 +120,7 @@ export function Hero({ config, presentation }: { config: PreviewConfig; presenta
   return (
     <section id="top" className="relative overflow-hidden bg-[#09090b] pt-16 md:pt-20">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={presentation.heroImage} alt={config.mode === 'production' ? '' : 'Example photo. This is not completed work from this shop.'} className="absolute inset-0 h-full w-full object-cover object-center" />
+      <img src={presentation.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/80 to-[#09090b]/20" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-black/60" />
       <div className="absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-[var(--brand)]/20 blur-[140px]" />
@@ -153,9 +153,6 @@ export function Hero({ config, presentation }: { config: PreviewConfig; presenta
             ))}
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 md:text-lg">{presentation.subheadline}</p>
-          {config.mode !== 'production' && (
-            <p className="mt-3 text-xs text-white/55">Example photo. The shop’s own photographs replace this during onboarding.</p>
-          )}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button type="button" onClick={() => requestQuote()} className={`${brandButton} group h-14 px-7 text-sm`}>
               Get a tire quote
@@ -269,7 +266,7 @@ function QuoteForm({ config, presentation }: { config: PreviewConfig; presentati
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className={`${heading} text-xl text-white`}>Get a tire & wheel quote</p>
-            <p className="mt-1 text-xs text-zinc-400">Vehicle, size and what you need.</p>
+            <p className="mt-1 text-xs text-zinc-400">Vehicle, size and what you need. Takes a minute.</p>
           </div>
           {step < 3 && <span className="border border-zinc-700 px-2 py-1 text-[11px] font-bold text-zinc-400">{step + 1}/3</span>}
         </div>
@@ -281,7 +278,7 @@ function QuoteForm({ config, presentation }: { config: PreviewConfig; presentati
           </div>
         )}
 
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           {step === 0 && (
             <motion.div key="service" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
               <p className="mb-3 text-sm font-semibold text-zinc-200">What can we help with?</p>
@@ -377,10 +374,6 @@ function QuoteForm({ config, presentation }: { config: PreviewConfig; presentati
               </div>
               <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" autoComplete="name" className={input} required />
               <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone number" type="tel" autoComplete="tel" className={input} required />
-              <label className="block text-xs font-semibold text-zinc-400">
-                Photographs of the tires or wheels (optional)
-                <input type="file" accept="image/*" multiple className="mt-2 block w-full text-xs text-zinc-400" />
-              </label>
               <div className="flex gap-2">
                 {CONTACT.map((value) => (
                   <button key={value} type="button" onClick={() => setContact(value)} className={chip(contact === value)}>{value}</button>

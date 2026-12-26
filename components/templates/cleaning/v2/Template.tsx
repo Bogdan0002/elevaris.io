@@ -9,7 +9,6 @@ import { formatPhoneLink } from '@/lib/previews/helpers'
 import { PreviewSalesCta } from '../v1/PreviewSalesCta'
 import { offerContextFromConfig } from '@/lib/previews/offer-context'
 import { PreviewAnalytics } from '../v1/PreviewAnalytics'
-import { PreviewCallBar } from '../v1/sections/PreviewCallBar'
 import { Header, Hero } from './Hero'
 import { About, Area, BeforeAfter, FinalCta, Footer, IssuePicker, Process, PromiseStrip, Reviews, Services } from './Sections'
 import { scrollToQuote } from './shared'
@@ -30,7 +29,7 @@ export default function CleaningTemplateV2({ config, embedded = false }: { confi
 
   return (
     <div
-      className={`min-h-screen overflow-x-hidden bg-white font-sans text-slate-900 antialiased ${isPreview && !embedded ? 'pb-48 md:pb-28' : ''}`}
+      className="min-h-screen overflow-x-hidden bg-white font-sans text-slate-900 antialiased"
       style={{
         ['--brand' as string]: primary,
         ['--brand-accent' as string]: accent,
@@ -72,7 +71,6 @@ export default function CleaningTemplateV2({ config, embedded = false }: { confi
         </div>
       )}
 
-      {isPreview && !embedded && <PreviewCallBar config={config} onQuote={scrollToQuote} />}
       {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
       {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
 

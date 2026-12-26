@@ -416,10 +416,10 @@ function exampleReviews(category: AutoCategory, city: string, services: AutoServ
 }
 
 const REASONS = [
-  { title: 'Estimate request', description: 'The shop reviews the vehicle details and replies with the next step.' },
+  { title: 'Estimate before any work', description: 'You approve the price first. If we find something else, we call you before touching it.' },
   { title: 'We show you the problem', description: 'Photos or a walk-through of the worn part, so you know exactly what you are paying for.' },
   { title: 'Urgent vs. can-wait', description: 'We tell you what needs fixing today and what can safely wait, so you can plan.' },
-  { title: 'Call or send a request', description: 'Pick a service, tell us about your vehicle, and wait for the shop to confirm.' },
+  { title: 'Book in under a minute', description: 'Pick a service, tell us about your vehicle, and we will confirm your time.' },
 ]
 
 function splitAbout(story: string | undefined, name: string, city: string, label: string): string[] {

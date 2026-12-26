@@ -54,8 +54,6 @@ export const gremillionProfile: SpecialtyProfile = {
       { key: 'fabrication', label: 'Metal fabrication', icon: 'Hammer' },
     ],
     fields: [
-      { key: 'vehicle', label: 'Vehicle type', type: 'chips', options: ['Car', 'Pickup'], showFor: AUTOMOTIVE },
-      { key: 'symptom', label: 'What is it doing?', type: 'chips', options: ["Won't start", 'Unusual noise', 'Brake concern', 'Warning lights', 'Battery or electrical', 'Something else'], showFor: AUTOMOTIVE },
       { key: 'year', label: 'Year', type: 'year', half: true, showFor: AUTOMOTIVE },
       { key: 'make', label: 'Make', type: 'make', half: true, showFor: AUTOMOTIVE },
       { key: 'model', label: 'Model', type: 'text', placeholder: 'Model', showFor: AUTOMOTIVE },
@@ -86,38 +84,8 @@ export const gremillionProfile: SpecialtyProfile = {
       { id: 'fab', problem: 'Something needs to be made', detail: 'Bracket, mount or custom metalwork', icon: 'Hammer', option: 'fabrication', answer: 'Share the project type, material preference, approximate dimensions and how the part will be used.', image: 2381463 },
     ],
   },
-  modules: ['mobile-check', 'paths', 'before-after', 'gallery'],
-  leadModules: ['mobile-check', 'paths'],
-  mobileCheck: {
-    kicker: 'Vehicle check',
-    title: ['Start with', 'the vehicle.'],
-    intro: 'Pick the vehicle and what it is doing. The diagram lights the systems those symptoms usually point to. It is a starting point, not a diagnosis.',
-    vehicles: [
-      { label: 'Car', icon: 'Car', image: 9626877 },
-      { label: 'Pickup', icon: 'Truck', image: 28942186 },
-    ],
-    systems: [
-      { id: 'starting', label: 'Starting', text: 'Battery, starter and the first turn of the key. A click, a slow crank or silence often begins here.', option: 'automotive' },
-      { id: 'engine', label: 'Engine', text: 'Running, power and noise. A rough idle, a warning light or a sound that was not there before often starts with the engine.', option: 'automotive' },
-      { id: 'cooling', label: 'Cooling', text: 'Radiator, coolant and temperature. Overheating, coolant loss or a gauge that climbs belongs on the request.', option: 'automotive' },
-      { id: 'brakes', label: 'Brakes', text: 'Pads, pedal and stopping. Noise, a soft pedal, pulling or vibration is worth noting before the visit.', option: 'automotive' },
-      { id: 'electrical', label: 'Electrical', text: 'Charging, lights and accessories. A battery that keeps dying or equipment that stopped working is often electrical first.', option: 'automotive' },
-    ],
-    symptoms: [
-      { id: 'start', label: "Won't start", systems: ['starting', 'electrical'], option: 'automotive' },
-      { id: 'noise', label: 'Unusual noise', systems: ['engine', 'brakes'], option: 'automotive' },
-      { id: 'brakes', label: 'Brake concern', systems: ['brakes'], option: 'automotive' },
-      { id: 'lights', label: 'Warning lights', systems: ['engine', 'electrical'], option: 'automotive' },
-      { id: 'electric', label: 'Battery or electrical', systems: ['electrical', 'starting'], option: 'automotive' },
-      { id: 'other', label: 'Something else', systems: ['engine'], option: 'automotive' },
-    ],
-    note: 'Common starting points only. The year, make, model and a look at the vehicle confirm the cause before any repair.',
-    cta: 'Send this vehicle check',
-  },
-  beforeAfter: [
-    { before: 4489749, after: 28942186, label: 'Example pair: workshop repair and a vehicle in the bay' },
-    { before: 5846247, after: 32298302, label: 'Example pair: welding work and a formed metal part' },
-  ],
+  modules: ['paths', 'gallery'],
+  leadModules: ['paths'],
   pathsCopy: { kicker: 'Two sides of the shop', title: ['Automotive repair.', 'Metal fabrication.'], nav: 'Shop divisions' },
   paths: [
     {

@@ -82,7 +82,7 @@ export const mufflerProfile: SpecialtyProfile = {
       { id: 'truck', problem: 'Truck exhaust', detail: 'Pickup or work truck', icon: 'Truck', option: 'truck', answer: 'Truck exhaust takes a beating from miles, towing and rust. Send the year, make and model and what it is doing.', image: 12748714 },
     ],
   },
-  modules: ['exhaust-check', 'exhaust-request', 'paths', 'gallery', 'coverage'],
+  modules: ['exhaust-check', 'exhaust-request', 'paths', 'coverage'],
   exhaustCheck: {
     kicker: 'Exhaust check',
     title: ['Where does the', 'noise usually start?'],

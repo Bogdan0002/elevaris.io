@@ -124,7 +124,7 @@ export function TireFinder({ config, presentation }: ToolProps) {
                   )
                 })}
               </div>
-              <AnimatePresence>
+              <AnimatePresence mode="wait">
                 <motion.p
                   key={vehicle.label}
                   initial={{ opacity: 0, y: 6 }}
@@ -286,7 +286,7 @@ export function SizeDecoder({ presentation }: ToolProps) {
                 </button>
               ))}
             </div>
-            <AnimatePresence>
+            <AnimatePresence mode="wait">
               <motion.div key={`${part}-${size.text}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="mt-4 border-l-4 border-[var(--brand)] bg-[#09090b] p-6">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">{info.label}</p>
                 <p className={`${heading} mt-2 text-4xl text-white md:text-5xl`}>{info.value}</p>

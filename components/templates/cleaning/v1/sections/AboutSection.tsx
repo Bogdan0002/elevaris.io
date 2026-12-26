@@ -192,7 +192,7 @@ export function AboutSection({ config }: AboutSectionProps) {
                   Why Choose {config.business.name}?
                 </h3>
                 <p className="text-slate-600 text-sm">
-                  Details from this listing
+                  Numbers that speak for themselves
                 </p>
               </div>
 

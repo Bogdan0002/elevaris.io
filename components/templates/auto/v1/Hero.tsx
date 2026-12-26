@@ -180,7 +180,7 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            Quote requests{location ? ` · ${location}` : ''}
+            Booking online{location ? ` · ${location}` : ''}
           </motion.div>
 
           <motion.h1
@@ -213,7 +213,7 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
               className="group inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-7 text-base font-bold text-white shadow-xl shadow-black/40 transition hover:brightness-110 active:scale-[0.98]"
             >
               <CalendarCheck className="h-5 w-5" />
-              Request service
+              Book my appointment
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </button>
             {phone && (
@@ -246,7 +246,7 @@ export function Hero({ config, presentation, selectedService, onSelectService }:
             ) : null}
             <span className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[var(--brand)]" />
-              Estimate request
+              Estimate before any work
             </span>
             <span className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[var(--brand)]" />
@@ -279,7 +279,6 @@ function BookingCard({ config, presentation, selectedService, onSelectService }:
   const [time, setTime] = useState(TIMES[0])
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [photos, setPhotos] = useState(0)
 
   useEffect(() => {
     if (selectedService) setStep((current) => (current === 2 ? current : 1))
@@ -297,7 +296,6 @@ function BookingCard({ config, presentation, selectedService, onSelectService }:
     setVehicle('')
     setName('')
     setPhone('')
-    setPhotos(0)
     onSelectService('')
   }
 
@@ -305,10 +303,10 @@ function BookingCard({ config, presentation, selectedService, onSelectService }:
     <div id="book" className="relative scroll-mt-28 rounded-3xl bg-white p-5 text-zinc-900 shadow-2xl shadow-black/50 ring-1 ring-black/5 sm:p-6">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight">Request service</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">Book your service</h2>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-zinc-500">
             <Clock className="h-3.5 w-3.5" />
-            Vehicle and the problem
+            Takes about 60 seconds
           </p>
         </div>
         <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-bold text-zinc-600">
@@ -323,7 +321,7 @@ function BookingCard({ config, presentation, selectedService, onSelectService }:
         />
       </div>
 
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {step === 0 && (
           <motion.div key="service" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
             <p className="mb-3 text-sm font-semibold text-zinc-700">What does your vehicle need?</p>
@@ -377,22 +375,11 @@ function BookingCard({ config, presentation, selectedService, onSelectService }:
               <Field label="Your name" value={name} onChange={setName} placeholder="Alex" />
               <Field label="Mobile" value={phone} onChange={setPhone} placeholder="(555) 123-4567" type="tel" />
             </div>
-            <label className="block text-sm font-semibold text-zinc-700">
-              Photographs of the vehicle (optional)
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                className="mt-2 block w-full text-sm text-zinc-600"
-                onChange={(event) => setPhotos(event.target.files?.length || 0)}
-              />
-              {photos > 0 && <span className="mt-1 block text-xs font-medium text-zinc-500">{photos} photograph{photos === 1 ? '' : 's'} selected. {isPreview ? 'Demo only.' : ''}</span>}
-            </label>
             <button
               type="submit"
               className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] py-3.5 text-base font-bold text-white shadow-lg shadow-black/20 transition hover:brightness-110 active:scale-[0.98]"
             >
-              Send service request
+              Request appointment
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </button>
             <p className="text-center text-xs text-zinc-500">
@@ -411,16 +398,15 @@ function BookingCard({ config, presentation, selectedService, onSelectService }:
             >
               <CheckCircle2 className="h-9 w-9 text-white" />
             </motion.div>
-            <h3 className="mt-4 text-xl font-extrabold">{isPreview ? 'Demo request saved' : 'Request received'}</h3>
+            <h3 className="mt-4 text-xl font-extrabold">Request received</h3>
             <div className="mx-auto mt-4 max-w-xs space-y-1.5 rounded-xl bg-zinc-50 p-4 text-left text-sm">
               <Row label="Service" value={selectedService || NOT_SURE} />
               {vehicle && <Row label="Vehicle" value={vehicle} />}
               <Row label="Timing" value={time} />
-              {photos > 0 && <Row label="Photographs" value={String(photos)} />}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-zinc-600">
               {isPreview
-                ? 'Preview only. Nothing was sent.'
+                ? 'Preview only, nothing was sent. On the live site, this request hits your phone instantly and the customer gets an automatic text back.'
                 : `Thanks${name ? `, ${name}` : ''}! We will text or call you shortly to confirm.`}
             </p>
             <button type="button" onClick={reset} className="mt-4 text-sm font-semibold text-[var(--brand)] hover:underline">

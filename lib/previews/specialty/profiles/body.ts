@@ -132,7 +132,7 @@ export const bodyProfile: SpecialtyProfile = {
     finalTitle: 'Let’s make it look right again.',
     slogan: 'Like it never happened.',
     aboutFallback: (name, location) => `${name} is an independent auto body and paint shop in ${location}. We repair collision damage, dents and scratches and refinish paint with care.`,
-    facts: ['Independent, local body shop', 'Estimate requests welcome', 'Photo estimates welcome', 'Collision, dent, scratch and paint work'],
+    facts: ['Independent, local body shop', 'Estimates before any work starts', 'Photo estimates welcome', 'Collision, dent, scratch and paint work'],
   },
   images: { about: 33814736, process: 29960489 },
   ai: {

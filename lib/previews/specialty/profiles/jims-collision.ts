@@ -139,7 +139,7 @@ export const jimsCollisionProfile: SpecialtyProfile = {
   },
   copy: {
     servicesKicker: 'Collision, bodywork and refinishing',
-    servicesTitle: ['Collision & Auto Body', 'Services'],
+    servicesTitle: ['Repair categories', 'to confirm with the shop'],
     whyTitle: ['A Salem shop', 'for collision damage'],
     reviewsTitle: ['Find the shop', 'on Google'],
     finalKicker: 'Salem, Massachusetts',

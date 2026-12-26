@@ -83,34 +83,7 @@ export const hawgFarmProfile: SpecialtyProfile = {
       { id: 'machine', problem: 'Machining question', detail: 'Part, fit or engine work', icon: 'Cog', option: 'machine', answer: 'Automotive machining starts with the part and the vehicle. Note what you need checked.', image: 190539 },
     ],
   },
-  modules: ['atv-check', 'paths', 'gallery'],
-  leadModules: ['atv-check', 'paths'],
-  atvCheck: {
-    kicker: 'Machine check',
-    title: ['Start with', 'the machine.'],
-    intro: 'Pick the machine and what it is doing. The diagram lights the systems those symptoms usually point to. It is a starting point, not a diagnosis. The workshop is being restored, so this is an inquiry, not a booked repair.',
-    machines: [
-      { label: 'ATV', icon: 'Wrench', image: 15490755 },
-      { label: 'Motorcycle', icon: 'Wrench', image: 18867120 },
-    ],
-    systems: [
-      { id: 'engine', label: 'Engine', text: 'Starting, idle, power and noise. A machine that will not start, pulls poorly or sounds wrong often begins here.', option: 'atv' },
-      { id: 'electrical', label: 'Electrical', text: 'Battery, charging, lights and wiring. A no-crank, a dead light or a machine that loses charge is often electrical first.', option: 'atv' },
-      { id: 'drivetrain', label: 'Drivetrain', text: 'Clutch, belt, axles and the path from engine to wheels. Slipping, grinding or a machine that will not move belongs here.', option: 'atv' },
-      { id: 'suspension', label: 'Suspension', text: 'Shocks, arms and the ride. A clunk, a lean or handling that changed after a trail usually starts on this side.', option: 'atv' },
-      { id: 'wheels', label: 'Wheels and tires', text: 'Tires, bearings and wheel play. A pull, a vibration or a tire that will not hold air is worth noting on the request.', option: 'atv' },
-    ],
-    symptoms: [
-      { id: 'start', label: 'Won’t start or hard start', systems: ['electrical', 'engine'], option: 'atv' },
-      { id: 'power', label: 'Loss of power', systems: ['engine', 'drivetrain'], option: 'atv' },
-      { id: 'electric', label: 'Lights, starting or charging', systems: ['electrical', 'engine'], option: 'atv' },
-      { id: 'noise', label: 'Noise, play or vibration', systems: ['drivetrain', 'suspension'], option: 'atv' },
-      { id: 'handle', label: 'Handling feels off', systems: ['suspension', 'wheels'], option: 'atv' },
-      { id: 'service', label: 'Maintenance question', systems: ['engine', 'drivetrain'], option: 'atv' },
-    ],
-    note: 'Common starting points only. Year, make, model and a proper check confirm the cause. Reopening details are confirmed when the shop follows up.',
-    cta: 'Send this machine check',
-  },
+  modules: ['paths', 'gallery'],
   pathsCopy: { kicker: 'Three sides of the shop', title: ['Bikes and machines.', 'Repairs and parts.'], nav: 'Shop paths' },
   paths: [
     {

@@ -1,10 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PhoneMissed, Sparkles, X } from 'lucide-react'
-import { buildValueOfferCopy } from '@/lib/previews/value-offer'
+import { ArrowRight, X } from 'lucide-react'
 import { trackPreviewEvent } from '@/lib/previews/track'
-import { previewCheckoutHref, type OfferSource } from '@/lib/constants/offer'
+import { PREVIEW_OFFER, previewCheckoutHref, type OfferSource } from '@/lib/constants/offer'
 import type { OfferContext } from '@/lib/previews/offer-context'
 import { offerUiVersion, offerVariantFor, readOfferOverride, type OfferVariant } from '@/lib/previews/offer-variant'
 import { ValueOfferPanel } from './ValueOfferPanel'
@@ -18,6 +17,7 @@ const FALLBACK_OFFER: OfferContext = {
 }
 
 const IMPRESSION_MS = 1500
+const TERMS = PREVIEW_OFFER.terms.join(' · ')
 
 // Preview-only adjustments to the GoHighLevel demo chat: no welcome popup over the offer,
 // launcher lifted above the sticky bar, and labelled as part of the website demo.
@@ -42,20 +42,27 @@ function ElevarisMark({ className = 'h-8 w-8' }: { className?: string }) {
   )
 }
 
+function Price({ size = 'lg' }: { size?: 'md' | 'lg' | 'xl' }) {
+  const amount = size === 'xl' ? 'text-5xl' : size === 'lg' ? 'text-[28px]' : 'text-2xl'
+  return (
+    <span className="whitespace-nowrap leading-none text-white">
+      <span className={`${amount} font-extrabold tracking-tight`}>{PREVIEW_OFFER.price}</span>
+      <span className="ml-0.5 text-sm font-semibold text-white/60">/month</span>
+    </span>
+  )
+}
+
 const primaryButton =
   'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] font-bold text-white shadow-lg shadow-[#FF6A55]/25 transition hover:brightness-110 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0a0c]'
 
 export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attributionId?: string; salesPath?: string; offer?: OfferContext; offerVariant?: OfferVariant }) {
   const offerContext = offer || FALLBACK_OFFER
-  const cardCopy = buildValueOfferCopy(offerContext)
   const [variant, setVariant] = useState<OfferVariant>(() => offerVariantFor(attributionId, null, offerVariant))
   const [entered, setEntered] = useState(false)
   const [panelSource, setPanelSource] = useState<OfferSource | null>(null)
-  const [startAtPricing, setStartAtPricing] = useState(false)
   const [endInView, setEndInView] = useState(false)
   const [typing, setTyping] = useState(false)
   const [chatActive, setChatActive] = useState(false)
-  const [engagedCard, setEngagedCard] = useState(false)
   const barRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const endRef = useRef<HTMLElement>(null)
@@ -73,11 +80,6 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
 
   useEffect(() => {
     const timer = window.setTimeout(() => setEntered(true), 700)
-    return () => window.clearTimeout(timer)
-  }, [])
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setEngagedCard(true), 12000)
     return () => window.clearTimeout(timer)
   }, [])
 
@@ -197,11 +199,9 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
     }
   }, [])
 
-  const openPanel = useCallback((source: OfferSource, pricing = false) => {
+  const openPanel = useCallback((source: OfferSource) => {
     lastFocus.current = document.activeElement as HTMLElement | null
-    setStartAtPricing(pricing)
     setPanelSource(source)
-    setEngagedCard(true)
     trackPreviewEvent('offer_opened', attributionId, { source, uiVersion, variant })
   }, [attributionId, uiVersion, variant])
 
@@ -227,12 +227,10 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
   const checkoutHref = previewCheckoutHref(attributionId, source, uiVersion)
   const trackCheckoutClick = () => trackPreviewEvent('cta_clicked', attributionId, { beacon: true, source, uiVersion, variant })
   const trackContactClick = () => trackPreviewEvent('contact_clicked', attributionId, { beacon: true, source, uiVersion, variant })
-  const title = engagedCard ? cardCopy.engagedTitle : cardCopy.cardTitle
-  const body = engagedCard ? cardCopy.engagedBody : cardCopy.cardBody
-  const cta = engagedCard ? cardCopy.engagedCta : cardCopy.cardCta
 
   return (
     <>
+      {/* End-of-page offer (in the normal flow, after the website footer) */}
       <section
         ref={endRef}
         data-elevaris-offer
@@ -245,17 +243,26 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
             Elevaris
           </p>
           <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
-            {cardCopy.cardTitle}
+            A Smart Website that works for you.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
-            {cardCopy.cardBody}
+            Get found, catch the call, and ask for the review for {PREVIEW_OFFER.price}/month.
           </p>
+          <p className="mt-2 text-sm font-medium text-white/50">No setup fee. Cancel anytime.</p>
           <button type="button" onClick={() => openPanel('end_section')} className={`${primaryButton} mt-7 h-14 w-full max-w-sm px-6 text-base`}>
-            {cardCopy.cardCta}
+            See how it works
+            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </button>
+          <p className="mt-5 text-sm text-white/50">
+            Have a question?{' '}
+            <a href={PREVIEW_OFFER.contact.phoneHref} onClick={trackContactClick} className="font-semibold text-white/80 underline-offset-4 hover:underline">
+              Talk to {PREVIEW_OFFER.contact.name} from Elevaris
+            </a>
+          </p>
         </div>
       </section>
 
+      {/* Mobile: sticky sales bar */}
       <div
         ref={barRef}
         data-elevaris-offer
@@ -264,38 +271,28 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
           barVisible ? 'translate-y-0' : 'pointer-events-none translate-y-full'
         }`}
       >
-        <button
-          type="button"
-          tabIndex={barVisible ? 0 : -1}
-          onClick={() => openPanel('mobile_bar')}
-          className="flex w-full items-center gap-3 text-left"
-        >
-          <span className="hidden h-10 w-10 items-center justify-center rounded-xl bg-white/10 min-[400px]:flex">
-            {engagedCard ? <PhoneMissed className="h-5 w-5 text-[#FF6A55]" /> : <Sparkles className="h-5 w-5 text-[#FF6A55]" />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-bold leading-tight min-[400px]:text-[15px]">{title}</span>
-            <span className="mt-0.5 block truncate text-[11px] text-white/55">{body}</span>
-          </span>
-        </button>
+        <div className="flex items-center gap-3">
+          <ElevarisMark className="hidden h-9 w-9 min-[400px]:block" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-bold leading-tight min-[400px]:text-[15px]">
+              A Smart Website that works for you.
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-white/55">{TERMS}</p>
+          </div>
+          <Price size="md" />
+        </div>
         <button
           type="button"
           tabIndex={barVisible ? 0 : -1}
           onClick={() => openPanel('mobile_bar')}
           className={`${primaryButton} mt-2.5 h-12 w-full px-5 text-[15px]`}
         >
-          {cta}
-        </button>
-        <button
-          type="button"
-          tabIndex={barVisible ? 0 : -1}
-          onClick={() => openPanel('mobile_bar', true)}
-          className="mt-2 w-full text-center text-xs font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline"
-        >
-          Pricing
+          See how it works
+          <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </button>
       </div>
 
+      {/* Desktop: floating offer card (can shrink to a pill that still shows price + CTA) */}
       <div
         ref={cardRef}
         data-elevaris-offer
@@ -304,29 +301,16 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
           barVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'
         }`}
       >
-        <button
-          type="button"
-          onClick={() => openPanel('desktop_card')}
-          className="flex max-w-[420px] items-center gap-3 rounded-2xl border border-white/10 bg-[#0d0a0c]/95 py-3 pl-3 pr-3 text-left shadow-2xl shadow-black/40 backdrop-blur-xl"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
-            {engagedCard ? <PhoneMissed className="h-5 w-5 text-[#FF6A55]" /> : <ElevarisMark className="h-7 w-7" />}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-white">{title}</span>
-            <span className="mt-0.5 block text-xs text-white/55">{body}</span>
-          </span>
-          <span className={`${primaryButton} h-9 shrink-0 rounded-full px-3 text-xs`}>
-            {cta}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => openPanel('desktop_card', true)}
-          className="mt-2 block w-full text-center text-xs font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline"
-        >
-          Pricing
-        </button>
+        <div className="flex items-center gap-3 rounded-full border border-white/10 bg-[#0d0a0c]/95 py-2 pl-2 pr-2 shadow-2xl shadow-black/40 backdrop-blur-xl">
+          <ElevarisMark className="h-8 w-8" />
+          <p className="text-sm font-semibold text-white/90">
+            A Smart Website that works for you · <span className="text-white">{PREVIEW_OFFER.price}/mo</span>
+          </p>
+          <button type="button" onClick={() => openPanel('desktop_card')} className={`${primaryButton} h-9 rounded-full px-4 text-sm`}>
+            See how it works
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
 
       {panelOpen && (
@@ -336,7 +320,7 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/5 bg-[#0d0a0c]/95 px-5 py-3 backdrop-blur md:px-8">
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 <ElevarisMark className="h-6 w-6" />
-                Elevaris<span className="hidden min-[360px]:inline"> · Example</span>
+                Elevaris<span className="hidden min-[360px]:inline"> · Smart Website</span>
               </p>
               <button ref={closeRef} type="button" aria-label="Close" onClick={closePanel} className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
                 <X className="h-5 w-5" />
@@ -352,7 +336,6 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
               checkoutHref={checkoutHref}
               onCheckout={trackCheckoutClick}
               onContact={trackContactClick}
-              startAtPricing={startAtPricing}
             />
           </div>
         </div>

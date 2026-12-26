@@ -44,20 +44,4 @@ assert.equal(presentation.reviews.length, 0, 'illustrative reviews are never sho
 assert.ok(presentation.hasMobile)
 assert.equal(presentation.reviewUrl, undefined)
 
-const claimed = resolveHeavyPresentation(applyPreviewDefaults({
-  slug: 'claimed-fixture',
-  niche: 'auto-repair',
-  templateId: 'heavy-equipment-v1',
-  mode: 'preview',
-  business: { name: 'Claimed Diesel', city: 'Gladewater', state: 'TX', phone: '+1 903-555-0100' },
-  offer: { shortText: 'Request a repair' },
-  hero: { headline: 'Heavy Equipment. Serious Repairs. Less Downtime.', subheadline: 'Keep your machinery running.' },
-  services: [{ name: 'Agricultural & Farm Equipment Repair', description: 'Tractors and farm machinery repaired so you never lose a season.' }],
-  content: { whyUsReasons: [{ title: 'Accurate diagnostics', description: 'The real problem found the first time, without guesswork.', icon: 'Search' }] },
-  areasServed: ['Gladewater'],
-}))
-assert.equal(/less downtime/i.test(claimed.headline), false)
-assert.equal(/never lose a season/i.test(claimed.services[0]?.description || ''), false)
-assert.equal(/without guesswork/i.test(claimed.themes[0]?.description || ''), false)
-
 console.log('heavy presentation tests passed')

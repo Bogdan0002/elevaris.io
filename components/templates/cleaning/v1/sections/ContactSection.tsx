@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useInView } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Container } from '@/components/site/Container'
 import { 
   Phone, 
@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   MessageSquare,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Zap
 } from 'lucide-react'
 import type { PreviewConfig } from '@/lib/previews/types'
 import { resolveCleaningPresentation } from '@/lib/previews/cleaning-presentation'
@@ -40,20 +41,6 @@ export function ContactSection({ config }: ContactSectionProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [focusedField, setFocusedField] = useState<string | null>(null)
-  const [photos, setPhotos] = useState<string[]>([])
-
-  useEffect(() => {
-    const onQuote = (event: Event) => {
-      const detail = (event as CustomEvent<string>).detail
-      if (!detail) return
-      const names = (config.services || []).map((service) => (typeof service === 'string' ? service : service.name))
-      setFormState((current) => names.includes(detail)
-        ? { ...current, service: detail }
-        : { ...current, message: current.message || detail })
-    }
-    window.addEventListener('elevaris-quote', onQuote)
-    return () => window.removeEventListener('elevaris-quote', onQuote)
-  }, [config.services])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -74,7 +61,7 @@ export function ContactSection({ config }: ContactSectionProps) {
       label: 'Phone',
       value: config.business.phone,
       href: `tel:${config.business.phone.replace(/\s/g, '')}`,
-      description: 'Call the business',
+      description: 'Call us anytime',
     },
     {
       icon: MapPin,
@@ -83,15 +70,13 @@ export function ContactSection({ config }: ContactSectionProps) {
       href: null,
       description: 'Proudly serving',
     },
-    ...(config.hours
-      ? [{
-          icon: Clock,
-          label: 'Hours',
-          value: config.hours,
-          href: null as string | null,
-          description: 'Listed hours',
-        }]
-      : []),
+    {
+      icon: Clock,
+      label: 'Hours',
+      value: config.hours || 'Mon-Sat: 8am-6pm',
+      href: null,
+      description: 'Open for you',
+    },
   ]
 
   const services =
@@ -243,7 +228,7 @@ export function ContactSection({ config }: ContactSectionProps) {
               whileTap={{ scale: 0.98 }}
             >
               <Phone className="w-5 h-5" />
-              Call for a quote
+              Call Now for Instant Quote
             </motion.a>
           </motion.div>
 
@@ -287,7 +272,6 @@ export function ContactSection({ config }: ContactSectionProps) {
                     onClick={() => {
                       setIsSubmitted(false)
                       setFormState({ name: '', phone: '', email: '', service: '', message: '' })
-                      setPhotos([])
                     }}
                     className="text-sm font-semibold flex items-center gap-2 mx-auto"
                     style={{ color: primaryColor }}
@@ -310,7 +294,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                     </div>
                     <div>
                       <span className="font-bold text-slate-900">Get Your Free Quote</span>
-                      <p className="text-xs text-slate-500">Tell the business what you need</p>
+                      <p className="text-xs text-slate-500">No obligation, just results</p>
                     </div>
                   </div>
 
@@ -409,26 +393,8 @@ export function ContactSection({ config }: ContactSectionProps) {
                         borderColor: focusedField === 'message' ? primaryColor : '#e2e8f0',
                       }}
                       placeholder={presentation.formPlaceholder}
+                      disabled={isPreview}
                     />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">
-                      Photographs of the job (optional)
-                    </label>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={(event) => {
-                        const files = Array.from(event.target.files || []).slice(0, 4)
-                        setPhotos(files.map((file) => file.name))
-                      }}
-                      className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold"
-                    />
-                    {photos.length > 0 && (
-                      <p className="mt-2 text-xs text-slate-500">{photos.length} photograph{photos.length === 1 ? '' : 's'} added for this request.</p>
-                    )}
                   </div>
 
                   <motion.button
@@ -460,21 +426,18 @@ export function ContactSection({ config }: ContactSectionProps) {
                   </motion.button>
 
                   {/* Response time badge */}
-                  <p className="pt-2 text-center text-sm text-slate-600">
-                    {isPreview ? 'This form is a demonstration. It does not send a request to the business.' : 'Send the details and the business can follow up.'}
-                  </p>
+                  <div className="flex items-center justify-center gap-2 text-sm text-slate-600 pt-2">
+                    <Zap className="w-4 h-4" style={{ color: accentColor }} />
+                    <span>Average response time: <strong>Under 1 hour</strong></span>
+                  </div>
 
                   <p className="text-xs text-center text-slate-500 pt-3">
                     By submitting, you agree to receive communications from {config.business.name}.
-                    {isPreview ? (
-                      <>
-                        <br />
-                        <span className="text-slate-400 flex items-center justify-center gap-1 mt-1">
-                          <Sparkles className="w-3 h-3" />
-                          Demonstration form. Nothing is sent to the business.
-                        </span>
-                      </>
-                    ) : null}
+                    <br />
+                    <span className="text-slate-400 flex items-center justify-center gap-1 mt-1">
+                      <Sparkles className="w-3 h-3" />
+                      Concept form — final version will be fully functional
+                    </span>
                   </p>
                 </form>
               )}

@@ -81,7 +81,7 @@ export const tireTrailerProfile: SpecialtyProfile = {
       { id: 'price', problem: 'Just checking prices', detail: 'Shopping around before you buy', icon: 'Tag', option: 'availability', answer: 'Send your size or your vehicle and whether you want new or used. We’ll tell you what we have and what it costs.', image: 13746781 },
     ],
   },
-  modules: ['tire-finder', 'paths', 'tire-size', 'gallery', 'reputation'],
+  modules: ['tire-finder', 'paths', 'tire-size', 'reputation'],
   tireFinder: {
     kicker: 'Tire finder',
     title: ['Find your tires', 'in three taps'],

@@ -1,0 +1,125 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths, every other week. The tile runs from the front door to the kitchen.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "Caliche dust all over the tile in El Cenizo. 3 bedrooms, 2 baths every other week."
+  },
+  "hero": {
+    "button": "Wipe the living room",
+    "photo": 202,
+    "text": "Caliche dust all the way to the couch. We come to homes in Laredo, Rio Bravo and El Cenizo. Wipe the living room here, pick your rooms and send us the list for a price.",
+    "lines": [
+      "How’d half of Laredo",
+      "*get on my floor?*"
+    ]
+  },
+  "slogan": "House and office cleaning from Laredo down to El Cenizo.",
+  "services": [
+    {
+      "text": "We dust the furniture, clean the kitchen and bathrooms, then vacuum and mop our way out the door.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Look along the bottom of the cabinets, behind the faucets and in the grooves of the oven door. That’s where we spend the extra time.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Coffee rings on the desks, crumbs under the break room table, fingerprints on the glass door. We work through the whole office.",
+      "name": "Office Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "A busy storefront gets a strip of dirt just inside the door. We clean the entry, the floors out front and the rooms in back.",
+      "name": "Commercial Cleaning",
+      "topic": "floors"
+    },
+    {
+      "text": "On regular rounds we empty bins, scrub restroom sinks and toilets, wipe down counters and mop the floors.",
+      "name": "Janitorial Services",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Water from a broken supply line can travel under the flooring. Tell us where the leak started and which rooms got wet.",
+      "name": "Water Damage Restoration",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "The kids track dirt clear through the house."
+    },
+    {
+      "topic": "deep",
+      "says": "I can barely see through the oven door."
+    },
+    {
+      "topic": "regular",
+      "says": "My parents are staying with us next week."
+    },
+    {
+      "topic": "other",
+      "says": "The washer flooded the hall and a bedroom."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#B32D20",
+    "base": "linen",
+    "wordmark": {
+      "letters": "TC",
+      "shape": "hex",
+      "top": "Turbo",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "We come to your door",
+    "Homes and businesses",
+    "Pick rooms and how often",
+    "We reply with a price"
+  ],
+  "closing": "How far did the footprints go?",
+  "gallery": [
+    204,
+    9462644,
+    210,
+    208,
+    4239091
+  ],
+  "about": {
+    "photo": 28576631,
+    "text": [
+      "In Laredo, a little caliche dust goes a long way on a tile floor. Families in the brick houses off McPherson Road know it, and so do the folks who open up the stores along San Bernardo Avenue.",
+      "We drive south on US 83, too, out to Rio Bravo and El Cenizo along the Rio Grande. Whether it’s a house full of kids or an office with a dozen desks, we come to you."
+    ],
+    "title": [
+      "Around Laredo",
+      "and down the river"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Turbo Cleaning Services",
+    "city": "Laredo",
+    "state": "TX",
+    "phone": "(956) 235-2051",
+    "hours": "Monday–Friday 7 AM–7 PM; Saturday 8 AM–3 PM; Sunday closed",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Laredo",
+    "Rio Bravo",
+    "El Cenizo"
+  ],
+  "slug": "turbo-cleaning-services-laredo-tx",
+  "brief": {
+    "show": [
+      "Laredo"
+    ],
+    "avoid": []
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "demo": {
+    "reply": "About 1,800 square feet. I counted 12 vents downstairs and 4 upstairs.",
+    "question": "How big is the house, and about how many vents do you have?",
+    "request": "Dog fur on the hall return again. About 1,800 square feet, 16 vents."
+  },
+  "hero": {
+    "button": "Clean this duct",
+    "photo": 226,
+    "text": "The fur on the hall return is the part you can see. We take Before-and-After photos inside your home’s ducts. Try the brush here, add your house size and send it over for a price.",
+    "lines": [
+      "That was all",
+      "*in my ducts?*"
+    ]
+  },
+  "slogan": "We take pictures where you can’t stick your head.",
+  "services": [
+    {
+      "text": "We take off the grilles and work a brush down the ducts. The vacuum pulls out the dust and fur the brush loosens.",
+      "name": "Home Air Duct Cleaning",
+      "topic": "ducts"
+    },
+    {
+      "text": "A clean lint screen is only the start. We clear the line from behind the dryer out to the vent on the house.",
+      "name": "Dryer Vent Cleaning",
+      "topic": "dryer"
+    },
+    {
+      "text": "With a home duct cleaning, we photograph the inside before the brush goes in and again when we’re done. You can compare the two views.",
+      "name": "Before-and-After Photos",
+      "topic": "other"
+    },
+    {
+      "text": "Down by the furnace, the little ducts from each room meet the big ones. We hook up the vacuum there to clean the main runs.",
+      "name": "Main HVAC Ductwork",
+      "topic": "furnace"
+    },
+    {
+      "text": "That fuzzy ring around the bathroom fan can go all the way through the grille. We clean the cover and the exhaust vent behind it.",
+      "name": "Bathroom Exhaust Vents",
+      "topic": "vents"
+    },
+    {
+      "text": "Drywall dust settles in the floor vents while the crew sands the walls. Once the sanding’s done, we clean it out of the ductwork.",
+      "name": "Ducts After a Remodel",
+      "topic": "construction"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "ducts",
+      "says": "I just vacuumed the fur off that vent."
+    },
+    {
+      "topic": "dryer",
+      "says": "The towels take two rounds to dry."
+    },
+    {
+      "topic": "vents",
+      "says": "My bathroom fan’s wearing a sweater."
+    },
+    {
+      "topic": "construction",
+      "says": "There’s white dust in every floor vent."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#96304F",
+    "base": "linen",
+    "wordmark": {
+      "letters": "CC",
+      "shape": "circle",
+      "top": "Cadence",
+      "bottom": "Cleanings"
+    }
+  },
+  "facts": [
+    "Based in Clayton, MO",
+    "We come to your house",
+    "Photos with home duct cleaning",
+    "Dryer vents cleared to the exit"
+  ],
+  "closing": "What’s collecting on your vents?",
+  "gallery": [
+    268,
+    269,
+    267,
+    244,
+    270
+  ],
+  "about": {
+    "photo": 243,
+    "text": [
+      "We’re based in Clayton. We head up Hanley Road to University City, down to Brentwood and Richmond Heights, and out along Clayton Road to Ladue. We also work in Maplewood and St. Louis.",
+      "Pull up a floor vent and shine a flashlight down there. You can see the bottom of the duct and maybe the first bend. The part you can’t see is the part we want you to have pictures of, both before and after we clean it."
+    ],
+    "title": [
+      "Past the first bend",
+      "in the duct"
+    ]
+  },
+  "trade": "air-duct",
+  "business": {
+    "name": "Cadence Cleanings",
+    "city": "Clayton",
+    "state": "MO",
+    "phone": "(417) 695-4992",
+    "rating": 4.4,
+    "reviewCount": 7,
+    "hours": "Monday–Saturday 8 AM–8 PM",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Clayton",
+    "St. Louis",
+    "University City",
+    "Brentwood",
+    "Richmond Heights",
+    "Ladue",
+    "Maplewood"
+  ],
+  "brief": {
+    "show": [
+      "Before-and-After"
+    ],
+    "avoid": []
+  },
+  "slug": "cadence-cleanings-clayton-mo"
+}

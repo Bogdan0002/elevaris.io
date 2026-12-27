@@ -1,0 +1,135 @@
+{
+  "demo": {
+    "reply": "Three rooms and 12 stairs. Red juice on the living room carpet and the bottom two steps.",
+    "question": "How many rooms and stairs, and what spilled on the carpet?",
+    "request": "Red juice on the carpet and down the stairs. Can you do all three rooms while you’re here?"
+  },
+  "hero": {
+    "button": "Run the carpet wand",
+    "photo": 225,
+    "text": "The dog got the carpet and the couch. We come out from Blue Springs to treat pet stains and odors on both. Pull the wand, count your rooms and seats, then send it over for a price.",
+    "lines": [
+      "All that came out",
+      "*of my carpet?*"
+    ]
+  },
+  "slogan": "Showtime Steamers. We come to you in and around Blue Springs.",
+  "services": [
+    {
+      "text": "We work across the room in strips, with extra passes along the path from the couch to the kitchen.",
+      "name": "Carpet Cleaning",
+      "topic": "carpet"
+    },
+    {
+      "text": "That spot the dog keeps picking gets a closer look. We treat the stain and work on the source of the smell.",
+      "name": "Pet Stains and Odors",
+      "topic": "pets"
+    },
+    {
+      "text": "Couch arms tend to go dark first. We use a small hand tool on the arms, seat cushions and backs.",
+      "name": "Couches and Chairs",
+      "topic": "upholstery"
+    },
+    {
+      "text": "Coffee and red juice need different treatments. We start with what spilled and how long it’s been there.",
+      "name": "Spills and Stains",
+      "topic": "stains"
+    },
+    {
+      "text": "Each step gets its own pass, right out to the front edge where the carpet takes the most wear.",
+      "name": "Carpeted Stairs",
+      "topic": "stairs"
+    },
+    {
+      "text": "A rug under the dinner table sees a little of everything. We check the fibers and backing before we clean it.",
+      "name": "Area Rugs",
+      "topic": "rugs"
+    },
+    {
+      "text": "Office carpet wears a trail from the front door to the counter. We clean those busy stretches along with the rest of the floor.",
+      "name": "Commercial Carpet Cleaning",
+      "topic": "commercial"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "stains",
+      "says": "I blotted it and now it’s a bigger circle."
+    },
+    {
+      "topic": "pets",
+      "says": "I can smell it but I can’t find it."
+    },
+    {
+      "topic": "upholstery",
+      "says": "The arms are darker than the rest of the couch."
+    },
+    {
+      "topic": "carpet",
+      "says": "You can see right where we walk."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#702454",
+    "base": "linen",
+    "wordmark": {
+      "letters": "SS",
+      "shape": "plate",
+      "top": "Showtime",
+      "bottom": "Steamers"
+    }
+  },
+  "facts": [
+    "We come to your door",
+    "Homes and businesses",
+    "Pet odor treatment",
+    "Count rooms, stairs and seats"
+  ],
+  "closing": "What’s in your carpet?",
+  "gallery": [
+    263,
+    265,
+    242,
+    266,
+    264
+  ],
+  "about": {
+    "photo": 211,
+    "text": [
+      "Showtime Steamers is based in Blue Springs, Missouri. We head east on I-70 to Grain Valley and Oak Grove, and west through Independence into Kansas City. We also clean in Lee’s Summit and Raytown.",
+      "If the living room still smells like the dog after you’ve cleaned the carpet, think about where he takes his naps. We can work on his end of the couch while we’re there for the floors."
+    ],
+    "title": [
+      "East and west on I-70",
+      "from Blue Springs"
+    ]
+  },
+  "trade": "carpet-cleaning",
+  "business": {
+    "name": "Showtime Steamers LLC",
+    "city": "Blue Springs",
+    "state": "MO",
+    "phone": "(816) 874-0651",
+    "rating": 4.6,
+    "reviewCount": 9,
+    "mobile": true,
+    "placeId": "ChIJi8Xbb5kbwYcRu4NOS8M5SQs"
+  },
+  "areas": [
+    "Blue Springs",
+    "Independence",
+    "Grain Valley",
+    "Lee's Summit",
+    "Oak Grove",
+    "Raytown",
+    "Kansas City"
+  ],
+  "slug": "showtime-steamers-llc-blue-springs-mo",
+  "brief": {
+    "show": [
+      "Blue Springs"
+    ],
+    "avoid": []
+  }
+}

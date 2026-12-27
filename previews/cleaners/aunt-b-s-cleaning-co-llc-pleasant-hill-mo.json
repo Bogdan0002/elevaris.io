@@ -1,0 +1,136 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths and the mudroom. Every other week would be good.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "3 beds, 2 baths every other week. The kids track trail gravel into the mudroom."
+  },
+  "hero": {
+    "button": "Wipe a room clean",
+    "photo": 204,
+    "text": "One bike ride on the Rock Island Spur and there’s grit in the carpet. We clean homes and offices around Pleasant Hill. Wipe a room here, pick yours and send it over for a price.",
+    "lines": [
+      "We biked the Spur.",
+      "*So did the carpet.*"
+    ]
+  },
+  "slogan": "Aunt B’s does the housework around Pleasant Hill.",
+  "services": [
+    {
+      "text": "We dust the furniture, clean the kitchen and baths, then work our way out with the vacuum and mop.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "The tops of the baseboards collect dust. So do the little ledges on the doors. A deep clean gives us time to get to both.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Once the truck’s loaded, we can get to the closet floors and the dust where the dresser stood. Moving in? It’s a good time to clean those empty cupboards.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Cooking leaves a little grease on everything within reach of the stove. We wipe down the stovetop, counters, backsplash and cabinet fronts.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "The shower gets a scrub, right down to the grout. We clean the toilet, sink, mirror and floor, too.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Office chairs roll crumbs right into the carpet. We pull the chairs out to vacuum, wipe down desks and clean the break room and bathrooms.",
+      "name": "Office Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "Maybe the upstairs can wait, but the downstairs bath needs work every visit. We build the cleaning list around the rooms you use most.",
+      "name": "Your Own Cleaning Plan",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I can keep up with laundry or floors. Pick one."
+    },
+    {
+      "topic": "deep",
+      "says": "Mom’s coming Friday. She notices baseboards."
+    },
+    {
+      "topic": "move",
+      "says": "The keys are due back Monday morning."
+    },
+    {
+      "topic": "other",
+      "says": "Can you just do the rooms downstairs?"
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#732F50",
+    "base": "mint",
+    "wordmark": {
+      "letters": "AB",
+      "shape": "plate",
+      "top": "Aunt B’s",
+      "bottom": "Cleaning Co"
+    }
+  },
+  "facts": [
+    "Homes and offices",
+    "Pleasant Hill and nearby towns",
+    "Choose rooms and frequency",
+    "Aunt B’s replies with a price"
+  ],
+  "closing": "What can we take off your list?",
+  "gallery": [
+    201,
+    4239091,
+    28576631,
+    210,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Aunt B’s cleans homes and offices in Pleasant Hill, Missouri, from the older houses near downtown to the neighborhoods off 7 Highway. We also head out to Greenwood, Lee’s Summit, Lone Jack, Harrisonville, Raymore and Belton.",
+      "In a house with a side door off the driveway, the front hall might stay clean for weeks. Meanwhile, everybody’s coming through the kitchen with their school bags, work boots and groceries. That’s the kind of thing we like to know when we plan your visits."
+    ],
+    "title": [
+      "Around Pleasant Hill",
+      "and up 7 Highway"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Aunt B’s Cleaning Co LLC",
+    "city": "Pleasant Hill",
+    "state": "MO",
+    "phone": "(816) 898-0585",
+    "rating": 4,
+    "reviewCount": 4,
+    "hours": "Monday–Friday 9 AM–3 PM; Saturday–Sunday closed",
+    "mobile": true,
+    "placeId": "ChIJi8Xbb5kbwYcRu4NOS8M5SQs"
+  },
+  "areas": [
+    "Pleasant Hill",
+    "Lee's Summit",
+    "Greenwood",
+    "Harrisonville",
+    "Raymore",
+    "Belton",
+    "Lone Jack"
+  ],
+  "slug": "aunt-b-s-cleaning-co-llc-pleasant-hill-mo",
+  "brief": {
+    "show": [
+      "Pleasant Hill"
+    ],
+    "avoid": []
+  }
+}

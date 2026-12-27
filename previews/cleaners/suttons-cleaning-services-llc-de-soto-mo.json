@@ -1,0 +1,133 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths, every other week. The gravel’s worst on the basement stairs.",
+    "question": "How big is the house, and how often would you like us out?",
+    "request": "3 beds, 2 baths every other week. Gravel from our drive gets all over the basement."
+  },
+  "hero": {
+    "button": "Wipe up the crumbs",
+    "photo": 204,
+    "text": "Gravel on the stairs again? We clean homes around De Soto, over in Hillsboro and as far up 61-67 as Pevely. Wipe the kitchen clean here, pick your rooms and send it over for a price.",
+    "lines": [
+      "How’d the driveway",
+      "*get in the house?*"
+    ]
+  },
+  "slogan": "Suttons cleans houses in De Soto and up the road a ways.",
+  "services": [
+    {
+      "text": "Every other week works for some houses. Others need the kitchen and baths done more often than the spare bedrooms.",
+      "name": "Recurring House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "A deep clean gives us time for the buildup along the baseboards, around the stove knobs and in the corners of the shower.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "With the furniture out, we can get to the dust along the walls and the crumbs that rolled under the dining room hutch years ago.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Company coming for the weekend? One visit can cover the rooms they’ll use, from the front hall to the guest bath.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Grease collects on the cabinet fronts nearest the stove. We wipe those down along with the counters, stovetop and sink.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "There’s a little strip behind the bathroom faucet that’s hard to reach. We get back there when we clean the sink, then tackle the tub, shower and toilet.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Dust comes off the shelves and end tables first. Then we vacuum the rugs, carpet and those narrow strips along the stair edges.",
+      "name": "Dusting & Vacuuming",
+      "topic": "floors"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I can’t keep up with two bathrooms."
+    },
+    {
+      "topic": "deep",
+      "says": "The kitchen cabinets feel greasy."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us Friday."
+    },
+    {
+      "topic": "move",
+      "says": "We get the keys Monday. Can you clean first?"
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#1C3651",
+    "base": "linen",
+    "wordmark": {
+      "letters": "S",
+      "shape": "plate",
+      "top": "Suttons",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "House cleaning in six towns",
+    "One visit or regular cleaning",
+    "Kitchens and bathrooms",
+    "Move-in and move-out cleaning"
+  ],
+  "closing": "Which rooms could use a hand this week?",
+  "gallery": [
+    201,
+    4239091,
+    9462644,
+    205,
+    28576631
+  ],
+  "about": {
+    "photo": 4239031,
+    "text": [
+      "Suttons Cleaning Services is based in De Soto. We clean homes on the streets off Main, out along Highway 21 toward Hillsboro and over in Festus, Crystal City, Herculaneum and Pevely.",
+      "In the older houses near the tracks in De Soto, there’s a lot of wood trim to dust. Out on a gravel road, you can take your boots off at the basement door and still find little white rocks in the upstairs carpet."
+    ],
+    "title": [
+      "From Main Street in De Soto",
+      "to the river towns"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Suttons Cleaning Services LLC",
+    "city": "De Soto",
+    "state": "MO",
+    "phone": "(314) 403-6977",
+    "hours": "Monday–Saturday 8 AM–5 PM; Sunday closed",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "De Soto",
+    "Hillsboro",
+    "Festus",
+    "Crystal City",
+    "Herculaneum",
+    "Pevely"
+  ],
+  "slug": "suttons-cleaning-services-llc-de-soto-mo",
+  "brief": {
+    "show": [
+      "De Soto"
+    ],
+    "avoid": []
+  }
+}

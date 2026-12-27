@@ -1,0 +1,132 @@
+{
+  "demo": {
+    "reply": "Two bedrooms, one bath and the kitchen. Just once, before we turn in the keys Monday.",
+    "question": "How big is the place, and how often would you like us to clean?",
+    "request": "Moving out of our place off Stadium. Two bedrooms, one bath and kitchen, just once."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 203,
+    "text": "Saturday was the tailgate. Now there’s barbecue sauce on the cabinets. We clean houses and apartments around Columbia on Sunday. Wipe this kitchen, pick your rooms and send them over for a price.",
+    "lines": [
+      "Who’s cleaning up",
+      "*on Sunday?*"
+    ]
+  },
+  "slogan": "Saturday’s for the Tigers. Sunday we can clean up.",
+  "services": [
+    {
+      "text": "A week or two goes by fast in a busy house. We come back to do the floors, dust the furniture and clean the kitchen and baths.",
+      "name": "Recurring House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Company coming for the weekend? One visit covers the rooms you pick, without putting another date on the calendar.",
+      "name": "One-Time Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "An empty place is a good chance to get at the baseboards behind the beds and the kitchen floor where the table stood.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Crumbs collect along the back of the counter. Grease settles on the cabinet fronts. We work our way around to the sink and stove.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Around the faucet, along the tub rim and down at the foot of the toilet. The little spots take most of the scrubbing.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Sharing an apartment? We can do the kitchen, living room and the bathroom down the hall and leave the bedrooms to the roommates.",
+      "name": "Apartment Cleaning",
+      "topic": "other"
+    },
+    {
+      "text": "The middle of the room goes pretty fast. It’s the edges of the rug and the corners of the stairs that take a few passes with the vacuum.",
+      "name": "Vacuuming & Mopping",
+      "topic": "floors"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I can keep up with dishes. That’s about it."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are coming down for the game."
+    },
+    {
+      "topic": "move",
+      "says": "The lease is up Monday and I’m still packing."
+    },
+    {
+      "topic": "kitchen",
+      "says": "There’s grease on the handles again."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#872E24",
+    "base": "lilac",
+    "wordmark": {
+      "letters": "SC",
+      "shape": "plate",
+      "top": "Second Chance",
+      "bottom": "Cleaning"
+    }
+  },
+  "facts": [
+    "House and apartment cleaning",
+    "One visit or a regular schedule",
+    "Move-in and move-out visits",
+    "Columbia and four nearby towns"
+  ],
+  "closing": "What’s left after the weekend?",
+  "gallery": [
+    204,
+    9462644,
+    4239091,
+    205,
+    208
+  ],
+  "about": {
+    "photo": 207,
+    "text": [
+      "In East Campus, three roommates can share an old house and one little bathroom. Out along Forum Boulevard, a family can track half the MKT Trail into the front hall after a bike ride.",
+      "Second Chance Cleaning comes to houses and apartments around Columbia, up to Hallsville and Centralia, south to Ashland and out to Rocheport by the Missouri River. We clean on Sunday, too."
+    ],
+    "title": [
+      "Home in Columbia,",
+      "from campus to the trail"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Second Chance Cleaning",
+    "city": "Columbia",
+    "state": "MO",
+    "phone": "(573) 881-2933",
+    "hours": "Monday and Wednesday–Friday 10 AM–10 PM; Tuesday 10 AM–10:30 PM; Sunday 10 AM–10 PM; Saturday closed",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Columbia",
+    "Ashland",
+    "Rocheport",
+    "Hallsville",
+    "Centralia"
+  ],
+  "brief": {
+    "show": [
+      "Sunday"
+    ],
+    "avoid": []
+  },
+  "slug": "second-chance-cleaning-columbia-mo"
+}

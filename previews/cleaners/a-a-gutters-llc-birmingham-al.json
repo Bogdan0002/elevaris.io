@@ -1,0 +1,128 @@
+{
+  "demo": {
+    "reply": "Two stories out back, one in front. The oaks hang right over the back gutter.",
+    "question": "How many stories is the house on the side that runs over?",
+    "request": "Rain pours over the back gutter. Two-story house in Hoover with big oaks out back."
+  },
+  "hero": {
+    "button": "Try gutter colors",
+    "photo": 251,
+    "text": "You picked the brick, the shutters and the trim. Try gutter colors on the house here and send us your pick for a price. We come to you in Birmingham, Hoover and nearby towns.",
+    "lines": [
+      "Do the gutters",
+      "*have to be white?*"
+    ]
+  },
+  "slogan": "New gutters for the house or a hand with the ones up there now.",
+  "services": [
+    {
+      "text": "White to match the trim or bronze against the brick? We measure each side of the house and hang the new gutters with a slight slope toward the outlets.",
+      "name": "New Gutters",
+      "topic": "install"
+    },
+    {
+      "text": "Oak leaves come out by the handful. Underneath, there’s often a layer of black sludge that takes a scoop to get out.",
+      "name": "Gutter Cleaning",
+      "topic": "cleaning"
+    },
+    {
+      "text": "A corner that drips long after the rain stops may have a seam that’s come apart. We clean out the joint and reseal it.",
+      "name": "Leaking Corners & Seams",
+      "topic": "repair"
+    },
+    {
+      "text": "Pine needles can pack tight in the first bend below the gutter. We clear the bend and run water through to check the flow.",
+      "name": "Downspout Cleanouts",
+      "topic": "downspouts"
+    },
+    {
+      "text": "When a gutter pulls away from the house, we check the hangers and the board behind them to see what’s still solid enough to hold a screw.",
+      "name": "Loose Gutter Hangers",
+      "topic": "fascia"
+    },
+    {
+      "text": "A little water sitting halfway down an empty gutter tells us where to look for a sag. We check the slope and tighten up loose hangers.",
+      "name": "Gutter Maintenance",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "install",
+      "says": "The new back porch needs gutters."
+    },
+    {
+      "topic": "cleaning",
+      "says": "Little trees are growing up there."
+    },
+    {
+      "topic": "repair",
+      "says": "That corner drips right on the steps."
+    },
+    {
+      "topic": "downspouts",
+      "says": "It’s pouring, but nothing comes out the bottom."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#244F39",
+    "base": "lilac",
+    "wordmark": {
+      "letters": "A&A",
+      "shape": "plate",
+      "top": "A&A",
+      "bottom": "Gutters"
+    }
+  },
+  "facts": [
+    "We come to your house",
+    "Birmingham and nearby towns",
+    "Try gutter colors on the page",
+    "Send your picks for a price"
+  ],
+  "closing": "What happens at your house when it rains?",
+  "gallery": [
+    252,
+    232,
+    222,
+    254,
+    233
+  ],
+  "about": {
+    "photo": 221,
+    "text": [
+      "A&A Gutters works out of Birmingham. We come to you along Highway 31 through Vestavia Hills, Hoover, Pelham and Alabaster, and out toward Fairfield and Bessemer on I-20/59.",
+      "On the hills around Birmingham, the front porch can be three steps off the ground while the back deck looks down over a full basement. That’s why we ask how high the gutter is on the side where you’re seeing trouble."
+    ],
+    "title": [
+      "One story out front,",
+      "two around back"
+    ]
+  },
+  "trade": "gutters",
+  "business": {
+    "name": "A&A Gutters LLC",
+    "city": "Birmingham",
+    "state": "AL",
+    "phone": "(205) 730-5339",
+    "hours": "Monday–Friday 8 AM–5 PM",
+    "mobile": true
+  },
+  "areas": [
+    "Birmingham",
+    "Hoover",
+    "Vestavia Hills",
+    "Pelham",
+    "Alabaster",
+    "Bessemer",
+    "Fairfield"
+  ],
+  "slug": "a-a-gutters-llc-birmingham-al",
+  "brief": {
+    "show": [
+      "Birmingham"
+    ],
+    "avoid": []
+  }
+}

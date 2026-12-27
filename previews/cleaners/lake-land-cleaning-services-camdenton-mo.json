@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "3 bedrooms, 2 baths. After every checkout. There’s a bunk room downstairs, too.",
+    "question": "How big is the place, and how often do you need it cleaned?",
+    "request": "Can you clean our Sunrise Beach rental after each stay? 3 bedrooms, 2 baths, 4 bunks."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 207,
+    "text": "You’re back in St. Louis and your next guests are due in Sunrise Beach on Friday. Wipe the kitchen here, pick the rooms in your lake rental and send it over for a price.",
+    "lines": [
+      "Did anybody check",
+      "*the top bunk?*"
+    ]
+  },
+  "slogan": "For the folks who live at the lake and the ones who stay a week.",
+  "services": [
+    {
+      "text": "A bed can look made from the floor. We check the top bunks, change the sheets and clean up between one set of lake guests and the next.",
+      "name": "Vacation Rental Turnovers",
+      "topic": "turnover"
+    },
+    {
+      "text": "Some weeks most of the lake traffic comes through the back door. We vacuum, mop, dust and clean the kitchen and baths on a regular schedule.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Look along the bottom of the oven door or behind the bathroom faucet. A deep clean gives us time to work on the buildup in those tight spots.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Once the boxes are out, we can get to the closet shelves, the insides of the drawers and that strip of floor where the couch sat.",
+      "name": "Moving In or Out",
+      "topic": "move"
+    },
+    {
+      "text": "Family coming down for the long weekend? We can give the house a once-over without putting another visit on the calendar.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Wet feet leave a trail from the shower to the hall. We scrub the tile, clean the glass and work our way out to the doorway.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "turnover",
+      "says": "I’m two hours away and guests arrive Friday."
+    },
+    {
+      "topic": "regular",
+      "says": "I can feel grit on the floor in my bare feet."
+    },
+    {
+      "topic": "deep",
+      "says": "The grout used to match the tile."
+    },
+    {
+      "topic": "once",
+      "says": "The whole family’s coming down for the Fourth."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#173F70",
+    "base": "linen",
+    "wordmark": {
+      "letters": "LL",
+      "shape": "plate",
+      "top": "Lake Land",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "Based in Camdenton",
+    "We come to you",
+    "One visit or regular cleaning",
+    "Rental turnovers between guests"
+  ],
+  "closing": "When do the next guests arrive?",
+  "gallery": [
+    201,
+    204,
+    4239091,
+    28576631,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Around Camdenton, the front door might face the road, but everybody comes in on the lake side. You can follow the damp footprints right up the stairs to the kitchen.",
+      "We clean year-round homes and vacation rentals on both sides of the Niangua Bridge. From Camdenton we take 5 north through Greenview to Sunrise Beach and Laurie, or 54 through Linn Creek toward Osage Beach and Lake Ozark."
+    ],
+    "title": [
+      "From Camdenton",
+      "to the lake door"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Lake Land Cleaning Services",
+    "city": "Camdenton",
+    "state": "MO",
+    "phone": "(573) 286-1428",
+    "hours": "Monday–Sunday 8 AM–9 PM",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Camdenton",
+    "Osage Beach",
+    "Lake Ozark",
+    "Linn Creek",
+    "Sunrise Beach",
+    "Laurie",
+    "Greenview"
+  ],
+  "slug": "lake-land-cleaning-services-camdenton-mo",
+  "brief": {
+    "show": [
+      "Camdenton"
+    ],
+    "avoid": []
+  }
+}

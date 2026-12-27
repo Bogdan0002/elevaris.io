@@ -1,0 +1,134 @@
+{
+  "demo": {
+    "reply": "About 3,200 square feet. Three times a week, including the waiting room and both restrooms.",
+    "question": "How big is the clinic, and how often do you want us there?",
+    "request": "The lobby tile looks worn. We’ve got six exam rooms off Essen Lane."
+  },
+  "hero": {
+    "button": "Wipe this office clean",
+    "photo": 213,
+    "text": "That dull path to the check-in desk could be worn finish. We clean Baton Rouge clinics and maintain ceramic and VCT tile. Wipe this office with your finger, then send us your details for a price.",
+    "lines": [
+      "I just mopped.",
+      "Why’s it *still dull?*"
+    ]
+  },
+  "slogan": "Baton Rouge offices, from the lobby tile to the break room sink.",
+  "services": [
+    {
+      "text": "A mop won’t put back worn finish. We strip old wax off VCT floors, lay down fresh coats and clean ceramic tile and grout.",
+      "name": "Tile & Floor Maintenance",
+      "topic": "floors"
+    },
+    {
+      "text": "We wipe desks and counters, vacuum under chairs and take care of the coffee rings on the conference table.",
+      "name": "Office Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "The waiting room gets most of the foot traffic. We clean there, behind the check-in desk and down the hall in the exam rooms.",
+      "name": "Medical Facility Cleaning",
+      "topic": "other"
+    },
+    {
+      "text": "On regular visits we empty bins, clean restrooms and break rooms, and keep up with the floors between big cleanings.",
+      "name": "Janitorial Visits",
+      "topic": "regular"
+    },
+    {
+      "text": "Rolling chairs leave tracks in the carpet. We clean office carpets and the fabric on lobby chairs and couches, too.",
+      "name": "Carpet & Upholstery Cleaning",
+      "topic": "carpet"
+    },
+    {
+      "text": "Drywall dust settles on window ledges, cabinet tops and every inch of floor. We clean up after commercial construction and renovations.",
+      "name": "Post-Construction Cleanup",
+      "topic": "construction"
+    },
+    {
+      "text": "Outside the front door, we pressure wash the walk, the entryway and the concrete where people stop to wipe their feet.",
+      "name": "Pressure Washing",
+      "topic": "once"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "floors",
+      "says": "The tile still looks dull after we mop."
+    },
+    {
+      "topic": "regular",
+      "says": "Who’s on restroom duty this week?"
+    },
+    {
+      "topic": "carpet",
+      "says": "The waiting room chairs are getting grubby."
+    },
+    {
+      "topic": "construction",
+      "says": "We’re opening Monday and there’s dust everywhere."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#542D78",
+    "base": "linen",
+    "wordmark": {
+      "letters": "LQC",
+      "shape": "plate",
+      "top": "La Quality",
+      "bottom": "Cleaning"
+    }
+  },
+  "facts": [
+    "Based in Baton Rouge",
+    "Offices and medical facilities",
+    "Ceramic and VCT floor care",
+    "Commercial upholstery cleaning"
+  ],
+  "closing": "How much floor do you have underfoot?",
+  "gallery": [
+    210,
+    212,
+    214,
+    209,
+    9462644
+  ],
+  "about": {
+    "photo": 206,
+    "text": [
+      "We’re based on Duke Street in Baton Rouge. We clean offices and medical facilities around town, from the downtown blocks by the Mississippi to the busy stretch of Essen Lane near the hospitals.",
+      "A clinic can have ceramic tile in the lobby and VCT all the way down the hall. The grout up front needs a good scrub. The wax out by the exam rooms wears thin right where the carts turn. We take care of both, along with the regular office cleaning."
+    ],
+    "title": [
+      "From the riverfront",
+      "out to Essen Lane"
+    ]
+  },
+  "trade": "office-cleaning",
+  "business": {
+    "name": "La Quality Cleaning",
+    "city": "Baton Rouge",
+    "state": "LA",
+    "phone": "(225) 361-1641",
+    "address": "3022 Duke St, Baton Rouge, LA 70805",
+    "mobile": true,
+    "placeId": "ChIJnZdYDfftJoYRXy_u7mnzXMM"
+  },
+  "areas": [
+    "Baton Rouge",
+    "Denham Springs",
+    "Central",
+    "Baker",
+    "Zachary",
+    "Prairieville",
+    "Gonzales"
+  ],
+  "slug": "la-quality-cleaning-baton-rouge-la",
+  "brief": {
+    "show": [
+      "Baton Rouge"
+    ],
+    "avoid": []
+  }
+}

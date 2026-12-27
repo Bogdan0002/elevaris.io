@@ -1,0 +1,127 @@
+{
+  "demo": {
+    "reply": "Two bedrooms, one bath, every other week. The back stairs get muddy after soccer at Francis Park.",
+    "question": "How big is the house, and how often would you like us there?",
+    "request": "2 beds, 1 bath every other week. Mud on the back stairs after soccer at Francis Park."
+  },
+  "hero": {
+    "button": "Wipe the kitchen counter",
+    "photo": 201,
+    "text": "One gooey butter cake and half the kitchen’s white. We clean homes in St. Louis and the towns next door. Wipe the counter here, pick your rooms and how often, then send it over for a price.",
+    "lines": [
+      "How’d powdered sugar",
+      "*get on the fridge?*"
+    ]
+  },
+  "slogan": "House cleaning for St. Louis, from the front steps to the back stairs.",
+  "services": [
+    {
+      "text": "Some houses need the kitchen and bathrooms done every week. Others do fine with a good going-over every other week. We can work out a routine.",
+      "name": "Regular Housekeeping",
+      "topic": "regular"
+    },
+    {
+      "text": "A deep clean gets into the grooves of the cabinet doors, along the baseboards and around the hinges on the toilet seat.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Before the boxes come in or after the last one leaves, we clean the empty rooms, closet floors and kitchen shelves.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Company coming for the weekend? One visit can cover the rooms they’ll see, from the front hall to the guest bath.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Crumbs collect where the counter meets the stove. Grease settles on the cabinet pulls. We wipe down both spots along with the sink and counters.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "There’s a little ledge behind the bathroom faucet that’s hard to reach. We get back there when we do the sink, then tackle the tub, toilet and floor.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I’d like a weekend without a mop in my hand."
+    },
+    {
+      "topic": "deep",
+      "says": "The kitchen cabinets feel greasy."
+    },
+    {
+      "topic": "once",
+      "says": "My in-laws get here Friday night."
+    },
+    {
+      "topic": "move",
+      "says": "I’ve got two places to clean and one day left."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#963C2B",
+    "base": "mist",
+    "wordmark": {
+      "letters": "AC",
+      "shape": "plate",
+      "top": "Amy’s",
+      "bottom": "Cleaning Service"
+    }
+  },
+  "facts": [
+    "We come to your home",
+    "St. Louis and five nearby towns",
+    "Regular or one-time visits",
+    "Move-in and move-out cleaning"
+  ],
+  "closing": "What could we take off your list?",
+  "gallery": [
+    9462644,
+    204,
+    4239091,
+    28576631,
+    205
+  ],
+  "about": {
+    "photo": 207,
+    "text": [
+      "We clean homes in St. Louis, out along Manchester to Maplewood and down Watson through Shrewsbury to Webster Groves. South of the city, we come out to Affton along Gravois and over to Lemay by the Mississippi.",
+      "Around here, a brick bungalow can have one bathroom shared by four people and a back stairway that sees more traffic than the front door. Those are good places to spend a little extra time."
+    ],
+    "title": [
+      "Brick bungalows",
+      "and busy back stairs"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Amy's Cleaning Service",
+    "city": "St. Louis",
+    "state": "MO",
+    "phone": "(314) 307-4347",
+    "mobile": true,
+    "placeId": "ChIJAZrJSm-12IcRMWkCun3lq1I"
+  },
+  "areas": [
+    "St. Louis",
+    "Affton",
+    "Lemay",
+    "Shrewsbury",
+    "Webster Groves",
+    "Maplewood"
+  ],
+  "slug": "amy-s-cleaning-service-st-louis-mo",
+  "brief": {
+    "show": [
+      "St. Louis"
+    ],
+    "avoid": []
+  }
+}

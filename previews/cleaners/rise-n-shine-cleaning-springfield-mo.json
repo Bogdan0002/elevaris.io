@@ -1,0 +1,133 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths. Every other week. The dirt gets all the way up the stairs.",
+    "question": "How big is the house, and how often would you like us out?",
+    "request": "The kids keep tracking infield dirt home from Killian. 3 beds, 2 baths every other week."
+  },
+  "hero": {
+    "button": "Wipe the living room",
+    "photo": 204,
+    "text": "One game at Killian and there’s infield dirt halfway up the stairs. We can do just the downstairs or the whole house. Wipe the living room here, pick your rooms and send it over for a price.",
+    "lines": [
+      "Cleats off!",
+      "*I just vacuumed.*"
+    ]
+  },
+  "slogan": "Rise'N Shine Cleaning. Enjoy the house before everybody gets home.",
+  "services": [
+    {
+      "text": "We dust the furniture, clean the kitchen and baths, then work our way out with the vacuum and mop. You pick how often.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Behind the bathroom door, along the tops of the baseboards, down in the tracks of the shower doors. A deep clean takes us into those little corners.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "An empty house gives us a good look at the closet floors, cabinet shelves and all the places the furniture used to hide.",
+      "name": "Moving In or Out",
+      "topic": "move"
+    },
+    {
+      "text": "Cooking grease settles on the cabinet fronts and the hood above the stove. We wipe those down along with the counters, sink and stovetop.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "A toothbrush cup leaves a ring. So does every bottle in the shower. We lift them up and scrub underneath.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "The little stretch of floor between the coffee pot and the sink gets a lot of traffic. We clean break rooms, offices, reception areas and restrooms.",
+      "name": "Offices & Commercial Spaces",
+      "topic": "office"
+    },
+    {
+      "text": "Maybe the upstairs hardly gets used but the kitchen and both bathrooms could use a visit every week. We can put that together.",
+      "name": "A Plan for Just Your Rooms",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I barely get downstairs done before bedtime."
+    },
+    {
+      "topic": "deep",
+      "says": "The baseboards are a whole different color."
+    },
+    {
+      "topic": "move",
+      "says": "We hand over the keys on Monday."
+    },
+    {
+      "topic": "kitchen",
+      "says": "My cabinets feel greasy when I open them."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#975600",
+    "base": "mist",
+    "wordmark": {
+      "letters": "RNS",
+      "shape": "circle",
+      "top": "Rise'N Shine",
+      "bottom": "Cleaning"
+    }
+  },
+  "facts": [
+    "Homes and commercial spaces",
+    "One visit or a regular schedule",
+    "Kitchen and bath visits",
+    "Springfield and six nearby towns"
+  ],
+  "closing": "Which rooms could use a hand?",
+  "gallery": [
+    201,
+    4239091,
+    210,
+    208,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "In Springfield, a bungalow in Rountree might have one little bathroom for the whole family. Head south down National and you’ll find houses with a downstairs den where the kids and half the neighborhood spend the afternoon.",
+      "Rise'N Shine Cleaning comes to homes and workplaces around Springfield. We head down 160 to Nixa, take 65 to Ozark and make visits in Republic, Battlefield, Willard and Strafford, too."
+    ],
+    "title": [
+      "Around Springfield,",
+      "upstairs and down"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Rise'N Shine Cleaning",
+    "city": "Springfield",
+    "state": "MO",
+    "phone": "(417) 291-7107",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Springfield",
+    "Nixa",
+    "Ozark",
+    "Republic",
+    "Battlefield",
+    "Willard",
+    "Strafford"
+  ],
+  "slug": "rise-n-shine-cleaning-springfield-mo",
+  "brief": {
+    "show": [
+      "Springfield"
+    ],
+    "avoid": []
+  }
+}

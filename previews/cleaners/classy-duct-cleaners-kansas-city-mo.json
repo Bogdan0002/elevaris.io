@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "About 1,800 square feet. I counted 12 vents, plus the big return in the hall.",
+    "question": "How big is the house, and about how many vents do you have?",
+    "request": "Fur all over the hall return. About 1,800 square feet, 12 vents. We’re in Liberty."
+  },
+  "hero": {
+    "button": "Brush out this duct",
+    "photo": 267,
+    "text": "Dog hair on the hall vent again? We come to homes and businesses on both sides of the Kansas City line, even on Sunday. Try the brush here, then send us your home size for a price.",
+    "lines": [
+      "Even the vent",
+      "*is shedding.*"
+    ]
+  },
+  "slogan": "Air ducts and dryer vents on both sides of the state line.",
+  "services": [
+    {
+      "text": "We take the covers off and work a brush down the duct branches. A vacuum pulls out the dust the brush knocks loose.",
+      "name": "Home Air Duct Cleaning",
+      "topic": "ducts"
+    },
+    {
+      "text": "Two trips through the dryer for one load of towels? We clear lint from the line behind the dryer all the way to the outside vent.",
+      "name": "Dryer Vent Cleaning",
+      "topic": "dryer"
+    },
+    {
+      "text": "That big grille in the hall draws air in. Fur collects across the slats and along the inside edges where a dust cloth won’t reach.",
+      "name": "Return Vents",
+      "topic": "vents"
+    },
+    {
+      "text": "An office with six rooms might have one duct system or several. We’ll want to know how the rooms are laid out and where the vents are.",
+      "name": "Commercial Air Duct Cleaning",
+      "topic": "commercial"
+    },
+    {
+      "text": "Drywall dust settles inside open floor vents. Once the sanding is done, we can get down into the ductwork underneath.",
+      "name": "Ducts After a Remodel",
+      "topic": "construction"
+    },
+    {
+      "text": "Down by the furnace, the smaller branches meet the big runs of ductwork. That’s often where we hook up the vacuum hose.",
+      "name": "Main Ducts by the Furnace",
+      "topic": "furnace"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "vents",
+      "says": "My dog’s hair is all over the hall vent."
+    },
+    {
+      "topic": "dryer",
+      "says": "The towels are still damp after an hour."
+    },
+    {
+      "topic": "ducts",
+      "says": "I just dusted the TV last night."
+    },
+    {
+      "topic": "construction",
+      "says": "There’s drywall dust down the floor vents."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#174E3B",
+    "base": "mist",
+    "wordmark": {
+      "letters": "CD",
+      "shape": "plate",
+      "top": "Classy",
+      "bottom": "Duct Cleaners"
+    }
+  },
+  "facts": [
+    "We come to your place",
+    "Homes and commercial buildings",
+    "Both sides of the state line",
+    "Send a vent count for a price"
+  ],
+  "closing": "What’s collecting on your vents?",
+  "gallery": [
+    226,
+    268,
+    244,
+    243,
+    270
+  ],
+  "about": {
+    "photo": 269,
+    "text": [
+      "From our Kansas City, Missouri, base, I-35 takes us two ways. North through North Kansas City toward Liberty, or south across the state line to Olathe. We also bring the equipment out to Overland Park, Independence and Lee’s Summit.",
+      "Sunday works for us. That might be the day you’re home to move the couch off the floor vent, or the day the office is empty. Classy Duct Cleaners is open Sunday through Friday, 7 AM to 8 PM. We’re closed Saturday."
+    ],
+    "title": [
+      "Up I-35 to Liberty,",
+      "down to Olathe"
+    ]
+  },
+  "trade": "air-duct",
+  "business": {
+    "name": "Classy Duct Cleaners",
+    "city": "Kansas City",
+    "state": "MO",
+    "phone": "(816) 319-2339",
+    "hours": "Sunday–Friday 7 AM–8 PM; Saturday closed",
+    "mobile": true,
+    "placeId": "ChIJDfvbQrCs4IgR5N8KTbSZmOM"
+  },
+  "areas": [
+    "Kansas City",
+    "North Kansas City",
+    "Independence",
+    "Lee's Summit",
+    "Liberty",
+    "Overland Park",
+    "Olathe"
+  ],
+  "brief": {
+    "show": [
+      "Sunday"
+    ],
+    "avoid": []
+  },
+  "slug": "classy-duct-cleaners-kansas-city-mo"
+}

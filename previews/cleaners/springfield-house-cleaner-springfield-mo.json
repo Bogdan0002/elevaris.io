@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths. Every other week, with a little extra time for the mudroom.",
+    "question": "How many bedrooms and bathrooms, and how often should we come?",
+    "request": "3 beds, 2 baths every other week. Lots of James River gravel in the mudroom."
+  },
+  "hero": {
+    "button": "Wipe the living room",
+    "photo": 202,
+    "text": "Now there’s grit on every stair. We’re open till 9 Monday through Saturday and noon to 6 on Sunday. Wipe a room clean here, pick yours and send them over for a price.",
+    "lines": [
+      "The kids brought half",
+      "*the James River home.*"
+    ]
+  },
+  "slogan": "A little more time between you and the vacuum.",
+  "services": [
+    {
+      "text": "Kitchen counters, sinks, tubs, dusting and floors. Some houses need a visit every week. For others, every other week works fine.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Run a finger along the top of a door frame. That’s the kind of dust we go after on a deep clean, along with the buildup around the faucets.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "An empty house gives us room to get at the closet floors, the shelves and that strip of kitchen floor where the fridge sat.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Company coming for graduation? One visit can cover the guest bath, the kitchen and the rooms where everybody will sit down.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Coffee rings on the conference table, crumbs in the break room and a trail of wet footprints through the lobby. We clean offices too.",
+      "name": "Office & Commercial Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "Grease collects on the cabinet pulls closest to the stove. We work our way from there down to the flecks on the oven door.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I can’t keep up with two bathrooms and a kitchen."
+    },
+    {
+      "topic": "deep",
+      "says": "The grout used to match the tile."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying here for graduation."
+    },
+    {
+      "topic": "move",
+      "says": "I have to turn in the keys on Monday."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#193754",
+    "base": "mint",
+    "wordmark": {
+      "letters": "SHC",
+      "shape": "plate",
+      "top": "Springfield",
+      "bottom": "House Cleaner"
+    }
+  },
+  "facts": [
+    "We come to your place",
+    "Homes and commercial buildings",
+    "One visit or a regular schedule",
+    "Serving seven towns in the Ozarks"
+  ],
+  "closing": "Which rooms could use a hand?",
+  "gallery": [
+    201,
+    4239091,
+    208,
+    210,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Around Springfield, a house in Rountree might have a wide front porch and one little bathroom for the whole family. Over by Missouri State, four roommates might be trying to get a place ready for the next four.",
+      "We head south on Campbell to Nixa and down 65 to Ozark. We also clean homes and offices in Battlefield, Republic, Willard and Rogersville."
+    ],
+    "title": [
+      "From the porches of Rountree",
+      "to the rentals by campus"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Springfield House Cleaner",
+    "city": "Springfield",
+    "state": "MO",
+    "phone": "(417) 593-3320",
+    "hours": "Monday–Saturday 10 AM–9 PM; Sunday 12 PM–6 PM",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Springfield",
+    "Nixa",
+    "Ozark",
+    "Republic",
+    "Battlefield",
+    "Willard",
+    "Rogersville"
+  ],
+  "slug": "springfield-house-cleaner-springfield-mo",
+  "brief": {
+    "show": [
+      "Springfield"
+    ],
+    "avoid": []
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "demo": {
+    "reply": "Two bedrooms, one bath, every other week. The stairs up to our apartment get pretty gritty.",
+    "question": "How big is your place, and how often would you like us to clean?",
+    "request": "Grit on the stairs to our second-floor flat. Two bedrooms, one bath, every other week."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 36729576,
+    "text": "One trip down the stairs did it. We clean homes in East Newark and nearby towns. Wipe the kitchen here with your finger, pick your rooms and send us the list for a price.",
+    "lines": [
+      "My socks were white",
+      "*this morning.*"
+    ]
+  },
+  "slogan": "House cleaning on both sides of the Passaic.",
+  "services": [
+    {
+      "text": "We dust the furniture, vacuum the rugs, clean the kitchen and bathrooms and work our way back to the front door with the mop.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Look at the baseboard behind an open door. That little strip of dust is easy to miss on a quick pass. A deep clean gives us time for spots like that.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Once the furniture’s out, we can reach the dust behind the bed and the crumbs that rolled all the way under the couch.",
+      "name": "Move-In and Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Cooking grease travels a surprising distance. We work from the stovetop out to the backsplash, cabinet fronts and oven door.",
+      "name": "Kitchen Deep Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Soap collects in the track under the shower door and around the faucet handles. We scrub those narrow spots along with the tile and grout.",
+      "name": "Bathroom Deep Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "The corners of the stairs catch grit that a vacuum head won’t reach. We use the narrow attachment there and along the edges of the carpet.",
+      "name": "Floor Cleaning and Vacuuming",
+      "topic": "floors"
+    },
+    {
+      "text": "Think how many times a day someone grabs the fridge handle. We clean off the sticky fingerprints before we apply disinfectant.",
+      "name": "Surface Cleaning and Disinfection",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "floors",
+      "says": "I can feel the grit under my feet."
+    },
+    {
+      "topic": "regular",
+      "says": "By the time I finish upstairs, it’s dinner."
+    },
+    {
+      "topic": "kitchen",
+      "says": "The cabinet handles feel greasy."
+    },
+    {
+      "topic": "move",
+      "says": "The landlord’s coming for the keys Friday."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#2147B8",
+    "base": "mist",
+    "wordmark": {
+      "letters": "BH",
+      "shape": "plate",
+      "top": "Blue Home",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "Based in East Newark",
+    "We come to your home",
+    "One visit or regular cleaning",
+    "Move-in and move-out cleaning"
+  ],
+  "closing": "Which rooms should we put on the list?",
+  "gallery": [
+    201,
+    28576631,
+    204,
+    4239091,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Blue Home Cleaning Services is based on North 2nd Street in East Newark, a few blocks from the Passaic River. We clean homes here, next door in Harrison and Kearny, and across the Clay Street Bridge in Newark.",
+      "In a two-family house off Central Avenue, the kids may have a whole flight of stairs to climb in muddy sneakers before they even get to the front door. If those stairs are yours to clean, put them on the list. We also go to North Arlington, Belleville and Bloomfield."
+    ],
+    "title": [
+      "On North 2nd Street",
+      "in East Newark"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Blue Home Cleaning Services",
+    "city": "East Newark",
+    "state": "NJ",
+    "phone": "(973) 704-2965",
+    "address": "440 N 2nd St, East Newark, NJ 07029",
+    "rating": 5,
+    "reviewCount": 18,
+    "hours": "Monday–Saturday 7 AM–7 PM",
+    "mobile": true,
+    "placeId": "ChIJ-z0zc7RVwokRDAjzIkhBTUc"
+  },
+  "areas": [
+    "East Newark",
+    "Newark",
+    "Harrison",
+    "Kearny",
+    "North Arlington",
+    "Belleville",
+    "Bloomfield"
+  ],
+  "slug": "blue-home-cleaning-services-east-newark-nj",
+  "brief": {
+    "show": [
+      "East Newark"
+    ],
+    "avoid": []
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "demo": {
+    "reply": "3 bedrooms, 2 baths. Every other week. The kids track in red dirt after ball practice.",
+    "question": "How many bedrooms and bathrooms? How often would you like us out?",
+    "request": "Red dirt all over the kitchen after ball practice. 3 beds, 2 baths, every other week."
+  },
+  "hero": {
+    "button": "Wipe the kitchen clean",
+    "photo": 201,
+    "text": "The boys are off to school. The syrup’s still there. We drive out from Yukon to clean houses and apartments. Wipe this kitchen with your finger, pick your rooms and send it over for a price.",
+    "lines": [
+      "Boys, why is there",
+      "*syrup on the fridge?*"
+    ]
+  },
+  "slogan": "House cleaning for the days when everybody’s been home.",
+  "services": [
+    {
+      "text": "Every other week might be plenty for the bedrooms. That bathroom the boys share might be a different story. We can plan regular visits around both.",
+      "name": "Recurring House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "A closer look at the places that get skipped on a busy week, like the grout around the tub and the greasy edge of the oven door.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Company coming for the weekend? One visit takes care of the rooms you want ready, with no regular visits to plan.",
+      "name": "One-Time Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Once the furniture’s out, we can get to the dust along the walls and the crumbs where the couch sat. We clean before you move in, too.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "In an apartment, a little cooking grease can travel a long way. We clean from the kitchen through the living space, bedrooms and bath.",
+      "name": "Apartment Cleaning",
+      "topic": "other"
+    },
+    {
+      "text": "On a standard house clean, we wipe the counters, stovetop and sink, right down to that narrow strip behind the faucet.",
+      "name": "The Kitchen on a Standard Clean",
+      "topic": "kitchen"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "Can you come every other week?"
+    },
+    {
+      "topic": "deep",
+      "says": "I can barely see through the oven door."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are coming Friday."
+    },
+    {
+      "topic": "move",
+      "says": "I turn in the apartment keys Monday."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#662D76",
+    "base": "lilac",
+    "wordmark": {
+      "letters": "BBM",
+      "shape": "circle",
+      "top": "BoyBoss",
+      "bottom": "Mommin"
+    }
+  },
+  "facts": [
+    "Based in Yukon, OK",
+    "Houses and apartments",
+    "One visit or recurring visits",
+    "Move-in and move-out cleaning"
+  ],
+  "closing": "What’s on the counter at your place?",
+  "gallery": [
+    9462644,
+    204,
+    208,
+    4239091,
+    205
+  ],
+  "about": {
+    "photo": 28576631,
+    "text": [
+      "BoyBossMommin is based in Yukon. We drive out to clean brick ranch houses off Route 66, apartments along Garth Brooks Boulevard and family homes up toward the North Canadian River.",
+      "Some folks want a hand keeping up with the house between school pickups and ball practice. Others have one empty apartment left to clean after the move. We come to Mustang, Piedmont, Bethany, Warr Acres, El Reno and Oklahoma City too."
+    ],
+    "title": [
+      "At home in Yukon,",
+      "out to El Reno and OKC"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "BoyBossMommin",
+    "city": "Yukon",
+    "state": "OK",
+    "phone": "(405) 676-7886",
+    "mobile": true,
+    "placeId": "ChIJcR5AyzkHsocRmVzLyCwwaHI"
+  },
+  "areas": [
+    "Yukon",
+    "Mustang",
+    "Piedmont",
+    "Bethany",
+    "Warr Acres",
+    "El Reno",
+    "Oklahoma City"
+  ],
+  "slug": "boybossmommin-yukon-ok",
+  "brief": {
+    "show": [
+      "Yukon"
+    ],
+    "avoid": []
+  }
+}

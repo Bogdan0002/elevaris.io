@@ -1,0 +1,132 @@
+{
+  "demo": {
+    "reply": "Two bedrooms, one bath. Every other week. The kitchen gets the most use.",
+    "question": "How big is the apartment, and how often would you like us to come?",
+    "request": "Grease on the kitchen cabinets. 2 beds, 1 bath off Blvd East. Every other week."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 201,
+    "text": "Just got home on the last bus and the kitchen’s still a mess? We come to homes in North Bergen and nearby towns. Wipe the kitchen here, pick your rooms and send us the details for a price.",
+    "lines": [
+      "It’s midnight.",
+      "*You’re still open?*"
+    ]
+  },
+  "slogan": "Dinner’s yours. Leave the kitchen to Clean Point.",
+  "services": [
+    {
+      "text": "We dust the bedrooms, clean the kitchen and baths, then work our way down the stairs with the vacuum.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "In a small apartment, a little street grit travels all the way from the front door to the bed. We vacuum and mop along the way.",
+      "name": "Apartment Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Grease builds up on cabinet doors, dust settles on the trim and crumbs collect along the stove. A deep clean gives us time for all three.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Between the last box going out and the keys changing hands, we clean empty closets, kitchen shelves, bathrooms and floors.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Dinner leaves a trail from the stovetop to the sink. We wipe the backsplash, cabinet fronts and counters, right down to the edges.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Soap collects in the shower door track and around the faucet. We scrub those tight spots along with the tub, tile and sink.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "kitchen",
+      "says": "The cabinet handles feel sticky."
+    },
+    {
+      "topic": "move",
+      "says": "I hand over the keys on Monday."
+    },
+    {
+      "topic": "deep",
+      "says": "I just saw what’s behind the couch."
+    },
+    {
+      "topic": "regular",
+      "says": "By the time I get home, I’m done for the day."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#293E91",
+    "base": "linen",
+    "wordmark": {
+      "letters": "CP",
+      "shape": "circle",
+      "top": "Clean Point",
+      "bottom": "Solutions"
+    }
+  },
+  "facts": [
+    "Houses and apartments",
+    "One visit or regular cleaning",
+    "Kitchen or bathroom on its own",
+    "We come to you in North Bergen"
+  ],
+  "closing": "What’s on your cleaning list this week?",
+  "gallery": [
+    208,
+    4239091,
+    204,
+    9462644,
+    205
+  ],
+  "about": {
+    "photo": 28576631,
+    "text": [
+      "Up on Boulevard East, you can see across the Hudson from the kitchen. A few blocks inland, two families in a house off Bergenline Avenue might share one busy staircase. We clean both kinds of homes.",
+      "Clean Point Solutions is based in North Bergen. We drive to homes in Guttenberg, West New York, Union City and Weehawken, down by the river in Edgewater and over in Secaucus. Open 24 hours, Monday through Sunday."
+    ],
+    "title": [
+      "Up on Boulevard East,",
+      "down by the Hudson"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Clean Point Solutions",
+    "city": "North Bergen",
+    "state": "NJ",
+    "phone": "(201) 754-3423",
+    "hours": "Monday–Sunday, 24 hours",
+    "mobile": true,
+    "placeId": "ChIJrWhE3eZXwokRLw9NifwD1l8"
+  },
+  "areas": [
+    "North Bergen",
+    "West New York",
+    "Union City",
+    "Weehawken",
+    "Guttenberg",
+    "Secaucus",
+    "Edgewater"
+  ],
+  "brief": {
+    "show": [
+      "Open 24 hours"
+    ],
+    "avoid": []
+  },
+  "verified": [
+    "Pasted: Hours: Open 24 hours, Monday through Sunday"
+  ],
+  "slug": "clean-point-solutions-north-bergen-nj"
+}

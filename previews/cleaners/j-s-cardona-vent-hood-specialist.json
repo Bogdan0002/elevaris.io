@@ -1,0 +1,127 @@
+{
+  "demo": {
+    "reply": "Two hoods and one roof fan. We close at 10, 11 on Fridays and Saturdays.",
+    "question": "How many hoods do you have, and what time do you close?",
+    "request": "Hood’s dripping over the fryer. Burger place in Irving, two hoods, closing at 10."
+  },
+  "hero": {
+    "button": "Scrape this hood",
+    "photo": 227,
+    "text": "Wiped it at lunch. By dinner it’s back. We come to restaurants all over DFW and clean from the filters up to the fan. Scrape this hood, then send us your kitchen details for a price.",
+    "lines": [
+      "The hood’s dripping",
+      "*over the fryer.*"
+    ]
+  },
+  "slogan": "From the lip of the hood to the fan on the roof.",
+  "services": [
+    {
+      "text": "Plastic goes up around the cook line before the water comes out. We scrape the heavy grease off the hood, then power wash the steel.",
+      "name": "Vent Hood Power Washing",
+      "topic": "hood"
+    },
+    {
+      "text": "Grease gets between the folds of those steel baffles. We pull the filters out to wash both sides and the channels in between.",
+      "name": "Hood Filter Cleaning",
+      "topic": "filters"
+    },
+    {
+      "text": "Pull a filter out and you can see where the grease goes next. We clean behind the filters and up inside the exhaust duct.",
+      "name": "Exhaust Duct Cleaning",
+      "topic": "ducts"
+    },
+    {
+      "text": "Up on the roof, we clean the grease off the exhaust fan blades and out of the housing around them.",
+      "name": "Rooftop Exhaust Fan Cleaning",
+      "topic": "fan"
+    },
+    {
+      "text": "The sides of two fryers sitting an inch apart get pretty sticky. We power wash the equipment and deep clean the floor along the cook line.",
+      "name": "Kitchen Equipment & Floors",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Inside the trap, grease floats to the top and bits of food settle to the bottom. Both come out when we clean it.",
+      "name": "Grease Trap Cleaning",
+      "topic": "grease-box"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "hood",
+      "says": "I just wiped that drip off yesterday."
+    },
+    {
+      "topic": "filters",
+      "says": "Those filters stick to my hands."
+    },
+    {
+      "topic": "fan",
+      "says": "There’s grease around the fan on the roof."
+    },
+    {
+      "topic": "kitchen",
+      "says": "The mop just slides behind the fryers."
+    }
+  ],
+  "look": {
+    "font": "industrial",
+    "brand": "#F2AC24",
+    "base": "carbon",
+    "wordmark": {
+      "letters": "JC",
+      "shape": "plate",
+      "top": "J’s Cardona",
+      "bottom": "Vent Hood Specialist"
+    }
+  },
+  "facts": [
+    "Dallas–Fort Worth service area",
+    "We come to your restaurant",
+    "Hoods, ducts and rooftop fans",
+    "The floor under the line too"
+  ],
+  "closing": "What time does the last order go out?",
+  "gallery": [
+    273,
+    247,
+    271,
+    248,
+    274
+  ],
+  "about": {
+    "photo": 272,
+    "text": [
+      "J’s Cardona Vent Hood Specialist is based in Dallas. We take Central up through Richardson to Plano and head west on I-30 to restaurant kitchens in Grand Prairie and Arlington.",
+      "Look up over the fryers. The big steel hood catches the grease, and what gets past it goes behind the filters and up to the roof. We follow it all the way. We also clean the equipment, the floor under it and the grease trap."
+    ],
+    "title": [
+      "Out of Dallas,",
+      "straight to your kitchen"
+    ]
+  },
+  "trade": "hood-cleaning",
+  "business": {
+    "name": "J's Cardona Vent Hood Specialist",
+    "city": "Dallas",
+    "state": "TX",
+    "phone": "(214) 635-8341",
+    "mobile": true
+  },
+  "areas": [
+    "Dallas",
+    "Irving",
+    "Plano",
+    "Richardson",
+    "Garland",
+    "Grand Prairie",
+    "Arlington"
+  ],
+  "slug": "j-s-cardona-vent-hood-specialist",
+  "brief": {
+    "show": [
+      "Dallas"
+    ],
+    "avoid": []
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths. Every other Friday if that works. The mudroom gets the worst of it.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "Boots track barn dirt through the mudroom. 3 beds, 2 baths in Big Horn, every other week."
+  },
+  "hero": {
+    "button": "Wipe the counter",
+    "photo": 203,
+    "text": "Saturday’s the only day you’ve got for the mountains. We can arrange weekend and after-hours cleaning around Sheridan. Wipe the counter here, pick your rooms and send it over for a price.",
+    "lines": [
+      "Can you clean while",
+      "*we’re in the Bighorns?*"
+    ]
+  },
+  "slogan": "House and office cleaning on both sides of Goose Creek.",
+  "services": [
+    {
+      "text": "Every week or every other week, we work through the rooms you pick. Kitchen counters, bathroom sinks and the floors in between.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Company coming for the weekend? We can do the guest bath, vacuum the living room and get the kitchen ready for a full house.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Some jobs take a little longer. Think of the brown film on the oven door or the grout along the bottom row of shower tile.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "An empty house gives us room to get into the cupboards, wipe out drawers and clean the floor where the big furniture sat.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Desks, break rooms, restrooms and the grit that comes in the front door. We can arrange to come after the last customer leaves.",
+      "name": "Office & Commercial Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "The entryway might need mopping more often than the back hall. We’ll work out how often to do each as part of the regular rounds.",
+      "name": "Janitorial Visits",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I spend my whole day off catching up."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us Friday."
+    },
+    {
+      "topic": "deep",
+      "says": "I can barely see through the oven door."
+    },
+    {
+      "topic": "move",
+      "says": "The keys go back Monday and I’m still packing."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#65365F",
+    "base": "mist",
+    "wordmark": {
+      "letters": "LC",
+      "shape": "plate",
+      "top": "LC",
+      "bottom": "Cleaning Solutions"
+    }
+  },
+  "facts": [
+    "Homes, offices and businesses",
+    "One visit or a regular schedule",
+    "Weekend visits by arrangement",
+    "After-hours visits by arrangement"
+  ],
+  "closing": "What could we take off your list?",
+  "gallery": [
+    9462644,
+    204,
+    208,
+    210,
+    205
+  ],
+  "about": {
+    "photo": 211,
+    "text": [
+      "In Sheridan, a walk along Little Goose Creek can end with a row of muddy shoes by the back door. Out toward Big Horn, plenty of families have a whole room for boots and coats. Somehow the dirt still makes it to the kitchen.",
+      "LC Cleaning Solutions cleans homes and offices in Sheridan, south along Big Horn Avenue toward Big Horn, and out in Story, Ranchester and Dayton. For a business on Main Street, it can make more sense to have us in once the door’s locked for the day. We can arrange that."
+    ],
+    "title": [
+      "Around Sheridan,",
+      "from town to the foothills"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "LC Cleaning Solutions LLC",
+    "city": "Sheridan",
+    "state": "WY",
+    "phone": "(307) 752-1815",
+    "hours": "Monday–Friday 8 AM–5 PM; weekends and after-hours by arrangement",
+    "mobile": true,
+    "placeId": "ChIJj97wy6L7NVMRkeWk44SzF2g"
+  },
+  "areas": [
+    "Sheridan",
+    "Big Horn",
+    "Story",
+    "Ranchester",
+    "Dayton"
+  ],
+  "brief": {
+    "show": [
+      "Weekend",
+      "after-hours"
+    ],
+    "avoid": []
+  },
+  "slug": "lc-cleaning-solutions-llc-sheridan-wy"
+}

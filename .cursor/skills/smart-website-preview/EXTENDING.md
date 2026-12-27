@@ -28,7 +28,9 @@ Reuse these before drawing anything new. All of them take the shop's colors, wor
 | `lib/previews/specialty/machines.ts` | The machines: pickup, car, semi, trailer, box truck, ATV, side-by-side, tractor, combine, excavator, engine, exhaust, drivetrain. |
 | `PanelPicker.tsx` | Car or pickup from four sides with panels and glass to tap. `compact` fits in a form. |
 | `Showroom.tsx` | Paint colors (`PaintSwatches`, `PaintLayer`), ride height and wheels (`StanceStage`), body kit, sound and lights (`CustomizeStage`). |
-| `WashStage.tsx` | Rub the dirt off any clean and dirty pair of pictures, outside or inside, with before and after. |
+| `WashStage.tsx` | Rub the dirt off any clean and dirty pair of pictures, outside or inside, with before and after. With `tool` it puts one in the visitor’s hand (looks and particles in `tool-fx.ts`). |
+| `Atmosphere.tsx` | Rain, running water, dust and dripping grease over a picture, set per scene in `ROOM_AIR`. |
+| `lib/previews/site/cleaning-kinds.ts` | A new kind of cleaner: one entry with its photos, questions, words and tool. |
 
 **Adding a machine:** make two pictures of it from the same angle, 1280 x 720 on black, one normal and one see-through. Save them as `public/machine-studio/<name>.webp` and `<name>-xray.webp`. They have to line up. Trace the parts in `machines.ts` and add the wording that should pick it to `sceneFor`. Nothing else changes.
 

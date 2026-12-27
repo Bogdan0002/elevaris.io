@@ -7,7 +7,7 @@ import type { Finding } from '@/lib/previews/site/build'
 import { CUT_LOGO } from '@/lib/previews/site/cut-logo'
 import type { PreviewFile } from '@/lib/previews/site/spec'
 import { BASES, FONTS } from '@/lib/previews/site/theme'
-import { TRADES, TRADE_KEYS, type TradeKey } from '@/lib/previews/site/trades'
+import { TRADES, TRADE_KEYS, type TradeKey, type TradePreset } from '@/lib/previews/site/trades'
 import { pexels } from '@/lib/previews/specialty/presentation'
 
 interface Work {
@@ -237,7 +237,9 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
             <label className="flex items-center gap-2">Trade
               <select value={trade} disabled={busy} onChange={(event) => setTrade(event.target.value as TradeKey | '')} className="max-w-[220px] rounded-lg border border-white/15 bg-[#0C0B0E] px-2 py-1.5 text-sm text-white">
                 <option value="">Pick it for me</option>
-                {TRADE_KEYS.map((key) => <option key={key} value={key}>{TRADES[key].label}</option>)}
+                {([['Cleaning', true], ['Vehicles and machines', false]] as const).map(([name, cleans]) => (
+                  <optgroup key={name} label={name}>{TRADE_KEYS.filter((key) => Boolean((TRADES[key] as TradePreset).cleaning) === cleans).map((key) => <option key={key} value={key}>{TRADES[key].label}</option>)}</optgroup>
+                ))}
               </select>
             </label>
             <label className={`${quiet} cursor-pointer`}><ImagePlus className="h-4 w-4" />{work.logoUrl ? 'Change logo' : 'Add their logo'}

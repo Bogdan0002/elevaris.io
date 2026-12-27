@@ -1,0 +1,132 @@
+{
+  "demo": {
+    "reply": "3 bedrooms, 2 baths in Slidell. Every other week would be good.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "The kids track sand in from the boat launch. Looking for regular house cleaning."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 36729576,
+    "text": "The kitchen floor’s sticking to your feet. We clean homes and offices across the Northshore and Greater New Orleans. Wipe the kitchen here, pick your rooms and send it over for a price.",
+    "lines": [
+      "I’d rather fish",
+      "*the Rigolets* than mop."
+    ]
+  },
+  "slogan": "House and office cleaning on both sides of Lake Pontchartrain.",
+  "services": [
+    {
+      "text": "Some houses need the kitchen and bathrooms done every week. Others do fine with a visit every two, three or four weeks.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Grease collects along the edge of the stove. Dust settles on the baseboards. A deep clean gives us time for both.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Coffee rings on the desks, lunch crumbs in the break room and a trail of footprints from the front door to reception. We do offices too.",
+      "name": "Office Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "The strip of carpet down the middle of the hall gets a lot more use than the edges. We give those busy stretches extra attention.",
+      "name": "Carpet Cleaning",
+      "topic": "carpet"
+    },
+    {
+      "text": "Fingerprints at toddler height and nose prints a little lower. We wash the glass and wipe down the sills.",
+      "name": "Window Cleaning",
+      "topic": "windows"
+    },
+    {
+      "text": "Couch arms, dining chair seats and the headrest on the recliner all pick up oils and dirt. We check the fabric before we clean it.",
+      "name": "Upholstery Cleaning",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "Can you take the floors off my list?"
+    },
+    {
+      "topic": "deep",
+      "says": "Company’s coming and I just saw the grout."
+    },
+    {
+      "topic": "carpet",
+      "says": "You can tell exactly where the kids walk."
+    },
+    {
+      "topic": "other",
+      "says": "Somebody ate a whole po’boy on the couch."
+    }
+  ],
+  "look": {
+    "font": "fresh",
+    "brand": "#A83219",
+    "base": "mint",
+    "wordmark": {
+      "letters": "MX",
+      "shape": "plate",
+      "top": "Maid",
+      "bottom": "Xpress"
+    }
+  },
+  "facts": [
+    "Based in Slidell",
+    "Homes and offices",
+    "Weekly to monthly visits",
+    "Carpets and upholstery too"
+  ],
+  "closing": "What would you rather do than mop?",
+  "gallery": [
+    201,
+    204,
+    203,
+    28576631,
+    210
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "We’re based on the I-10 Service Road in Slidell. Along Bayou Liberty Road you’ll find houses tucked under the oaks, and out in Eden Isles plenty of folks have a boat tied up behind the house.",
+      "If you live in Slidell and work in New Orleans, you know how much of the day goes to that drive across the Twin Span. We make the crossing too. We clean homes and offices in Greater New Orleans and up here on the Northshore, from Pearl River to Madisonville."
+    ],
+    "title": [
+      "Out of Slidell,",
+      "across the Twin Span"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Maid Xpress LLC",
+    "city": "Slidell",
+    "state": "LA",
+    "phone": "(985) 643-2815",
+    "address": "750 E I-10 Service Rd, Suite G, Slidell, LA 70461",
+    "rating": 4.7,
+    "reviewCount": 3,
+    "hours": "Monday–Sunday 9 AM–5 PM",
+    "mobile": true,
+    "placeId": "ChIJUaJR5-7mnYgRuyJBVV5BiTA"
+  },
+  "areas": [
+    "Slidell",
+    "Mandeville",
+    "Covington",
+    "Lacombe",
+    "Pearl River",
+    "Madisonville",
+    "New Orleans"
+  ],
+  "slug": "maid-xpress-llc-slidell-la",
+  "brief": {
+    "show": [
+      "Slidell"
+    ],
+    "avoid": []
+  }
+}

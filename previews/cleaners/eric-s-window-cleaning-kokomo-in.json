@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "14 windows on two stories. Outside only, plus the screens downstairs.",
+    "question": "About how many windows, and how high up are they?",
+    "request": "Pollen all over the glass. 14 windows, two stories, outside only. Downstairs screens too."
+  },
+  "hero": {
+    "button": "Try the squeegee",
+    "photo": 223,
+    "text": "The dog, the kids, last week’s pollen. We come to homes and storefronts around Kokomo, and we do the gutters while we’re there. Try the squeegee here, then send us your list for a price.",
+    "lines": [
+      "There’s a nose print",
+      "*on every window.*"
+    ]
+  },
+  "slogan": "From the glass in the front door to the leaves up on the roofline.",
+  "services": [
+    {
+      "text": "Nose prints on the inside, pollen on the outside. We wash both sides of the glass, from the front picture window to the little one over the sink.",
+      "name": "Inside and Out",
+      "topic": "inside-out"
+    },
+    {
+      "text": "Sometimes the inside still looks good. We can wash the glass from the yard and leave you to your morning coffee.",
+      "name": "Outside Only",
+      "topic": "outside"
+    },
+    {
+      "text": "The glass around the door handle gets a lot of hands on it. We wash entry doors, display windows and office windows around Kokomo.",
+      "name": "Storefronts and Offices",
+      "topic": "storefront"
+    },
+    {
+      "text": "A screen can hold a whole spring’s worth of pollen. We take it out, clean the mesh and put it back in place.",
+      "name": "Window Screens",
+      "topic": "screens"
+    },
+    {
+      "text": "That window over the stairs counts, too. Tell us where it sits and how far up it is so we can plan how to reach it.",
+      "name": "Upstairs and High Windows",
+      "topic": "high"
+    },
+    {
+      "text": "Leaves pile up right where the gutter meets the downspout. We clear the trough and check that water can run out the bottom.",
+      "name": "Gutters and Downspouts",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "inside-out",
+      "says": "The dog knows exactly when the mail comes."
+    },
+    {
+      "topic": "outside",
+      "says": "Everything facing the yard is yellow."
+    },
+    {
+      "topic": "high",
+      "says": "I can’t reach the one over the stairs."
+    },
+    {
+      "topic": "other",
+      "says": "Rain pours right over the front gutter."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#234F38",
+    "base": "mint",
+    "wordmark": {
+      "letters": "EW",
+      "shape": "plate",
+      "top": "Eric’s",
+      "bottom": "Window Cleaning"
+    }
+  },
+  "facts": [
+    "We come to you",
+    "Inside, outside or both",
+    "Homes, offices and storefronts",
+    "Gutters and downspouts too"
+  ],
+  "closing": "What else needs doing while we’re there?",
+  "gallery": [
+    255,
+    256,
+    257,
+    203,
+    4239146
+  ],
+  "about": {
+    "photo": 258,
+    "text": [
+      "Eric’s Window Cleaning is based in Kokomo. We drive out to homes and storefronts along Markland Avenue, east on 22 toward Greentown and west on 26 toward Russiaville.",
+      "We also head north to Galveston and Bunker Hill and south to Sharpsville and Tipton. If you’ve got a downspout that backs up every time it rains, put it on the list with the windows."
+    ],
+    "title": [
+      "East to Greentown,",
+      "west to Russiaville"
+    ]
+  },
+  "trade": "window-cleaning",
+  "business": {
+    "name": "Eric’s Window Cleaning",
+    "city": "Kokomo",
+    "state": "IN",
+    "phone": "(765) 553-2062",
+    "hours": "Monday–Friday 8 AM–6 PM",
+    "mobile": true,
+    "placeId": "ChIJW1ggQHWGFIgRS5gGYxXxTxQ"
+  },
+  "areas": [
+    "Kokomo",
+    "Greentown",
+    "Russiaville",
+    "Sharpsville",
+    "Tipton",
+    "Galveston",
+    "Bunker Hill"
+  ],
+  "slug": "eric-s-window-cleaning-kokomo-in",
+  "brief": {
+    "show": [
+      "Kokomo"
+    ],
+    "avoid": []
+  }
+}

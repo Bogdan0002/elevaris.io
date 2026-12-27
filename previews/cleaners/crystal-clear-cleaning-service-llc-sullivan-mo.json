@@ -1,0 +1,136 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths. Every other week would be good.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "The kids track river gravel clear through the kitchen. Can you come out to Stanton?"
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 202,
+    "text": "The cooler’s packed. Breakfast is still all over the kitchen floor. We clean homes in and around Sullivan. Wipe the kitchen here, pick your rooms and send them over for a price.",
+    "lines": [
+      "Can we float the Meramec",
+      "*instead of cleaning?*"
+    ]
+  },
+  "slogan": "More time on the Meramec. Less time behind the vacuum.",
+  "services": [
+    {
+      "text": "We work our way through the rooms you use most, from the breakfast table to the hallway where everybody kicks off their shoes.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Run a finger along the top of a baseboard. That’s the kind of dust we go after on a deep clean, along with the buildup around faucets and along the tub.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "An empty house gives us room to get into closet corners, wipe out drawers and clean right up to the walls before the keys change hands.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Company coming for the weekend? One visit can cover the guest bath, the kitchen and the rooms where everyone will gather.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Cooking leaves a fine layer of grease on the cabinets nearest the stove. We wipe those down along with the counters, sink and stovetop.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Soap builds up on the shower walls and around the drain. We scrub there, then work on the sink, mirror, toilet and floor.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Window ledges, picture frames and the tops of door casings collect dust even in rooms nobody’s been in lately. We give those a good wipe, too.",
+      "name": "Dusting & Surface Cleaning",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I spend my whole day off catching up."
+    },
+    {
+      "topic": "deep",
+      "says": "The cabinet doors feel greasy."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us Friday."
+    },
+    {
+      "topic": "move",
+      "says": "The landlord’s coming for the keys tomorrow."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#174940",
+    "base": "mist",
+    "wordmark": {
+      "letters": "CC",
+      "shape": "plate",
+      "top": "Crystal Clear",
+      "bottom": "Cleaning Service"
+    }
+  },
+  "facts": [
+    "Based in Sullivan, Missouri",
+    "We come to your home",
+    "One visit or regular cleaning",
+    "Move-in and move-out cleaning"
+  ],
+  "closing": "What’s on your cleaning list this week?",
+  "gallery": [
+    201,
+    4239091,
+    204,
+    28576631,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Crystal Clear Cleaning Service LLC is based in Sullivan. We clean homes along the I-44 stretch from Cuba and Bourbon through Sullivan and Stanton to St. Clair. We also come out to Union and Gerald.",
+      "In a house on a gravel road, you can tell which door the kids use by the dust on the floor. After a float on the Meramec, it’s the little trail of sand from the back door to the tub. Those are good places for us to start."
+    ],
+    "title": [
+      "Around Sullivan",
+      "and along the Meramec"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Crystal Clear Cleaning Service LLC",
+    "city": "Sullivan",
+    "state": "MO",
+    "phone": "(419) 573-4611",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Sullivan",
+    "Bourbon",
+    "Stanton",
+    "St. Clair",
+    "Cuba",
+    "Union",
+    "Gerald"
+  ],
+  "verified": [
+    "Pasted: Crystal Clear Cleaning Service LLC"
+  ],
+  "slug": "crystal-clear-cleaning-service-llc-sullivan-mo",
+  "brief": {
+    "show": [
+      "Sullivan"
+    ],
+    "avoid": []
+  }
+}

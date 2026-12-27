@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "Two stories out back, one in front. Big maple right over the back deck.",
+    "question": "How many stories is the house on the side that runs over?",
+    "request": "Rain pours over the back gutter. Two-story house with a big maple out back."
+  },
+  "hero": {
+    "button": "Try a gutter color",
+    "photo": 251,
+    "text": "The old gutter leaks at every joint. Here in Leeton, we make seamless gutters long enough to go from corner to corner. Try a few colors on the house here, then send us your picks for a price.",
+    "lines": [
+      "That whole gutter",
+      "*is one piece?*"
+    ]
+  },
+  "slogan": "Seamless gutters from Leeton, cut to fit your house.",
+  "services": [
+    {
+      "text": "We measure each side of the house and make the gutter in one long piece. The color can pick up the trim, the roof or even the shutters.",
+      "name": "New Seamless Gutters",
+      "topic": "install"
+    },
+    {
+      "text": "Out come the oak leaves, maple seeds and that layer of black sludge underneath. We check that water can get through the outlet, too.",
+      "name": "Gutter Cleaning",
+      "topic": "cleaning"
+    },
+    {
+      "text": "A corner that drips after the rain quits may need a fresh seal. A low spot in the middle may need new hangers.",
+      "name": "Gutter Repair",
+      "topic": "repair"
+    },
+    {
+      "text": "When the bottom has rusted through in half a dozen places, we take down the old gutter and fit a new run.",
+      "name": "Gutter Replacement",
+      "topic": "other"
+    },
+    {
+      "text": "That puddle by the basement wall is a good reason to look at where the downspout ends. We clear blockages and put in new downspouts.",
+      "name": "Downspouts",
+      "topic": "downspouts"
+    },
+    {
+      "text": "Maple seeds in spring, oak leaves in fall. We fit guards over the gutter to keep the bigger debris on top.",
+      "name": "Gutter Guards",
+      "topic": "guards"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "install",
+      "says": "Can we match the gutters to the new roof?"
+    },
+    {
+      "topic": "repair",
+      "says": "That corner drips right on my head."
+    },
+    {
+      "topic": "cleaning",
+      "says": "I've got little trees growing up there."
+    },
+    {
+      "topic": "downspouts",
+      "says": "Nothing comes out the bottom when it rains."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#254D38",
+    "base": "mint",
+    "wordmark": {
+      "letters": "CG",
+      "shape": "plate",
+      "top": "Complete",
+      "bottom": "Guttering"
+    }
+  },
+  "facts": [
+    "Based in Leeton, Missouri",
+    "We come to your house",
+    "Seamless runs cut to fit",
+    "Try gutter colors right here"
+  ],
+  "closing": "What color goes with your roof?",
+  "gallery": [
+    252,
+    232,
+    253,
+    221,
+    233
+  ],
+  "about": {
+    "photo": 254,
+    "text": [
+      "Complete Guttering is based in Leeton. We head up Route 13 to Warrensburg and south to Clinton. We also work in Holden, Knob Noster, Windsor and Chilhowee.",
+      "A long, straight stretch across the back of a house is where you can really see the difference with seamless gutters. Look up from the yard and the only joints you'll see are at the corners."
+    ],
+    "title": [
+      "Out of Leeton,",
+      "up and down Route 13"
+    ]
+  },
+  "trade": "gutters",
+  "business": {
+    "name": "Complete Guttering LLC",
+    "city": "Leeton",
+    "state": "MO",
+    "phone": "(660) 441-4306",
+    "hours": "Monday–Friday 7 AM–5 PM; Saturday 6:30 AM–5 PM; Sunday closed",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Leeton",
+    "Warrensburg",
+    "Clinton",
+    "Holden",
+    "Knob Noster",
+    "Windsor",
+    "Chilhowee"
+  ],
+  "slug": "complete-guttering-llc-leeton-mo",
+  "brief": {
+    "show": [
+      "Leeton"
+    ],
+    "avoid": []
+  }
+}

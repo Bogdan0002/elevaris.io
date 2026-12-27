@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths. Every other Friday. The kids track infield dirt down the hall.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "3 beds, 2 baths every other Friday. Lots of infield dirt in the hall after softball."
+  },
+  "hero": {
+    "button": "Wipe the kitchen clean",
+    "photo": 202,
+    "text": "After softball, there’s dirt clear down the hall. We come to houses, apartments and small offices around Independence. Wipe the kitchen here, pick your rooms and send it over for a price.",
+    "lines": [
+      "Did you bring home",
+      "*all of Adair Park?*"
+    ]
+  },
+  "slogan": "From the front hall to the back office, Sister-Shine comes to you.",
+  "services": [
+    {
+      "text": "We dust, vacuum and mop, wipe down the kitchen and scrub the bathrooms. You pick how often we come back.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Look along the bottom of the oven door or behind the bathroom faucet. A deep clean gives us time for the buildup in those tight spots.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Once the couch is out, there’s usually a line of dust right where it sat. We get that, the empty closets and the kitchen drawers before the keys change hands.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "In an apartment, the kitchen might be three steps from the couch. We clean both sides of the breakfast bar and the floors all the way through.",
+      "name": "Apartment Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Coffee drips on the break room counter, fingerprints on the front door, bits of paper under the desks. We take care of those and the restrooms too.",
+      "name": "Small Office Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "Maybe you keep up with the bedrooms just fine but want the kitchen, both baths and the stairs done every week. We can put that visit together.",
+      "name": "Pick Your Rooms",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I’m always a room behind."
+    },
+    {
+      "topic": "deep",
+      "says": "That grout used to match the tile."
+    },
+    {
+      "topic": "move",
+      "says": "I turn in the keys on Monday."
+    },
+    {
+      "topic": "other",
+      "says": "Can you do just the downstairs and both baths?"
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#8B233C",
+    "base": "blush",
+    "wordmark": {
+      "letters": "SS",
+      "shape": "plate",
+      "top": "Sister-Shine",
+      "bottom": "Cleaning"
+    }
+  },
+  "facts": [
+    "Based in Independence, MO",
+    "We come to you",
+    "Houses, apartments & offices",
+    "Choose rooms and frequency"
+  ],
+  "closing": "What would you like off your list?",
+  "gallery": [
+    201,
+    4239091,
+    204,
+    210,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Sister-Shine is based in Independence. We clean houses along the tree-lined streets off Truman Road, apartments near 39th Street and small offices around town.",
+      "In a split-level in Blue Springs, the first thing you see when you open the front door is two sets of stairs. If those are the last thing you feel like vacuuming after the drive home on I-70, put them on our list."
+    ],
+    "title": [
+      "Around Independence,",
+      "from the Square to I-70"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Sister-Shine Cleaning",
+    "city": "Independence",
+    "state": "MO",
+    "phone": "(816) 695-1098",
+    "hours": "Monday–Friday 6 AM–6 PM",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Independence",
+    "Blue Springs",
+    "Kansas City",
+    "Raytown",
+    "Lee's Summit",
+    "Grain Valley",
+    "Sugar Creek"
+  ],
+  "slug": "sister-shine-cleaning-independence-mo",
+  "brief": {
+    "show": [
+      "Independence"
+    ],
+    "avoid": []
+  }
+}

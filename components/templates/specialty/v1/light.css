@@ -18,7 +18,7 @@
 /* The photo stays bright, only the side with the words fades. */
 @media (min-width: 768px) {
   .sp-light [data-hero-veil='side'] {
-    background: linear-gradient(to right, var(--bg) 0%, rgba(var(--bg-rgb), 0.86) 30%, rgba(var(--bg-rgb), 0.28) 52%, transparent 68%);
+    background: linear-gradient(to right, var(--bg) 0%, rgba(var(--bg-rgb), 0.9) 32%, rgba(var(--bg-rgb), 0.56) 50%, transparent 70%);
   }
   .sp-light [data-hero-veil='foot'] {
     background: linear-gradient(to top, var(--bg) 0%, transparent 26%);

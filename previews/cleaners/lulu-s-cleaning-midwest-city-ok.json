@@ -1,0 +1,133 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths. Every other week. We’re off Air Depot, just north of the base.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "3 bedrooms, 2 baths every other week. Off Air Depot, just north of Tinker."
+  },
+  "hero": {
+    "button": "Wipe the counter",
+    "photo": 201,
+    "text": "The syrup made it all the way to the living room carpet. We come to homes around Midwest City to clean both rooms. Wipe the counter here, pick your rooms and send it over for a price.",
+    "lines": [
+      "How is it sticky",
+      "*under the toaster?*"
+    ]
+  },
+  "slogan": "From the kitchen counter to the living room carpet.",
+  "services": [
+    {
+      "text": "We dust the furniture, vacuum and mop the floors, and give the kitchen and bathrooms a good going-over on each visit.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "The carpet between the couch and the kitchen gets a lot more footsteps than the rest. We give those well-worn paths extra attention.",
+      "name": "Carpet Cleaning",
+      "topic": "carpet"
+    },
+    {
+      "text": "Run a finger along the top of a door frame. That’s the kind of dust we go after on a deep clean, along with the grime around handles and switches.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "An empty house gives us room to get into the closet corners and along the wall where the bed used to be. We clean before you move in or after you move out.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Grease settles on the cabinet fronts right above the stove. We wipe those down along with the counters, cooktop and sink.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Soap collects in the shower door tracks and toothpaste lands all over the mirror. We work our way from the glass down to the tile.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Company coming for the weekend? A round of housekeeping gets the guest room, hall bath and living room ready for a full house.",
+      "name": "One-Time Housekeeping",
+      "topic": "once"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "carpet",
+      "says": "You can see the path to Dad’s recliner."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us this weekend."
+    },
+    {
+      "topic": "kitchen",
+      "says": "The cabinets feel greasy when I open them."
+    },
+    {
+      "topic": "move",
+      "says": "I’ve got two houses to clean and one weekend."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#922952",
+    "base": "blush",
+    "wordmark": {
+      "letters": "LC",
+      "shape": "plate",
+      "top": "Lulu’s",
+      "bottom": "Cleaning"
+    }
+  },
+  "facts": [
+    "Based in Midwest City",
+    "We come to your home",
+    "House and carpet cleaning",
+    "One visit or regular upkeep"
+  ],
+  "closing": "What could use a good scrub at your place?",
+  "gallery": [
+    204,
+    9462644,
+    4239091,
+    207,
+    205
+  ],
+  "about": {
+    "photo": 28576631,
+    "text": [
+      "Lulu’s Cleaning is based in Midwest City. We clean homes on both sides of SE 29th, from apartments off Air Depot Boulevard to brick ranch houses along the streets north of Tinker.",
+      "For a family moving closer to the base, that might mean cleaning the carpets before the bedroom furniture arrives. For folks settled in out in Choctaw, it might be help keeping up with the house every other week. We also come to Oklahoma City, Del City, Nicoma Park, Spencer and Moore."
+    ],
+    "title": [
+      "Around Midwest City,",
+      "on both sides of SE 29th"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Lulu’s Cleaning",
+    "city": "Midwest City",
+    "state": "OK",
+    "phone": "(469) 987-6225",
+    "mobile": true,
+    "placeId": "ChIJq8iFQp49socRHCQ0N8ycyr8"
+  },
+  "areas": [
+    "Midwest City",
+    "Oklahoma City",
+    "Del City",
+    "Choctaw",
+    "Nicoma Park",
+    "Spencer",
+    "Moore"
+  ],
+  "slug": "lulu-s-cleaning-midwest-city-ok",
+  "brief": {
+    "show": [
+      "Midwest City"
+    ],
+    "avoid": []
+  }
+}

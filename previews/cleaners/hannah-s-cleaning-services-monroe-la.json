@@ -1,0 +1,128 @@
+{
+  "demo": {
+    "reply": "Three bedrooms, two baths, every other week. It’s the kitchen floor that gets the worst of it.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "Mud tracks in from the bayou out back. 3 bedrooms, 2 baths every other week."
+  },
+  "hero": {
+    "button": "Wipe the living room",
+    "photo": 204,
+    "text": "Crackers on the couch again? We come to you across Ouachita Parish and nearby Northeast Louisiana towns. Wipe the living room here, pick your rooms and how often, then send it over for a price.",
+    "lines": [
+      "I can feel the crumbs",
+      "*through my socks.*"
+    ]
+  },
+  "slogan": "House and office cleaning on both sides of the Ouachita.",
+  "services": [
+    {
+      "text": "We dust the furniture, clean the kitchen and baths, then vacuum and mop our way out. Pick a schedule that fits your household.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Company coming for the weekend? One visit can cover the whole house or just the rooms your guests will use.",
+      "name": "A One-Time Clean",
+      "topic": "once"
+    },
+    {
+      "text": "Crumbs collect along the back of the counter. Grease settles on the stove knobs and the cabinet doors beside them. We wipe those down too.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "The bottom of the shower door usually takes the most scrubbing. We get behind the faucet and around the base of the toilet, too.",
+      "name": "Bathrooms",
+      "topic": "bathroom"
+    },
+    {
+      "text": "A pass down the middle misses the edges. We vacuum along the walls and mop the tracks between the back door and the kitchen.",
+      "name": "Vacuuming and Mopping",
+      "topic": "floors"
+    },
+    {
+      "text": "Coffee rings on the break room counter, full wastebaskets under the desks, footprints across the lobby. That’s the everyday office work we do.",
+      "name": "Commercial and Janitorial",
+      "topic": "office"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "floors",
+      "says": "I hate walking barefoot in here."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us this weekend."
+    },
+    {
+      "topic": "kitchen",
+      "says": "The cabinets feel greasy when I open them."
+    },
+    {
+      "topic": "regular",
+      "says": "I finish upstairs and downstairs is a mess again."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#50234F",
+    "base": "lilac",
+    "wordmark": {
+      "letters": "HC",
+      "shape": "plate",
+      "top": "Hannah’s",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "Based in Monroe, Louisiana",
+    "We come to you",
+    "Homes and commercial spaces",
+    "One visit or regular cleaning"
+  ],
+  "closing": "Which rooms could use a hand?",
+  "gallery": [
+    201,
+    4239091,
+    210,
+    9462644,
+    211
+  ],
+  "about": {
+    "photo": 207,
+    "text": [
+      "In Monroe, there are brick houses off Forsythe Avenue with a back door everybody uses, and apartments near ULM where three roommates share one kitchen. Hannah’s Cleaning Services cleans both.",
+      "We cross the Ouachita River to West Monroe and head up Highway 165 toward Sterlington. Our cleaning area also takes in Swartz, Claiborne, Richwood, Calhoun and the smaller communities around Ouachita Parish."
+    ],
+    "title": [
+      "At home on both sides",
+      "of the Ouachita"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Hannah’s Cleaning Services",
+    "city": "Monroe",
+    "state": "LA",
+    "phone": "(318) 235-7533",
+    "mobile": true,
+    "placeId": "ChIJVVVVVSVGLoYR5CmXNN3wHhE"
+  },
+  "areas": [
+    "Monroe",
+    "West Monroe",
+    "Swartz",
+    "Sterlington",
+    "Claiborne",
+    "Richwood",
+    "Calhoun"
+  ],
+  "slug": "hannah-s-cleaning-services-monroe-la",
+  "brief": {
+    "show": [
+      "Monroe"
+    ],
+    "avoid": []
+  }
+}

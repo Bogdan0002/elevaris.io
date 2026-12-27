@@ -109,7 +109,7 @@ async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }>
   const { file } = read(path)
   const neighbors: Neighbor[] = (await rows()).filter(({ slug }) => !slug.endsWith('-draft')).map(({ slug, config }) => ({ slug, headline: config.hero?.headline, site: config.site }))
   // The other files in the folder, so nobody hands in a reference with a new name on it.
-  for (const name of readdirSync('previews').filter((item) => item.endsWith('.json') && resolve('previews', item) !== resolve(path!))) {
+  for (const name of readdirSync('previews', { recursive: true, encoding: 'utf8' }).filter((item) => item.endsWith('.json') && resolve('previews', item) !== resolve(path!))) {
     const other = parsePreviewFile(JSON.parse(readFileSync(join('previews', name), 'utf8').replace(/^\uFEFF/, ''))).file
     if (other && previewSlug(other) !== previewSlug(file)) neighbors.push({ slug: `previews/${name}`, lines: sentencesOf(other) })
   }
@@ -277,7 +277,7 @@ async function look(slug?: string) {
 
 /** The request behind this page, from the file it was made with. */
 function briefFor(slug: string): PreviewFile['brief'] {
-  for (const name of readdirSync('previews').filter((item) => item.endsWith('.json'))) {
+  for (const name of readdirSync('previews', { recursive: true, encoding: 'utf8' }).filter((item) => item.endsWith('.json'))) {
     const { file } = parsePreviewFile(JSON.parse(readFileSync(join('previews', name), 'utf8').replace(/^\uFEFF/, '')))
     if (file && slug.startsWith(previewSlug(file))) return file.brief
   }

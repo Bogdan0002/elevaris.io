@@ -1,6 +1,6 @@
 ---
 name: smart-website-preview
-description: Builds and upgrades client preview websites (elevaris.app/p/...) for mechanics, body shops, detailers, salvage yards, tire shops, other vehicle businesses, and house or office cleaners by writing one JSON file and running one script. Use whenever the user asks to create, generate, improve, refresh or review a preview, demo or landing page for a business, or pastes a business name, Google profile or prospect brief.
+description: Builds and upgrades client preview websites (elevaris.app/p/...) for mechanics, body shops, detailers, salvage yards, tire shops, other vehicle businesses, and every kind of cleaner (house, office, gutters, windows, pressure washing, carpets, air ducts, restaurant hoods) by writing one JSON file and running one script. Use whenever the user asks to create, generate, improve, refresh or review a preview, demo or landing page for a business, or pastes a business name, Google profile or prospect brief.
 ---
 
 # Smart Website preview
@@ -53,7 +53,21 @@ Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detai
 | `demo` | A real message from one of their customers: the problem, then the vehicle. |
 | `business.mobile` | `true` when they drive to the customer. |
 
-**Cleaners** (`cleaning`, `office-cleaning`) get light pages: only the light backgrounds and the `fresh` or `soft` letters, `business.mobile` is `true`, and the tool is a dirty room people wipe clean. Never write sparkling, spotless, insured, bonded, background checked, eco-friendly or pet-safe unless it is in `verified`. Window washing only, gutters, lawns and air ducts have no trade here.
+**Cleaners** (`cleaning`, `office-cleaning`) get light pages (except `hood-cleaning`): only the light backgrounds and the `fresh` or `soft` letters, `business.mobile` is `true`, and the tool is a dirty room people wipe clean. Never write sparkling, spotless, insured, bonded, background checked, eco-friendly or pet-safe unless it is in `verified`. 
+
+Pick the trade by what most of the work is. Each kind has its own tool, photos, questions and form:
+
+| Trade | The visitor |
+|---|---|
+| `cleaning`, `office-cleaning` | wipes a dirty room |
+| `gutters` | scoops leaves out in the rain, tries gutter colors when `install` is listed |
+| `window-cleaning` | pulls a squeegee over a window or storefront |
+| `pressure-washing` | draws in the dirt with a pressure washer |
+| `carpet-cleaning` | pulls a carpet wand and watches the tank fill |
+| `air-duct` | runs a brush through a duct, a vent or a dryer hose |
+| `hood-cleaning` | scrapes grease off a restaurant hood. This one uses the dark backgrounds and letters |
+
+The voice for each kind is `voice` in `lib/previews/site/cleaning-kinds.ts`. Read it before writing. Finished pages are in `previews/cleaners/`. Lawn care has no trade here.
 
 You may assume normal things: what a shop like this works on, the towns nearby, the usual problems. You may not make up reviews, star ratings, prices, hours, years in business, licences, warranties or who owns it. If you read one of those somewhere, add it to `verified` with the source.
 

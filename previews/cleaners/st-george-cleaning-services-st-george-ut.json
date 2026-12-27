@@ -1,0 +1,133 @@
+{
+  "demo": {
+    "reply": "3 bedrooms, 2 baths in Hurricane. After every checkout. The bunk room sleeps six.",
+    "question": "How big is the rental, and how often would you like it cleaned?",
+    "request": "Our guests leave Sunday. We need the rental in Hurricane cleaned between stays."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 207,
+    "text": "The guests just left your St. George vacation rental. Every bed needs fresh sheets. Wipe the kitchen clean here, pick your rooms and send it over for a price.",
+    "lines": [
+      "Two guests.",
+      "*How’d they use six beds?*"
+    ]
+  },
+  "slogan": "St. George homes, from the breakfast rush to the next check-in.",
+  "services": [
+    {
+      "text": "Between guests, we change the sheets, fold towels and check the couch cushions for crumbs and the fridge for leftovers.",
+      "name": "Airbnb & Vacation Rentals",
+      "topic": "turnover"
+    },
+    {
+      "text": "We clean the kitchen and bathrooms, dust the furniture and work our way across the floors, right out to the front hall.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "A little extra time goes into the grout, the tracks on the shower door and the grease along the sides of the stove.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Empty rooms give us a chance to clean the closet shelves, the backs of drawers and the floor where the washer sat.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "The break room gets a lot of use for such a small room. We clean it along with the desks, restrooms and reception area.",
+      "name": "Office & Commercial Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "Fine drywall dust settles on top of door frames and inside new cabinets. We work from those high ledges down to the floors.",
+      "name": "Post-Construction Cleaning",
+      "topic": "construction"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I can’t keep up with three bathrooms."
+    },
+    {
+      "topic": "turnover",
+      "says": "The next guests arrive Friday afternoon."
+    },
+    {
+      "topic": "deep",
+      "says": "I can barely see through the oven door."
+    },
+    {
+      "topic": "move",
+      "says": "We hand the keys back on Monday."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#A13E25",
+    "base": "mist",
+    "wordmark": {
+      "letters": "SG",
+      "shape": "plate",
+      "top": "St George",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "We come to your place",
+    "Six towns in southern Utah",
+    "Homes, rentals and offices",
+    "Choose rooms and visit frequency"
+  ],
+  "closing": "What’s on the list at your place?",
+  "gallery": [
+    201,
+    28576631,
+    208,
+    205,
+    210
+  ],
+  "about": {
+    "photo": 204,
+    "text": [
+      "In St. George, a family coming home from the Virgin River trail and a houseful of visitors back from Snow Canyon leave much the same thing by the door. A little pile of red sand.",
+      "In a house off River Road, that sand might make it as far as the stairs. In a vacation rental in Hurricane, it can turn up in the top bunk. We clean both kinds of homes, along with offices in St. George and the surrounding towns."
+    ],
+    "title": [
+      "Red sand follows you",
+      "all the way home."
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "St George Cleaning Services",
+    "city": "St. George",
+    "state": "UT",
+    "phone": "(224) 529-1443",
+    "rating": 4.9,
+    "reviewCount": 47,
+    "hours": "Open 24 hours, Monday–Sunday",
+    "mobile": true,
+    "placeId": "ChIJ606m6h9DyoARPKKeHxgWGWc"
+  },
+  "areas": [
+    "St. George",
+    "Washington",
+    "Santa Clara",
+    "Ivins",
+    "Hurricane",
+    "Leeds"
+  ],
+  "verified": [
+    "Pasted: Hours: Open 24 hours, Monday through Sunday"
+  ],
+  "slug": "st-george-cleaning-services-st-george-ut",
+  "brief": {
+    "show": [
+      "St. George"
+    ],
+    "avoid": []
+  }
+}

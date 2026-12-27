@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "Two stories. The front gutter spills over right above the steps. Big maple out front.",
+    "question": "How many stories is the house, and where does the water spill over?",
+    "request": "Rain pours onto the front steps. Two-story brick house with a big maple out front."
+  },
+  "hero": {
+    "button": "Try gutter colors",
+    "photo": 252,
+    "text": "The old white gutters are coming down. We make seamless gutters to fit right at your house in the Kansas City area. Try colors on the house here, pick the work and send it over for a price.",
+    "lines": [
+      "How would *bronze*",
+      "look on our brick?"
+    ]
+  },
+  "slogan": "Seamless gutters cut to fit your corner of Kansas City.",
+  "services": [
+    {
+      "text": "We measure along the roof and make each straight run in one piece, from the corner of the house to the next turn.",
+      "name": "Custom Seamless Gutters",
+      "topic": "install"
+    },
+    {
+      "text": "Maple seeds settle under the oak leaves. We scoop out both, right down to the black sludge at the bottom.",
+      "name": "Gutter Cleaning & Debris Removal",
+      "topic": "cleaning"
+    },
+    {
+      "text": "That corner that drips for an hour after the rain stops is a good place to start. We check the joint and reseal it where needed.",
+      "name": "Gutter Repair & Leak Prevention",
+      "topic": "repair"
+    },
+    {
+      "text": "A puddle by the basement wall tells us where to look. We fit new downspouts and elbows to carry water farther out into the yard.",
+      "name": "New Downspouts",
+      "topic": "downspouts"
+    },
+    {
+      "text": "Sometimes the mower catches the bottom elbow. We can replace the bent section or the whole downspout if it’s split up the back.",
+      "name": "Downspout Replacement",
+      "topic": "downspouts"
+    },
+    {
+      "text": "Spring fills the gutters with maple seeds. Fall packs the outlets with oak leaves. We clear them out and check for loose hangers before the next round of rain.",
+      "name": "Seasonal Gutter Maintenance",
+      "topic": "cleaning"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "install",
+      "says": "Can we match the gutters to the trim?"
+    },
+    {
+      "topic": "repair",
+      "says": "That corner drips right on my head."
+    },
+    {
+      "topic": "cleaning",
+      "says": "There’s a little maple growing up there."
+    },
+    {
+      "topic": "downspouts",
+      "says": "The downspout empties by the basement window."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#873B29",
+    "base": "linen",
+    "wordmark": {
+      "letters": "SG",
+      "shape": "plate",
+      "top": "Seamless",
+      "bottom": "Guttering"
+    }
+  },
+  "facts": [
+    "Made to fit at your house",
+    "One piece per straight run",
+    "Try colors on the house here",
+    "Kansas City and nearby towns"
+  ],
+  "closing": "What color would you put up there?",
+  "gallery": [
+    251,
+    232,
+    233,
+    221,
+    254
+  ],
+  "about": {
+    "photo": 222,
+    "text": [
+      "We’re based in Kansas City, Missouri. We head north on I-35 to Liberty, east on I-70 to Independence and Blue Springs, and out to Raytown, Gladstone and North Kansas City.",
+      "That long stretch across the front of a ranch house is where seamless gutters make the most sense. We measure it at your house and make it in one piece. No joint halfway across, right over the picture window."
+    ],
+    "title": [
+      "Kansas City gutters,",
+      "made at your house"
+    ]
+  },
+  "trade": "gutters",
+  "business": {
+    "name": "Seamless Guttering",
+    "city": "Kansas City",
+    "state": "MO",
+    "phone": "(816) 305-6462",
+    "hours": "Monday–Saturday 6 AM–6 PM; Sunday closed",
+    "mobile": true,
+    "placeId": "ChIJz7FwBcL7wIcRbQwDHpGSmW8"
+  },
+  "areas": [
+    "Kansas City",
+    "Independence",
+    "Raytown",
+    "Gladstone",
+    "North Kansas City",
+    "Liberty",
+    "Blue Springs"
+  ],
+  "slug": "seamless-guttering-kansas-city-mo",
+  "brief": {
+    "show": [
+      "Kansas City"
+    ],
+    "avoid": []
+  }
+}

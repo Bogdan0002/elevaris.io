@@ -1,0 +1,129 @@
+{
+  "demo": {
+    "reply": "Two bedrooms, one bath and the mudroom. Every other week would be good.",
+    "question": "How big is the place, and how often would you like us to come?",
+    "request": "2 beds, 1 bath every other week. Lots of foot traffic through our Maplewood mudroom."
+  },
+  "hero": {
+    "button": "Wipe a room clean",
+    "photo": 36729576,
+    "text": "The lobby floor’s worn dull by the door. We clean homes and offices across Greater St. Louis and strip and wax floors. Wipe a room here, then send us your list for a price.",
+    "lines": [
+      "You clean my house.",
+      "*How about my office?*"
+    ]
+  },
+  "slogan": "House cleaning, office cleaning and a fresh coat of floor wax.",
+  "services": [
+    {
+      "text": "Kitchen counters, sinks, tubs and floors. A regular visit keeps the whole house from landing on your weekend list.",
+      "name": "House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Coffee rings on the desks, crumbs under the break room table, wet footprints all the way down the hall. We clean the lobby and the rooms customers never see.",
+      "name": "Commercial Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "Old wax wears thin in the aisles and builds up along the walls. We strip it off, clean the floor and lay down fresh coats.",
+      "name": "Floor Stripping and Waxing",
+      "topic": "floors"
+    },
+    {
+      "text": "Look at the cabinet fronts around the handles or the grout behind the faucet. A deep clean gives those little spots some extra time.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "The path from the front door to the couch usually shows first. We clean area rugs and wall-to-wall carpet.",
+      "name": "Carpets and Rugs",
+      "topic": "carpet"
+    },
+    {
+      "text": "Drywall dust settles on top of door frames, inside cabinets and along every inch of trim. We work down to the floors.",
+      "name": "After Construction",
+      "topic": "construction"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I spend my day off catching up on the house."
+    },
+    {
+      "topic": "deep",
+      "says": "The kitchen cabinets feel greasy."
+    },
+    {
+      "topic": "carpet",
+      "says": "You can see where we walk around the bed."
+    },
+    {
+      "topic": "construction",
+      "says": "The remodel’s done. We’re still eating dust."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#91420D",
+    "base": "linen",
+    "wordmark": {
+      "letters": "PC",
+      "shape": "plate",
+      "top": "Pablo’s",
+      "bottom": "Cleaning"
+    }
+  },
+  "facts": [
+    "Homes and commercial spaces",
+    "Across Greater St. Louis",
+    "Floor stripping and waxing",
+    "Pick rooms and extras here"
+  ],
+  "closing": "What’s on your list for Sunday?",
+  "gallery": [
+    201,
+    210,
+    204,
+    28576631,
+    209
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "In a St. Louis brick two-family, everybody upstairs walks the same flight of steps. In a Kirkwood house with a side drive, the whole family might come in through the kitchen. That’s where the grit piles up.",
+      "We clean both kinds of homes, along with offices in Clayton and businesses along Manchester Road in Maplewood and Brentwood. At work, you can usually tell where everybody heads first by the wear in the floor wax."
+    ],
+    "title": [
+      "Follow the footprints",
+      "from home to work"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Pablo's Cleaning LLC",
+    "city": "St. Louis",
+    "state": "MO",
+    "phone": "(314) 546-6605",
+    "hours": "Monday–Sunday 9 AM–5 PM",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "St. Louis",
+    "Clayton",
+    "Maplewood",
+    "Brentwood",
+    "Webster Groves",
+    "Kirkwood",
+    "Richmond Heights"
+  ],
+  "slug": "pablo-s-cleaning-llc-st-louis-mo",
+  "brief": {
+    "show": [
+      "St. Louis"
+    ],
+    "avoid": []
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "demo": {
+    "reply": "3 bedrooms, 2 baths. Every other week would be good, especially during ball season.",
+    "question": "How many bedrooms and baths, and how often would you like us out?",
+    "request": "The kids track ball field clay all over the entry tile. We're in Raytown off 350."
+  },
+  "hero": {
+    "button": "Wipe the kitchen clean",
+    "photo": 36729576,
+    "text": "The floors need mopping again. We come to homes across the Kansas City area, from Raytown to Raymore, even on Sunday. Wipe the kitchen here, pick your rooms and send us the list for a price.",
+    "lines": [
+      "I want one Sunday",
+      "*without a mop.*"
+    ]
+  },
+  "slogan": "House cleaning by Renae, from the River Market to Raymore.",
+  "services": [
+    {
+      "text": "On regular visits we dust, vacuum, mop and clean the kitchen and baths. You pick how often we come back.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Take a look along the top of the baseboards or down beside the stove. A deep clean gives us time for those spots.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Once the furniture’s out, we can get at the dust along the wall behind the bed. Moving in? It’s a good time to clean those empty closets, too.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Company coming for the weekend? One visit can cover the guest room, the hall bath and the rooms where everyone gathers.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Grease collects on cabinet pulls and crumbs settle in the seam around the sink. We work our way from the cabinets down to the floor.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Around the faucet, along the grout lines and in the corners of the shower door track. Those little spots take a good scrub.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Maybe you handle the bedrooms and want us to take the downstairs floors and both baths. We can put those jobs together in one visit.",
+      "name": "Pick Your Own Rooms",
+      "topic": "other"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "I spend my whole day off catching up."
+    },
+    {
+      "topic": "deep",
+      "says": "The baseboards used to be white."
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us Friday."
+    },
+    {
+      "topic": "move",
+      "says": "The truck’s gone. I still have to mop."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#19385B",
+    "base": "blush",
+    "wordmark": {
+      "letters": "A&B",
+      "shape": "plate",
+      "top": "Above & Beyond",
+      "bottom": "Cleaning by Renae"
+    }
+  },
+  "facts": [
+    "We come to your home",
+    "Kansas City and six nearby towns",
+    "One visit or regular cleaning",
+    "Kitchens and baths on their own"
+  ],
+  "closing": "What would you rather do on Sunday?",
+  "gallery": [
+    201,
+    4239091,
+    204,
+    9462644,
+    205
+  ],
+  "about": {
+    "photo": 28576631,
+    "text": [
+      "A loft near the Missouri River in the River Market might have one long stretch of wood floor. In a Raytown split-level off 350, you’ve got two sets of stairs just inside the front door.",
+      "Above & Beyond Cleaning by Renae comes to homes in Kansas City, Raytown, Independence and Lee’s Summit. We head south along I-49 to Grandview, Belton and Raymore, too. If the kids use the downstairs bath and nobody goes in the spare room, that’s good to know when we plan a visit."
+    ],
+    "title": [
+      "Kansas City homes,",
+      "upstairs and down"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Above & Beyond Cleaning by Renae LLC",
+    "city": "Kansas City",
+    "state": "MO",
+    "phone": "(816) 213-1175",
+    "hours": "Monday–Sunday 7 AM–10 PM",
+    "mobile": true,
+    "placeId": "ChIJj0ZhLz9Lw4cRv1WmkYsywcU"
+  },
+  "areas": [
+    "Kansas City",
+    "Raytown",
+    "Grandview",
+    "Independence",
+    "Lee's Summit",
+    "Belton",
+    "Raymore"
+  ],
+  "brief": {
+    "show": [
+      "Sunday"
+    ],
+    "avoid": []
+  },
+  "slug": "above-beyond-cleaning-by-renae-llc-kansas-city-mo"
+}

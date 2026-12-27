@@ -1,0 +1,126 @@
+{
+  "demo": {
+    "reply": "Two bedrooms, one bath. Just once, before my folks get here for Purdue graduation.",
+    "question": "How big is the place, and how often would you like us to come?",
+    "request": "My folks are coming for Purdue graduation. One visit for a 2-bedroom, 1-bath apartment."
+  },
+  "hero": {
+    "button": "Wipe the counter",
+    "photo": 201,
+    "text": "You’re home from work and the kitchen’s still a mess. We clean until 11 PM Tuesday through Friday, even out in Battle Ground. Wipe the counter here, pick your rooms and send it over for a price.",
+    "lines": [
+      "Can you come clean",
+      "*after I get off work?*"
+    ]
+  },
+  "slogan": "Maid It cleans Lafayette homes, even after dinner.",
+  "services": [
+    {
+      "text": "We dust the furniture, vacuum the rugs, mop the floors and give the kitchen and bathrooms a good going-over. Pick how often we come back.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Run a finger along the top of a door frame. That’s the kind of dust we go after on a deep clean, right down to the baseboards.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "Company coming for the weekend? One visit covers the rooms you pick, with no return trip on the calendar.",
+      "name": "One-Time House Cleaning",
+      "topic": "once"
+    },
+    {
+      "text": "Once the boxes are out of the way, we can get to the closet floors, the backs of drawers and the corners behind the furniture.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Cooking leaves a film on the stovetop and little fingerprints on every cabinet pull. We wipe those down along with the counters and sink.",
+      "name": "Kitchen Cleaning",
+      "topic": "kitchen"
+    },
+    {
+      "text": "Soap collects in the shower door track. Toothpaste lands all over the mirror. We tackle both, plus the sink, toilet, tub and floor.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "regular",
+      "says": "Can you come every other Thursday evening?"
+    },
+    {
+      "topic": "once",
+      "says": "My folks are staying with us for graduation."
+    },
+    {
+      "topic": "move",
+      "says": "I hand the keys back on Friday."
+    },
+    {
+      "topic": "deep",
+      "says": "The grout used to be a different color."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#24533B",
+    "base": "mint",
+    "wordmark": {
+      "letters": "MI",
+      "shape": "plate",
+      "top": "Maid It"
+    }
+  },
+  "facts": [
+    "Lafayette and four nearby towns",
+    "One visit or a regular schedule",
+    "Kitchen and bathroom cleaning",
+    "Move-in and move-out cleaning"
+  ],
+  "closing": "What time do you get home?",
+  "gallery": [
+    9462644,
+    204,
+    4239091,
+    28576631,
+    205
+  ],
+  "about": {
+    "photo": 211,
+    "text": [
+      "Maid It cleans homes on both sides of the Wabash. That includes the older houses along South Ninth Street in Lafayette and the apartments full of roommates near Purdue in West Lafayette.",
+      "We also drive out to Dayton, Battle Ground and Shadeland. If you’d rather be home when we come by, we work until 11 PM Tuesday through Friday. Ask us about other days."
+    ],
+    "title": [
+      "House calls on both sides",
+      "of the Wabash"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Maid It",
+    "city": "Lafayette",
+    "state": "IN",
+    "phone": "(765) 714-5509",
+    "hours": "Tuesday–Friday 10 AM–11 PM; contact for other days",
+    "mobile": true,
+    "placeId": "ChIJa1E2U1qBmEYRtL6KV9c9bYQ"
+  },
+  "areas": [
+    "Lafayette",
+    "West Lafayette",
+    "Dayton",
+    "Battle Ground",
+    "Shadeland"
+  ],
+  "slug": "maid-it-lafayette-in",
+  "brief": {
+    "show": [
+      "Lafayette"
+    ],
+    "avoid": []
+  }
+}

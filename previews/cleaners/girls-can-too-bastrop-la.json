@@ -1,0 +1,138 @@
+{
+  "demo": {
+    "reply": "Three bedrooms and two baths. Just once before the family reunion Saturday.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "Family reunion in Mer Rouge. Can y’all do the bedrooms and bathrooms just this once?"
+  },
+  "hero": {
+    "button": "Try wiping the kitchen",
+    "photo": 36729576,
+    "text": "Mud on the tile and wet boots by the door. We drive out from Bastrop to clean homes across Northeast Louisiana. Wipe the kitchen with your finger, pick your rooms and send it over for a price.",
+    "lines": [
+      "Somebody tracked in",
+      "*the whole bayou.*"
+    ]
+  },
+  "slogan": "From Bastrop to West Monroe, we come to your house or office.",
+  "services": [
+    {
+      "text": "We dust the furniture, wipe down the kitchen and bathrooms, then vacuum and mop. Pick how often you’d like us back.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Company coming for the weekend? We can do the whole house or just the rooms they’ll be using.",
+      "name": "One Visit Before Company Comes",
+      "topic": "once"
+    },
+    {
+      "text": "That little ledge behind the faucet catches toothpaste and dust. We get back there when we clean the sink, mirror, tub and toilet.",
+      "name": "Bathroom Cleaning",
+      "topic": "bathroom"
+    },
+    {
+      "text": "Office floors take a beating between the front door and the reception desk. We clean those, the desks, the break room and the restrooms.",
+      "name": "Offices and Businesses",
+      "topic": "office"
+    },
+    {
+      "text": "The rug under the dining table sees plenty of supper. We clean area rugs and wall-to-wall carpet, including the paths between rooms.",
+      "name": "Carpets and Rugs",
+      "topic": "carpet"
+    },
+    {
+      "text": "Fingerprints down low, a film of pollen outside. We wash the glass and wipe the sills.",
+      "name": "Window Cleaning",
+      "topic": "windows"
+    },
+    {
+      "text": "After the last bit of sanding, fine dust settles on door frames, cabinet shelves and floors. We work our way down from the top.",
+      "name": "After Construction",
+      "topic": "construction"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "once",
+      "says": "Mama’s sleeping in the room we put stuff in."
+    },
+    {
+      "topic": "regular",
+      "says": "I spend my whole day off catching up."
+    },
+    {
+      "topic": "carpet",
+      "says": "You can see where we walk around the bed."
+    },
+    {
+      "topic": "windows",
+      "says": "The kids drew faces in the pollen again."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#59276B",
+    "base": "lilac",
+    "wordmark": {
+      "letters": "GCT",
+      "shape": "plate",
+      "top": "Girls",
+      "bottom": "Can Too!!"
+    }
+  },
+  "facts": [
+    "Based in Bastrop",
+    "We come to you",
+    "Houses and businesses",
+    "One visit or regular cleaning"
+  ],
+  "closing": "When’s everybody coming in?",
+  "gallery": [
+    201,
+    4239091,
+    204,
+    203,
+    210
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Girls Can Too!! is on Log Cabin Road in Bastrop. We clean for folks in town, out past the fields around Mer Rouge and down US 165 toward Sterlington and Monroe.",
+      "Some houses have a back door where everybody kicks off muddy boots. Others have a front room that only gets used when the grandkids come up from West Monroe. We travel both sides of the Ouachita River to clean them."
+    ],
+    "title": [
+      "From Log Cabin Road",
+      "to both sides of the river"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Girls Can Too!!",
+    "city": "Bastrop",
+    "state": "LA",
+    "phone": "(318) 499-0221",
+    "address": "6368 Log Cabin Rd, Bastrop, LA 71220",
+    "hours": "Monday–Saturday open 24 hours; Sunday 9 AM–5 PM",
+    "mobile": true,
+    "placeId": "ChIJY_GzLGw5MYYR3RLHDHVLF1w"
+  },
+  "areas": [
+    "Bastrop",
+    "Monroe",
+    "West Monroe",
+    "Mer Rouge",
+    "Collinston",
+    "Sterlington",
+    "Oak Ridge"
+  ],
+  "verified": [
+    "Pasted: Hours: Monday–Saturday open 24 hours, Sunday 9 AM–5 PM"
+  ],
+  "slug": "girls-can-too-bastrop-la",
+  "brief": {
+    "show": [
+      "Bastrop"
+    ],
+    "avoid": []
+  }
+}

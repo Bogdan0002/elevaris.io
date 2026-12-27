@@ -1,0 +1,132 @@
+{
+  "demo": {
+    "reply": "3 bedrooms, 2 baths. Every two weeks. The boys track in sand from the river.",
+    "question": "How big is the house, and how often would you like us to come?",
+    "request": "3 bedrooms, 2 baths every two weeks. River sand all down the hall in Moss Bluff."
+  },
+  "hero": {
+    "button": "Wipe the kitchen",
+    "photo": 207,
+    "text": "The guest bed’s ready, but the dining table’s buried. Here in Lake Charles, we organize as well as clean. Wipe the kitchen here, pick your rooms and send us the list for a price.",
+    "lines": [
+      "Mama’s coming.",
+      "*She checks the corners.*"
+    ]
+  },
+  "slogan": "A little help around the house, on both sides of the Calcasieu.",
+  "services": [
+    {
+      "text": "We dust the furniture, wipe down the kitchen, clean the bathrooms and do the floors. You pick how often we come back.",
+      "name": "Regular House Cleaning",
+      "topic": "regular"
+    },
+    {
+      "text": "Look at the edges of the oven door, the grout behind the faucet and the tops of the door frames. That’s where the extra time goes.",
+      "name": "Deep Cleaning",
+      "topic": "deep"
+    },
+    {
+      "text": "When the dining table doubles as a mail pile, we help sort out what stays and find a place for it within reach of the door.",
+      "name": "Home Organizing",
+      "topic": "organizing"
+    },
+    {
+      "text": "Once the furniture’s out, we can get to the dust behind the headboard and the crumbs along the wall where the stove goes.",
+      "name": "Move-In & Move-Out Cleaning",
+      "topic": "move"
+    },
+    {
+      "text": "Everybody wipes down their own desk. The break room microwave, the bathroom mirror and the floor under the chairs tend to get left for us.",
+      "name": "Office & Commercial Cleaning",
+      "topic": "office"
+    },
+    {
+      "text": "Company coming for the weekend? One visit can cover the rooms everyone will use, from the front hall to the guest bath.",
+      "name": "One Visit Before Company Comes",
+      "topic": "once"
+    }
+  ],
+  "problems": [
+    {
+      "topic": "once",
+      "says": "My folks are coming in for the weekend."
+    },
+    {
+      "topic": "organizing",
+      "says": "I’d like to eat at the table again."
+    },
+    {
+      "topic": "deep",
+      "says": "I can barely see through the oven door."
+    },
+    {
+      "topic": "move",
+      "says": "I turn in the keys on Monday."
+    }
+  ],
+  "look": {
+    "font": "soft",
+    "brand": "#592342",
+    "base": "lilac",
+    "wordmark": {
+      "letters": "JC",
+      "shape": "plate",
+      "top": "Jiret",
+      "bottom": "Cleaning Services"
+    }
+  },
+  "facts": [
+    "Based in Lake Charles",
+    "We come to your home or office",
+    "One visit or regular cleaning",
+    "Home organizing available"
+  ],
+  "closing": "What’s left before company gets here?",
+  "gallery": [
+    201,
+    28576631,
+    204,
+    210,
+    205
+  ],
+  "about": {
+    "photo": 9462644,
+    "text": [
+      "Jiret Cleaning Services is based on Gerstner Memorial Drive in Lake Charles. We head up to Moss Bluff, east to Iowa and across the Calcasieu River to Westlake, Sulphur and Carlyss.",
+      "In a cottage near downtown Lake Charles, the front door might open right onto the living room rug. In a family home out in Prien, everybody might come through the kitchen. It helps to know which door the kids use."
+    ],
+    "title": [
+      "Around Lake Charles",
+      "and across the river"
+    ]
+  },
+  "trade": "cleaning",
+  "business": {
+    "name": "Jiret Cleaning Services LLC",
+    "city": "Lake Charles",
+    "state": "LA",
+    "phone": "(337) 512-4948",
+    "address": "3970 Gerstner Memorial Dr, Trailer 4, Lake Charles, LA 70607",
+    "rating": 4.8,
+    "reviewCount": 19,
+    "hours": "Monday–Friday 8 AM–5 PM; Saturday–Sunday closed",
+    "mobile": true,
+    "placeId": "ChIJ70PhezGHO4YR_uZFg33tY2w"
+  },
+  "areas": [
+    "Lake Charles",
+    "Sulphur",
+    "Westlake",
+    "Moss Bluff",
+    "Carlyss",
+    "Prien",
+    "Iowa"
+  ],
+  "slug": "jiret-cleaning-services-llc-lake-charles-la",
+  "brief": {
+    "show": [
+      "Lake Charles"
+    ],
+    "avoid": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "trade": "tires",
+  "business": {
+    "name": "R&C Tire Shop",
+    "city": "Midwest City",
+    "state": "OK",
+    "phone": "(405) 468-6916",
+    "address": "9244 NE 10th St, Suite A, Midwest City, OK 73130",
+    "email": "rctireshopp@gmail.com",
+    "placeId": "ChIJFc1eW4M9socR6WYaNakW-iM",
+    "hours": "Monday–Saturday 8:30 AM–6:30 PM, Sunday 9 AM–5 PM"
+  },
+  "areas": ["Midwest City", "Del City", "Nicoma Park", "Choctaw", "Spencer", "Oklahoma City", "Harrah"],
+  "look": {
+    "base": "ink",
+    "brand": "#BA251F",
+    "font": "industrial",
+    "logo": ".preview-shots/rc-tire-logo.jpg"
+  },
+  "hero": {
+    "photo": 4833561,
+    "lines": ["Need a full set", "and a *price.*"],
+    "text": "Worn out, leaking, or you just need tires. Type the size off the sidewall, tell us how many you need, and ask if we have them.",
+    "button": "Get a tire price"
+  },
+  "services": [
+    { "topic": "tires", "name": "New Tire Sets", "text": "Need one tire or a full set. Send the size from the sidewall and we will check what we can get for that car, SUV or pickup." },
+    { "topic": "used", "name": "Used Tires", "text": "Sometimes one used tire is all you need. Tell us the size and how much tread you want left on it." },
+    { "topic": "install", "name": "Mounting", "text": "We mount the tires, seat the beads and torque the wheels. Bring the vehicle, or bring the tires if you already bought them." },
+    { "topic": "rotation", "name": "Balancing", "text": "A shake at highway speed often means a wheel is out of balance. We balance the tire and wheel together." },
+    { "topic": "tpms", "name": "Valve Stems", "text": "A slow leak at the valve is often the stem, not the tire. We replace the stem and cap when that is the leak." },
+    { "topic": "flat", "name": "Tire Repair", "text": "Nail, screw or a tire that keeps going down. We look at the leak first and tell you if the tire can be saved." }
+  ],
+  "about": {
+    "title": ["NE 10th Street,", "Midwest City"],
+    "text": [
+      "R&C Tire Shop is in Suite A at 9244 NE 10th St in Midwest City. People come in from Del City, Nicoma Park and the east side of Oklahoma City for new tires, used tires and a price on a full set.",
+      "Type the size from the sidewall on this page. Tell us if you drive a car, SUV or pickup, and whether you need one tire or four. We will call you back about availability."
+    ],
+    "photo": 9576099
+  },
+  "facts": ["New and used tires", "Cars, SUVs and pickups", "On NE 10th, Suite A", "Type the size for a quote"],
+  "problems": [
+    { "topic": "tires", "says": "I need a full set." },
+    { "topic": "used", "says": "Got one used tire?" },
+    { "topic": "tpms", "says": "The valve stem is leaking." },
+    { "topic": "flat", "says": "This tire keeps losing air." }
+  ],
+  "gallery": [9576099, 39375196, 17600886, 5640639, 19499388],
+  "closing": "Need a price on tires?",
+  "slogan": "Send the size. We will check what we have.",
+  "demo": {
+    "request": "Need four tires. 225/65R17. 2018 Equinox.",
+    "question": "What size tires do you need?",
+    "reply": "Need a set for my Equinox. Do you have them?"
+  },
+  "verified": [
+    "Hours Monday-Saturday 8:30 AM-6:30 PM and Sunday 9 AM-5 PM from the project brief.",
+    "Logo from the shop Facebook page facebook.com/61578362347444."
+  ]
+}

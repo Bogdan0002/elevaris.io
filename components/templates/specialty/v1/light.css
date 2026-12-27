@@ -11,6 +11,18 @@
   --white-rgb: 255 255 255;
   --black-rgb: 0 0 0;
   --mark: var(--mark-dark);
+  --metal-mid: rgb(255 255 255 / 0.96);
+  --metal-end: rgb(255 255 255 / 0.78);
+}
+
+/* The photo stays bright, only the side with the words fades. */
+@media (min-width: 768px) {
+  .sp-light [data-hero-veil='side'] {
+    background: linear-gradient(to right, var(--bg) 0%, rgba(var(--bg-rgb), 0.86) 30%, rgba(var(--bg-rgb), 0.28) 52%, transparent 68%);
+  }
+  .sp-light [data-hero-veil='foot'] {
+    background: linear-gradient(to top, var(--bg) 0%, transparent 26%);
+  }
 }
 
 /* Small gray text needs more ink on white than it needs light on black. */
@@ -43,4 +55,10 @@
 }
 .sp-light header nav.shadow-xl {
   box-shadow: 0 10px 30px -18px rgb(var(--ink-rgb) / 0.35);
+}
+
+/* No dark line around the tool. */
+.sp-light [data-studio-stage] {
+  background: var(--bg);
+  border-color: rgb(var(--ink-rgb) / 0.12);
 }

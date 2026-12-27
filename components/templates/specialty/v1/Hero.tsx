@@ -230,8 +230,8 @@ export function Hero() {
       {banner ? (
         <>
           <div className="absolute inset-x-0 top-[4.75rem] h-[calc(118vw+1px)] bg-[linear-gradient(to_bottom,rgba(var(--bg-rgb),0.1)_0%,rgba(var(--bg-rgb),0.2)_26%,rgba(var(--bg-rgb),0.82)_52%,var(--bg)_84%)] md:hidden" />
-          <div className="absolute inset-0 hidden bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.76)] via-35% to-[rgba(var(--bg-rgb),0.08)] md:block" />
-          <div className="absolute inset-0 hidden bg-gradient-to-t from-[var(--bg)] via-transparent to-black/40 md:block" />
+          <div data-hero-veil="side" className="absolute inset-0 hidden bg-gradient-to-r from-[var(--bg)] via-[rgba(var(--bg-rgb),0.76)] via-35% to-[rgba(var(--bg-rgb),0.08)] md:block" />
+          <div data-hero-veil="foot" className="absolute inset-0 hidden bg-gradient-to-t from-[var(--bg)] via-transparent to-black/40 md:block" />
         </>
       ) : profile.hero.photo === 'open' ? (
         <>

@@ -11,7 +11,8 @@ const SHAPES: Record<WordmarkSpec['shape'], string> = {
 }
 
 /** Built-in logo for shops without one online: an emblem plus the name, in the shop's own colors. */
-export function Wordmark({ spec, large = false }: { spec: WordmarkSpec; large?: boolean }) {
+/** `wrap` shows a long name on two lines where the column is narrow, instead of cutting it. */
+export function Wordmark({ spec, large = false, wrap = false }: { spec: WordmarkSpec; large?: boolean; wrap?: boolean }) {
   const { profile } = useSpecialty()
   const slant = spec.slant ? 'italic' : ''
   const long = spec.top.length > 11
@@ -27,7 +28,7 @@ export function Wordmark({ spec, large = false }: { spec: WordmarkSpec; large?: 
           : <span className={`${profile.theme.heading} ${slant} relative leading-none text-[var(--on-brand)] ${large ? 'text-3xl' : 'text-xl md:text-2xl'}`}>{spec.letters}</span>}
       </span>
       <span className="min-w-0">
-        <span className={`${profile.theme.heading} ${slant} ${metal} block truncate leading-[1.02] ${large ? 'text-4xl' : long ? 'text-[1.2rem] sm:text-2xl md:text-[1.9rem]' : 'text-2xl sm:text-3xl md:text-[2.3rem]'}`}>{spec.top}</span>
+        <span className={`${profile.theme.heading} ${slant} ${metal} block ${wrap ? '' : 'truncate'} leading-[1.02] ${large ? 'text-4xl' : long ? 'text-[1.2rem] sm:text-2xl md:text-[1.9rem]' : 'text-2xl sm:text-3xl md:text-[2.3rem]'}`}>{spec.top}</span>
         {spec.bottom && (
           <span className={`flex items-center gap-1.5 font-bold uppercase leading-none text-[var(--accent)] ${large ? 'mt-1 text-[11px] tracking-[0.28em]' : 'mt-0.5 text-[8px] tracking-[0.2em] sm:text-[9px] md:text-[11px] md:tracking-[0.26em]'}`}>
             <span className={`${radius} h-[2px] w-3 shrink-0 bg-[var(--mark)] md:w-4`} />

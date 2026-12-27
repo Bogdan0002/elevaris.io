@@ -255,7 +255,7 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
             <span role="status" className="text-sm text-[#CFCDD4]">{step ? `${step}…` : work.seconds ? `Took ${work.seconds} s and about $${work.cost.toFixed(2)}` : ''}</span>
           </div>
           {error && <p role="alert" className="mt-3 flex gap-2 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
-          {notVehicle && <p role="alert" className="mt-3 rounded-lg border border-amber-300/30 bg-amber-300/10 p-3 text-sm text-amber-100">This doesn’t look like a vehicle or machine business. <button type="button" className="font-semibold underline" onClick={onOther}>Use the older generator</button>, or pick the trade above if that’s wrong.</p>}
+          {notVehicle && <p role="alert" className="mt-3 rounded-lg border border-amber-300/30 bg-amber-300/10 p-3 text-sm text-amber-100">This doesn’t look like a vehicle, machine or cleaning business. <button type="button" className="font-semibold underline" onClick={onOther}>Use the older generator</button>, or pick the trade above if that’s wrong.</p>}
         </div>
 
         {facts && !notVehicle && (facts.online.length > 0 || facts.conflicts.length > 0 || facts.notes.length > 0) && (

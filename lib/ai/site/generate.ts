@@ -3,6 +3,7 @@ import type { Response as Answer } from 'openai/resources/responses/responses'
 import { checkPreviewFile, parsePreviewFile, sentencesOf, type Finding, type Neighbor } from '@/lib/previews/site/build'
 import type { PreviewFile } from '@/lib/previews/site/spec'
 import { tradePreset, TRADES, type TradeKey } from '@/lib/previews/site/trades'
+import cleaning from '@/previews/_cleaning-reference.json'
 import collision from '@/previews/_collision-reference.json'
 import detailing from '@/previews/_detailing-reference.json'
 import mechanic from '@/previews/_mechanic-reference.json'
@@ -28,9 +29,9 @@ const openai = () => {
   return (client ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 2, timeout: 25_000 }))
 }
 
-const REFERENCES = [mechanic, collision, detailing, tires].map((raw) => parsePreviewFile(raw).file!)
+const REFERENCES = [mechanic, collision, detailing, tires, cleaning].map((raw) => parsePreviewFile(raw).file!)
 const referenceFor = (trade: TradeKey) => {
-  const kind = ['collision', 'dent', 'glass', 'restoration'].includes(trade) ? 'collision' : ['detailing'].includes(trade) ? 'detailing' : ['tires', 'wheels', 'salvage', 'dealer'].includes(trade) ? 'tires' : 'mechanic'
+  const kind = tradePreset(trade).cleaning ? 'cleaning' : ['collision', 'dent', 'glass', 'restoration'].includes(trade) ? 'collision' : ['detailing'].includes(trade) ? 'detailing' : ['tires', 'wheels', 'salvage', 'dealer'].includes(trade) ? 'tires' : 'mechanic'
   return REFERENCES.find((item) => item.trade === kind)!
 }
 
@@ -75,7 +76,7 @@ export async function finishLookup(job: string, text: string): Promise<Poll<{ fa
 }
 
 export async function startWriting(facts: ShopFacts, text: string, neighbors: Neighbor[]): Promise<string> {
-  if (facts.trade === 'none') throw new Error('This isn’t a vehicle business.')
+  if (facts.trade === 'none') throw new Error('This isn’t a vehicle or cleaning business.')
   const preset = tradePreset(facts.trade)
   const same = neighbors.filter((item) => item.site?.trade === facts.trade)
   const answer = await openai().responses.create({
@@ -100,7 +101,7 @@ export function assemble(words: Record<string, unknown>, facts: ShopFacts): unkn
     trade: facts.trade,
     business: JSON.parse(JSON.stringify({
       name: facts.name, city: facts.city, state: facts.state, phone: facts.phone, address: facts.address, email: facts.email, placeId: facts.placeId, profileUrl: facts.profileUrl,
-      rating: facts.rating, reviewCount: facts.reviewCount, hours: facts.hours, mobile: facts.mobile || undefined,
+      rating: facts.rating, reviewCount: facts.reviewCount, hours: facts.hours, mobile: facts.mobile || tradePreset(facts.trade as TradeKey).cleaning || undefined,
     })),
     areas: own ? facts.towns : [facts.city, ...facts.towns].slice(0, 10),
     look: { ...look, wordmark: bottom ? { ...mark, bottom } : mark },

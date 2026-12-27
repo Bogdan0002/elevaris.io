@@ -499,8 +499,8 @@ function OpsConsoleContent() {
         </div>
 
         <div className="mb-6 inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-white/10 bg-[#141216] p-1" role="group" aria-label="Generator">
-          <button type="button" aria-pressed={!older} onClick={() => setOlder(false)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'text-[#A8A5AE] hover:text-white' : 'bg-white/10 text-white'}`}>Vehicle businesses</button>
-          <button type="button" aria-pressed={older} onClick={() => setOlder(true)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'bg-white/10 text-white' : 'text-[#A8A5AE] hover:text-white'}`}>Cleaning and older designs</button>
+          <button type="button" aria-pressed={!older} onClick={() => setOlder(false)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'text-[#A8A5AE] hover:text-white' : 'bg-white/10 text-white'}`}>Vehicles and cleaning</button>
+          <button type="button" aria-pressed={older} onClick={() => setOlder(true)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'bg-white/10 text-white' : 'text-[#A8A5AE] hover:text-white'}`}>Window washing and older designs</button>
         </div>
         <div className={older ? 'hidden' : ''}><SiteGenerator opsKey={key || ''} onPublished={() => fetchPreviewHistory({ silent: true })} onOther={() => setOlder(true)} /></div>
 

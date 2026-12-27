@@ -1,6 +1,6 @@
 ---
 name: smart-website-preview
-description: Builds and upgrades client preview websites (elevaris.app/p/...) for mechanics, body shops, detailers, salvage yards, tire shops and other vehicle businesses by writing one JSON file and running one script. Use whenever the user asks to create, generate, improve, refresh or review a preview, demo or landing page for a business, or pastes a business name, Google profile or prospect brief.
+description: Builds and upgrades client preview websites (elevaris.app/p/...) for mechanics, body shops, detailers, salvage yards, tire shops, other vehicle businesses, and house or office cleaners by writing one JSON file and running one script. Use whenever the user asks to create, generate, improve, refresh or review a preview, demo or landing page for a business, or pastes a business name, Google profile or prospect brief.
 ---
 
 # Smart Website preview
@@ -37,7 +37,7 @@ First copy the request into `brief`:
 - `show`: words that have to be on the page. The rating, the review count, "Sunday", whatever fact the request says makes them different. Facts only, no "friendly".
 - `avoid`: work they don't do, as short words ("alignment", "engine"). The check and the walk-through refuse them everywhere on the page.
 
-Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json`, `previews/_collision-reference.json` or `previews/_tires-reference.json`. They show the level to reach. The check refuses lines copied from them.
+Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json`, `previews/_collision-reference.json`, `previews/_tires-reference.json` or `previews/_cleaning-reference.json`. They show the level to reach. The check refuses lines copied from them.
 
 | Field | What makes it good |
 | --- | --- |
@@ -52,6 +52,8 @@ Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detai
 | `look.logo` | Path or link to the real logo. Set `logoPlate: true` when it is dark. No logo online: use `wordmark`. |
 | `demo` | A real message from one of their customers: the problem, then the vehicle. |
 | `business.mobile` | `true` when they drive to the customer. |
+
+**Cleaners** (`cleaning`, `office-cleaning`) get light pages: only the light backgrounds and the `fresh` or `soft` letters, `business.mobile` is `true`, and the tool is a dirty room people wipe clean. Never write sparkling, spotless, insured, bonded, background checked, eco-friendly or pet-safe unless it is in `verified`. Window washing only, gutters, lawns and air ducts have no trade here.
 
 You may assume normal things: what a shop like this works on, the towns nearby, the usual problems. You may not make up reviews, star ratings, prices, hours, years in business, licences, warranties or who owns it. If you read one of those somewhere, add it to `verified` with the source.
 

@@ -432,7 +432,7 @@ function InboxScene({ copy, still }: SceneProps) {
                   <span className="truncate text-sm font-bold text-slate-900">{row.title}</span>
                   <span className="shrink-0 text-[11px] text-slate-500">{row.time}</span>
                 </span>
-                <span className={`${copy.truck ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
+                <span className={`${copy.truck || copy.damage?.rearCar ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
               </span>
             </motion.div>
           ))}

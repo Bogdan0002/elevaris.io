@@ -39,7 +39,7 @@ export function WashPick({ wash, tapped, still }: { wash: NonNullable<SmartWebsi
 
 /** The customer in the demo marking a dent on the same truck as the page behind it. */
 export function DamagePick({ damage, tapped }: { damage: NonNullable<SmartWebsiteCopy['damage']>; tapped: boolean }) {
-  const scene = PARTS_SCENES.truck.driver
+  const scene = damage.rearCar ? PARTS_SCENES.car.rear : PARTS_SCENES.truck.driver
   // The spot and the kind of damage follow what the customer says happened.
   const said = `${damage.label} ${damage.detail}`.toLowerCase()
   const at = /fender|deer|hood|headlight/.test(said) ? 'fender-l' : /bumper|rear|behind|backed/.test(said) ? 'rear-bumper' : /\bbed\b/.test(said) ? 'bed-l' : 'door-fl'

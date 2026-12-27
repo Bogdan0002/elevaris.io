@@ -692,7 +692,7 @@ export function QuoteForm() {
                 <button type="button" onClick={() => setStep(0)} aria-label="Back" className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
                   <ArrowLeft className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => { setStep(2); if (config.site?.truckStudio) scrollToQuote() }} className={`${brandButton} h-12 flex-1 text-sm`}>
+                <button type="button" onClick={() => { setStep(2); if (config.site?.truckStudio || config.site?.paintStudio) scrollToQuote() }} className={`${brandButton} h-12 flex-1 text-sm`}>
                   Continue
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>

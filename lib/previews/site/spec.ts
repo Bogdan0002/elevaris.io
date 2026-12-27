@@ -20,7 +20,7 @@ const look = z.object({
   wordmark: wordmark.optional(),
 }).strict()
 const pair = (max: number) => z.tuple([text(max), text(max)])
-const truckStudio = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/) }).strict().optional()
+const studioBrand = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/) }).strict().optional()
 const edition = z.object({
   company: text(60),
   corporate: text(120),
@@ -43,7 +43,8 @@ const demo = z.object({
 export const siteSchema = z.object({
   version: z.literal(1),
   edition,
-  truckStudio,
+  truckStudio: studioBrand,
+  paintStudio: studioBrand,
   trade: z.enum(TRADE_KEYS),
   look,
   /** Set when the uploaded logo is dark and needs a light plate behind it. */
@@ -67,7 +68,8 @@ export type SiteConfig = z.infer<typeof siteSchema>
 /** The whole file: previews/<name>.json */
 export const previewFileSchema = z.object({
   edition,
-  truckStudio,
+  truckStudio: studioBrand,
+  paintStudio: studioBrand,
   trade: z.enum(TRADE_KEYS),
   business: z.object({
     name: text(60),

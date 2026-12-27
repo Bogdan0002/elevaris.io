@@ -3,11 +3,12 @@
 import { useState, type ReactNode } from 'react'
 import { ChevronsLeftRight } from 'lucide-react'
 
-export function Comparison({ before, children, compare, labels = ['Factory','Your build'], styles: s }: {
+export function Comparison({ before, children, compare, labels = ['Factory','Your build'], styles: s, sliderLabel }: {
   before: ReactNode
   children: ReactNode
   compare: boolean
   labels?: [string, string]
+  sliderLabel?: string
   styles: Record<string, string>
 }) {
   const [split, setSplit] = useState(50)
@@ -20,7 +21,7 @@ export function Comparison({ before, children, compare, labels = ['Factory','You
         </div>
         <div className={s.compareLabels}><span>{labels[0]}</span><span>{labels[1]}</span></div>
         <span className={s.divider} style={{ left: split + '%' }}><ChevronsLeftRight/></span>
-        <input aria-label="Compare factory and custom truck" aria-valuetext={split + '% factory'} type="range" min="0" max="100" value={split} onChange={event => setSplit(event.target.valueAsNumber)}/>
+        <input aria-label={sliderLabel || 'Compare factory and custom truck'} aria-valuetext={split + '% ' + labels[0].toLowerCase()} type="range" min="0" max="100" value={split} onChange={event => setSplit(event.target.valueAsNumber)}/>
       </>}
     </div>
   )

@@ -1,0 +1,65 @@
+{
+  "trade": "diesel",
+  "truckStudio": { "emblem": "/brands/jdt-emblem.svg" },
+  "business": {
+    "name": "JDT Performance",
+    "city": "El Reno",
+    "state": "OK",
+    "phone": "(405) 728-6867",
+    "address": "2719 M & K Lane, El Reno, OK 73036",
+    "placeId": "ChIJ5SJdTgD5rYcRNrpsTgGzHV8",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=JDT+Performance+El+Reno+Oklahoma&query_place_id=ChIJ5SJdTgD5rYcRNrpsTgGzHV8",
+    "rating": 4.7,
+    "reviewCount": 23,
+    "hours": "Monday–Sunday 9:00 AM–8:00 PM"
+  },
+  "areas": ["El Reno", "El Reno, OK"],
+  "look": {
+    "base": "ink",
+    "brand": "#C2F52B",
+    "font": "industrial",
+    "logo": "public/brands/jdt-performance.svg"
+  },
+  "hero": {
+    "photo": "public/truck-studio/hero.webp",
+    "lines": ["Built to work.", "Built to *stand out.*"],
+    "text": "From tracking down diesel problems to installing lift kits and fuel system upgrades, JDT Performance helps you get more out of your truck.",
+    "button": "Build your truck"
+  },
+  "services": [
+    { "topic": "engine", "name": "Diesel repair & diagnostics", "text": "Slow to start or losing power on a pull? Tell us when it happens so we can check the mechanical and electrical systems involved." },
+    { "topic": "fuel", "name": "Fuel system upgrades", "text": "Considering a DCR fuel pump installation? Share your engine and current setup so we can discuss which diesel fuel system upgrades fit your truck." },
+    { "topic": "lift", "name": "Lift kits & suspension", "text": "See how your ride height changes from stock to lifted. Tell us what you tow and how you use the truck before we talk through lift kit installation." },
+    { "topic": "electrical", "name": "Electrical troubleshooting", "text": "A wiring short can look like a problem somewhere else. Tell us which lights came on and what the truck did at the same time." },
+    { "topic": "turbo", "name": "Turbo & performance concerns", "text": "Hearing a new whistle or losing boost under load? Describe the sound and when the power drops so we can plan an inspection." },
+    { "topic": "fleet", "name": "Work trucks & equipment", "text": "Have a work truck down or a question about diesel equipment? Tell us what you run, what changed and when you need it back." }
+  ],
+  "problems": [
+    { "topic": "towing", "says": "My truck loses power when I'm towing." },
+    { "topic": "lift", "says": "I want to see how my truck would look lifted." },
+    { "topic": "no-start", "says": "My diesel is getting harder to start." },
+    { "topic": "light", "says": "I've got a warning light and don't know why." }
+  ],
+  "about": {
+    "title": ["The problem isn't always", "what it looks like."],
+    "text": [
+      "A customer brought a 2019 Ford F-250 to JDT Performance with what seemed like a turbo problem. According to the customer, the shop traced it to a short in the wiring and resolved the issue.",
+      "For Ford Super Duty repair inquiries, start with what you noticed. A change in the way the truck pulls, a light on the dash or a problem that comes and goes gives Jed a place to start looking."
+    ],
+    "photo": 7564861
+  },
+  "facts": ["4.7 Google rating", "23 Google reviews", "Open 7 days a week", "El Reno, Oklahoma"],
+  "closing": "Talk trucks with Jed",
+  "slogan": "Diesel repair and performance in El Reno, Oklahoma.",
+  "demo": {
+    "truck": true,
+    "request": "2019 F-250 · 4-inch lift · Black wheels",
+    "question": "What truck do you drive and what are you looking to get done?",
+    "reply": "I've got a 2019 F-250 and I'm interested in a 4-inch lift with black wheels. Can I get a quote?"
+  },
+  "verified": [
+    "Customer brief supplies Google profile, 4.7 rating from 23 reviews, hours, address and phone.",
+    "Customer-reported work in the brief includes a wiring short on a 2019 Ford F-250, lift kits and a DCR fuel pump installation."
+  ],
+  "approvedComponents": "The brief authorizes EXTEND mode for the diesel truck builder, diesel symptoms and matching preview."
+}

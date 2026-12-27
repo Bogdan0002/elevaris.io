@@ -288,7 +288,7 @@ function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
         <div className="relative flex items-center justify-between gap-2 p-3">
           <p className="truncate text-xs font-bold text-white">{copy.edition ? 'Tecstar Automotive' : context.businessName}</p>
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-semibold text-white">
-            <Moon className="h-3 w-3" /> 9:42 PM · {copy.edition ? 'Away' : 'Closed'}
+            <Moon className="h-3 w-3" /> 9:42 PM · {context.tireRescue ? 'Open 24/7' : copy.edition ? 'Away' : 'Closed'}
           </span>
         </div>
         <div className="relative px-4 pt-3">
@@ -428,7 +428,7 @@ function TextBack({ copy, still, onSeen }: Pick<SceneProps, 'copy' | 'still' | '
   )
 }
 
-function InboxScene({ copy, still, onSeen }: SceneProps) {
+function InboxScene({ copy, context, still, onSeen }: SceneProps) {
   const beat = useBeats([500, 1700, 3100], still)
   useSeen(beat, { 1: 'customer_record' }, onSeen)
   const rows = [
@@ -457,7 +457,7 @@ function InboxScene({ copy, still, onSeen }: SceneProps) {
                   <span className="truncate text-sm font-bold text-slate-900">{row.title}</span>
                   <span className="shrink-0 text-[11px] text-slate-500">{row.time}</span>
                 </span>
-                <span className={`${copy.truck || copy.damage?.rearCar ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
+                <span className={`${copy.truck || copy.damage?.rearCar || context.tireRescue ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
               </span>
             </motion.div>
           ))}

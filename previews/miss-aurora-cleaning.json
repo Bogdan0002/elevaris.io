@@ -1,0 +1,64 @@
+{
+  "slug": "miss-aurora-cleaning-st-charles-il",
+  "trade": "cleaning",
+  "business": {
+    "name": "Miss Aurora Cleaning",
+    "city": "St. Charles",
+    "state": "IL",
+    "phone": "(331) 335-9318",
+    "placeId": "ChIJi8Xbb5kbwYcRu4NOS8M5SQs",
+    "rating": 4.9,
+    "reviewCount": 97,
+    "mobile": true
+  },
+  "areas": ["St. Charles", "Geneva", "Batavia", "Campton Hills", "Wayne", "South Elgin", "North Aurora", "West Chicago"],
+  "look": {
+    "base": "lilac",
+    "brand": "#6B46D9",
+    "font": "fresh",
+    "wordmark": { "shape": "circle", "letters": "MA", "icon": "Sparkles", "top": "Miss Aurora", "bottom": "Cleaning" }
+  },
+  "hero": {
+    "photo": 202,
+    "lines": ["Take the day.", "*Aurora’s got the house.*"],
+    "text": "Wipe down the kitchen on this page, tell Aurora how many rooms you have and what bugs you most, and she’ll send you a price.",
+    "button": "Build my cleaning"
+  },
+  "services": [
+    { "topic": "regular", "name": "Weekly & Biweekly Cleaning", "text": "Kitchen, bathrooms, floors and dust on the days you pick. After a visit or two we know which stair the dog sleeps on." },
+    { "topic": "deep", "name": "One-Time Deep Cleaning", "text": "The oven door, the ring around the tub, the tops of the cabinets. A good first visit if it has been a while." },
+    { "topic": "move", "name": "Move-In & Move-Out", "text": "Empty rooms show everything. Closets, drawers and appliances get done before the keys change hands." },
+    { "topic": "once", "name": "Last-Minute Cleaning", "text": "Guests on the way, or the first cleaner never showed. Call and ask what is open this week." },
+    { "topic": "construction", "name": "After Construction", "text": "Drywall dust gets into the vents, the window tracks and the outlets. We go over it more than once until it stops coming back." },
+    { "topic": "office", "name": "Offices & Small Business", "text": "Desks, trash, restrooms and the break room, around your hours. Monday starts better that way." },
+    { "topic": "turnover", "name": "Airbnb Turnovers", "text": "Beds, towels, bathroom, kitchen, floors. Out go the last guests, and it is ready for the next ones." }
+  ],
+  "about": {
+    "title": ["You’ll know", "who’s coming"],
+    "text": [
+      "There really is a Miss Aurora. She and her team clean homes and offices in St. Charles, Geneva, Batavia and up and down the Fox River. Ask for her when you call.",
+      "We bring the supplies and the vacuum. Kids at home, a dog on the couch, a fireplace full of ash: tell us once and we work around it."
+    ],
+    "photo": 211
+  },
+  "facts": ["We bring the supplies", "Weekly, biweekly or just once", "Homes, rentals and offices", "Dogs are fine with us"],
+  "problems": [
+    { "topic": "once", "says": "My guests come Friday." },
+    { "topic": "move", "says": "The movers just left." },
+    { "topic": "deep", "says": "Nobody has seen behind the stove." },
+    { "topic": "construction", "says": "The dust keeps coming back." }
+  ],
+  "gallery": [204, 201, 208, 203, 207],
+  "closing": "Which room first?",
+  "slogan": "Take the day. Aurora’s got the house.",
+  "demo": {
+    "request": "3 bedrooms, 2 baths, every other week. We have a dog.",
+    "question": "How big is your place, and when do you need us?",
+    "reply": "3 bedrooms, 2 baths. Every other week, and there’s a dog."
+  },
+  "brief": {
+    "show": ["Aurora", "supplies", "Fox River", "4.9"],
+    "avoid": ["duct", "24 hours", "heating"]
+  },
+  "verified": ["We bring the supplies: her own Nextdoor page says supplies and equipment are included", "Last-minute cleaning: listed as a service on the current preview and in several Google reviews"]
+}

@@ -124,9 +124,11 @@ export interface WriterContext {
   /** First screens other shops of this trade already have, as "photo + background, color". */
   taken: string[]
   headlines: string[]
+  /** Problems other pages of this trade already have. */
+  said: string[]
 }
 
-export function writerPrompt({ trade, preset, facts, text, reference, taken, headlines }: WriterContext): string {
+export function writerPrompt({ trade, preset, facts, text, reference, taken, headlines, said }: WriterContext): string {
   const { business: _business, brief: _brief, verified: _verified, areas: _areas, trade: _trade, ...shown } = reference
   return `THE SHOP
 ${JSON.stringify({ name: facts.name, city: facts.city, state: facts.state, address: facts.address, hours: facts.hours, rating: facts.rating, reviewCount: facts.reviewCount, comesToTheCustomer: facts.mobile || Boolean(preset.cleaning), services: facts.services, notOffered: facts.notOffered, different: facts.different, towns: facts.towns, logoColor: facts.brandColor }, null, 1)}
@@ -151,6 +153,7 @@ Letters: ${fontsFor(isBright(preset)).map((key) => `${key} (${FONTS[key].mood})`
 
 ALREADY USED BY OTHER SHOPS OF THIS TRADE (first photo + background, color), pick another combination: ${taken.join(', ') || 'none'}
 HEADLINES ALREADY USED: ${headlines.join(' | ') || 'none'}
+PROBLEMS ALREADY USED, say something else: ${said.join(' | ') || 'none'}
 
 A FINISHED PAGE FOR ANOTHER SHOP. It shows the level. Copy no line, no headline and no idea from it.
 ${JSON.stringify(shown)}`

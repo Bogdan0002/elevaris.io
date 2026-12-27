@@ -53,11 +53,11 @@
     },
     {
       "topic": "once",
-      "says": "My folks are staying with us this weekend."
+      "says": "The whole family’s eating here on Sunday."
     },
     {
       "topic": "kitchen",
-      "says": "The cabinets feel greasy when I open them."
+      "says": "Something dripped down the front of the stove."
     },
     {
       "topic": "regular",
@@ -81,7 +81,7 @@
     "Homes and commercial spaces",
     "One visit or regular cleaning"
   ],
-  "closing": "Which rooms could use a hand?",
+  "closing": "What do you step on barefoot?",
   "gallery": [
     201,
     4239091,

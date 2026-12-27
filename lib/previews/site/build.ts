@@ -151,6 +151,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
     for (const [where, value] of visible) if (words(value).split(' ').length > 3 && taken.has(words(value))) fix(where, `Copied from ${other.slug}. Write this shop’s own line.`)
     const site = other.site
     if (!site || site.trade !== file.trade) continue
+    file.problems.forEach((item, index) => { if (site.problems.some((said) => words(said.says) === words(item.says))) fix(`problems.${index}`, `${other.slug} already says this. Write this shop’s own line.`) })
     if (site.hero.photo === file.hero.photo && site.look.base === file.look.base) fix('look', `${other.slug} is the same trade with the same photo and background. Change one of them.`)
     else if (site.hero.photo === file.hero.photo) warn('hero.photo', `${other.slug} opens with the same photo`)
   }

@@ -67,6 +67,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   const fix = (where: string, text: string) => found.push({ level: 'fix', where, text })
   const warn = (where: string, text: string) => found.push({ level: 'warn', where, text })
   const preset = tradePreset(file.trade, Boolean(file.truckStudio), Boolean(file.shopStudio))
+  if (file.tireRescue && (file.trade !== 'roadside' || !file.business.mobile || file.edition || file.truckStudio || file.shopStudio || file.paintStudio)) fix('tireRescue', 'Use the mobile roadside trade without another studio.')
   if (file.paintStudio && (!preset.profile.damageStudio || file.truckStudio || file.edition || file.shopStudio)) fix('paintStudio', 'Choose a body shop with a damage selector and no other studio.')
   if (file.shopStudio && (file.trade !== 'mechanic' || file.truckStudio || file.paintStudio || file.edition)) fix('shopStudio', 'Use the mechanic trade with no other studio.')
   if (file.languages?.es && file.languages.es.services.length !== file.services.length) fix('languages.es.services', 'Spanish services must match the English list.')
@@ -204,7 +205,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     hours: business.hours,
     googleBusinessProfile: {
       placeId: business.placeId,
-      primaryCategory: file.edition ? 'Vehicle manufacturer' : preset.category,
+      primaryCategory: file.tireRescue ? 'Tire repair shop' : file.edition ? 'Vehicle manufacturer' : preset.category,
       rating: business.rating,
       reviewCount: business.reviewCount,
       profileUrl: business.profileUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}${business.placeId ? `&query_place_id=${business.placeId}` : ''}`,
@@ -223,6 +224,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       edition: file.edition,
       truckStudio: file.truckStudio,
       paintStudio: file.paintStudio,
+      tireRescue: file.tireRescue,
       shopStudio: file.shopStudio,
       languages: file.languages,
       trade: file.trade,

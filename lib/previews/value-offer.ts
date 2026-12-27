@@ -167,14 +167,16 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
     const truck = trade === 'truck-road'
     return {
       ...copy, ...own,
-      teasers: ['What happens when you’re under a truck and the phone rings?', `${truck ? 'A truck' : 'Somebody'} breaks down at 9 PM. Then what?`, 'What if they can’t say where they are?'],
-      siteCta: truck ? 'Show us what broke' : 'Show us what happened',
+      teasers: context.tireRescue ? ['Busy on a callout? Who answers?', 'A blowout at 2 AM. What next?', 'How do drivers share their location?']
+        : ['What happens when you’re under a truck and the phone rings?', `${truck ? 'A truck' : 'Somebody'} breaks down at 9 PM. Then what?`, 'What if they can’t say where they are?'],
+      searchQuery: context.tireRescue ? `24 hour mobile tire repair ${context.city}` : copy.searchQuery,
+      siteCta: context.tireRescue ? 'Request tire rescue' : truck ? 'Show us what broke' : 'Show us what happened',
       bookedReply: truck ? 'Yes, come on out. I’m at the dock.' : 'Yes, come on out. I’ll wait here.',
       inbox: { request: 'New breakdown', ready: { title: 'You’re on the way', text: 'Location and problem attached' } },
       doneLabel: truck ? 'Truck rolling again' : 'Back on the road',
       scenes: {
         ...copy.scenes,
-        search: { ...copy.scenes.search, title: `A ${truck ? 'truck' : 'car'} breaks down${context.city ? ` near ${context.city}` : ''}.` },
+        search: { ...copy.scenes.search, title: context.tireRescue ? `A driver blows a tire near ${context.city}.` : `A ${truck ? 'truck' : 'car'} breaks down${context.city ? ` near ${context.city}` : ''}.` },
         site: { ...copy.scenes.site, title: `They show you what ${truck ? 'broke' : 'happened'} and where they are.` },
         missed: { ...copy.scenes.missed, title: 'You’re out on a job. The phone rings.' },
         inbox: { title: 'The problem and the location, already written down.', next: 'And after the repair?' },

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 94" role="img" aria-label="Tilley’s Tire Rescue">
+  <g transform="translate(16 4) skewX(-11)" fill="#ff671c">
+    <circle cx="44" cy="43" r="37" fill="#101114" stroke="#ff671c" stroke-width="10" stroke-dasharray="9 3.9"/>
+    <circle cx="44" cy="43" r="30" fill="none" stroke="#fff" stroke-width="2"/>
+    <path d="M21 27H68L63 37H50L43 62H31L38 37H21Z"/>
+    <path fill="#fff" d="M95 4H135V16H122V51H108V16H95ZM139 4H153V51H139ZM159 4H173V39H191V51H159ZM195 4H209V39H226V51H195ZM230 4H263V15H244V22H260V32H244V40H263V51H230ZM266 4H280L286 20L292 4H305L292 33V51H279V33Z" transform="translate(20) scale(.8 1)"/>
+    <path fill="#fff" d="M266 4H275L270 18H263ZM278 4H305V15H285V22H300L305 27V45L299 51H274V40H293V33H280L274 28V10Z"/>
+    <path d="M96 57H305V83H96Z"/>
+    <text x="102" y="78" fill="#0b0c0d" font-family="Arial,sans-serif" font-weight="900" font-size="21" letter-spacing="3.6" textLength="192" lengthAdjust="spacingAndGlyphs">TIRE RESCUE</text>
+  </g>
+</svg>

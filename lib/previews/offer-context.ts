@@ -13,6 +13,7 @@ export interface OfferContext {
   trade?: SiteConfig['trade']
   edition?: boolean
   paintStudio?: boolean
+  tireRescue?: boolean
   shopStudio?: boolean
   lang?: 'en' | 'es'
   languages?: SiteConfig['languages']
@@ -38,6 +39,7 @@ export function offerContextFromConfig(config: PreviewConfig): OfferContext {
     hours: config.hours?.trim() || undefined,
     trade: config.site?.trade,
     paintStudio: Boolean(config.site?.paintStudio),
+    tireRescue: config.site?.tireRescue,
     shopStudio: Boolean(config.site?.shopStudio),
     languages: config.site?.languages,
     lang: config.site?.languages?.default === 'es' ? 'es' : 'en',

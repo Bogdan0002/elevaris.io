@@ -1,0 +1,62 @@
+{
+  "trade": "mechanic",
+  "business": {
+    "name": "Gamb022",
+    "city": "Tulsa",
+    "state": "OK",
+    "phone": "(539) 367-7302",
+    "address": "4361 N Garrison Ave, Tulsa, OK 74106",
+    "placeId": "ChIJEdrCu-PptocRserBzIX-jHA",
+    "hours": "Monday–Saturday: 8 AM–6 PM, Sunday: Closed"
+  },
+  "areas": ["Tulsa", "North Tulsa", "Turley", "Sperry", "Owasso", "Skiatook", "Collinsville", "Sand Springs", "Broken Arrow", "Jenks"],
+  "look": {
+    "base": "steel",
+    "brand": "#C41E3A",
+    "palette": { "paper": "#1A1D20", "block": "#C41E3A", "pop": "#C5CDD6" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "G22", "top": "Gamb022", "bottom": "Brake Shop" }
+  },
+  "hero": {
+    "photo": 4489749,
+    "lines": ["Squeals on", "*North Garrison.*"],
+    "text": "Squeaking, grinding, or the pedal shaking on the way down Garrison. Tap the brakes, add the year, make and model, and ask for a repair quote.",
+    "button": "Show us the brakes"
+  },
+  "services": [
+    { "topic": "brakes", "name": "Brake Repair", "text": "A soft pedal, a pull when you stop, or a grind that started last week. We look at the pads, rotors, calipers and lines before anything comes off." },
+    { "topic": "inspection", "name": "Brake Inspections", "text": "Bring it in and we go over the brakes. You hear what we found, and you decide what happens next." },
+    { "topic": "noise", "name": "Squeaks and Grinding", "text": "A squeak at the light or a grind every time you stop. Tell us when it started and whether it is worse in the morning." },
+    { "topic": "steering", "name": "Shake While Braking", "text": "The wheel or the pedal shakes when you slow down. That can be a rotor, a caliper, or the front end. We check both." },
+    { "topic": "maintenance", "name": "Brake Fluid", "text": "The pedal feels spongy, or the fluid looks dark. We check the level, the color, and the lines for a leak." },
+    { "topic": "brakes", "name": "Pads and Rotors", "text": "Pads worn down to the metal, or rotors with a lip you can feel. We measure both and tell you what still has life left." },
+    { "topic": "brakes", "name": "Caliper Repair", "text": "A caliper that sticks, leaks or drags. The wheel gets hot, or the car pulls to one side when you stop." }
+  ],
+  "about": {
+    "title": ["North Garrison,", "Tulsa"],
+    "text": [
+      "Gamb022 is a brake shop at 4361 N Garrison Ave in North Tulsa. People drive in from Turley, Sperry and the rest of North Tulsa when the car squeals, grinds or shakes on the way to work.",
+      "Call (539) 367-7302, or send the year, make, model and what the brakes are doing. You do not need the name of the part. Open Monday through Saturday, 8 AM to 6 PM. Closed Sunday."
+    ],
+    "photo": 30470930
+  },
+  "facts": ["Brake shop in North Tulsa", "Monday–Saturday, 8 AM–6 PM", "Closed Sunday", "On N Garrison Ave"],
+  "problems": [
+    { "topic": "brakes", "says": "It squeals when I stop." },
+    { "topic": "noise", "says": "Now it grinds, not just squeaks." },
+    { "topic": "steering", "says": "The pedal shakes when I brake." },
+    { "topic": "inspection", "says": "I don’t know what’s wrong." }
+  ],
+  "gallery": [34277923, 7019600, 8985613, 28942186, 32282233],
+  "closing": "Brakes acting up?",
+  "slogan": "Brake repair on North Garrison in Tulsa.",
+  "demo": {
+    "request": "Squeals when I stop. 2014 Camry.",
+    "question": "What’s the car doing when you brake?",
+    "reply": "2014 Camry. It squeals every time I stop on Garrison."
+  },
+  "brief": {
+    "show": ["Tulsa", "Garrison", "Sunday", "North Tulsa", "Saturday", "brakes"],
+    "avoid": ["towing", "collision", "body shop"]
+  }
+}

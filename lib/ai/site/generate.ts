@@ -83,7 +83,7 @@ export async function startWriting(facts: ShopFacts, text: string, neighbors: Ne
     model: MODELS.writer, background: true, store: true, instructions: WRITER_RULES,
     input: writerPrompt({
       trade: facts.trade, preset, facts, text, reference: referenceFor(facts.trade),
-      taken: same.map((item) => `${item.site!.hero.photo} + ${item.site!.look.base}`), headlines: neighbors.flatMap((item) => (item.site && item.headline) || []).slice(0, 40),
+      taken: same.map((item) => `${item.site!.hero.photo} + ${item.site!.look.base}, ${item.site!.look.brand}`), headlines: neighbors.flatMap((item) => (item.site && item.headline) || []).slice(0, 40),
     }),
     reasoning: { effort: 'medium' }, max_output_tokens: 16000, text: format('shop_page', writerSchema(preset)),
   })

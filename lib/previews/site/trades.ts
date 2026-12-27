@@ -1117,6 +1117,20 @@ const cleaning: TradePreset = {
   profile: cleaningProfile,
 }
 
+const OFFICE_GALLERY: GalleryItem[] = [
+  { image: 213, title: 'Lobby tile, one pass at a time', tag: 'Floors' },
+  { image: 210, title: 'Desks before anyone gets in', tag: 'Office' },
+  { image: 212, title: 'Under the desks too', tag: 'Carpet' },
+  { image: 214, title: 'Restroom sinks and faucets', tag: 'Restroom' },
+  { image: 206, title: 'After everyone went home', tag: 'Office' },
+  { image: 203, title: 'Windows, one pull at a time', tag: 'Windows' },
+  { image: 209, title: 'Drywall dust, first pass', tag: 'After construction' },
+  { image: 9462644, title: 'Around the faucet too', tag: 'Restroom' },
+]
+/** The same services with pictures from an office, never a bedroom. */
+const OFFICE_PHOTOS: Record<string, number[]> = { regular: [212, 210], deep: [214, 213], move: [205], once: [210, 212], construction: [209], office: [210, 206], kitchen: [210], bathroom: [214, 9462644], windows: [203, 4239146], carpet: [212], floors: [213, 4108715], other: [206] }
+const HOME_ONLY = ['turnover', 'pets', 'laundry', 'organizing']
+
 const officeCleaning: TradePreset = {
   ...cleaning,
   label: 'Office and commercial cleaning (janitorial)',
@@ -1124,7 +1138,12 @@ const officeCleaning: TradePreset = {
   category: 'Commercial cleaning service',
   search: 'office cleaning',
   areaService: 'Office cleaning',
-  heroes: [210, 209, 203, 205, 206].map((id) => CLEANING_HEROES.find((item) => item.id === id) || { id, label: 'Man vacuuming a dark office in the evening, city lights outside', fx: 0.74, fy: 0.5 }),
+  heroes: [
+    { id: 213, label: 'Floor machine polishing a bright office lobby', fx: 0.5, fy: 0.6 },
+    { id: 212, label: 'Vacuum on gray office carpet, desks behind it', fx: 0.38, fy: 0.62 },
+    ...CLEANING_HEROES.filter((item) => [210, 209, 203, 205].includes(item.id)),
+  ],
+  topics: CLEANING_TOPICS.filter((item) => !HOME_ONLY.includes(item.key)).map((item) => ({ ...item, images: OFFICE_PHOTOS[item.key] || item.images })),
   problems: [
     { topic: 'office', says: 'The trash is full again.' },
     { topic: 'bathroom', says: 'Nobody wants to use the restroom.' },
@@ -1137,9 +1156,9 @@ const officeCleaning: TradePreset = {
     ...cleaningProfile,
     areaService: 'Office cleaning',
     hero: { ...cleaningProfile.hero, primaryCta: 'Clean this office' },
-    quote: { ...cleaningProfile.quote, options: [...cleaningProfile.quote.options.filter((item) => item.key === 'office'), ...cleaningProfile.quote.options.filter((item) => item.key !== 'office')] },
-    roomStudio: { ...cleaningProfile.roomStudio!, rooms: ['office', 'bathroom', 'kitchen'], roomNames: { bathroom: 'Restroom', kitchen: 'Break room' }, kinds: [CLEANING_KINDS[6], ...CLEANING_KINDS.slice(0, 6)] },
-    gallery: { ...cleaningProfile.gallery!, items: [210, 206, 209, 203, 4239031, 204, 9462644].map((id) => CLEANING_GALLERY.find((item) => item.image === id) || { image: id, title: 'After everyone went home', tag: 'Office' }) },
+    quote: { ...cleaningProfile.quote, fields: cleaningProfile.quote.fields.map((item) => (item.key === 'notes' ? { ...item, placeholder: 'Best hours, alarm or keys, a room that needs more work' } : item)), options: [...cleaningProfile.quote.options.filter((item) => item.key === 'office'), ...cleaningProfile.quote.options.filter((item) => item.key !== 'office')] },
+    roomStudio: { ...cleaningProfile.roomStudio!, typeHint: 'Anything else? Alarm code, keys, best hours', rooms: ['office', 'bathroom', 'kitchen'], roomNames: { bathroom: 'Restroom', kitchen: 'Break room' }, kinds: [CLEANING_KINDS[6], ...CLEANING_KINDS.slice(0, 6)] },
+    gallery: { ...cleaningProfile.gallery!, items: OFFICE_GALLERY },
     paint: { ...cleaningProfile.paint!, image: 206, steps: HOW([
       ['Tell us about the place', 'How big it is, how often, and what bothers people most.'],
       ['We come look', 'You get a price and days that fit your hours.'],

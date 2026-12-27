@@ -38,6 +38,7 @@ const CLEANING_CLAIMS: Array<[RegExp, string]> = [
 ]
 const CLEANING_BANNED: Array<[RegExp, string]> = [
   [/\b(sparkling|sparkles?|spotless(ly)?|pristine|squeaky|shine bright|(tailored|customized) (to|cleaning)|attention to detail|every corner|fresh and clean)\b/i, 'Every cleaner says this. Name the thing: the crumbs under the toaster, the ring around the tub, the dog hair on the stairs.'],
+  [/\b(see|get) (a|your|the) price (here|now|right away|on this page|in seconds)|\bsee (a|your|the) price\b|\binstant (price|quote)\b/i, 'The page shows no price. It sends the request, and the business answers with one.'],
 ]
 /** Claims in a text that somebody has to have checked. */
 export const claimsIn = (value: string): string[] => [...CLAIMS, ...CLEANING_CLAIMS].flatMap(([pattern]) => pattern.exec(value)?.[0] || [])

@@ -91,7 +91,7 @@ assert.ok(maidWith(['regular', 'deep', 'office', 'windows']).roomStudio!.rooms.i
 for (const extra of TRADES.cleaning.profile.roomStudio!.extras) if (extra.part) assert.ok(ROOM_SCENES[extra.room!].parts.some((item) => item.key === extra.part), `${extra.id} points to a missing spot`)
 assert.ok(checkPreviewFile({ ...maid, look: { ...maid.look, base: 'ink' } }).some((item) => item.where === 'look.base'))
 assert.ok(checkPreviewFile({ ...fileFor('mechanic'), look: { ...maid.look } }).some((item) => item.where === 'look.base'))
-for (const said of ['Sparkling clean every time.', 'Eco-friendly products only.', 'Our team is background checked.']) assert.ok(checkPreviewFile({ ...maid, slogan: said }).some((item) => item.level === 'fix' && item.where === 'slogan'), said)
+for (const said of ['Sparkling clean every time.', 'Eco-friendly products only.', 'Our team is background checked.', 'Pick your rooms and see a price.']) assert.ok(checkPreviewFile({ ...maid, slogan: said }).some((item) => item.level === 'fix' && item.where === 'slogan'), said)
 for (const base of BASE_KEYS.filter(isLight)) for (const brand of ['#FFE600', '#F6A6C1', '#6B46D9', '#0EA5E9', '#111111']) {
   const theme = buildTheme(base, brand, 'fresh')
   assert.ok(contrast(theme.mark!, theme.bg) >= 4.5, `${base} ${brand}: highlighted words on the page`)

@@ -82,8 +82,10 @@ Concrete things here: the sink, the grout, dog hair on the stairs, the oven door
 hero.lines, good: "Leave the key. / Come home *to clean.*", "Your Saturday / *is yours again.*", "They land Friday. / *We come Thursday.*". Bad: "Sparkling clean homes", "A cleaner home awaits".
 Never: sparkling, spotless, pristine, immaculate, sanitized, "a clean home is a happy home", "we treat your home like our own".
 Never say insured, bonded, licensed, background checked, eco-friendly, non-toxic, pet-safe, kills germs, own supplies or same cleaner every time unless it is in allowed claims.
+The page never shows a price. It sends what they picked to the business, who answers with one. So "send it over for a price", never "see a price" or "instant price".
 hero.photo: bright, with calm space on the left. problems: about the home and the people in it. about: the kinds of homes there, the river, the streets, who lives there.
-demo.request: rooms, how often, one detail ("3 bedrooms, 2 baths, every other week. We have a dog."). demo.question asks how big and how often.
+demo.request: rooms, how often and one detail that belongs to this town or this kind of customer. Not dog hair, everybody uses that. demo.question asks how big and how often.
+look.brand without a logo: every cleaner picks teal, so don't. Take a strong color that fits the name or the place: cobalt, plum, brick, tomato, forest, berry, marigold, navy, rust. Stay away from colors in the list of what others use.
 `
 
 export function writerSchema(preset: TradePreset) {
@@ -116,7 +118,7 @@ export interface WriterContext {
   facts: ShopFacts
   text: string
   reference: PreviewFile
-  /** First screens other shops of this trade already have, as "photo + background". */
+  /** First screens other shops of this trade already have, as "photo + background, color". */
   taken: string[]
   headlines: string[]
 }
@@ -144,7 +146,7 @@ ${photoList((preset.profile.gallery?.items || []).map((item) => ({ id: item.imag
 Backgrounds: ${basesFor(Boolean(preset.cleaning)).map((key) => `${key} (${BASES[key].mood})`).join(', ')}
 Letters: ${fontsFor(Boolean(preset.cleaning)).map((key) => `${key} (${FONTS[key].mood})`).join(', ')}
 
-ALREADY USED BY OTHER SHOPS OF THIS TRADE, pick another combination: ${taken.join(', ') || 'none'}
+ALREADY USED BY OTHER SHOPS OF THIS TRADE (first photo + background, color), pick another combination: ${taken.join(', ') || 'none'}
 HEADLINES ALREADY USED: ${headlines.join(' | ') || 'none'}
 
 A FINISHED PAGE FOR ANOTHER SHOP. It shows the level. Copy no line, no headline and no idea from it.

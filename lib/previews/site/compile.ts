@@ -79,6 +79,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   /** A tire that loses air can still be a valve stem when the shop doesn't list flat repair. Anything else it doesn't list stays open. */
   const nearest = (id: string, option: string) => [option, ...(id === 'leak' ? ['valve'] : [])].find(isOffered) || 'unsure'
 
+  // The form can't offer what the tool above it leaves out.
+  const left = base.truckCheck?.tires ? new Set([...base.truckCheck.vehicles, ...base.truckCheck.symptoms].filter((item) => !does(item)).map((item) => item.label)) : undefined
+  const quote = left ? { ...base.quote, fields: base.quote.fields.map((field) => (field.options ? { ...field, options: field.options.filter((item) => !left.has(item)) } : field)) } : base.quote
+
   return {
     ...base,
     name: `${name} site`,
@@ -127,7 +131,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       extras: base.roomStudio.extras.filter((item) => !item.needs || site.topics.some((entry) => entry.topic === item.needs)),
     },
     // Don't ask about machine work when the shop didn't list it.
-    quote: preset.trimForm ? { ...base.quote, options: base.quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? base.quote : { ...base.quote, options: base.quote.options.map((item) => (item.key === 'machine' && base.quote.options.length > 7 ? { ...item, hidden: true } : item)) },
+    quote: preset.trimForm ? { ...quote, options: quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? quote : { ...quote, options: quote.options.map((item) => (item.key === 'machine' && quote.options.length > 7 ? { ...item, hidden: true } : item)) },
     quickMatch: {
       ...base.quickMatch,
       items: (site.problems.length ? site.problems : preset.problems).flatMap((item, index) => {

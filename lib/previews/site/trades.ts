@@ -781,7 +781,7 @@ const TOOL_LINKS: Partial<Record<ModuleKey, CheckHref>> = {
   stance: '#stance', build: '#build', inventory: '#inventory', 'damage-selector': '#damage',
 }
 
-function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'heroes' | 'topics'> & { heroes?: HeroPhoto[]; topics?: Topic[]; modules: ModuleKey[]; words: TradeWords; cards?: string; gallery?: { title: string; items: GalleryItem[] } }): TradePreset {
+function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'heroes' | 'topics'> & { heroes?: HeroPhoto[]; topics?: Topic[]; modules: ModuleKey[]; words: TradeWords; cards?: string; gallery?: { title: string; items: GalleryItem[]; nav?: string; kicker?: string } }): TradePreset {
   const { modules, words, cards = 'Tell us about it', heroes, topics, gallery, ...rest } = own
   const { options, fields } = source.quote
   // The tool is what the page is about: the main button opens it and it sits right under the first screen.
@@ -952,8 +952,8 @@ const tireRescueBase = reuse(roadsideProfile, {
   topics: [
     topic('flat', 'CircleDot', [110, 19499388], 'emergency', 'Show us which tire', { check: 'flat' }),
     topic('blowout', 'AlertOctagon', [115, 116], 'emergency', 'Show us which tire', { check: 'blowout' }),
-    topic('semi', 'Truck', [119, 114], 'emergency', 'Show us on the truck', { check: 'tire-drive' }),
-    topic('trailer', 'Container', [117, 2199293], 'emergency', 'Show us on the trailer', { check: 'tire-trailer' }),
+    topic('semi', 'Truck', [6720551, 114], 'emergency', 'Show us on the truck', { check: 'tire-drive@Semi' }),
+    topic('trailer', 'Container', [117, 40115475], 'emergency', 'Show us on the trailer', { check: 'tire-trailer@Trailer' }),
     topic('jump', 'BatteryWarning', [37177070, 32282233], 'jump', 'Get a jump', { check: 'start' }),
     topic('new', 'Disc', [118, 112], 'tires', 'Tell us the size', { check: 'mount' }),
     topic('used', 'Repeat', [106, 108], 'tires', 'Tell us the size', { check: 'mount' }),
@@ -965,7 +965,7 @@ const tireRescueBase = reuse(roadsideProfile, {
     topic('stuck', 'MapPin', [33799044, 13601011], 'roadside', 'Tell us where you are', { check: 'stuck' }),
     topic('fleet', 'Building2', [18468416, 35996049], 'fleet', 'Tell us about your trucks'),
   ],
-  gallery: { title: 'Out where the tire quit', items: [
+  gallery: { nav: 'Photos', kicker: 'On the road', title: 'Out where the tire quit', items: [
     { image: 119, title: 'Steer tire, back on', tag: 'Trucks' },
     { image: 118, title: 'The shop, on wheels', tag: 'Road' },
     { image: 116, title: 'Wheel on, almost done', tag: 'Cars' },
@@ -973,6 +973,7 @@ const tireRescueBase = reuse(roadsideProfile, {
     { image: 117, title: 'Triangle out first', tag: 'Trucks' },
     { image: 114, title: 'Night call', tag: 'Trucks' },
     { image: 19499388, title: 'Found the screw', tag: 'Cars' },
+    { image: 17600886, title: 'Wheel off, spare on', tag: 'Cars' },
     { image: 28264496, title: 'Rolling again', tag: 'Road' },
     { image: 110, title: 'Flat at the end of the day', tag: 'Cars' },
     { image: 32282233, title: 'Battery and cables', tag: 'Cars' },
@@ -981,7 +982,7 @@ const tireRescueBase = reuse(roadsideProfile, {
   words: {
     services: { kicker: 'What we do on the road', title: ['Tires and help', 'where you sit'], cta: 'Ask for this' },
     quote: { title: 'Get us out there', subtitle: 'Where you are, what you drive and which tire it is.', notes: 'Do you have a spare? Which way were you headed? Anything heavy on board?' },
-    how: { title: ['From flat', 'to rolling again'], intro: 'The right tire has to be on our truck before we leave. That’s why we ask first.', image: 118, steps: [['Tap the bad tire', 'Pick what you drive and touch the tire. Add the size if you can read it.'], ['Send where you are', 'One tap on your phone, or a highway and mile marker.'], ['We call you', 'We go over the tire and the price with you, then head out.']] },
+    how: { title: ['From flat', 'to rolling again'], intro: 'The right tire has to be on our truck before we leave. That’s why we ask first.', image: 116, steps: [['Tap the bad tire', 'Pick what you drive and touch the tire. Add the size if you can read it.'], ['Send where you are', 'One tap on your phone, or a highway and mile marker.'], ['We call you', 'We go over the tire and the price with you, then head out.']] },
   },
   problems: [{ topic: 'flat', says: 'I’ve got a flat and no spare.' }, { topic: 'blowout', says: 'My tire just came apart.' }, { topic: 'semi', says: 'I lost a dual on my semi.' }, { topic: 'jump', says: 'It just clicks.' }],
   facts: ['We come to you', 'Cars, trucks and trailers', 'Send your location in one tap', 'In traffic? Call first'],
@@ -992,6 +993,7 @@ const tireRescue: TradePreset = {
     ...tireRescueBase.profile,
     emergency: { callCta: 'Call for tire help', requestCta: 'Send my location', requestOption: 'emergency', secondaryOption: 'unsure', secondaryCta: 'Not stranded? Send us a question' },
     dispatch: undefined,
+    copy: { ...tireRescueBase.profile.copy, whyKicker: 'Who shows up' },
     fleet: tireRescueBase.profile.fleet && {
       ...tireRescueBase.profile.fleet,
       kicker: 'Trucks and trailers', title: ['Tires for', 'the whole yard'],

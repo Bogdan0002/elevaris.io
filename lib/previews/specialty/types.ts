@@ -120,7 +120,7 @@ export interface ServiceSpec {
   symptoms?: SymptomTarget
   /** Opens the wash or damage studio instead of the form. */
   studio?: StudioTarget
-  /** Opens the see-through vehicle on this symptom or system instead of the form. */
+  /** Opens the see-through vehicle on this symptom or system instead of the form. "tire-trailer@Trailer" also picks the vehicle. */
   check?: string
 }
 

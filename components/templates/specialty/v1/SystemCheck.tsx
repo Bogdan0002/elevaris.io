@@ -142,13 +142,17 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
 
   // A problem or service card further down the page opens the picture in the right place.
   const jump = useRef<(target: string) => void>(() => {})
-  jump.current = (target) => {
+  jump.current = (wanted) => {
+    const [target, vehicle] = wanted.split('@')
+    const named = vehicle ? machines.findIndex(({ label }) => label === vehicle) : -1
+    const now = named < 0 ? scene : sceneFor(tool, vehicle)
+    if (named >= 0) setMachineIndex(named)
     const item = symptoms.find((entry) => entry.id === target)
     const part = item ? undefined : all.find((entry) => entry.id === target)
     if (!item && !part) return
     const keys = item ? item.systems : [part!.id]
     // The vehicle that is showing may not have the part, like a trailer without an engine.
-    if (keys.length && !keys.some((key) => scene.parts[key])) setMachineIndex(Math.max(0, machines.findIndex(({ label }) => keys.some((key) => sceneFor(tool, label).parts[key]))))
+    if (keys.length && !keys.some((key) => now.parts[key])) setMachineIndex(Math.max(0, machines.findIndex(({ label }) => keys.some((key) => sceneFor(tool, label).parts[key]))))
     if (item) { setSelected([item.id]); setOwn(true) }
     setFocus(part?.id || null)
     setZoomed(keys.length > 0 && !item?.tap)

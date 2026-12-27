@@ -46,7 +46,7 @@ export interface DemoScene {
   next: string
 }
 
-const alwaysOpen = (hours = '') => /\b24\s*\/\s*7\b|24 hours a day/i.test(hours)
+const alwaysOpen = (hours = '') => /\b24\s*\/\s*7\b|24 hours a day|(sunday|sun)\W+open 24 hours/i.test(hours)
 
 export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   const copy = baseCopy(context)

@@ -93,8 +93,19 @@ for (const trade of ['truck-road', 'roadside', 'tire-rescue'] as const) {
   for (const item of truckCheck!.vehicles) assert.ok(chips('vehicle').includes(item.label), `${trade}: ${item.label} is not in the form`)
   for (const item of truckCheck!.symptoms) assert.ok(chips('problem').includes(item.label), `${trade}: ${item.label} is not in the form`)
   const ids = [...truckCheck!.symptoms, ...truckCheck!.systems].map((item) => item.id as string)
-  for (const item of TRADES[trade].topics as Array<{ key: string; check?: string }>) if (item.check) assert.ok(ids.includes(item.check), `${trade}: ${item.key} opens nothing`)
+  for (const item of TRADES[trade].topics as Array<{ key: string; check?: string }>) if (item.check) assert.ok(ids.includes(item.check.split('@')[0]) && (!item.check.includes('@') || truckCheck!.vehicles.some((entry) => entry.label === item.check!.split('@')[1])), `${trade}: ${item.key} opens nothing`)
 }
+/* Mobile tires: no towing, lockouts or semis on the page, in the tool or in the form, unless the shop lists them. */
+const tireTruck = fileFor('tire-rescue')
+const tireWith = (topics: string[]) => profileFor(buildPreviewConfig({ ...tireTruck, services: topics.map((topic, index) => ({ ...tireTruck.services[index % tireTruck.services.length], name: `Job ${index}`, topic })), problems: tireTruck.problems.map((item) => ({ ...item, topic: topics[0] })) }))!
+const carTires = tireWith(['flat', 'blowout', 'new', 'jump']), bigTires = tireWith(['flat', 'semi', 'trailer', 'tow'])
+const asked = (profile: SpecialtyProfile, key: string) => profile.quote.fields.find((field) => field.key === key)!.options!
+assert.deepEqual(carTires.truckCheck!.vehicles.map((item) => item.label), ['Car or SUV', 'Pickup'])
+assert.deepEqual(asked(carTires, 'vehicle'), ['Car or SUV', 'Pickup', 'Box truck', 'RV'])
+assert.deepEqual(asked(carTires, 'problem'), ['Flat or low tire', 'Blowout', 'Need a tire put on', 'Won’t start', 'Something else'])
+assert.ok(asked(bigTires, 'problem').includes('Needs a tow') && !asked(bigTires, 'problem').includes('Won’t start'))
+assert.deepEqual(bigTires.truckCheck!.vehicles.map((item) => item.label), ['Car or SUV', 'Pickup', 'Semi', 'Trailer'])
+
 for (const trade of TRADE_KEYS) assert.ok((TRADES[trade] as TradePreset).profile.hero.primaryHref, `${trade}: the main button opens no tool`)
 
 /* Cleaners: light pages for homes, dark ones for shops, and nothing on the page they didn't list. */

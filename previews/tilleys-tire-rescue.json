@@ -10,7 +10,7 @@
     "placeId": "ChIJ99-Ol7c1qocRzl44lGzXCak",
     "rating": 5,
     "reviewCount": 48,
-    "hours": "Open 24/7, Monday through Sunday",
+    "hours": "Monday through Sunday: Open 24 hours",
     "mobile": true
   },
   "areas": ["New Cordell", "Clinton", "Weatherford", "Elk City", "Burns Flat", "Sentinel", "Canute", "Foss", "Sayre", "Hobart"],
@@ -51,7 +51,7 @@
     { "topic": "trailer", "says": "My trailer tire is in pieces." },
     { "topic": "jump", "says": "My pickup won’t do more than click." }
   ],
-  "gallery": [119, 116, 115, 19499388, 28264496],
+  "gallery": [119, 17600886, 114, 32282233, 28264496],
   "closing": "Where are you stopped?",
   "slogan": "Tires that come to you, day or night.",
   "demo": {

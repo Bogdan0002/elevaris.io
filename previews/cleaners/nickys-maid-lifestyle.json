@@ -1,0 +1,69 @@
+{
+  "trade": "cleaning",
+  "business": {
+    "name": "Nicky’s Maid Lifestyle",
+    "city": "Sarasota",
+    "state": "FL",
+    "phone": "(941) 250-7457",
+    "address": "3516 Roxane Blvd, Sarasota, FL 34235",
+    "placeId": "ChIJEY7ILbE_w4gRMpyZO3J_FF8",
+    "rating": 5,
+    "reviewCount": 5,
+    "hours": "Monday–Friday: 9 AM–5 PM, Saturday–Sunday: Closed",
+    "mobile": true
+  },
+  "areas": ["Sarasota", "Siesta Key", "Longboat Key", "Lakewood Ranch", "Bradenton", "Osprey", "Palmer Ranch", "Bee Ridge", "Fruitville", "Venice"],
+  "look": {
+    "base": "mint",
+    "brand": "#4F7358",
+    "palette": { "paper": "#F6F3EB", "block": "#5E7F68", "pop": "#C6A15B" },
+    "font": "soft",
+    "layout": "split",
+    "wordmark": { "shape": "circle", "letters": "NM", "top": "Nicky’s", "bottom": "Maid Lifestyle" }
+  },
+  "hero": {
+    "photo": 207,
+    "lines": ["Checkout at ten.", "Check-in *at four.*"],
+    "text": "The last guests left towels on the floor and sand in the sheets. Wipe the bed on this page, tell us the beds, baths and how often, and ask for a price.",
+    "button": "Wipe this bedroom"
+  },
+  "services": [
+    { "topic": "regular", "name": "Residential Cleaning", "text": "Kitchen, baths, dust and floors on a weekly or every-other-week visit. You get the same kind of clean each time." },
+    { "topic": "deep", "name": "Deep Cleaning", "text": "Baseboards, the top of the fridge, grout and the spots a regular visit skips. Good for a first clean or a house that got away." },
+    { "topic": "turnover", "name": "Vacation Rental Turnovers", "text": "Beds, towels, trash and a last look at the shower before the next guests. Tell us the checkout and check-in times." },
+    { "topic": "move", "name": "Move-In and Move-Out", "text": "Empty rooms, closet corners, fridge and oven. We clean before you unpack or after the truck leaves." },
+    { "topic": "office", "name": "Commercial Cleaning", "text": "Desks, restrooms and the break room after hours. Tell us the size of the office and which nights work." },
+    { "topic": "construction", "name": "Post-Construction", "text": "Drywall dust on the floors, film on the windows, grit in the tracks. We do the first real clean after the crew leaves." },
+    { "topic": "organizing", "name": "Home Organization", "text": "Closets, pantries and the pile on the dining table. We help put things where you can find them again." }
+  ],
+  "about": {
+    "title": ["From Roxane Blvd", "to your door"],
+    "text": [
+      "Nicky’s Maid Lifestyle cleans homes, rentals and offices around Sarasota. Condos on Siesta Key, houses off Fruitville, and the rental that turns over twice a week.",
+      "Call (941) 250-7457, or wipe a room on this page and send the beds, baths and what you need. Monday through Friday, 9 AM to 5 PM. Closed Saturday and Sunday."
+    ],
+    "photo": 201
+  },
+  "facts": ["5.0 from 5 Google reviews", "Monday–Friday, 9 AM–5 PM", "Closed Saturday and Sunday", "Homes, rentals and offices"],
+  "problems": [
+    { "topic": "turnover", "says": "The next guests land at four." },
+    { "topic": "regular", "says": "I work late every night." },
+    { "topic": "organizing", "says": "I can’t find the good sheets." },
+    { "topic": "move", "says": "The keys go back Friday." }
+  ],
+  "gallery": [204, 4239091, 205, 210, 209],
+  "closing": "Which room needs you first?",
+  "slogan": "Homes, rentals and offices around Sarasota.",
+  "demo": {
+    "request": "Siesta Key rental, 2 beds, 2 baths. Checkout at 10, check-in at 4.",
+    "question": "How many beds and baths, and when do the next guests arrive?",
+    "reply": "2 bedrooms, 2 baths on Siesta Key. Checkout at 10, check-in at 4."
+  },
+  "verified": [
+    "Customer brief: 5.0 stars from 5 Google reviews, Monday–Friday 9 AM–5 PM, Saturday and Sunday closed, address, phone and Place ID."
+  ],
+  "brief": {
+    "show": ["Sarasota", "5.0", "5", "Sunday", "Siesta Key", "Roxane"],
+    "avoid": ["carpet shampoo", "pressure washing", "window washing"]
+  }
+}

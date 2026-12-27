@@ -1,0 +1,61 @@
+{
+  "slug": "don-t-stress-call-meche-nba-nothing-but-accomplishment-auto-sales-and-repair-church-point-la",
+  "trade": "mechanic",
+  "business": {
+    "name": "Don’t Stress Call Meche",
+    "city": "Church Point",
+    "state": "LA",
+    "phone": "(337) 334-1724",
+    "address": "130 Wild Flower Ln, Church Point, LA 70525",
+    "placeId": "ChIJY_GzLGw5MYYR3RLHDHVLF1w"
+  },
+  "areas": ["Church Point", "Branch", "Rayne", "Crowley", "Eunice", "Opelousas", "Sunset", "Cankton"],
+  "look": {
+    "base": "graphite",
+    "brand": "#F2B01E",
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "NBA", "top": "Call Meche", "bottom": "Auto Sales & Repair" }
+  },
+  "hero": {
+    "photo": 4489702,
+    "lines": ["It quit on you?", "*Don’t stress.*"],
+    "text": "Call Meche. Or tap the truck on this page where it knocks, squeals or runs hot, and send it over before you drive out to Wild Flower Lane.",
+    "button": "Show Meche the problem"
+  },
+  "services": [
+    { "topic": "engine", "name": "Engine Trouble", "text": "A miss, a knock, no power on the highway. We read the codes, then we listen to it, because the codes only tell half." },
+    { "topic": "brakes", "name": "Brakes", "text": "Squealing means the pads are thin. Grinding means they’re gone. Come in at squealing, it’s an easier day for everybody." },
+    { "topic": "no-start", "name": "Batteries & Charging", "text": "Clicks and nothing else? Could be the battery, a cable or the alternator. We test all three so you don’t buy the wrong one." },
+    { "topic": "steering", "name": "Suspension & Steering", "text": "Parish roads are hard on ball joints and tie rods. If it wanders or clunks over the tracks, we get under it and look." },
+    { "topic": "cooling", "name": "Running Hot", "text": "August in Louisiana finds every weak hose. Radiators, water pumps, thermostats and that puddle under the front end." },
+    { "topic": "maintenance", "name": "Oil Changes", "text": "Drain it, change the filter, look around while it’s up in the air. Small leaks get found on days like that." },
+    { "topic": "inspection", "name": "General Repair", "text": "Not everything has a name. Tell us what it does and when it started, and we’ll go from there." }
+  ],
+  "about": {
+    "title": ["Nothing but", "accomplishment"],
+    "text": [
+      "That’s what the NBA in our name stands for. Call Meche fixes cars and trucks on Wild Flower Lane in Church Point, and sells a few too.",
+      "People drive in from Branch, Rayne, Sunset and the farm roads between them. Work trucks, first cars, the one Grandma still takes to church. You call, you tell us what it’s doing, and you can stop worrying about it by yourself."
+    ],
+    "photo": 28942186
+  },
+  "facts": ["Cars and trucks", "Repair and auto sales", "On Wild Flower Lane", "Send a video of the noise"],
+  "problems": [
+    { "topic": "no-start", "says": "It clicks and that’s it." },
+    { "topic": "cooling", "says": "It’s running hot again." },
+    { "topic": "brakes", "says": "Everybody hears me stop." },
+    { "topic": "steering", "says": "It pulls to the ditch." }
+  ],
+  "gallery": [8985613, 34277923, 32282233, 190574, 17575475],
+  "closing": "Still thinking about that noise?",
+  "slogan": "Don’t stress. Call Meche.",
+  "demo": {
+    "request": "It’s running hot and I still have to get to Rayne. 2014 Silverado.",
+    "question": "Don’t stress. What are you driving, and what’s it doing?",
+    "reply": "2014 Silverado. Runs hot when I stop, fine on the road."
+  },
+  "brief": {
+    "show": ["Meche", "accomplishment", "Wild Flower", "Don’t stress"],
+    "avoid": ["24 hours", "collision", "cleaning"]
+  }
+}

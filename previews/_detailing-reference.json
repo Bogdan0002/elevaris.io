@@ -11,6 +11,7 @@
   "look": {
     "base": "ink",
     "brand": "#2F7BFF",
+    "palette": { "paper": "#0D1838", "block": "#2F7BFF", "pop": "#7CF0D8" },
     "font": "sport",
     "wordmark": { "shape": "shield", "letters": "BC", "top": "Bluff City", "bottom": "Detail Co" }
   },

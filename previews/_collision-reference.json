@@ -11,6 +11,7 @@
   "look": {
     "base": "espresso",
     "brand": "#E8A33D",
+    "palette": { "paper": "#261A12", "block": "#2F6F73", "pop": "#E8A33D" },
     "font": "heritage",
     "wordmark": { "shape": "circle", "letters": "G", "top": "Granger", "bottom": "Body & Paint" }
   },

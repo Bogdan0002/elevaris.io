@@ -26,6 +26,7 @@ import { SpecialtyContext, radius, scrollToQuote, useSpecialty, type QuoteReques
 import { LocaleProvider, useLocale } from './locale'
 import './light.css'
 import './day.css'
+import './field.css'
 import { DayAbout, DayClose, DayGallery, DayHeader, DayHero, DayProblems, DayReviews, DayServices, DaySteps, DayVisit } from './Day'
 import { localizeConfig, localizePresentation, localizeProfile, packFor } from '@/lib/previews/site/locale'
 
@@ -233,7 +234,12 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
 
 /** Turns the page inside it into a light one. Our own card and demo stay outside and keep their look. */
 function Daylight({ children }: { children: ReactNode }) {
-  const { light, day, brand, onBrand, mark } = useSpecialty().profile.theme
+  const { light, day, field, brand, onBrand, mark } = useSpecialty().profile.theme
+  if (field) return (
+    <div className="sp-field text-white" style={{ ['--field' as string]: field.color, ['--on-field-rgb' as string]: hexToRgb(field.text).replace(/,/g, ''), ['--on-field-rgb-commas' as string]: hexToRgb(field.text), ['--field-button' as string]: field.button, ['--on-field-button' as string]: field.onButton }}>
+      {children}
+    </div>
+  )
   if (day) {
     const rgb = (hex: string) => hexToRgb(hex).replace(/,/g, '')
     return (

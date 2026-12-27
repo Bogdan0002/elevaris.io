@@ -11,6 +11,7 @@
   "look": {
     "base": "oxblood",
     "brand": "#D9412B",
+    "palette": { "paper": "#0B2830", "block": "#D9412B", "pop": "#F3C969" },
     "font": "industrial",
     "wordmark": { "shape": "hex", "letters": "RF", "top": "Red Fork", "bottom": "Auto Repair" }
   },

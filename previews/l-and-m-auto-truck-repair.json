@@ -10,7 +10,8 @@
   "areas": ["Seminole", "Bowlegs", "Wewoka", "Konawa", "Maud", "Shawnee"],
   "look": {
     "base": "graphite",
-    "brand": "#E8A317",
+    "brand": "#F0A81C",
+    "palette": { "paper": "#14231F", "block": "#B5421E", "pop": "#F0A81C" },
     "font": "industrial",
     "wordmark": { "shape": "shield", "letters": "L&M", "top": "L & M", "bottom": "Auto & Truck" }
   },

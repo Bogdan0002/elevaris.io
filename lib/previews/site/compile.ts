@@ -3,7 +3,7 @@ import { OWN_PHOTOS, pexels } from '../specialty/presentation'
 import type { SpecialtyProfile } from '../specialty/types'
 import type { PreviewConfig } from '../types'
 import type { SiteConfig } from './spec'
-import { buildDayTheme, buildTheme, LAYOUT_KEYS } from './theme'
+import { buildDayTheme, buildShopTheme, buildTheme, LAYOUT_KEYS } from './theme'
 import { tradePreset, type HeroPhoto } from './trades'
 
 /** The profile that draws a preview: compiled from its own data, or one of the hand-written ones. */
@@ -82,6 +82,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     theme: site.shopStudio
       ? { ...buildTheme('ink', site.look.brand, site.look.font), bg: '#0B0B0D', surface: '#1C1D21', surface2: '#26272C', accent: '#BFC3CA' }
       : preset.cleaning ? buildDayTheme(site.look.base, site.look.brand, site.look.font, site.look.layout || LAYOUT_KEYS[start % LAYOUT_KEYS.length], site.look.palette)
+      : site.look.palette && !site.truckStudio && !site.paintStudio && !site.edition ? buildShopTheme(site.look.base, site.look.brand, site.look.font, site.look.palette)
       : buildTheme(site.truckStudio ? 'carbon' : site.look.base, site.look.brand, site.look.font),
     wordmark: site.look.wordmark ? { ...site.look.wordmark, slant: site.look.font === 'sport' } : undefined,
     logoPlate: site.logoPlate ? 'light' : undefined,

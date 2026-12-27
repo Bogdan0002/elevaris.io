@@ -13,7 +13,7 @@ export function ProofStrip() {
   const { profile } = useSpecialty()
   const { tx } = useLocale()
   return (
-    <section className="border-y border-white/10 bg-[var(--surface)]">
+    <section data-field className="border-y border-white/10 bg-[var(--surface)]">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-white/5 lg:grid-cols-4">
         {profile.copy.facts.slice(0, 4).map((fact) => (
           <div key={fact} className="flex items-center gap-3 bg-[var(--surface)] px-4 py-5 md:px-6">
@@ -348,7 +348,7 @@ export function FinalCta() {
   const heading = useHeading()
   const phone = config.business.phone
   return (
-    <section className="on-dark relative overflow-hidden bg-[var(--brand)] py-16 text-[var(--on-brand)] md:py-20">
+    <section data-field="end" className="on-dark relative overflow-hidden bg-[var(--brand)] py-16 text-[var(--on-brand)] md:py-20">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(255,255,255,0.25),transparent_45%)]" />
       <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 md:px-6 lg:flex-row lg:items-center">
         <div>

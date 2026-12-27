@@ -131,19 +131,19 @@ const mix = (a: string, b: string, part: number) => { const [x, y] = [toRgb(a), 
 export const distance = (a: string, b: string) => { const [x, y] = [toRgb(a), toRgb(b)]; return Math.hypot(...x.map((value, at) => value - y[at])) }
 
 /** Colors from a logo: the strongest one leads, the second one is the other field. */
-export function lookFromLogo(colors: string[]): { brand: string; palette: Palette } | undefined {
+export function lookFromLogo(colors: string[], dark = false): { brand: string; palette: Palette } | undefined {
   const [first, second] = colors
   if (!first) return undefined
-  const own = paletteFrom(first)
+  const own = paletteFrom(first, dark)
   return { brand: first, palette: second && distance(first, second) >= 90 ? { ...own, pop: second } : own }
 }
 
 /** Colors for a business that didn't pick any: everything grows out of its main color. */
-export function paletteFrom(brand: string): Palette {
+export function paletteFrom(brand: string, dark = false): Palette {
   const [r, g, b] = toRgb(brand)
   // The second field is the opposite of the main color, light and soft.
   const middle = Math.max(r, g, b) + Math.min(r, g, b)
-  return { paper: mix('#FFFFFF', brand, 0.045), block: brand.toUpperCase(), pop: mix(toHex([middle - r, middle - g, middle - b]), '#FFFFFF', 0.62) }
+  return { paper: dark ? sink(mix('#0E1013', brand, 0.16), '#FFFFFF', 14) : mix('#FFFFFF', brand, 0.045), block: brand.toUpperCase(), pop: mix(toHex([middle - r, middle - g, middle - b]), '#FFFFFF', 0.62) }
 }
 
 /** The page for cleaners. Whatever three colors come in, the text and buttons on them stay readable. */
@@ -175,5 +175,29 @@ export function buildDayTheme(base: BaseKey, brand: string, font: FontKey, layou
     finish: undefined,
     light: bright ? { ink, deep: ink, mark: brighten(brand.toUpperCase(), ink, 5.2) } : undefined,
     day: { layout, ink: bright ? ink : '#FFFFFF', block, onBlock: one.text, blockButton: one.button, onBlockButton: one.onButton, pop, onPop: two.text, popButton: two.button, onPopButton: two.onButton },
+  }
+}
+
+/** A vehicle page in its own three colors: a dark page with a real tone, a full color field, and a second color for what stands out. */
+export function buildShopTheme(base: BaseKey, brand: string, font: FontKey, { paper, block, pop }: Palette): Theme {
+  const theme = buildTheme(base, brand, font)
+  const bg = sink(paper.toUpperCase(), '#FFFFFF', 13)
+  // Cards are the page color with more light on it, not with gray in it.
+  const lit = (part: number, more: number) => sink(toHex(toRgb(bg).map((value) => value * part + more)), '#FFFFFF', 9.5)
+  const surface = lit(1.36, 5), surface2 = lit(1.7, 9)
+  const ink = mix(bg, '#000000', 0.45)
+  const words = (color: string) => (contrast('#FFFFFF', color) >= 4.5 || contrast('#FFFFFF', color) >= contrast(ink, color) ? '#FFFFFF' : ink)
+  const settle = (color: string, target: number) => { let next = color.toUpperCase(); for (let step = 0; step < 30 && Math.max(contrast('#FFFFFF', next), contrast(ink, next)) < target; step += 1) next = mix(next, '#000000', 0.025); return next }
+  const color = settle(block, 5), button = settle(lift(brand.toUpperCase(), surface, 2.1), 4.5)
+  // Steel or cream can't carry the highlight next to white letters, so the main color does.
+  const [r, g, b] = toRgb(pop)
+  const quiet = Math.max(r, g, b) - Math.min(r, g, b) < 60
+  const text = words(color)
+  const onField = [bg, brand, pop].map((item) => settle(item, 4.5)).find((item) => contrast(item, color) >= 2.8) || text
+  return {
+    ...theme, bg, surface, surface2, brand: button, onBrand: words(button),
+    accent: quiet ? pop.toUpperCase() : mix(pop, '#FFFFFF', 0.7),
+    mark: brighten((quiet ? brand : pop).toUpperCase(), surface2, 4.6),
+    field: { color, text, button: onField, onButton: words(onField) },
   }
 }

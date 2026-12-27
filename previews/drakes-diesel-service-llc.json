@@ -12,7 +12,8 @@
   "areas": ["Henryetta", "Dewar", "Schulter", "Hitchita", "Morris", "Okmulgee", "Checotah", "Eufaula"],
   "look": {
     "base": "graphite",
-    "brand": "#C81D25",
+    "brand": "#D3202A",
+    "palette": { "paper": "#101D33", "block": "#C81D25", "pop": "#F2C14E" },
     "font": "industrial",
     "wordmark": { "shape": "plate", "letters": "DD", "top": "Drake's Diesel", "bottom": "Henryetta" }
   },

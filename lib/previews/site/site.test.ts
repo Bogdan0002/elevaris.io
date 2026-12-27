@@ -11,7 +11,7 @@ import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, sentencesOf } f
 import { compileSite, profileFor } from './compile'
 import type { PreviewFile } from './spec'
 import { ROOM_SCENES } from '../specialty/room-map'
-import { BASES, BASE_KEYS, FONT_KEYS, buildDayTheme, buildTheme, contrast, isLight, lookFromLogo, paletteFrom } from './theme'
+import { BASES, BASE_KEYS, FONT_KEYS, buildDayTheme, buildShopTheme, buildTheme, contrast, isLight, lookFromLogo, paletteFrom } from './theme'
 import { strongColors } from './logo-colors'
 import { isBright, TRADES, TRADE_KEYS, type TradePreset } from './trades'
 
@@ -113,11 +113,20 @@ for (const base of ['linen', 'carbon'] as const) for (const brand of swatches) f
   assert.ok(contrast(theme.onBrand, theme.brand) >= 4.4, `${name}: button on page`)
   assert.ok(contrast(theme.mark!, theme.bg) >= 4.4 && contrast(day.ink, theme.bg) >= 11, `${name}: words on page`)
 }
+for (const brand of swatches) for (const block of swatches) for (const pop of [...swatches, undefined]) for (const paper of ['#101D33', '#000000', '#5A2A2A']) {
+  const theme = buildShopTheme('ink', brand, 'industrial', pop ? { paper, block, pop } : paletteFrom(brand, true)), name = `shop ${paper} ${brand} ${block} ${pop}`
+  assert.ok(contrast('#FFFFFF', theme.surface2) >= 9, `${name}: words on page`)
+  assert.ok(contrast(theme.mark!, theme.surface) >= 4.4, `${name}: highlighted words`)
+  assert.ok(contrast(theme.field!.text, theme.field!.color) >= 4.9, `${name}: words on the field`)
+  assert.ok(contrast(theme.field!.onButton, theme.field!.button) >= 4.4 && contrast(theme.field!.button, theme.field!.color) >= 2.7, `${name}: button on the field`)
+  assert.ok(contrast(theme.onBrand, theme.brand) >= 4.4, `${name}: button`)
+}
+assert.equal(profileFor(buildPreviewConfig({ ...fileFor('mechanic'), look: { ...fileFor('mechanic').look, palette: undefined } }))!.theme.field, undefined, 'a page without its own colors stays as it was')
 const maidLook = (look: object) => checkPreviewFile({ ...maid, look: { ...maid.look, ...look } }).filter((item) => item.level === 'fix').map((item) => item.where)
 assert.ok(maidLook({ palette: { paper: '#A0522D', block: '#19385B', pop: '#F4A7A0' } }).includes('look.palette.paper'))
 assert.ok(maidLook({ palette: { paper: '#F6F3EC', block: '#F2EFE6', pop: '#F4A7A0' } }).includes('look.palette.block'))
 assert.ok(maidLook({ palette: { paper: '#F6F3EC', block: '#19385B', pop: '#1D3F63' } }).includes('look.palette.pop'))
-assert.ok(checkPreviewFile({ ...fileFor('mechanic'), look: { ...fileFor('mechanic').look, palette: paletteFrom('#19385B') } }).some((item) => item.where === 'look.palette'), 'palettes are for cleaners')
+assert.ok(checkPreviewFile({ ...fileFor('mechanic'), look: { ...fileFor('mechanic').look, palette: paletteFrom('#19385B') } }).some((item) => item.where === 'look.palette.paper'), 'vehicle pages stay dark')
 
 /* A logo gives its colors, and black, white and gray don't count. */
 const pixels = (...parts: Array<[number, number[]]>) => parts.flatMap(([count, color]) => Array.from({ length: count }, () => color).flat())

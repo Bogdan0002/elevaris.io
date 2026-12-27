@@ -16,6 +16,7 @@
   "look": {
     "base": "ink",
     "brand": "#D8261C",
+    "palette": { "paper": "#141315", "block": "#D8261C", "pop": "#D5DAE0" },
     "font": "sport",
     "logo": ".preview-shots/rc-tire-logo.jpg"
   },

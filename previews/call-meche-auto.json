@@ -13,6 +13,7 @@
   "look": {
     "base": "graphite",
     "brand": "#F2B01E",
+    "palette": { "paper": "#1D1540", "block": "#F2B01E", "pop": "#C4B0FF" },
     "font": "industrial",
     "wordmark": { "shape": "plate", "letters": "NBA", "top": "Call Meche", "bottom": "Auto Sales & Repair" }
   },

@@ -12,7 +12,8 @@
   "areas": ["Oklahoma City", "Warr Acres", "Bethany", "The Village", "Nichols Hills", "Yukon", "Edmond", "Mustang"],
   "look": {
     "base": "carbon",
-    "brand": "#C8102E",
+    "brand": "#D0142F",
+    "palette": { "paper": "#0E2A22", "block": "#C8102E", "pop": "#F5CF72" },
     "font": "industrial",
     "wordmark": { "shape": "plate", "letters": "LP", "top": "Los Primos", "bottom": "Tires & Wheels" }
   },

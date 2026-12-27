@@ -1339,7 +1339,7 @@ export function Paint() {
   const data = profile.paint
   if (!data) return null
   return (
-    <section className="bg-[var(--surface)] py-20 md:py-28">
+    <section data-field className="bg-[var(--surface)] py-20 md:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
         <Reveal className={`${radius} relative overflow-hidden border border-white/10`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -14,6 +14,7 @@
   "look": {
     "base": "espresso",
     "brand": "#F2A91E",
+    "palette": { "paper": "#2A1116", "block": "#F2A91E", "pop": "#F3DCC8" },
     "font": "industrial",
     "wordmark": { "shape": "circle", "letters": "PS", "top": "Pecan Street", "bottom": "Tire" }
   },

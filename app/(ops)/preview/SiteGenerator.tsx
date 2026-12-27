@@ -30,12 +30,14 @@ interface Published { url: string; updated: boolean }
 
 /** The page in the colors of the logo. A gray or black logo changes nothing. */
 function inLogoColors(file: PreviewFile, colors: string[] = []): PreviewFile {
-  const own = lookFromLogo(colors)
+  const own = lookFromLogo(colors, !isBright(TRADES[file.trade]))
   if (!own) return file
-  return { ...file, look: { ...file.look, brand: own.brand, ...(TRADES[file.trade].cleaning ? { palette: own.palette } : {}) } }
+  return { ...file, look: { ...file.look, brand: own.brand, ...(ownDesign(file) ? {} : { palette: own.palette }) } }
 }
 
-const colorsOf = (file: PreviewFile) => file.look.palette || paletteFrom(file.look.brand)
+const colorsOf = (file: PreviewFile) => file.look.palette || paletteFrom(file.look.brand, !isBright(TRADES[file.trade]))
+/** Pages with a big studio of their own keep the colors made for it. */
+const ownDesign = (file: PreviewFile) => Boolean(file.truckStudio || file.paintStudio || file.shopStudio || file.edition)
 
 const EMPTY: Work = { text: '', findings: [], cost: 0, seconds: 0 }
 const SAVED = 'elevaris_ops_site'
@@ -328,10 +330,10 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
               </label>
             </>, wrongIn('hero'), true)}
             {group('Colors and letters', <div className="grid gap-3 sm:grid-cols-3">
-              <label className="block text-xs text-[#A8A5AE]">{preset.cleaning ? 'Buttons' : 'Main color'}<input type="color" value={file.look.brand} disabled={busy} onChange={(event) => set(['look', 'brand'], event.target.value)} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" /></label>
-              {preset.cleaning && ([['block', 'Big color field'], ['pop', 'Second color field'], ['paper', 'Page']] as const).map(([key, label]) => <label key={key} className="block text-xs text-[#A8A5AE]">{label}<input type="color" value={colorsOf(file)[key]} disabled={busy} onChange={(event) => set(['look', 'palette'], { ...colorsOf(file), [key]: event.target.value })} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" />{at(`look.palette.${key}`).map((item) => <span key={item} className="mt-1 block text-red-300">{item}</span>)}</label>)}
+              <label className="block text-xs text-[#A8A5AE]">{ownDesign(file) ? 'Main color' : 'Buttons'}<input type="color" value={file.look.brand} disabled={busy} onChange={(event) => set(['look', 'brand'], event.target.value)} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" /></label>
+              {!ownDesign(file) && ([['block', 'Big color field'], ['pop', 'Second color field'], ['paper', 'Page']] as const).map(([key, label]) => <label key={key} className="block text-xs text-[#A8A5AE]">{label}<input type="color" value={colorsOf(file)[key]} disabled={busy} onChange={(event) => set(['look', 'palette'], { ...colorsOf(file), [key]: event.target.value })} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" />{at(`look.palette.${key}`).map((item) => <span key={item} className="mt-1 block text-red-300">{item}</span>)}</label>)}
               {preset.cleaning && <label className="block text-xs text-[#A8A5AE]">First screen<select value={file.look.layout || ''} disabled={busy} onChange={(event) => set(['look', 'layout'], (event.target.value || undefined) as LayoutKey | undefined)} className={`${input} mt-1`}><option value="">picked for you</option>{Object.entries(LAYOUTS).map(([key, mood]) => <option key={key} value={key}>{key}: {mood}</option>)}</select></label>}
-              {(!preset.cleaning || preset.dark) && <label className="block text-xs text-[#A8A5AE]">Background<select value={file.look.base} disabled={busy} onChange={(event) => set(['look', 'base'], event.target.value)} className={`${input} mt-1`}>{basesFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {BASES[key].mood}</option>)}</select></label>}
+              {!file.look.palette && !isBright(preset) && <label className="block text-xs text-[#A8A5AE]">Background<select value={file.look.base} disabled={busy} onChange={(event) => set(['look', 'base'], event.target.value)} className={`${input} mt-1`}>{basesFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {BASES[key].mood}</option>)}</select></label>}
               <label className="block text-xs text-[#A8A5AE]">Letters<select value={file.look.font} disabled={busy} onChange={(event) => set(['look', 'font'], event.target.value)} className={`${input} mt-1`}>{fontsFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {FONTS[key].mood}</option>)}</select></label>
               {Boolean(work.colors?.length) && <button type="button" disabled={busy} onClick={() => { setWork({ ...work, file: inLogoColors(file, work.colors) }); setDirty(true); setPublished(null) }} className={`${quiet} self-end`}>{work.colors!.map((item) => <span key={item} style={{ background: item }} className="h-4 w-4 rounded-full" />)}Use the logo’s colors</button>}
               {at('look.palette').map((item) => <p key={item} className="text-xs text-red-300 sm:col-span-3">{item}</p>)}

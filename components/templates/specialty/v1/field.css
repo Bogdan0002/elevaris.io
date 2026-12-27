@@ -1,0 +1,29 @@
+/* A vehicle page with its own colors. Three places on it are a full field of color; the rest stays dark. */
+.sp-field [data-field] {
+  background: var(--field);
+}
+.sp-field [data-field='end'] {
+  color: rgb(var(--on-field-rgb));
+}
+.sp-field [data-field='end'] > div:first-child {
+  display: none;
+}
+.sp-field [data-field]:not([data-field='end']) {
+  --white-rgb: var(--on-field-rgb);
+  --mark: rgb(var(--on-field-rgb));
+  --surface: var(--field);
+  --bg: rgb(var(--on-field-rgb) / 0.09);
+  --brand: var(--field-button);
+  --on-brand: var(--on-field-button);
+  --brand-rgb: var(--on-field-rgb-commas);
+  --metal-mid: rgb(var(--on-field-rgb));
+  --metal-end: rgb(var(--on-field-rgb));
+}
+/* Small gray words need more strength on a color. */
+.sp-field [data-field] :is(.text-white\/60, .text-white\/80) {
+  color: rgb(var(--on-field-rgb) / 0.94);
+}
+
+.sp-field [data-field]:not([data-field='end']) button {
+  box-shadow: none;
+}

@@ -138,7 +138,11 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     .filter((item) => item.beforeAfter?.before && item.beforeAfter.after)
     .map((item) => ({ before: item.beforeAfter!.before, after: item.beforeAfter!.after, label: item.caption || item.alt }))
 
-  const profileGallery = config.site?.truckStudio ? [
+  const profileGallery = config.site?.edition ? [
+    { image: '/truck-studio/lift.webp', title: 'Coil spring and shock detail', tag: 'Stance' },
+    { image: profile.hero.imageSrc!, title: 'Black RAM with bronze wheels and black fender flares', tag: 'Styling' },
+    { image: '/truck-studio/ram/pass.webp', title: 'RAM pickup on a mountain trail', tag: 'Inspiration' },
+  ] : config.site?.truckStudio ? [
     { image: '/truck-studio/wheel.webp', title: 'Black wheels & all-terrain tires', tag: 'Chassis' },
     { image: '/truck-studio/turbo.webp', title: 'Turbocharger', tag: 'Diesel' },
     { image: '/truck-studio/lift.webp', title: 'Spring & shock', tag: 'Chassis' },

@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useId } from 'react'
+import { memo, useId, type ReactNode } from 'react'
 import { outline } from '@/lib/previews/specialty/parts-map'
 import { axles, featured, factory, geometry, ground, paints, type Build } from './build'
 
@@ -56,15 +56,24 @@ function Axle({ x, travel, id }: { x: number; travel: number; id: string }) {
   )
 }
 
-export const TruckRender = memo(function TruckRender({ build }: { build: Build }) {
+const ford = { body, arches, glass, trim, paint, runningBoard, source: '/truck-studio/super-duty.webp', label: 'Ford F-250 crew cab side profile' }
+interface RenderProps {
+  build: Build
+  skin?: typeof ford
+  color?: string
+  children?: ReactNode
+}
+
+export const TruckRender = memo(function TruckRender({ build, skin = ford, color, children }: RenderProps) {
+  const { body, arches, glass, trim, paint, runningBoard, source, label } = skin
   const id = 'truck' + useId().replace(/:/g,'')
   const { radius, hub, shift, angle, travel } = geometry(build)
-  const rgb = paints[build.paint].hex.slice(1).match(/../g)!.map(s => parseInt(s,16)/255)
+  const rgb = (color || paints[build.paint].hex).slice(1).match(/../g)!.map(s => parseInt(s,16)/255)
   const curve = (c: number) => [0, c*.21, c*.55, c, .52+c*.52, 1].join(' ')
   return (
-    <svg viewBox="-28 74 1730 758" width="100%" role="img" aria-label="Ford F-250 crew cab side profile" className="block select-none">
+    <svg viewBox="-28 74 1730 758" width="100%" role="img" aria-label={label} className="block select-none">
       <defs>
-        <clipPath id={id+'body'}><path d={body}/><path d={runningBoard}/></clipPath>
+        <clipPath id={id+'body'}><path d={body}/>{runningBoard && <path d={runningBoard}/>}</clipPath>
         <mask id={id+'paint'} maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941">
           <path d={paint} fill="white"/><path d={glass} fill="black"/><path d={trim} fill="black"/>
         </mask>
@@ -79,7 +88,7 @@ export const TruckRender = memo(function TruckRender({ build }: { build: Build }
         <linearGradient id={id+'coil'}><stop stopColor="#202426"/><stop offset=".46" stopColor="#9b9f9f"/><stop offset="1" stopColor="#171919"/></linearGradient>
         <radialGradient id={id+'shadow'}><stop stopOpacity=".96"/><stop offset=".64" stopOpacity=".7"/><stop offset="1" stopOpacity="0"/></radialGradient>
         <clipPath id={id+'circle'}><circle r="100"/></clipPath>
-        <image id={id+'metal'} href="/truck-studio/super-duty.webp" width="1672" height="941"/>
+        <image id={id+'metal'} href={source} width="1672" height="941"/>
         <g id={id+'wheel'} clipPath={`url(#${id}circle)`}>
           <Cutout index={build.tire} tire/>
           <g transform={`scale(${[.71,.76,.71][build.tire]})`} clipPath={`url(#${id}circle)`}>
@@ -98,6 +107,7 @@ export const TruckRender = memo(function TruckRender({ build }: { build: Build }
           <use href={'#'+id+'metal'} mask={`url(#${id}paint)`} filter={`url(#${id}color)`}/>
         </g>
         <path d={arches} fill="none" stroke="#050606" strokeWidth="5"/>
+        {children}
       </g>
       {axles.map((x, i) => <g key={x}>
         <g transform={`translate(0 ${hub-635})`}><Axle x={x} id={id} travel={travel[i]}/></g>

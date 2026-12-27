@@ -69,7 +69,7 @@ export function DamageStudio({ sharedVehicle, onVehicleChange, target }: {
   }, [sharedVehicle, vehicle])
   useEffect(() => {
     if (!target) return
-    if (target.view) setView(target.view)
+    if (target.view) setView(target.view as View)
     if (target.pick) setKind(target.pick as DamageKind)
     setPartKey(target.part || null)
   }, [target])

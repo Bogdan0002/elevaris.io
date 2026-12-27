@@ -97,7 +97,7 @@ export const previewFileSchema = z.object({
   paintStudio: studioBrand,
   shopStudio: studioBrand,
   languages,
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80).optional(),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).optional(),
   trade: z.enum(TRADE_KEYS),
   business: z.object({
     name: text(60),

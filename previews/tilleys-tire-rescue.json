@@ -1,57 +1,70 @@
 {
+  "slug": "tilley-s-tire-rescue-new-cordell-ok",
   "trade": "roadside",
   "tireRescue": true,
-  "verified": ["Customer brief confirms 24/7 and 24-hour service Monday through Sunday."],
-  "brief": { "show": ["New Cordell", "24/7", "5.0", "48 reviews", "US-183", "I-40", "Washita County", "dual", "jump-starts", "western Oklahoma"], "avoid": ["towing", "lockout", "engine repair"] },
   "business": {
     "name": "Tilley’s Tire Rescue",
-    "phone": "(580) 660-5038",
     "city": "New Cordell",
     "state": "OK",
+    "phone": "(580) 660-5038",
     "address": "1110 N Glenn L English St, New Cordell, OK 73632",
     "placeId": "ChIJ99-Ol7c1qocRzl44lGzXCak",
     "rating": 5,
     "reviewCount": 48,
-    "hours": "Monday–Sunday Open 24 hours",
+    "hours": "Open 24/7, Monday through Sunday",
     "mobile": true
   },
-  "areas": ["New Cordell", "Washita County", "Western Oklahoma"],
-  "look": { "base": "ink", "font": "industrial", "brand": "#FF671C", "logo": "public/brands/tilleys.svg" },
+  "areas": ["New Cordell", "Cordell", "Clinton", "Weatherford", "Elk City", "Burns Flat", "Sentinel", "Canute", "Foss", "Sayre"],
+  "look": {
+    "base": "ink",
+    "brand": "#FF671C",
+    "font": "industrial",
+    "logo": "public/brands/tilleys.svg"
+  },
   "hero": {
-    "lines": ["Flat tire?", "We’ll come to you.", "*24/7.*"],
-    "photo": "previews/assets/tilleys-night.webp",
-    "text": "Mobile tire repair for cars, semis and trailers across western Oklahoma. Share your location or call Tilley’s day or night.",
+    "photo": 28264496,
+    "lines": ["Blew a tire", "on *US-183.*"],
+    "text": "Flat, blowout or a dead battery on US-183 or I-40. Send where you are, what you drive and the tire size. We come to you, 24/7.",
     "button": "Request tire rescue"
   },
   "services": [
-    { "topic": "flat", "name": "Flat tire & puncture repair", "text": "A nail in the tread or a tire losing air? Tell us which wheel is flat and whether you have a spare." },
-    { "topic": "roadside", "name": "Blowout assistance", "text": "If a tire came apart on the highway, tell us the direction you were traveling and the nearest exit or mile marker." },
-    { "topic": "semi", "name": "Commercial truck tire repair", "text": "For a semi or work truck, mark the steer or drive axle and the inner or outer dual so we know which tire needs attention." },
-    { "topic": "heavy", "name": "Trailer tires & dual wheels", "text": "Hauling a load? Tell us the trailer type, axle position and tire size so we can check what to bring." },
-    { "topic": "mobile", "name": "New & used tires", "text": "Ask about mounting and replacement at your location. Give us the size if you know it and we’ll check new and used options." },
-    { "topic": "jump", "name": "Battery help & jump-starts", "text": "If all you get is a click, tell us what you’re driving and where you’re parked. We can come to you for a jump-start." }
+    { "topic": "flat", "name": "Flat Tire Repair", "text": "A nail in the tread, or a tire going down in a driveway. Tell us which wheel it is and whether you have a spare." },
+    { "topic": "roadside", "name": "Blowout Help", "text": "If the tire came apart on the highway, tell us which way you were headed and the nearest exit or mile marker." },
+    { "topic": "semi", "name": "Semi and Truck Tires", "text": "Steer, drive, inner dual or outer dual. Mark the axle and the side so we know which tire to bring tools for." },
+    { "topic": "heavy", "name": "Trailer and Duals", "text": "Hauling a trailer with a blown tire. Tell us the axle, whether it is a dual, and the size if you can read it." },
+    { "topic": "mobile", "name": "New and Used Tires", "text": "Need a tire mounted where you sit. Send the size off the sidewall, or a photo of it, and we will see what we can bring." },
+    { "topic": "jump", "name": "Jump-Starts", "text": "If all you get is a click, tell us what you are driving and where you are parked. We can come out for a jump." }
   ],
+  "about": {
+    "title": ["New Cordell,", "out on the road"],
+    "text": [
+      "Tilley’s Tire Rescue is based in New Cordell and drives to the vehicle. Cars, pickups, semis and trailers. A flat in town, or a blown dual on US-183 or near I-40.",
+      "Call (580) 660-5038 any hour, Sunday included, or send your location from this page. Washita County and the rest of western Oklahoma. Tell us the road and a landmark."
+    ],
+    "photo": 17600886
+  },
+  "facts": ["5.0 from 48 Google reviews", "Open 24/7", "Mobile from New Cordell", "Cars, semis and trailers"],
   "problems": [
     { "topic": "semi", "says": "I blew an inside dual on my semi." },
     { "topic": "flat", "says": "My car has a flat and no spare." },
     { "topic": "heavy", "says": "My trailer tire came apart." },
     { "topic": "jump", "says": "My pickup needs a jump." }
   ],
-  "about": {
-    "title": ["Based in New Cordell.", "On the road 24/7."],
-    "text": [
-      "Tilley’s Tire Rescue is an owner-operated mobile service in New Cordell, Oklahoma. From a flat in a driveway to a blown dual on a loaded semi, we come to the vehicle.",
-      "For roadside tire service in Washita County, on US-183 or near the I-40 corridor, call with your nearest landmark. We’ll confirm coverage and timing for your location."
-    ],
-    "photo": 28264496
-  },
-  "facts": ["Owner-operated", "24-hour mobile tire repair", "Emergency tire assistance", "Flat tire rescue"],
-  "closing": "Need a tire now?",
-  "slogan": "Roadside tire service in New Cordell and western Oklahoma",
+  "gallery": [7019604, 7018493, 32282232, 18468416, 6720542],
+  "closing": "Where are you stopped?",
+  "slogan": "Mobile tire rescue from New Cordell, 24/7.",
   "demo": {
     "request": "Blown inner dual. Semi on US-183 near New Cordell.",
     "question": "Where are you stopped and what tire do you need?",
     "reply": "US-183 north of New Cordell. Inside dual on the first drive axle. 295/75R22.5."
   },
-  "approvedComponents": "Build a mobile rescue request with GPS and selectable dual wheels."
+  "verified": [
+    "Customer brief: 5.0 stars from 48 Google reviews, open 24/7 Monday through Sunday, phone, address and Place ID.",
+    "Google listing and Trucker Path both show open 24 hours, seven days."
+  ],
+  "brief": {
+    "show": ["New Cordell", "24/7", "5.0", "48", "US-183", "I-40", "Washita County", "Sunday", "dual", "jump"],
+    "avoid": ["towing", "lockout", "engine repair"]
+  },
+  "approvedComponents": "Keep the existing mobile tire rescue request with location, vehicle type, tire size and dual-wheel selection."
 }

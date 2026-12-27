@@ -21,7 +21,7 @@ Do not report bad reviews, private people, or anything you are guessing.
 Write plain facts. No advertising words. Use null or an empty list when you don't know.`
 
 export const lookupSchema = object({
-  trade: { type: 'string', enum: [...TRADE_KEYS, 'none'], description: `The one that fits what they do most. ${TRADE_KEYS.map((key) => `${key} = ${TRADES[key].label}`).join('; ')}. For cleaners look at what the name and most of the services are about: a maid service that also washes windows is cleaning, a window washer who also does gutters is window-cleaning. none = anything else, like lawns, painting, plumbing or pest control.` },
+  trade: { type: 'string', enum: [...TRADE_KEYS, 'none'], description: `The one that fits what they do most. ${TRADE_KEYS.map((key) => `${key} = ${TRADES[key].label}`).join('; ')}. For trucks: truck-road drives out to semis and trailers that broke down, diesel has the trucks brought to its shop, roadside is tows, jump starts, flats and lockouts for mostly cars. For cleaners look at what the name and most of the services are about: a maid service that also washes windows is cleaning, a window washer who also does gutters is window-cleaning. none = anything else, like lawns, painting, plumbing or pest control.` },
   name: string('Business name as they write it, without the city'),
   city: nullable('string', 'City'),
   state: nullable('string', 'Two letters'),

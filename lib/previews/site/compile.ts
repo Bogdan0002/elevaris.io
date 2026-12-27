@@ -71,6 +71,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   const offered = new Set(services.map((item) => item.option))
   // Whoever cleans homes also comes once.
   if (preset.cleaning && (offered.has('regular') || offered.has('deep'))) offered.add('once')
+  // Whoever drives out to a broken truck also fixes one that is parked.
+  if (site.trade === 'truck-road') offered.add('service').add('emergency')
+  // "Truck Tires & Trailer Service" sits on one topic but is about both, so the name counts too.
+  const does = (item: { needs?: string[] }) => !item.needs || site.topics.some((entry) => item.needs!.includes(topicOf(entry.topic, entry.name)?.key || '') || item.needs!.some((word) => new RegExp(`\\b${word}s?\\b`, 'i').test(entry.name)))
   const isOffered = (option: string) => !preset.trimForm || option === 'unsure' || offered.has(option) || !preset.topics.some((item) => item.option === option)
   /** A tire that loses air can still be a valve stem when the shop doesn't list flat repair. Anything else it doesn't list stays open. */
   const nearest = (id: string, option: string) => [option, ...(id === 'leak' ? ['valve'] : [])].find(isOffered) || 'unsure'
@@ -113,6 +117,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     // No fleet section for a shop that didn't list fleet work.
     modules: preset.trimForm && !offered.has('fleet') ? base.modules?.filter((item) => item !== 'fleet') : base.modules,
     tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.id, item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
+    truckCheck: base.truckCheck && { ...base.truckCheck, vehicles: base.truckCheck.vehicles.filter(does), systems: base.truckCheck.systems.filter(does), symptoms: base.truckCheck.symptoms.filter(does) },
     roomStudio: base.roomStudio && {
       ...base.roomStudio,
       // The office is only on the page of somebody who cleans offices, and windows only when they do windows.
@@ -134,7 +139,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
         return [{
           id: `${item.topic}-${index}`, problem: item.says, detail: found.cta, icon: found.icon, option: found.option, answer: item.says, image,
           imageSrc: found.symptoms?.view === 'dash' ? '/symptom-explorer/cluster.webp' : undefined,
-          symptoms: found.symptoms, studio: found.studio, explore: found.explore, cta: found.cta,
+          symptoms: found.symptoms, studio: found.studio, explore: found.explore, check: found.check, cta: found.cta,
         }]
       }),
     },

@@ -32,6 +32,16 @@ npx -y tsx scripts/preview.ts photos <trade>
 ```
 Open the photo sheet and look at it. Pick the photo for the first screen with your eyes, not from its description.
 
+## Trucks: which trade
+
+| They | Trade |
+|---|---|
+| drive out to semis and trailers that broke down | `truck-road` |
+| have the trucks brought to their shop | `diesel` |
+| tow, jump, change flats and open cars, mostly cars | `roadside` |
+
+Tires, trailer and clutch work each have their own topic in `truck-road`. The see-through truck only asks about what is in the file. The hero button opens that truck, so name it that way ("Show us what broke"), not "Request service".
+
 ### 3. Read one reference, then write the file
 First copy the request into `brief`:
 - `show`: words that have to be on the page. The rating, the review count, "Sunday", whatever fact the request says makes them different. Facts only, no "friendly".

@@ -88,7 +88,7 @@ const MODULES: Record<ModuleKey, ComponentType> = {
 const LEAD_MODULES = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
 const HERO_TOOLS = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio'])
-const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price', '#room-studio': 'Get a price' }
+const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price', '#room-studio': 'Get a price', '#truck-check': 'Show us', '#atv-check': 'Show us', '#field-check': 'Show us', '#engine-check': 'Show us', '#stance': 'Build it', '#build': 'Plan it', '#inventory': 'See them', '#damage': 'Show us' }
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
@@ -122,7 +122,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
   )
   const leadSet = profile.leadModules ? new Set(profile.leadModules) : LEAD_MODULES
   // An explorer is the reason to be on the page, so it comes straight after the hero.
-  const first: ModuleKey[] = modules.filter((module) => HERO_TOOLS.has(module))
+  const first: ModuleKey[] = modules.filter((module) => HERO_TOOLS.has(module) || (config.site && profile.hero.primaryHref === `#${module === 'damage-selector' ? 'damage' : module}`))
   const lead = modules.filter((module) => leadSet.has(module) && !first.includes(module))
   // The rating band sits where reviews do and stands in for them until real reviews are imported.
   const rest = modules.filter((module) => !leadSet.has(module) && !first.includes(module) && module !== 'reputation')

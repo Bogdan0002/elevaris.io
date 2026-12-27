@@ -103,12 +103,18 @@ const pickup: MachineScene = {
 const carBattery = trace([461, 253], [476, 247], [530, 247], [537, 255], [537, 306], [518, 312], [482, 314], [463, 306])
 const carFront = round(500, 403, 47, 67)
 const carRear = round(849, 325, 24, 47)
+const carFrontTire = trace([414, 400], [418, 360], [430, 332], [452, 315], [500, 312], [524, 322], [543, 346], [551, 385], [550, 420], [542, 448], [526, 468], [502, 476], [470, 472], [440, 456], [422, 432])
+const carRearTire = trace([808, 330], [812, 290], [826, 266], [848, 259], [864, 268], [876, 292], [879, 325], [875, 355], [864, 376], [848, 384], [826, 376], [812, 356])
+const carEngine = trace([290, 215], [340, 208], [396, 211], [409, 226], [403, 236], [424, 250], [427, 275], [411, 287], [408, 312], [395, 332], [376, 354], [356, 354], [340, 322], [331, 288], [306, 262], [288, 234])
 
 const car: MachineScene = {
   id: 'car', name: 'Car', ...asset('car'), frame: [96, 62, 1088, 566],
   parts: {
     starting: part([carBattery], 1.5),
-    engine: part([trace([290, 215], [340, 208], [396, 211], [409, 226], [403, 236], [424, 250], [427, 275], [411, 287], [408, 312], [395, 332], [376, 354], [356, 354], [340, 322], [331, 288], [306, 262], [288, 234])]),
+    battery: part([carBattery], 1.5),
+    engine: part([carEngine]),
+    diesel: part([carEngine]),
+    tires: part([{ ...carFrontTire, d: carFrontTire.d + carFront.d }, { ...carRearTire, d: carRearTire.d + carRear.d }], 1.3),
     cooling: part([trace([183, 257], [212, 250], [268, 252], [311, 256], [325, 292], [330, 316], [313, 320], [311, 397], [268, 397], [182, 384], [181, 316])]),
     brakes: part([carFront, carRear], 1.35),
     electrical: part([round(366, 312, 24, 24), trace([127, 240], [150, 234], [172, 246], [152, 262], [128, 260]), trace([896, 191], [907, 189], [909, 212], [898, 212])], 1.5),
@@ -267,6 +273,7 @@ export function sceneFor(tool: CheckTool, label = ''): MachineScene {
     case 'atv': return /utv|side.by.side/i.test(label) ? utv : atv
     case 'field': return /combine|harvester/i.test(label) ? combine : /heavy|excavator|skid|loader|construction/i.test(label) ? excavator : tractor
     case 'truck':
+      if (/\bcar\b|\bsuv\b/i.test(label)) return car
       if (/semi|tractor|18.?wheel|big rig/i.test(label)) return semi
       if (/trailer|reefer/i.test(label)) return trailer
       if (/box|straight|\bvan\b|\brv\b|motorhome|\bbus\b/i.test(label)) return boxTruck

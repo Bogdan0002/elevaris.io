@@ -2,15 +2,16 @@
 
 import { useState } from 'react'
 import type { DrivetrainComponent } from '@/lib/previews/specialty/types'
+import { GeoField } from './GeoField'
 import { SystemCheck, checkChip, checkLabel, type CheckResult } from './SystemCheck'
-import { useSpecialty } from './shared'
+import { radius, useSpecialty } from './shared'
 
 /** One entry per trade. Each only says what it asks and what it sends to the form; SystemCheck does the rest. */
 
 const listed = (result: CheckResult) => result.symptoms.map((item) => item.label).join(', ')
 const starting = (result: CheckResult) => (result.shown ? `Starting point: ${result.shown.label}.` : '')
 const summary = (result: CheckResult) => [listed(result), result.likely ? `starting point: ${result.likely.label.toLowerCase()}` : ''].filter(Boolean).join(' · ')
-const sentence = (result: CheckResult) => [listed(result), starting(result)].filter(Boolean).join(' ')
+const sentence = (result: CheckResult) => [listed(result), starting(result)].filter(Boolean).join('. ')
 
 export function MobileCheck() {
   const { profile, requestQuote } = useSpecialty()
@@ -27,12 +28,19 @@ export function MobileCheck() {
 export function TruckCheck() {
   const { profile, requestQuote } = useSpecialty()
   const data = profile.truckCheck
+  const [location, setLocation] = useState('')
   if (!data) return null
   return (
     <SystemCheck
       id="truck-check" tool="truck" tone="bg" copy={data} machines={data.vehicles} systems={data.systems} symptoms={data.symptoms} cta={data.cta}
-      ask={(machine) => (/^trailer/i.test(machine) ? 'What is the trailer doing?' : 'What is the truck doing?')}
-      onSend={(result) => requestQuote(result.latest?.option || result.shown?.option || profile.quote.options[0].key, sentence(result), undefined, { vehicle: result.machine, problem: result.latest?.label || '', notes: sentence(result) })}
+      ask={(machine) => (/^trailer/i.test(machine) ? 'What is the trailer doing?' : data.ask || 'What is the truck doing?')}
+      after={data.location && (
+        <div data-check-location>
+          <p className={checkLabel}>{data.location}</p>
+          <GeoField value={location} onChange={setLocation} placeholder="Highway, exit, dock or address" inputClassName={`${radius} h-12 border border-white/20 bg-black/40 px-4 text-sm text-white outline-none transition placeholder:text-white/45 focus:border-[var(--brand)]`} />
+        </div>
+      )}
+      onSend={(result) => requestQuote(result.latest?.option || result.shown?.option || profile.quote.options[0].key, sentence(result), undefined, { vehicle: result.machine, problem: result.latest?.label || '', notes: sentence(result), ...(location.trim() && { location: location.trim() }) })}
     />
   )
 }

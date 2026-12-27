@@ -102,7 +102,7 @@ export function assemble(words: Record<string, unknown>, facts: ShopFacts): unkn
     trade: facts.trade,
     business: JSON.parse(JSON.stringify({
       name: facts.name, city: facts.city, state: facts.state, phone: facts.phone, address: facts.address, email: facts.email, placeId: facts.placeId, profileUrl: facts.profileUrl,
-      rating: facts.rating, reviewCount: facts.reviewCount, hours: facts.hours, mobile: facts.mobile || tradePreset(facts.trade as TradeKey).cleaning || undefined,
+      rating: facts.rating, reviewCount: facts.reviewCount, hours: facts.hours, mobile: facts.mobile || ['truck-road', 'roadside'].includes(facts.trade) || tradePreset(facts.trade as TradeKey).cleaning || undefined,
     })),
     areas: own ? facts.towns : [facts.city, ...facts.towns].slice(0, 10),
     look: { ...look, wordmark: bottom ? { ...mark, bottom } : mark },

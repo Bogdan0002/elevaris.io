@@ -111,6 +111,21 @@ export function onStudio(handler: (target: StudioTarget) => void) {
   return () => window.removeEventListener(STUDIO_EVENT, listener)
 }
 
+const CHECK_EVENT = 'elevaris:check'
+const CHECKS = ['#truck-check', '#atv-check', '#field-check', '#engine-check', '#stance', '#build', '#inventory', '#damage']
+
+/** Scrolls to the see-through vehicle and picks a symptom or a system on it. */
+export function openCheck(target: string) {
+  window.dispatchEvent(new CustomEvent<string>(CHECK_EVENT, { detail: target }))
+  document.querySelector('[data-check] [data-studio-stage]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+export function onCheck(handler: (target: string) => void) {
+  const listener = (event: Event) => handler((event as CustomEvent<string>).detail)
+  window.addEventListener(CHECK_EVENT, listener)
+  return () => window.removeEventListener(CHECK_EVENT, listener)
+}
+
 /** Opens whichever on-page tool a profile leads with. */
 export function openTool(href: ToolHref) {
   if (href === '#shop-studio') {
@@ -118,14 +133,16 @@ export function openTool(href: ToolHref) {
     document.getElementById('shop-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } else if (href === '#symptom-explorer') openSymptomExplorer()
   else if (href === '#parts-finder') openPartsExplorer()
+  else if (CHECKS.includes(href)) document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   else openStudio()
 }
 
 /** Opens the exact place a card points to. Returns false when the card belongs to the form instead. */
-export function openTarget(item?: { explore?: PartsExploreTarget; symptoms?: SymptomTarget; studio?: StudioTarget }): boolean {
+export function openTarget(item?: { explore?: PartsExploreTarget; symptoms?: SymptomTarget; studio?: StudioTarget; check?: string }): boolean {
   if (item?.symptoms) openSymptomExplorer(item.symptoms)
   else if (item?.studio) openStudio(item.studio)
   else if (item?.explore) openPartsExplorer(item.explore)
+  else if (item?.check) openCheck(item.check)
   else return false
   return true
 }

@@ -163,6 +163,26 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
     return { ...copy, ...symptomCopy(copy, context), ...own, light: light ? { id: 'check-engine', label: tidy, detail } : undefined, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
   }
   if (trade === 'transmission' || trade === 'exhaust') return { ...copy, ...symptomCopy(copy, context), ...own, searchQuery: copy.searchQuery, light: undefined, teasers: copy.teasers, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
+  if (trade === 'truck-road' || trade === 'roadside') {
+    const truck = trade === 'truck-road'
+    return {
+      ...copy, ...own,
+      teasers: ['What happens when you’re under a truck and the phone rings?', `${truck ? 'A truck' : 'Somebody'} breaks down at 9 PM. Then what?`, 'What if they can’t say where they are?'],
+      siteCta: truck ? 'Show us what broke' : 'Show us what happened',
+      bookedReply: truck ? 'Yes, come on out. I’m at the dock.' : 'Yes, come on out. I’ll wait here.',
+      inbox: { request: 'New breakdown', ready: { title: 'You’re on the way', text: 'Location and problem attached' } },
+      doneLabel: truck ? 'Truck rolling again' : 'Back on the road',
+      scenes: {
+        ...copy.scenes,
+        search: { ...copy.scenes.search, title: `A ${truck ? 'truck' : 'car'} breaks down${context.city ? ` near ${context.city}` : ''}.` },
+        site: { ...copy.scenes.site, title: `They show you what ${truck ? 'broke' : 'happened'} and where they are.` },
+        missed: { ...copy.scenes.missed, title: 'You’re out on a job. The phone rings.' },
+        inbox: { title: 'The problem and the location, already written down.', next: 'And after the repair?' },
+        review: { ...copy.scenes.review, title: `${truck ? 'The truck rolls' : 'They’re moving'} again. It asks for the review.` },
+      },
+      recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes breakdown requests day and night' } : item)),
+    }
+  }
   if (trade === 'detailing') {
     return {
       ...copy, ...own,

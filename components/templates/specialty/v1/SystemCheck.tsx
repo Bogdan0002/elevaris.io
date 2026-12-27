@@ -6,11 +6,12 @@ import { ArrowRight, Check, Maximize2, Phone } from 'lucide-react'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
 import { sceneFor, type CheckTool } from '@/lib/previews/specialty/machines'
 import { BodySwitch, MachineStage } from './MachineStage'
+import { onCheck } from './concerns-store'
 import { StageFrame, bringBack, useNear } from './studio'
 import { Kicker, Reveal, Title, brandButton, radius, useHeading, useSpecialty } from './shared'
 
 export interface CheckSystem { id: string; label: string; text: string; option: string }
-export interface CheckSymptom { id: string; label: string; systems: string[]; option?: string }
+export interface CheckSymptom { id: string; label: string; systems: string[]; option?: string; text?: string }
 
 export interface CheckResult {
   /** Vehicle or machine label, empty when the tool has only one. */
@@ -87,7 +88,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
   const all = typeof systems === 'function' ? systems(machine) : systems
   const available = all.filter((item) => scene.parts[item.id])
   const system = (key: string) => available.find((item) => item.id === key) || null
-  const fitting = symptoms.filter((item) => item.systems.some(system))
+  const fitting = symptoms.filter((item) => !item.systems.length || item.systems.some(system))
   const chosen = fitting.filter((item) => selected.includes(item.id))
   const scores: Record<string, number> = {}
   chosen.forEach((item) => item.systems.filter(system).forEach((key, rank) => { scores[key] = (scores[key] || 0) + Math.max(3 - rank, 1) }))
@@ -96,8 +97,9 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
   const ranked = Object.keys(scores).sort((a, b) => scores[b] - scores[a])
   const likely = ranked[0] ? system(ranked[0]) : null
   const tapped = focus ? system(focus) : null
-  const shown = tapped || likely
   const latest = fitting.find((item) => item.id === selected[selected.length - 1]) || chosen[chosen.length - 1]
+  // A lockout or a tow has its own words, whatever else was picked before it.
+  const shown = tapped || (latest?.text ? null : likely)
   const contact = phone ? config.business.phone : ''
 
   const pickMachine = (index: number) => {
@@ -106,7 +108,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     setZoomed(false)
     const next = sceneFor(tool, machines[index]?.label)
     setSelected((current) => {
-      const fits = (item: CheckSymptom) => item.systems.some((key) => next.parts[key])
+      const fits = (item: CheckSymptom) => !item.systems.length || item.systems.some((key) => next.parts[key])
       const kept = current.filter((key) => symptoms.some((item) => item.id === key && fits(item)))
       const first = symptoms.find(fits)
       return kept.length || !first ? kept : [first.id]
@@ -119,7 +121,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     setSelected((current) => (!own ? [item.id] : adding ? [...current, item.id] : current.filter((key) => key !== item.id)))
     setOwn(true)
     setFocus(null)
-    setZoomed(adding)
+    setZoomed(adding && item.systems.length > 0)
     setOpen(true)
     bringBack(stageRef.current, still)
   }
@@ -129,6 +131,22 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     setOpen(true)
     bringBack(stageRef.current, still)
   }
+
+  // A problem or service card further down the page opens the picture in the right place.
+  const jump = useRef<(target: string) => void>(() => {})
+  jump.current = (target) => {
+    const item = symptoms.find((entry) => entry.id === target)
+    const part = item ? undefined : all.find((entry) => entry.id === target)
+    if (!item && !part) return
+    const keys = item ? item.systems : [part!.id]
+    // The vehicle that is showing may not have the part, like a trailer without an engine.
+    if (keys.length && !keys.some((key) => scene.parts[key])) setMachineIndex(Math.max(0, machines.findIndex(({ label }) => keys.some((key) => sceneFor(tool, label).parts[key]))))
+    if (item) { setSelected([item.id]); setOwn(true) }
+    setFocus(part?.id || null)
+    setZoomed(keys.length > 0)
+    setOpen(true)
+  }
+  useEffect(() => onCheck((target) => jump.current(target)), [])
 
   return (
     <section ref={sectionRef} id={id} data-check={tool} className={`relative scroll-mt-20 overflow-hidden py-16 md:py-24 ${tone === 'bg' ? 'bg-[var(--bg)]' : 'bg-[var(--surface)]'}`}>
@@ -211,6 +229,11 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
                         Also worth checking: <span className="font-semibold text-white/90">{ranked.slice(1, 3).map((key) => system(key)!.label).join(', ')}</span>
                       </p>
                     )}
+                  </motion.div>
+                ) : own && latest?.text ? (
+                  <motion.div key={latest.id} initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.2 }} aria-live="polite">
+                    <p className={`${heading} text-2xl text-white md:text-3xl`}>{latest.label}</p>
+                    <p className="mt-2.5 text-[15px] leading-relaxed text-white/80">{latest.text}</p>
                   </motion.div>
                 ) : (
                   <motion.p key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[15px] text-white/75">

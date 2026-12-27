@@ -5,6 +5,7 @@ import { STRIPE_CHECKOUT_URLS } from '../../constants/pricing'
 import { offerContextFromConfig, TRADE_SEARCH } from '../offer-context'
 import { previewConfigSchema } from '../schema'
 import { SPECIALTY_PROFILES } from '../specialty'
+import type { SpecialtyProfile } from '../specialty/types'
 import { resolveSpecialtyPresentation } from '../specialty/presentation'
 import { buildValueOfferCopy } from '../value-offer'
 import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, sentencesOf } from './build'
@@ -78,6 +79,23 @@ for (const trade of TRADE_KEYS) {
   if (trade !== 'salvage') assert.equal(copy.missedReply, file.demo.reply)
   assert.ok(copy.missedText.includes(file.demo.question), `${trade}: the missed-call text asks the shop's own question`)
 }
+
+/* Trucks that break down: the see-through truck leads the page, and asks only about what the shop does. */
+const roadTruck = fileFor('truck-road')
+const roadWith = (topics: string[]) => profileFor(buildPreviewConfig({ ...roadTruck, services: topics.map((topic, index) => ({ ...roadTruck.services[index % roadTruck.services.length], name: `Job ${index}`, topic })), problems: roadTruck.problems.map((item) => ({ ...item, topic: topics[0] })) }))!
+const plainRoad = roadWith(['air', 'engine', 'cooling', 'electrical']), fullRoad = roadWith(['air', 'engine', 'tires', 'trailer', 'driveline'])
+assert.equal(plainRoad.hero.primaryHref, '#truck-check')
+assert.ok(!plainRoad.truckCheck!.symptoms.some((item) => ['tire', 'gear', 'trailer'].includes(item.id)), 'no tire, gear or trailer work unless the shop lists it')
+assert.ok(['tire', 'gear', 'trailer'].every((id) => fullRoad.truckCheck!.symptoms.some((item) => item.id === id)))
+assert.equal(fullRoad.quickMatch.items[0].check, 'air')
+for (const trade of ['truck-road', 'roadside'] as const) {
+  const { truckCheck, quote } = TRADES[trade].profile as SpecialtyProfile, chips = (key: string) => quote.fields.find((field) => field.key === key)!.options!
+  for (const item of truckCheck!.vehicles) assert.ok(chips('vehicle').includes(item.label), `${trade}: ${item.label} is not in the form`)
+  for (const item of truckCheck!.symptoms) assert.ok(chips('problem').includes(item.label), `${trade}: ${item.label} is not in the form`)
+  const ids = [...truckCheck!.symptoms, ...truckCheck!.systems].map((item) => item.id as string)
+  for (const item of TRADES[trade].topics as Array<{ key: string; check?: string }>) if (item.check) assert.ok(ids.includes(item.check), `${trade}: ${item.key} opens nothing`)
+}
+for (const trade of TRADE_KEYS) assert.ok((TRADES[trade] as TradePreset).profile.hero.primaryHref, `${trade}: the main button opens no tool`)
 
 /* Cleaners: light pages for homes, dark ones for shops, and nothing on the page they didn't list. */
 const maid = fileFor('cleaning')

@@ -19,7 +19,7 @@ export function ConcernsField({ label }: { label: string }) {
     '#damage-studio': ['Mark the damage', 'Tell us what happened in your own words below. Photos help a lot.'],
     '#tire-studio': ['Show us the tires', 'Tell us what you need in your own words below.'],
     '#room-studio': [profile.roomStudio?.tool ? 'Pick on the picture' : 'Pick rooms and extras', 'Or just answer the questions below.'],
-  }[tool] || ['Show us on the truck', 'Can’t find the spot? Tell us what’s happening in your own words below.']) as [string, string]
+  } as Record<string, string[] | undefined>)[tool] || ['Show us on the truck', 'Can’t find the spot? Tell us what’s happening in your own words below.']
   return (
     <div data-concerns-field className={`${radius} border border-white/10 bg-black/30 p-3`}>
       <div className="flex items-center justify-between gap-3">

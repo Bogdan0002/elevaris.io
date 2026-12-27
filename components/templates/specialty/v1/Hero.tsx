@@ -299,10 +299,17 @@ export function Hero() {
                     </span>
                   </a>
                 )}
+                {profile.hero.primaryHref ? (
+                  <button type="button" onClick={() => openTool(profile.hero.primaryHref!)} className={`${ghostButton} h-16 px-7 text-sm`}>
+                    {profile.hero.primaryCta}
+                    <ArrowRight className="h-4 w-4 text-[var(--mark)]" strokeWidth={3} />
+                  </button>
+                ) : (
                 <button type="button" onClick={() => requestQuote(emergency.requestOption)} className={`${ghostButton} h-16 px-7 text-sm`}>
                   <Navigation className="h-4 w-4 text-[var(--mark)]" />
                   {emergency.requestCta}
                 </button>
+                )}
               </div>
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <button type="button" onClick={() => requestQuote(emergency.secondaryOption)} className="group inline-flex items-center gap-2 text-sm font-bold text-white/75 transition hover:text-white">

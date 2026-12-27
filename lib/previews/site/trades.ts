@@ -11,7 +11,7 @@ import { tireAutoProfile } from '../specialty/profiles/tire-auto'
 import { twoLMotorsportsProfile } from '../specialty/profiles/2l-motorsports'
 import { whitesAutoShopProfile } from '../specialty/profiles/whites-auto-shop'
 import { CARPET, cleaningKind, DUCTS, GUTTERS, HOODS, PRESSURE, WINDOWS } from './cleaning-kinds'
-import type { GalleryItem, ModuleKey, QuoteOption, ServiceSpec, SpecialtyProfile } from '../specialty/types'
+import type { CheckHref, GalleryItem, ModuleKey, QuoteOption, ServiceSpec, SpecialtyProfile } from '../specialty/types'
 
 // One entry per kind of shop. A new business picks an entry and fills in its own words; nothing here
 // may mention a real business (site.test.ts checks that).
@@ -776,9 +776,16 @@ interface TradeWords {
   how: { title: [string, string]; intro: string; image: number; steps: Array<[string, string]> }
 }
 
+const TOOL_LINKS: Partial<Record<ModuleKey, CheckHref>> = {
+  'truck-check': '#truck-check', 'atv-check': '#atv-check', 'field-check': '#field-check', 'engine-check': '#engine-check',
+  stance: '#stance', build: '#build', inventory: '#inventory', 'damage-selector': '#damage',
+}
+
 function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'heroes' | 'topics'> & { heroes?: HeroPhoto[]; topics?: Topic[]; modules: ModuleKey[]; words: TradeWords; cards?: string; gallery?: { title: string; items: GalleryItem[] } }): TradePreset {
   const { modules, words, cards = 'Tell us about it', heroes, topics, gallery, ...rest } = own
   const { options, fields } = source.quote
+  // The tool is what the page is about: the main button opens it and it sits right under the first screen.
+  const tool = TOOL_LINKS[modules[0]]
   return {
     ...rest,
     trimForm: true,
@@ -795,7 +802,7 @@ function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'her
       copy: { ...source.copy, servicesKicker: words.services.kicker, servicesTitle: words.services.title, serviceCta: words.services.cta, whyKicker: 'About the shop', aboutFallback: (name, location) => `${name} in ${location}.` },
       areaService: own.areaService,
       inventory: source.inventory && { ...source.inventory, intro: 'Tap one to see it bigger, then ask us about it.' },
-      hero: { ...source.hero, directionsCta: 'Get directions', eyebrow: undefined },
+      hero: { ...source.hero, directionsCta: 'Get directions', eyebrow: undefined, ...(tool && { primaryHref: tool, primaryCta: own.defaultHeroCta }) },
       quickMatch: { ...source.quickMatch, layout: 'cards', kicker: 'Sound familiar?', title: ['Start with', 'your problem'], intro: 'Pick the one that sounds like yours.', items: [] },
       gallery: gallery
         ? { nav: 'The shop', kicker: 'In the shop', intro: '', filters: [], ...gallery }
@@ -827,7 +834,7 @@ const glass = reuse(glassProfile, {
   facts: ['Windshields and side glass', 'Send a photo of the chip', 'Insurance or out of pocket', 'Call or send a request'],
 })
 const roadsideBase = reuse(roadsideProfile, {
-  label: 'Roadside, towing and mobile truck repair', tool: 'Breakdown request with location, vehicle and problem.', category: 'Towing service', search: 'roadside assistance', areaService: 'Roadside help',
+  label: 'Roadside help and towing (mostly cars)', tool: 'See-through car, pickup and semi. The visitor picks what happened, the spot lights up, and their location goes along.', category: 'Towing service', search: 'roadside assistance', areaService: 'Roadside help',
   heroes: [
     { id: 11053643, label: 'Truck on a dark road at dusk', fx: 0.4, fy: 0.55 },
     { id: 7019604, label: 'Red semi in a dark shop with its lights on', fx: 0.62, fy: 0.5 },
@@ -838,12 +845,12 @@ const roadsideBase = reuse(roadsideProfile, {
     { id: 34242746, label: 'View through a windshield at night, for cars and lockouts', fx: 0.6, fy: 0.4 },
   ],
   topics: [
-    topic('tow', 'Truck', [6496813, 11053643], 'emergency', 'Ask for a tow'),
-    topic('lockout', 'Key', [34242746, 6873119], 'emergency', 'Tell us where you are'),
-    topic('jump', 'BatteryWarning', [32282233, 37177070], 'emergency', 'Get a jump'),
-    topic('flat', 'CircleDot', [110, 19499388], 'emergency', 'Get it changed'),
-    topic('stuck', 'MapPin', [13601011, 33799044], 'emergency', 'Tell us where you are'),
-    ...topicsFrom(roadsideProfile, 'Tell us about it').map((item) => ({ ...item, images: item.images.filter((id) => id !== 5180600) })),
+    topic('tow', 'Truck', [6496813, 11053643], 'emergency', 'Ask for a tow', { check: 'tow' }),
+    topic('lockout', 'Key', [34242746, 6873119], 'emergency', 'Tell us where you are', { check: 'lock' }),
+    topic('jump', 'BatteryWarning', [32282233, 37177070], 'emergency', 'Get a jump', { check: 'start' }),
+    topic('flat', 'CircleDot', [110, 19499388], 'emergency', 'Get it changed', { check: 'flat' }),
+    topic('stuck', 'MapPin', [13601011, 33799044], 'emergency', 'Tell us where you are', { check: 'stuck' }),
+    ...topicsFrom(roadsideProfile, 'Tell us about it').map((item) => ({ ...item, images: item.images.filter((id) => id !== 5180600), check: ({ electrical: 'start', air: 'air', cooling: 'hot', engine: 'diesel' } as Record<string, string>)[item.key] })),
   ],
   gallery: { title: 'Out where it broke down', items: [
     { image: 28264496, title: 'Rolling again', tag: 'Road' },
@@ -855,7 +862,7 @@ const roadsideBase = reuse(roadsideProfile, {
     { image: 6720542, title: 'Into the front end', tag: 'Repair' },
     { image: 18468416, title: 'The whole fleet', tag: 'Road' },
   ] },
-  modules: ['dispatch', 'fleet', 'gallery'], defaultHeroCta: 'Get help now',
+  modules: ['truck-check', 'fleet', 'gallery'], defaultHeroCta: 'Show us what happened',
   words: { services: { kicker: 'What we do on the road', title: ['Help that comes', 'to you'], cta: 'Ask for this' }, quote: { title: 'Get help', subtitle: 'Tell us where you are and what happened.', notes: 'What it did before it stopped, warning lights, anything heavy on board' }, how: { title: ['From the shoulder', 'to rolling again'], intro: 'The more we know before we leave, the better we show up prepared.', image: 17600886, steps: [['Send your location', 'One tap on your phone, or a highway and exit.'], ['Tell us what it does', 'What you drive and what happened.'], ['We call you', 'You hear who is coming and what to do until then.']] } },
   problems: [{ topic: 'tow', says: 'It died on the shoulder.' }, { topic: 'jump', says: 'It just clicks.' }, { topic: 'flat', says: 'I’ve got a flat and no jack.' }, { topic: 'lockout', says: 'My keys are on the seat.' }],
   facts: ['We come to you', 'Cars, trucks and trailers', 'Send your location in one tap', 'Call first if you’re in traffic'],
@@ -891,10 +898,130 @@ const roadside: TradePreset = {
               : field.key === 'problem' ? { ...field, options: ROADSIDE_PROBLEMS.map((item) => item.label) }
                 : field)),
     },
-    dispatch: roadsideBase.profile.dispatch && {
-      ...roadsideBase.profile.dispatch,
-      vehicles: ROADSIDE_VEHICLES, problems: ROADSIDE_PROBLEMS,
-      safety: ['Get as far off the road as you safely can.', 'Turn your hazards on.', 'If the shoulder feels unsafe, wait away from the vehicle and traffic.', 'Note the nearest exit, mile marker or cross street.'],
+    dispatch: undefined,
+    truckCheck: {
+      kicker: 'What happened?', title: ['Show us', 'what happened'],
+      intro: 'Pick what you drive and what it’s doing. Add where you are and it all comes to us in one go.',
+      ask: 'What’s going on?', location: 'Where are you?',
+      vehicles: ROADSIDE_VEHICLES.slice(0, 3),
+      systems: [
+        { id: 'battery', label: 'Battery', text: 'Clicking, slow or nothing at all. Leave the key off, turn your hazards on, and tell us what you hear when you try it.', option: 'emergency' },
+        { id: 'tires', label: 'Tires', text: 'Don’t drive on it. Tell us which corner it is and whether you have a spare.', option: 'emergency' },
+        { id: 'diesel', label: 'Engine', text: 'If it’s hot, shut it off and leave the cap closed. Tell us about any smoke, puddle or warning light.', option: 'emergency' },
+        { id: 'brakes', label: 'Brakes', text: 'If it doesn’t stop right, don’t try to limp it home. Leave it where it’s safe and tell us what it did.', option: 'emergency' },
+      ],
+      symptoms: [
+        { id: 'start', label: 'Won’t start', systems: ['battery', 'diesel'], option: 'emergency' },
+        { id: 'flat', label: 'Flat tire', systems: ['tires'], option: 'emergency', needs: ['flat', 'roadside'] },
+        { id: 'tow', label: 'Needs a tow', systems: [], option: 'emergency', needs: ['tow'], text: 'Tell us where it is, where it has to go, and whether it still rolls and steers.' },
+        { id: 'lock', label: 'Locked out', systems: [], option: 'emergency', needs: ['lockout'], text: 'Tell us the make and year and where the keys are. If a child or a pet is inside, call 911 first.' },
+        { id: 'stuck', label: 'Stuck or off the road', systems: [], option: 'emergency', needs: ['stuck', 'tow'], text: 'Tell us how far off the road it is and what it’s sitting in. A photo helps us bring the right gear.' },
+        { id: 'hot', label: 'Overheating', systems: ['diesel'], option: 'emergency' },
+        { id: 'air', label: 'Air or brake problem', systems: ['brakes'], option: 'emergency' },
+      ],
+      note: 'If you’re in traffic, get to a safe spot first. We go over the rest on the phone.',
+      cta: 'Send this and my location',
+    },
+  },
+}
+
+/* ---------- Truck road service: the shop drives out to semis and trailers ---------- */
+
+const TRUCK_VEHICLES = [
+  { label: 'Semi / tractor-trailer', icon: 'Truck', image: 40115475 },
+  { label: 'Trailer', icon: 'Container', image: 2199293, needs: ['trailer', 'tires', 'air'] },
+  { label: 'Box / straight truck', icon: 'Truck', image: 6720532 },
+  { label: 'Pickup / diesel', icon: 'Truck', image: 34261459 },
+]
+const TRUCK_PROBLEMS = ['Won’t start', 'Low air or brakes locked', 'Losing power', 'Overheating or losing coolant', 'Flat or blown tire', 'Won’t go into gear', 'Lights or electrical', 'Trailer problem', 'Something else']
+const truckRoadBase = reuse(roadsideProfile, {
+  label: 'Truck road service (mobile diesel repair, they drive out to semis and trailers)',
+  tool: 'See-through semi, trailer, box truck and pickup. The driver picks what it is doing, the spot lights up, and their location goes along.',
+  category: 'Truck repair shop', search: 'mobile diesel mechanic', areaService: 'Mobile truck repair',
+  heroes: [
+    { id: 11053643, label: 'Semi on a dark road at dusk', fx: 0.4, fy: 0.55 },
+    { id: 7019604, label: 'Red semi in the dark with its lights on', fx: 0.62, fy: 0.5 },
+    { id: 28264496, label: 'White semi on an open highway, low sun', fx: 0.5, fy: 0.5 },
+    { id: 7019378, label: 'Mechanic beside a red semi, dark, headlight on', fx: 0.6, fy: 0.5 },
+    { id: 7018493, label: 'Mechanic working under a red truck, dark', fx: 0.6, fy: 0.5 },
+    { id: 7541350, label: 'Mechanic lifting the front of a big yellow truck', fx: 0.5, fy: 0.5 },
+    { id: 40115475, label: 'Red semi with a white trailer on the highway, daylight', fx: 0.6, fy: 0.5 },
+    { id: 2199293, label: 'White semis on a hill road in fall', fx: 0.45, fy: 0.5 },
+  ],
+  topics: [
+    topic('mobile', 'MapPinned', [6720542, 7018493], 'emergency', 'Tell us where it sits'),
+    topic('roadside', 'Siren', [11053643, 7019598], 'emergency', 'Tell us where you are'),
+    topic('engine', 'Cog', [7564861, 7541350], 'diagnostic', 'Show us on the truck', { check: 'power' }),
+    topic('air', 'Wind', [6720551, 6720539], 'service', 'Show us on the truck', { check: 'air' }),
+    topic('electrical', 'BatteryWarning', [32282232, 7006667], 'service', 'Show us on the truck', { check: 'start' }),
+    topic('cooling', 'Thermometer', [6720519, 6720532], 'service', 'Show us on the truck', { check: 'hot' }),
+    topic('fuel', 'Fuel', [7541356, 7564858], 'service', 'Show us on the truck', { check: 'power' }),
+    topic('tires', 'CircleDot', [6720539, 34261459], 'emergency', 'Show us which one', { check: 'tire' }),
+    topic('trailer', 'Container', [2199293, 40115475], 'service', 'Show us on the trailer', { check: 'trailer' }),
+    topic('driveline', 'Settings', [7568427, 32152042], 'service', 'Show us on the truck', { check: 'gear' }),
+    topic('semi', 'Truck', [40115475, 28264496], 'emergency', 'Tell us about the truck'),
+    topic('heavy', 'Wrench', [6720516, 7019378], 'service', 'Tell us about the truck'),
+    topic('fleet', 'Building2', [35996049, 18468416], 'fleet', 'Tell us about your trucks'),
+    topic('rv', 'Caravan', [33799044, 13601011], 'emergency', 'Tell us where you are'),
+  ],
+  gallery: { title: 'Trucks we get rolling', items: [
+    { image: 28264496, title: 'Rolling again', tag: 'Road' },
+    { image: 7019604, title: 'Lights on, back to work', tag: 'Repair' },
+    { image: 40115475, title: 'Truck and trailer', tag: 'Road' },
+    { image: 6720519, title: 'Front end open', tag: 'Repair' },
+    { image: 7018493, title: 'Under the truck', tag: 'Repair' },
+    { image: 6720551, title: 'Down at the wheel', tag: 'Repair' },
+    { image: 7564861, title: 'Diesel, opened up', tag: 'Repair' },
+    { image: 35996049, title: 'Ready for the next load', tag: 'Road' },
+    { image: 32282232, title: 'Battery and cables', tag: 'Repair' },
+    { image: 2199293, title: 'Over the hill', tag: 'Road' },
+  ] },
+  modules: ['truck-check', 'fleet', 'gallery'], defaultHeroCta: 'Show us what broke',
+  words: {
+    services: { kicker: 'What we fix', title: ['We fix it', 'where it sits'], cta: 'Ask for this' },
+    quote: { title: 'Get your truck moving', subtitle: 'Where it sits, what it is and what it’s doing.', notes: 'Codes, warning lights, what you’re hauling, gate or dock number' },
+    how: { title: ['From parked', 'to rolling'], intro: 'The more we know before we leave, the better we load the truck.', image: 6720542, steps: [['Show us on the truck', 'Pick the truck or trailer and what it’s doing.'], ['Send where it sits', 'One tap on your phone, or a highway and exit, a yard or a dock.'], ['We call you', 'We go over it with you before we head out.']] },
+  },
+  problems: [{ topic: 'air', says: 'The air won’t build up.' }, { topic: 'electrical', says: 'It just clicks.' }, { topic: 'engine', says: 'It’s down on power with a load.' }, { topic: 'cooling', says: 'It’s dumping coolant.' }],
+  facts: ['We come to the truck', 'Semis, trailers and box trucks', 'Send your location in one tap', 'On the shoulder? Call first'],
+})
+const truckRoad: TradePreset = {
+  ...truckRoadBase,
+  profile: {
+    ...truckRoadBase.profile,
+    emergency: { callCta: 'Call for road service', requestCta: 'Send my location', requestOption: 'emergency', secondaryOption: 'service', secondaryCta: 'Not broken down? Plan a repair' },
+    dispatch: undefined,
+    quote: {
+      ...truckRoadBase.profile.quote,
+      fields: truckRoadBase.profile.quote.fields.map((field) => (
+        field.key === 'vehicle' ? { ...field, options: [...TRUCK_VEHICLES.map((item) => item.label), 'RV / motorhome'] }
+          : field.key === 'problem' ? { ...field, options: TRUCK_PROBLEMS }
+            : field)),
+    },
+    truckCheck: {
+      kicker: 'What’s it doing?', title: ['Show us', 'where it hurts'],
+      intro: 'Pick the truck and what it’s doing. Add where it sits, and we know what to bring before we leave.',
+      ask: 'What is the truck doing?', location: 'Where is it?',
+      vehicles: TRUCK_VEHICLES,
+      systems: [
+        { id: 'battery', label: 'Batteries and starting', text: 'Batteries, cables, starter and charging. Tell us if it clicks, cranks slow or does nothing at all.', option: 'emergency' },
+        { id: 'brakes', label: 'Air and brakes', text: 'Low air sets the spring brakes, and then it won’t roll. Don’t force it. Tell us where you hear it hissing.', option: 'emergency' },
+        { id: 'diesel', label: 'Engine and power', text: 'Fuel, coolant, power and getting it into gear. Any code, smoke or light on the dash helps us bring the right parts.', option: 'emergency' },
+        { id: 'tires', label: 'Tires', text: 'Steer, drive or trailer, inside or outside. Read us the size off the sidewall if you can get to it safely.', option: 'emergency', needs: ['tires'] },
+        { id: 'trailer', label: 'Trailer', text: 'Lights, landing gear, doors and air lines. Tell us what kind of trailer it is and if it’s loaded.', option: 'emergency', needs: ['trailer'] },
+      ],
+      symptoms: [
+        { id: 'start', label: 'Won’t start', systems: ['battery', 'diesel'], option: 'emergency' },
+        { id: 'air', label: 'Low air or brakes locked', systems: ['brakes', 'trailer'], option: 'emergency' },
+        { id: 'power', label: 'Losing power', systems: ['diesel'], option: 'emergency' },
+        { id: 'hot', label: 'Overheating or losing coolant', systems: ['diesel'], option: 'emergency' },
+        { id: 'tire', label: 'Flat or blown tire', systems: ['tires'], option: 'emergency', needs: ['tires'] },
+        { id: 'gear', label: 'Won’t go into gear', systems: ['diesel'], option: 'emergency', needs: ['driveline'] },
+        { id: 'lights', label: 'Lights or electrical', systems: ['battery', 'trailer'], option: 'emergency' },
+        { id: 'trailer', label: 'Trailer problem', systems: ['trailer', 'brakes'], option: 'emergency', needs: ['trailer'] },
+      ],
+      note: 'On the shoulder? Hazards on, get clear of traffic, then call us.',
+      cta: 'Send this and my location',
     },
   },
 }
@@ -1181,7 +1308,7 @@ const officeCleaning: TradePreset = {
 
 export const TRADES = {
   mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
-  tires, glass, roadside, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
+  tires, glass, 'truck-road': truckRoad, roadside, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
   cleaning, 'office-cleaning': officeCleaning,
   gutters: cleaningKind(cleaning, GUTTERS), 'window-cleaning': cleaningKind(cleaning, WINDOWS), 'pressure-washing': cleaningKind(cleaning, PRESSURE),
   'carpet-cleaning': cleaningKind(cleaning, CARPET), 'air-duct': cleaningKind(cleaning, DUCTS), 'hood-cleaning': cleaningKind(cleaning, HOODS),
@@ -1343,4 +1470,4 @@ export const tradePreset = (key: TradeKey, truckStudio = false, shopStudio = fal
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
 /** The older trades run a simpler tool; these families have the full-size one. */
-export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning', 'gutters', 'window-cleaning', 'pressure-washing', 'carpet-cleaning', 'air-duct', 'hood-cleaning']
+export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'truck-road', 'roadside', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning', 'gutters', 'window-cleaning', 'pressure-washing', 'carpet-cleaning', 'air-duct', 'hood-cleaning']

@@ -41,7 +41,9 @@ export interface WordmarkSpec {
   slant?: boolean
 }
 
-export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio' | '#room-studio'
+export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio' | '#room-studio' | CheckHref
+/** Tools that stay in one piece: the button scrolls to them and, for the see-through vehicles, picks what is wrong. */
+export type CheckHref = '#truck-check' | '#atv-check' | '#field-check' | '#engine-check' | '#stance' | '#build' | '#inventory' | '#damage'
 
 export type RoomKey = 'kitchen' | 'bathroom' | 'living' | 'office'
   | 'gutter' | 'house' | 'downspout' | 'picture' | 'storefront' | 'track' | 'driveway' | 'siding' | 'deck'
@@ -117,6 +119,8 @@ export interface ServiceSpec {
   symptoms?: SymptomTarget
   /** Opens the wash or damage studio instead of the form. */
   studio?: StudioTarget
+  /** Opens the see-through vehicle on this symptom or system instead of the form. */
+  check?: string
 }
 
 export interface QuoteOption {
@@ -154,6 +158,8 @@ export interface QuickMatchItem {
   symptoms?: SymptomTarget
   /** Opens the wash or damage studio instead of the form. */
   studio?: StudioTarget
+  /** Opens the see-through vehicle on this symptom or system instead of the form. */
+  check?: string
   /** Local picture used instead of the stock photo. */
   imageSrc?: string
   /** Button label for this answer; defaults to the hero's primary button. */
@@ -614,9 +620,15 @@ export interface SpecialtyProfile {
     kicker: string
     title: [string, string]
     intro: string
-    vehicles: Array<{ label: string; icon: string; image: number }>
-    systems: Array<{ id: TruckSystem; label: string; text: string; option: string }>
-    symptoms: Array<{ id: string; label: string; systems: TruckSystem[]; option: string }>
+    vehicles: Array<{ label: string; icon: string; image: number; needs?: string[] }>
+    /** `needs` lists service topics. Without one of them on the page, the entry stays out. */
+    systems: Array<{ id: TruckSystem; label: string; text: string; option: string; needs?: string[] }>
+    /** `text` is for problems no part of the picture stands for, like a lockout. */
+    symptoms: Array<{ id: string; label: string; systems: TruckSystem[]; option: string; needs?: string[]; text?: string }>
+    /** Heading over the symptoms. */
+    ask?: string
+    /** Asks where the vehicle is, right in the tool. The value is the heading. */
+    location?: string
     note: string
     cta: string
   }

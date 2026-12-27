@@ -1,16 +1,16 @@
-import { Archivo, Barlow_Condensed, Bricolage_Grotesque, Fraunces, Gabarito, Manrope, Roboto_Slab, Saira_Condensed, Young_Serif } from 'next/font/google'
+import localFont from 'next/font/local'
 
+// The files are in ./fonts (all under the SIL Open Font License), so a build doesn't depend on Google answering.
 // Each face is only downloaded by profiles whose theme asks for it.
-const heading = Barlow_Condensed({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-industrial', preload: false, display: 'swap' })
-const body = Manrope({ subsets: ['latin'], variable: '--font-industrial-body', preload: false, display: 'swap' })
-
-const sport = Saira_Condensed({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-sport', preload: false, display: 'swap' })
-const slab = Roboto_Slab({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-slab', preload: false, display: 'swap' })
-const fresh = Bricolage_Grotesque({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-fresh', preload: false, display: 'swap' })
-const soft = Fraunces({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-soft', preload: false, display: 'swap' })
-const bold = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-bold', preload: false, display: 'swap' })
-const round = Gabarito({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-round', preload: false, display: 'swap' })
-const classic = Young_Serif({ subsets: ['latin'], weight: '400', variable: '--font-classic', preload: false, display: 'swap' })
+const heading = localFont({ src: [{ path: './fonts/barlow-condensed-700.woff2', weight: '700' }, { path: './fonts/barlow-condensed-800.woff2', weight: '800' }], variable: '--font-industrial', preload: false, display: 'swap' })
+const body = localFont({ src: './fonts/manrope.woff2', weight: '200 800', variable: '--font-industrial-body', preload: false, display: 'swap' })
+const sport = localFont({ src: [{ path: './fonts/saira-condensed-700.woff2', weight: '700' }, { path: './fonts/saira-condensed-800.woff2', weight: '800' }], variable: '--font-sport', preload: false, display: 'swap' })
+const slab = localFont({ src: './fonts/roboto-slab.woff2', weight: '100 900', variable: '--font-slab', preload: false, display: 'swap', adjustFontFallback: 'Times New Roman' })
+const fresh = localFont({ src: './fonts/bricolage-grotesque.woff2', weight: '200 800', variable: '--font-fresh', preload: false, display: 'swap' })
+const soft = localFont({ src: './fonts/fraunces.woff2', weight: '100 900', variable: '--font-soft', preload: false, display: 'swap', adjustFontFallback: 'Times New Roman' })
+const bold = localFont({ src: './fonts/archivo.woff2', weight: '100 900', variable: '--font-bold', preload: false, display: 'swap', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] })
+const round = localFont({ src: './fonts/gabarito.woff2', weight: '400 900', variable: '--font-round', preload: false, display: 'swap' })
+const classic = localFont({ src: './fonts/young-serif.woff2', weight: '400', variable: '--font-classic', preload: false, display: 'swap', adjustFontFallback: 'Times New Roman' })
 
 const text = `${body.variable} [font-family:var(--font-industrial-body),sans-serif]`
 

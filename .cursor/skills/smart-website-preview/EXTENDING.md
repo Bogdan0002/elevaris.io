@@ -64,3 +64,8 @@ npx next build
 Then start it locally, publish a test file and run `scripts/preview.ts look <slug> --local`. Compare a few existing previews before and after, and show the user before pushing. New code needs a push to `main`; a normal preview does not.
 
 Older previews have their own profile in `lib/previews/specialty/profiles/`. They still work. Do not edit one shop's profile to change another shop's page.
+
+## The page for cleaners
+
+`Day.tsx` and `day.css` draw every cleaning page (all other trades use `Hero.tsx`, `Sections.tsx` and `Modules.tsx`). `buildDayTheme` in `lib/previews/site/theme.ts` turns `look.palette` into colors that stay readable whatever comes in. Inside `.on-block` and `.on-pop` text and buttons switch to what reads on that field. `logo-colors.ts` reads the colors out of an uploaded logo.
+

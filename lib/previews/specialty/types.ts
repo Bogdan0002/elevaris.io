@@ -181,9 +181,11 @@ export interface Theme {
   /** Optional surface treatment. Brushed adds a faint linear metal grain. */
   finish?: 'brushed'
   /** Industrial is condensed sign lettering, sport is a fast slanted condensed face, heritage a sturdy slab, fresh a friendly grotesque, soft a warm serif. */
-  font?: 'industrial' | 'sport' | 'heritage' | 'fresh' | 'soft'
+  font?: 'industrial' | 'sport' | 'heritage' | 'fresh' | 'soft' | 'bold' | 'round' | 'classic'
   /** Set on light websites: the text color, the footer, and the highlight used on top of photos. */
   light?: { ink: string; deep: string; mark: string }
+  /** The page for cleaners: two color fields with what reads on them, and how the first screen is laid out. */
+  day?: { layout: 'split' | 'poster' | 'banner'; ink: string; block: string; onBlock: string; blockButton: string; onBlockButton: string; pop: string; onPop: string; popButton: string; onPopButton: string }
 }
 
 export interface BeforeAfterPair {

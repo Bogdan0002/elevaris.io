@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "fresh",
-    "brand": "#662D76",
     "base": "lilac",
+    "brand": "#D42B6E",
+    "palette": {
+      "paper": "#FBF5FA",
+      "block": "#5B2A86",
+      "pop": "#FF9EBB"
+    },
+    "font": "round",
+    "layout": "split",
     "wordmark": {
       "letters": "BBM",
       "shape": "circle",

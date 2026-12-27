@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#193754",
     "base": "mint",
+    "brand": "#1E5A96",
+    "palette": {
+      "paper": "#F5F8FA",
+      "block": "#BFD9EE",
+      "pop": "#193754"
+    },
+    "font": "soft",
+    "layout": "split",
     "wordmark": {
       "letters": "SHC",
       "shape": "plate",

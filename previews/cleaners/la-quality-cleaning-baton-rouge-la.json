@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "fresh",
-    "brand": "#542D78",
     "base": "linen",
+    "brand": "#3F2B96",
+    "palette": {
+      "paper": "#F6F5FB",
+      "block": "#3F2B96",
+      "pop": "#F4C430"
+    },
+    "font": "bold",
+    "layout": "poster",
     "wordmark": {
       "letters": "LQC",
       "shape": "plate",

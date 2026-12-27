@@ -987,7 +987,7 @@ const CLEANING_HEROES: HeroPhoto[] = [
   { id: 205, label: 'Empty apartment with a shining wood floor and moving boxes', fx: 0.62, fy: 0.55 },
   { id: 209, label: 'Clean stripe through white drywall dust on a wood floor', fx: 0.7, fy: 0.6 },
   { id: 210, label: 'Hand wiping a light desk in a bright office', fx: 0.76, fy: 0.6 },
-  { id: 36729576, label: 'Woman mopping a white room with tall windows', fx: 0.35, fy: 0.5 },
+  { id: 36729576, label: 'Woman mopping a white room with tall windows', fx: 0.35, fy: 0.28 },
 ]
 const CLEANING_TOPICS: Topic[] = [
   topic('regular', 'Repeat', [201, 204], 'regular', 'Plan my visits', { studio: { view: 'kitchen', pick: 'regular' } }),

@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#975600",
     "base": "mist",
+    "brand": "#C4421A",
+    "palette": {
+      "paper": "#FFFAEE",
+      "block": "#FFC83D",
+      "pop": "#C4421A"
+    },
+    "font": "round",
+    "layout": "split",
     "wordmark": {
       "letters": "RNS",
       "shape": "circle",

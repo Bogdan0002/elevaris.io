@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#174E3B",
     "base": "mist",
+    "brand": "#0F4C3A",
+    "palette": {
+      "paper": "#F6F3EC",
+      "block": "#0F4C3A",
+      "pop": "#F0C8A0"
+    },
+    "font": "classic",
+    "layout": "split",
     "wordmark": {
       "letters": "CD",
       "shape": "plate",

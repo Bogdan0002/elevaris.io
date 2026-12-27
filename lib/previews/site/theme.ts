@@ -29,10 +29,22 @@ export const FONTS = {
   heritage: { heading: 'sign-heading font-extrabold tracking-tight', radius: '0.5rem', mood: 'sturdy slab letters, for old family shops' },
   fresh: { heading: 'sign-heading font-extrabold tracking-[-0.035em]', radius: '1rem', mood: 'round, friendly and modern' },
   soft: { heading: 'sign-heading font-semibold tracking-[-0.02em]', radius: '0.75rem', mood: 'warm serif, homey and a little elegant' },
+  bold: { heading: 'sign-heading font-extrabold tracking-[-0.03em] [font-stretch:120%]', radius: '0rem', mood: 'very wide heavy letters, square corners, sure of itself' },
+  round: { heading: 'sign-heading font-extrabold tracking-[-0.02em]', radius: '1.25rem', mood: 'round and cheerful, like a neighbor' },
+  classic: { heading: 'sign-heading font-normal tracking-[-0.015em]', radius: '0.375rem', mood: 'sturdy old-style serif, an established name' },
 } as const
+export const LAYOUTS = {
+  split: 'words on a big color field, the photo beside it',
+  poster: 'the photo fills the screen, a color panel holds the words',
+  banner: 'huge letters across the page, the photo wide below them',
+} as const
+export type LayoutKey = keyof typeof LAYOUTS
+export const LAYOUT_KEYS = Object.keys(LAYOUTS) as [LayoutKey, ...LayoutKey[]]
+/** The business's own colors: the page, the big field and the second field. Buttons use look.brand. */
+export interface Palette { paper: string; block: string; pop: string }
 export type FontKey = keyof typeof FONTS
 export const FONT_KEYS = Object.keys(FONTS) as [FontKey, ...FontKey[]]
-export const fontsFor = (bright: boolean) => FONT_KEYS.filter((key) => (key === 'fresh' || key === 'soft') === bright)
+export const fontsFor = (bright: boolean) => FONT_KEYS.filter((key) => (['fresh', 'soft', 'bold', 'round', 'classic'] as string[]).includes(key) === bright)
 
 type Rgb = [number, number, number]
 const toRgb = (hex: string): Rgb => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb
@@ -110,5 +122,58 @@ export function buildTheme(base: BaseKey, brand: string, font: FontKey): Theme {
     heading: FONTS[font].heading,
     finish: 'brushed',
     font,
+  }
+}
+
+const mix = (a: string, b: string, part: number) => { const [x, y] = [toRgb(a), toRgb(b)]; return toHex(x.map((value, at) => value + (y[at] - value) * part)) }
+
+/** How far apart two colors look, 0 to about 440. */
+export const distance = (a: string, b: string) => { const [x, y] = [toRgb(a), toRgb(b)]; return Math.hypot(...x.map((value, at) => value - y[at])) }
+
+/** Colors from a logo: the strongest one leads, the second one is the other field. */
+export function lookFromLogo(colors: string[]): { brand: string; palette: Palette } | undefined {
+  const [first, second] = colors
+  if (!first) return undefined
+  const own = paletteFrom(first)
+  return { brand: first, palette: second && distance(first, second) >= 90 ? { ...own, pop: second } : own }
+}
+
+/** Colors for a business that didn't pick any: everything grows out of its main color. */
+export function paletteFrom(brand: string): Palette {
+  const [r, g, b] = toRgb(brand)
+  // The second field is the opposite of the main color, light and soft.
+  const middle = Math.max(r, g, b) + Math.min(r, g, b)
+  return { paper: mix('#FFFFFF', brand, 0.045), block: brand.toUpperCase(), pop: mix(toHex([middle - r, middle - g, middle - b]), '#FFFFFF', 0.62) }
+}
+
+/** The page for cleaners. Whatever three colors come in, the text and buttons on them stay readable. */
+export function buildDayTheme(base: BaseKey, brand: string, font: FontKey, layout: LayoutKey, own?: Palette): Theme {
+  const theme = buildTheme(base, brand, font)
+  const { paper, ...fields } = own || paletteFrom(brand)
+  const bright = Boolean(theme.light)
+  const page = bright ? { bg: paper, surface: mix(paper, '#FFFFFF', 0.72), surface2: mix(paper, fields.block, 0.1) } : { bg: theme.bg, surface: theme.surface, surface2: theme.surface2 }
+  // Near black with a trace of the big color in it.
+  const ink = bright ? sink(mix(fields.block, '#0C0C0E', 0.72), paper, 12.5) : '#0C0D10'
+  const reads = (field: string) => Math.max(contrast('#FFFFFF', field), contrast(ink, field))
+  /** A middle tone carries neither white nor dark words, so it goes a little darker until white reads. */
+  const settle = (color: string, target: number) => { let next = color.toUpperCase(); for (let step = 0; step < 30 && reads(next) < target; step += 1) next = mix(next, '#000000', 0.025); return next }
+  const block = settle(fields.block, 5), pop = settle(fields.pop, 5)
+  const button = settle(bright ? brighten(brand.toUpperCase(), paper, 2.6, -0.015) : theme.brand, 4.5)
+  const words = (field: string) => (contrast('#FFFFFF', field) >= 4.5 || contrast('#FFFFFF', field) >= contrast(ink, field) ? '#FFFFFF' : ink)
+  const on = (field: string) => {
+    const text = contrast('#FFFFFF', field) >= 5 || contrast('#FFFFFF', field) >= contrast(ink, field) ? '#FFFFFF' : ink
+    // The button has to stand out from the field: the other color if it does, otherwise the text color.
+    const pick = [field === block ? pop : block, button].find((color) => contrast(color, field) >= 2.6) || text
+    return { text, button: pick, onButton: words(pick) }
+  }
+  const [one, two] = [on(block), on(pop)]
+  return {
+    ...theme, ...page, brand: button,
+    onBrand: words(button),
+    mark: bright ? brighten(brand.toUpperCase(), page.surface2, 4.6, -0.015) : theme.mark,
+    accent: bright ? mix(ink, paper, 0.3) : theme.accent,
+    finish: undefined,
+    light: bright ? { ink, deep: ink, mark: brighten(brand.toUpperCase(), ink, 5.2) } : undefined,
+    day: { layout, ink: bright ? ink : '#FFFFFF', block, onBlock: one.text, blockButton: one.button, onBlockButton: one.onButton, pop, onPop: two.text, popButton: two.button, onPopButton: two.onButton },
   }
 }

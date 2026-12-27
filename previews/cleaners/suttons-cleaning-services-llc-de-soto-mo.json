@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#1C3651",
     "base": "linen",
+    "brand": "#B5521B",
+    "palette": {
+      "paper": "#F6F4EE",
+      "block": "#1C3651",
+      "pop": "#E8A33D"
+    },
+    "font": "classic",
+    "layout": "banner",
     "wordmark": {
       "letters": "S",
       "shape": "plate",

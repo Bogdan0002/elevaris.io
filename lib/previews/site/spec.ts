@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BASE_KEYS, FONT_KEYS } from './theme'
+import { BASE_KEYS, FONT_KEYS, LAYOUT_KEYS } from './theme'
 import { TRADE_KEYS } from './trades'
 
 // The file a person (or a small model) writes for one business. Limits are here because the design depends
@@ -13,7 +13,11 @@ const wordmark = z.object({
   top: text(18),
   bottom: text(26).optional(),
 }).strict()
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #E65A19')
 const look = z.object({
+  /** Cleaners only: the business's own page color, big field and second field, and how the first screen is laid out. */
+  palette: z.object({ paper: color, block: color, pop: color }).strict().optional(),
+  layout: z.enum(LAYOUT_KEYS).optional(),
   base: z.enum(BASE_KEYS),
   brand: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #E65A19'),
   font: z.enum(FONT_KEYS),

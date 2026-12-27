@@ -1,6 +1,6 @@
 import type { TradePreset, TradeKey } from '@/lib/previews/site/trades'
 import { isBright, TRADES, TRADE_KEYS } from '@/lib/previews/site/trades'
-import { BASES, FONTS, basesFor, fontsFor } from '@/lib/previews/site/theme'
+import { BASES, FONTS, LAYOUTS, LAYOUT_KEYS, basesFor, fontsFor } from '@/lib/previews/site/theme'
 import type { PreviewFile } from '@/lib/previews/site/spec'
 import type { ShopFacts } from './facts'
 
@@ -88,18 +88,26 @@ Never: sparkling, spotless, pristine, immaculate, sanitized, "a clean home is a 
 Never say insured, bonded, licensed, background checked, eco-friendly, non-toxic, pet-safe, kills germs, own supplies or same cleaner every time unless it is in allowed claims.
 The page never shows a price. It sends what they picked to the business, who answers with one. So "send it over for a price", never "see a price" or "instant price".
 hero.photo: ${preset.dark ? 'calm space on the left for the words' : 'bright, with calm space on the left'}. It shows the job they do most, and the headline fits it.
-look.brand without a logo: every cleaner picks teal or sky blue, so don't. Take a strong color that fits the name or the place: cobalt, plum, brick, tomato, forest, berry, marigold, navy, rust. Stay away from colors in the list of what others use.
+COLORS. The page is built from big flat fields of color, so these four make the design. Choose them together, like a painter doing one sign for this one business.
+look.palette.block: the big field behind the first screen, the tool and the ending. Full strength, it can be deep (forest, midnight, plum), loud (tomato, cobalt, sunflower) or soft (powder pink, sky, peach). It comes from the logo when logoColor has one.
+look.palette.pop: the second field. A clearly different color that makes block look better: amber on forest, pink on violet, sand on river teal, midnight on orange. Use the second logoColor when there is one.
+look.palette.paper: the page. Nearly white with a touch of warmth or coolness that goes with block, like #F6F3EC or #F3F6FF.
+look.brand: the buttons, strong and dark enough for white words. The same as block, or a third color when block is light or soft.
+Take the idea from something real: the name, the headline, the town, the river, the dirt, a team's colors. Red rock for St. George, sunrise yellow for Rise N Shine. Every cleaner picks teal or sky blue, so only with a reason. Two pages in a row must not look related, so stay away from the colors other shops use.
+look.layout: the one that suits the photo and the headline. banner when both lines are short and strong. Take one the others use less.
 `
 
 export function writerSchema(preset: TradePreset) {
   const topic = { type: 'string', enum: preset.topics.map((item) => item.key) }
   const gallery = (preset.profile.gallery?.items || []).map((item) => item.image)
   const photo = { type: 'integer', enum: gallery }
+  const color = string('#RRGGBB')
   return object({
     headlineIdeas: list({ type: 'string' }, '8 different headlines, before you pick one'),
     look: object({
       base: { type: 'string', enum: basesFor(isBright(preset)) },
       brand: string('#RRGGBB'),
+      ...(preset.cleaning ? { palette: object({ paper: color, block: color, pop: color }), layout: { type: 'string', enum: [...LAYOUT_KEYS] } } : {}),
       font: { type: 'string', enum: fontsFor(isBright(preset)) },
       wordmark: object({ shape: { type: 'string', enum: ['shield', 'hex', 'circle', 'plate'] }, letters: string('1 to 3 characters'), top: string('Up to 18 characters'), bottom: nullable('string', 'Up to 26 characters') }),
     }),
@@ -149,9 +157,9 @@ ${photoList(preset.heroes)}
 Photos for gallery and about:
 ${photoList((preset.profile.gallery?.items || []).map((item) => ({ id: item.image, label: item.title })))}
 Backgrounds: ${basesFor(isBright(preset)).map((key) => `${key} (${BASES[key].mood})`).join(', ')}
-Letters: ${fontsFor(isBright(preset)).map((key) => `${key} (${FONTS[key].mood})`).join(', ')}
+Letters: ${fontsFor(isBright(preset)).map((key) => `${key} (${FONTS[key].mood})`).join(', ')}${preset.cleaning ? `\nFirst screens: ${LAYOUT_KEYS.map((key) => `${key} (${LAYOUTS[key]})`).join(', ')}` : ''}
 
-ALREADY USED BY OTHER SHOPS OF THIS TRADE (first photo + background, color), pick another combination: ${taken.join(', ') || 'none'}
+ALREADY USED BY OTHER SHOPS OF THIS TRADE (first photo + ${preset.cleaning ? 'block, pop, first screen' : 'background, color'}), pick another combination: ${taken.join(', ') || 'none'}
 HEADLINES ALREADY USED: ${headlines.join(' | ') || 'none'}
 PROBLEMS ALREADY USED, say something else: ${said.join(' | ') || 'none'}
 

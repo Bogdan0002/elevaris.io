@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#592342",
     "base": "lilac",
+    "brand": "#7A1F47",
+    "palette": {
+      "paper": "#FCF6F5",
+      "block": "#7A1F47",
+      "pop": "#F3C9D3"
+    },
+    "font": "classic",
+    "layout": "banner",
     "wordmark": {
       "letters": "JC",
       "shape": "plate",

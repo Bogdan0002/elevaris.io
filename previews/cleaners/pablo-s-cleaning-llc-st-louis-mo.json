@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#91420D",
     "base": "linen",
+    "brand": "#B4480E",
+    "palette": {
+      "paper": "#FDF7EE",
+      "block": "#F0A03C",
+      "pop": "#1F3B57"
+    },
+    "font": "fresh",
+    "layout": "split",
     "wordmark": {
       "letters": "PC",
       "shape": "plate",

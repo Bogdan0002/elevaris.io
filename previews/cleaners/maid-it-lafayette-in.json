@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#24533B",
     "base": "mint",
+    "brand": "#D64E1C",
+    "palette": {
+      "paper": "#F4F8F2",
+      "block": "#24533B",
+      "pop": "#B8E0C8"
+    },
+    "font": "round",
+    "layout": "split",
     "wordmark": {
       "letters": "MI",
       "shape": "plate",

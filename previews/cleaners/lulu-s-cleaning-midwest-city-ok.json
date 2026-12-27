@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#922952",
     "base": "blush",
+    "brand": "#C81E5B",
+    "palette": {
+      "paper": "#FFF7F8",
+      "block": "#C81E5B",
+      "pop": "#F7C7D4"
+    },
+    "font": "round",
+    "layout": "banner",
     "wordmark": {
       "letters": "LC",
       "shape": "plate",

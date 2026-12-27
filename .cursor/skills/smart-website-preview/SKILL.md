@@ -49,11 +49,13 @@ Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detai
 | `problems` | Four things customers say out loud, in their words. "It just clicks." |
 | `about` | Real place, real roads, the cars people there drive. |
 | `look.base`, `look.brand` | From their logo or sign. No logo colors: pick what fits the town and the trade, and make it differ from the last preview. |
+| `look.palette` | Cleaners only, and the most important choice on their page. `block` is the big color field, `pop` the second field, `paper` the nearly white page; `look.brand` is the buttons. From the logo when there is one. Otherwise take the idea from the name, the headline or the town, and look at the other files in `previews/cleaners/` so no two pages look related. |
+| `look.layout` | Cleaners only. How the first screen is built: `split`, `poster` or `banner`. |
 | `look.logo` | Path or link to the real logo. Set `logoPlate: true` when it is dark. No logo online: use `wordmark`. |
 | `demo` | A real message from one of their customers: the problem, then the vehicle. |
 | `business.mobile` | `true` when they drive to the customer. |
 
-**Cleaners** (`cleaning`, `office-cleaning`) get light pages (except `hood-cleaning`): only the light backgrounds and the `fresh` or `soft` letters, `business.mobile` is `true`, and the tool is a dirty room people wipe clean. Never write sparkling, spotless, insured, bonded, background checked, eco-friendly or pet-safe unless it is in `verified`. 
+**Cleaners** (`cleaning`, `office-cleaning`) get light pages (except `hood-cleaning`): `fresh`, `soft`, `bold`, `round` or `classic` letters, `business.mobile` is `true`, and the tool is a dirty room people wipe clean. Never write sparkling, spotless, insured, bonded, background checked, eco-friendly or pet-safe unless it is in `verified`. 
 
 Pick the trade by what most of the work is. Each kind has its own tool, photos, questions and form:
 

@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "fresh",
-    "brand": "#96304F",
     "base": "linen",
+    "brand": "#B5294E",
+    "palette": {
+      "paper": "#F7F5F0",
+      "block": "#B5294E",
+      "pop": "#BFE3E0"
+    },
+    "font": "fresh",
+    "layout": "poster",
     "wordmark": {
       "letters": "CC",
       "shape": "circle",

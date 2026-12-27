@@ -6,8 +6,9 @@ import type { ShopFacts } from '@/lib/ai/site/facts'
 import type { Finding } from '@/lib/previews/site/build'
 import { CUT_LOGO } from '@/lib/previews/site/cut-logo'
 import type { PreviewFile } from '@/lib/previews/site/spec'
-import { BASES, FONTS } from '@/lib/previews/site/theme'
-import { TRADES, TRADE_KEYS, type TradeKey, type TradePreset } from '@/lib/previews/site/trades'
+import { logoColors } from '@/lib/previews/site/logo-colors'
+import { BASES, FONTS, LAYOUTS, basesFor, fontsFor, lookFromLogo, paletteFrom, type LayoutKey } from '@/lib/previews/site/theme'
+import { TRADES, TRADE_KEYS, isBright, type TradeKey, type TradePreset } from '@/lib/previews/site/trades'
 import { pexels } from '@/lib/previews/specialty/presentation'
 
 interface Work {
@@ -20,10 +21,21 @@ interface Work {
   cost: number
   seconds: number
   logoUrl?: string
+  /** The strong colors in their logo, most used first. */
+  colors?: string[]
   heroUrl?: string
   draft?: string
 }
 interface Published { url: string; updated: boolean }
+
+/** The page in the colors of the logo. A gray or black logo changes nothing. */
+function inLogoColors(file: PreviewFile, colors: string[] = []): PreviewFile {
+  const own = lookFromLogo(colors)
+  if (!own) return file
+  return { ...file, look: { ...file.look, brand: own.brand, ...(TRADES[file.trade].cleaning ? { palette: own.palette } : {}) } }
+}
+
+const colorsOf = (file: PreviewFile) => file.look.palette || paletteFrom(file.look.brand)
 
 const EMPTY: Work = { text: '', findings: [], cost: 0, seconds: 0 }
 const SAVED = 'elevaris_ops_site'
@@ -148,8 +160,8 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
     setStep(search ? 'Looking the business up' : 'Reading what you pasted')
     const { job } = await ask<{ job: string }>({ step: 'lookup', text: work.text, search })
     const answer = await until<Lookup>({ step: 'looked-up', job, text: work.text }, mine)
-    const shop = { ...answer.facts, ...(trade ? { trade } : {}) }
-    const base: Work = { ...EMPTY, text: work.text, facts: shop, cost: answer.cost, logoUrl: work.logoUrl }
+    const shop = { ...answer.facts, ...(trade ? { trade } : {}), ...(work.colors?.length ? { brandColor: work.colors.join(', ') } : {}) }
+    const base: Work = { ...EMPTY, text: work.text, facts: shop, cost: answer.cost, logoUrl: work.logoUrl, colors: work.colors }
     keep(base)
     if (shop.trade === 'none') { setNotVehicle(true); return }
     if (!shop.name || !shop.phone || !shop.city || !shop.state) throw new Error(`Add this to the text and try again: ${[!shop.name && 'name', !shop.phone && 'phone', !shop.city && 'city', !shop.state && 'state'].filter(Boolean).join(', ')}.`)
@@ -189,7 +201,11 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
     }
     if (data.length > 4_000_000) throw new Error('The picture is over 3 MB. Make it smaller first.')
     const { url } = await ask<{ url: string }>({ step: 'image', kind, slug: work.draft?.replace(/-draft$/, '') || 'uploads', data })
-    const next = { ...work, [kind === 'logo' ? 'logoUrl' : 'heroUrl']: url }
+    let next: Work = { ...work, [kind === 'logo' ? 'logoUrl' : 'heroUrl']: url }
+    if (kind === 'logo') {
+      const colors = await logoColors(data).catch(() => [])
+      next = { ...next, colors, file: next.file && inLogoColors(next.file, colors) }
+    }
     keep(next)
     if (next.file) await save(next)
   })
@@ -246,7 +262,7 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={busy} onChange={(event) => { upload('logo', event.target.files?.[0]); event.target.value = '' }} />
             </label>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {work.logoUrl && <span className="flex items-center gap-2"><img src={work.logoUrl} alt="Their logo" className="h-9 max-w-[120px] rounded bg-[#2A2830] object-contain p-1" /><button type="button" className="text-xs underline" disabled={busy} onClick={() => { keep({ ...work, logoUrl: undefined }); setDirty(true) }}>Remove</button></span>}
+            {work.logoUrl && <span className="flex items-center gap-2"><img src={work.logoUrl} alt="Their logo" className="h-9 max-w-[120px] rounded bg-[#2A2830] object-contain p-1" /><button type="button" className="text-xs underline" disabled={busy} onClick={() => { keep({ ...work, logoUrl: undefined, colors: undefined }); setDirty(true) }}>Remove</button></span>}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" className={main} disabled={busy || work.text.trim().length < 20} onClick={generate}>
@@ -312,9 +328,13 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
               </label>
             </>, wrongIn('hero'), true)}
             {group('Colors and letters', <div className="grid gap-3 sm:grid-cols-3">
-              <label className="block text-xs text-[#A8A5AE]">Main color<input type="color" value={file.look.brand} disabled={busy} onChange={(event) => set(['look', 'brand'], event.target.value)} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" /></label>
-              <label className="block text-xs text-[#A8A5AE]">Background<select value={file.look.base} disabled={busy} onChange={(event) => set(['look', 'base'], event.target.value)} className={`${input} mt-1`}>{Object.entries(BASES).map(([key, item]) => <option key={key} value={key}>{key}: {item.mood}</option>)}</select></label>
-              <label className="block text-xs text-[#A8A5AE]">Letters<select value={file.look.font} disabled={busy} onChange={(event) => set(['look', 'font'], event.target.value)} className={`${input} mt-1`}>{Object.entries(FONTS).map(([key, item]) => <option key={key} value={key}>{key}: {item.mood}</option>)}</select></label>
+              <label className="block text-xs text-[#A8A5AE]">{preset.cleaning ? 'Buttons' : 'Main color'}<input type="color" value={file.look.brand} disabled={busy} onChange={(event) => set(['look', 'brand'], event.target.value)} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" /></label>
+              {preset.cleaning && ([['block', 'Big color field'], ['pop', 'Second color field'], ['paper', 'Page']] as const).map(([key, label]) => <label key={key} className="block text-xs text-[#A8A5AE]">{label}<input type="color" value={colorsOf(file)[key]} disabled={busy} onChange={(event) => set(['look', 'palette'], { ...colorsOf(file), [key]: event.target.value })} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" />{at(`look.palette.${key}`).map((item) => <span key={item} className="mt-1 block text-red-300">{item}</span>)}</label>)}
+              {preset.cleaning && <label className="block text-xs text-[#A8A5AE]">First screen<select value={file.look.layout || ''} disabled={busy} onChange={(event) => set(['look', 'layout'], (event.target.value || undefined) as LayoutKey | undefined)} className={`${input} mt-1`}><option value="">picked for you</option>{Object.entries(LAYOUTS).map(([key, mood]) => <option key={key} value={key}>{key}: {mood}</option>)}</select></label>}
+              {(!preset.cleaning || preset.dark) && <label className="block text-xs text-[#A8A5AE]">Background<select value={file.look.base} disabled={busy} onChange={(event) => set(['look', 'base'], event.target.value)} className={`${input} mt-1`}>{basesFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {BASES[key].mood}</option>)}</select></label>}
+              <label className="block text-xs text-[#A8A5AE]">Letters<select value={file.look.font} disabled={busy} onChange={(event) => set(['look', 'font'], event.target.value)} className={`${input} mt-1`}>{fontsFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {FONTS[key].mood}</option>)}</select></label>
+              {Boolean(work.colors?.length) && <button type="button" disabled={busy} onClick={() => { setWork({ ...work, file: inLogoColors(file, work.colors) }); setDirty(true); setPublished(null) }} className={`${quiet} self-end`}>{work.colors!.map((item) => <span key={item} style={{ background: item }} className="h-4 w-4 rounded-full" />)}Use the logo’s colors</button>}
+              {at('look.palette').map((item) => <p key={item} className="text-xs text-red-300 sm:col-span-3">{item}</p>)}
               {at('look').map((item) => <p key={item} className="text-xs text-red-300 sm:col-span-3">{item}</p>)}
             </div>, wrongIn('look'))}
             {group('Business facts', <div className="grid gap-3 sm:grid-cols-2">

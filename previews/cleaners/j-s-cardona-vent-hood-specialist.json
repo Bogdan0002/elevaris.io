@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "industrial",
-    "brand": "#F2AC24",
     "base": "carbon",
+    "brand": "#F2AC24",
+    "palette": {
+      "paper": "#141416",
+      "block": "#F2AC24",
+      "pop": "#A3241B"
+    },
+    "font": "industrial",
+    "layout": "poster",
     "wordmark": {
       "letters": "JC",
       "shape": "plate",

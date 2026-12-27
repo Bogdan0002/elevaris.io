@@ -1,0 +1,99 @@
+/* Cleaners. "white" means "text color" here (see light.css), so a color field only has to say what reads on it. */
+.on-block {
+  --white-rgb: var(--on-block-rgb);
+  --mark: rgb(var(--on-block-rgb));
+  --brand: var(--block-button);
+  --on-brand: var(--on-block-button);
+}
+.on-pop {
+  --white-rgb: var(--on-pop-rgb);
+  --mark: rgb(var(--on-pop-rgb));
+  --brand: var(--pop-button);
+  --on-brand: var(--on-pop-button);
+}
+/* Back to page colors, for a white form on a color field. */
+.on-page {
+  --white-rgb: var(--page-ink-rgb);
+  --mark: var(--page-mark);
+  --brand: var(--page-brand);
+  --on-brand: var(--page-on-brand);
+}
+
+/* Flat: color does the work, not shadows, outlines and glow. */
+.sp-day #room-studio {
+  background: var(--block);
+}
+.sp-day :is(#quote, article, [data-studio-stage], [data-concerns]) {
+  box-shadow: none;
+}
+.sp-day :is(a, button)[class*='shadow-['] {
+  box-shadow: none;
+}
+.sp-day #quote {
+  background: var(--surface);
+  border: 0;
+  backdrop-filter: none;
+}
+.sp-day #quote > div:first-child {
+  display: none;
+}
+.sp-day #quote :is(p, input, select, textarea, button).text-xs {
+  font-size: 0.875rem;
+}
+.sp-day [data-studio-stage] {
+  border: 0;
+}
+
+/* Speech bubble. The tail takes the bubble's own color. */
+.day-bubble {
+  position: relative;
+  border-radius: 1.75rem;
+}
+.day-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -1.35rem;
+  left: 2.25rem;
+  width: 2.2rem;
+  height: 1.5rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.day-bubble-right::after {
+  left: auto;
+  right: 2.25rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.day-strip {
+  scrollbar-width: none;
+}
+.day-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-day #room-studio .studio-head {
+  --white-rgb: var(--on-block-rgb);
+}
+.sp-day #room-studio .studio-head p {
+  color: rgb(var(--on-block-rgb) / 0.9);
+}
+
+/* Same left edge as the rest of the page. */
+.sp-day #room-studio > div {
+  max-width: 88rem;
+}
+@media (min-width: 768px) {
+  .sp-day #room-studio > div {
+    padding-inline: 2.5rem;
+  }
+}
+
+.sp-day footer > div {
+  max-width: 88rem;
+}
+@media (min-width: 768px) {
+  .sp-day footer > div {
+    padding-inline: 2.5rem;
+  }
+}

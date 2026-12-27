@@ -11,7 +11,8 @@ import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, sentencesOf } f
 import { compileSite, profileFor } from './compile'
 import type { PreviewFile } from './spec'
 import { ROOM_SCENES } from '../specialty/room-map'
-import { BASES, BASE_KEYS, FONT_KEYS, buildTheme, contrast, isLight } from './theme'
+import { BASES, BASE_KEYS, FONT_KEYS, buildDayTheme, buildTheme, contrast, isLight, lookFromLogo, paletteFrom } from './theme'
+import { strongColors } from './logo-colors'
 import { isBright, TRADES, TRADE_KEYS, type TradePreset } from './trades'
 
 /* Every mix of background, letters and brand color stays readable. */
@@ -98,6 +99,32 @@ for (const base of BASE_KEYS.filter(isLight)) for (const brand of ['#FFE600', '#
   assert.ok(contrast(theme.light!.mark, theme.light!.deep) >= 4.5, `${base} ${brand}: highlighted words in the footer`)
   assert.ok(contrast(theme.light!.ink, theme.bg) >= 11, base)
 }
+
+/* Any three colors: words and buttons stay readable on every field. */
+const swatches = ['#000000', '#FFFFFF', '#808080', '#777777', '#FF0000', '#FFE600', '#00A651', '#0EA5E9', '#2147F0', '#6B46D9', '#F47C6E', '#F7C7D4', '#C4D94E', '#1B2059', '#B94A27', '#8FD0F5']
+for (const base of ['linen', 'carbon'] as const) for (const brand of swatches) for (const block of swatches) for (const pop of [...swatches, undefined]) {
+  const theme = buildDayTheme(base, brand, 'fresh', 'split', pop ? { paper: '#F6F3EC', block, pop } : paletteFrom(brand))
+  const day = theme.day!, name = `${base} ${brand} ${block} ${pop}`
+  assert.ok(contrast(day.onBlock, day.block) >= 4.9, `${name}: words on block`)
+  assert.ok(contrast(day.onPop, day.pop) >= 4.9, `${name}: words on pop`)
+  assert.ok(contrast(day.onBlockButton, day.blockButton) >= 4.4, `${name}: button on block`)
+  assert.ok(contrast(day.onPopButton, day.popButton) >= 4.4, `${name}: button on pop`)
+  assert.ok(contrast(day.blockButton, day.block) >= 2.5 && contrast(day.popButton, day.pop) >= 2.5, `${name}: button stands out`)
+  assert.ok(contrast(theme.onBrand, theme.brand) >= 4.4, `${name}: button on page`)
+  assert.ok(contrast(theme.mark!, theme.bg) >= 4.4 && contrast(day.ink, theme.bg) >= 11, `${name}: words on page`)
+}
+const maidLook = (look: object) => checkPreviewFile({ ...maid, look: { ...maid.look, ...look } }).filter((item) => item.level === 'fix').map((item) => item.where)
+assert.ok(maidLook({ palette: { paper: '#A0522D', block: '#19385B', pop: '#F4A7A0' } }).includes('look.palette.paper'))
+assert.ok(maidLook({ palette: { paper: '#F6F3EC', block: '#F2EFE6', pop: '#F4A7A0' } }).includes('look.palette.block'))
+assert.ok(maidLook({ palette: { paper: '#F6F3EC', block: '#19385B', pop: '#1D3F63' } }).includes('look.palette.pop'))
+assert.ok(checkPreviewFile({ ...fileFor('mechanic'), look: { ...fileFor('mechanic').look, palette: paletteFrom('#19385B') } }).some((item) => item.where === 'look.palette'), 'palettes are for cleaners')
+
+/* A logo gives its colors, and black, white and gray don't count. */
+const pixels = (...parts: Array<[number, number[]]>) => parts.flatMap(([count, color]) => Array.from({ length: count }, () => color).flat())
+assert.deepEqual(strongColors(pixels([500, [255, 255, 255, 255]], [300, [200, 30, 40, 255]], [120, [20, 60, 160, 255]], [200, [20, 20, 20, 255]], [90, [0, 255, 0, 0]])), ['#C81E28', '#143CA0'])
+assert.deepEqual(strongColors(pixels([500, [255, 255, 255, 255]], [300, [40, 40, 42, 255]])), [])
+assert.equal(lookFromLogo([]), undefined)
+assert.deepEqual([lookFromLogo(['#C81E28', '#143CA0'])!.palette.block, lookFromLogo(['#C81E28', '#143CA0'])!.palette.pop], ['#C81E28', '#143CA0'])
 
 /* The files we point to as good ones really pass. */
 for (const name of readdirSync(new URL('../../../previews', import.meta.url)).filter((item) => item.startsWith('_') && item.endsWith('.json'))) {

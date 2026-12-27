@@ -10,8 +10,10 @@
   "areas": ["Collierville", "Germantown", "Piperton", "Bartlett", "Cordova", "Memphis"],
   "look": {
     "base": "linen",
-    "brand": "#C2562B",
+    "brand": "#B94E24",
+    "palette": { "paper": "#FBF6EE", "block": "#C2562B", "pop": "#F2D9A6" },
     "font": "soft",
+    "layout": "split",
     "wordmark": { "shape": "hex", "letters": "TP", "top": "Two Porches", "bottom": "Cleaning Co" }
   },
   "hero": {

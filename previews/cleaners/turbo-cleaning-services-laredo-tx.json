@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "fresh",
-    "brand": "#B32D20",
     "base": "linen",
+    "brand": "#D4261B",
+    "palette": {
+      "paper": "#FAF6EE",
+      "block": "#D4261B",
+      "pop": "#F7DDB0"
+    },
+    "font": "bold",
+    "layout": "split",
     "wordmark": {
       "letters": "TC",
       "shape": "hex",

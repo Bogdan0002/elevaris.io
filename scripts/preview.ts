@@ -19,7 +19,7 @@ import { pexels } from '@/lib/previews/specialty/presentation'
 import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, previewSlug, sentencesOf, type Finding, type Neighbor } from '@/lib/previews/site/build'
 import { CUT_LOGO } from '@/lib/previews/site/cut-logo'
 import type { PreviewFile } from '@/lib/previews/site/spec'
-import { BASES, FONTS } from '@/lib/previews/site/theme'
+import { LAYOUTS, BASES, FONTS } from '@/lib/previews/site/theme'
 import { FLAGSHIP_TRADES, TRADES, TRADE_KEYS, type TradeKey } from '@/lib/previews/site/trades'
 import type { PreviewConfig } from '@/lib/previews/types'
 
@@ -43,6 +43,7 @@ function options(trade?: string) {
     console.log('TRADES (the first group has the big interactive tools)')
     for (const key of [...FLAGSHIP_TRADES, ...TRADE_KEYS.filter((item) => !FLAGSHIP_TRADES.includes(item))]) console.log(`  ${key.padEnd(13)} ${TRADES[key].label}. ${TRADES[key].tool}`)
     console.log('\nlook.base'); for (const [key, item] of Object.entries(BASES)) console.log(`  ${key.padEnd(13)} ${item.mood}`)
+    console.log('\nlook.layout (cleaners)'); for (const [key, mood] of Object.entries(LAYOUTS)) console.log(`  ${key.padEnd(13)} ${mood}`)
     console.log('\nlook.font'); for (const [key, item] of Object.entries(FONTS)) console.log(`  ${key.padEnd(13)} ${item.mood}`)
     console.log('\nlook.wordmark.shape\n  shield, hex, circle, plate')
     return

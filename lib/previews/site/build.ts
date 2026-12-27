@@ -3,7 +3,7 @@ import { slugify } from '@/lib/utils/slugify'
 import { applyPreviewDefaults } from '../helpers'
 import type { PreviewConfig } from '../types'
 import { previewFileSchema, type PreviewFile, type SiteConfig } from './spec'
-import { basesFor, fontsFor } from './theme'
+import { basesFor, fontsFor, contrast, distance } from './theme'
 import { isBright, tradePreset, tradeTemplateId, TRADES, type TradePreset } from './trades'
 
 // Everything between "a file about one shop" and "a preview in the database". No file system and no
@@ -73,6 +73,14 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (file.languages?.en && file.languages.en.services.length !== file.services.length) fix('languages.en.services', 'English services must match the shop list.')
   if (!basesFor(isBright(preset)).includes(file.look.base)) fix('look.base', `Use one of: ${basesFor(isBright(preset)).join(', ')}`)
   if (!fontsFor(isBright(preset)).includes(file.look.font)) fix('look.font', `Use one of: ${fontsFor(isBright(preset)).join(', ')}`)
+  const { palette } = file.look
+  if (preset.cleaning && !palette) warn('look.palette', 'No colors of its own, so they are made from look.brand. Three chosen ones look better.')
+  if (!preset.cleaning && (palette || file.look.layout)) fix('look.palette', 'palette and layout are only for cleaners')
+  if (palette) {
+    if (isBright(preset) && contrast(palette.paper, '#FFFFFF') > 1.22) fix('look.palette.paper', 'Too dark for a page. Use a white with a touch of color, like #F6F3EC.')
+    if (isBright(preset) && distance(palette.block, palette.paper) < 60) fix('look.palette.block', 'You can’t tell the big field from the page. Use a stronger color.')
+    if (distance(palette.block, palette.pop) < 90) fix('look.palette.pop', 'Too close to block. The two fields need to be clearly different colors.')
+  }
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
 
@@ -152,7 +160,11 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
     const site = other.site
     if (!site || site.trade !== file.trade) continue
     file.problems.forEach((item, index) => { if (site.problems.some((said) => words(said.says) === words(item.says))) fix(`problems.${index}`, `${other.slug} already says this. Write this shop’s own line.`) })
-    if (site.hero.photo === file.hero.photo && site.look.base === file.look.base) fix('look', `${other.slug} is the same trade with the same photo and background. Change one of them.`)
+    const block = palette?.block || file.look.brand, theirs = site.look.palette?.block || site.look.brand
+    const pop = palette?.pop, theirPop = site.look.palette?.pop
+    if (preset.cleaning && pop && theirPop && distance(block, theirs) < 45 && distance(pop, theirPop) < 45) fix('look.palette', `${other.slug} has nearly the same two colors. Change block or pop.`)
+    const alike = preset.cleaning ? distance(block, theirs) < 45 : site.look.base === file.look.base
+    if (site.hero.photo === file.hero.photo && alike) fix('look', `${other.slug} is the same trade with the same photo and background. Change one of them.`)
     else if (site.hero.photo === file.hero.photo) warn('hero.photo', `${other.slug} opens with the same photo`)
   }
   return found
@@ -211,7 +223,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       shopStudio: file.shopStudio,
       languages: file.languages,
       trade: file.trade,
-      look: { base: look.base, brand: look.brand, font: look.font, wordmark: options.logoUrl ? undefined : look.wordmark },
+      look: { base: look.base, brand: look.brand, font: look.font, palette: look.palette, layout: look.layout, wordmark: options.logoUrl ? undefined : look.wordmark },
       logoPlate: look.logoPlate,
       hero: { photo: options.heroUrl || file.hero.photo, lines: file.hero.lines, button: file.hero.button },
       topics: file.services.map(({ name, topic }) => ({ name, topic })),

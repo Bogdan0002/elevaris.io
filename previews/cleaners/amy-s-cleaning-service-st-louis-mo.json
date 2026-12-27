@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#963C2B",
     "base": "mist",
+    "brand": "#B8362A",
+    "palette": {
+      "paper": "#FFF8F4",
+      "block": "#F3B9C4",
+      "pop": "#963C2B"
+    },
+    "font": "round",
+    "layout": "poster",
     "wordmark": {
       "letters": "AC",
       "shape": "plate",

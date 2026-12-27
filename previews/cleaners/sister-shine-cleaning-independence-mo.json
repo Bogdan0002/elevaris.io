@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#8B233C",
     "base": "blush",
+    "brand": "#C22F45",
+    "palette": {
+      "paper": "#FFF8F2",
+      "block": "#F47C6E",
+      "pop": "#FCE08A"
+    },
+    "font": "soft",
+    "layout": "poster",
     "wordmark": {
       "letters": "SS",
       "shape": "plate",

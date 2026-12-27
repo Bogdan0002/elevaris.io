@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#872E24",
     "base": "lilac",
+    "brand": "#1E1A16",
+    "palette": {
+      "paper": "#FBF7EC",
+      "block": "#F1B82D",
+      "pop": "#1E1A16"
+    },
+    "font": "soft",
+    "layout": "split",
     "wordmark": {
       "letters": "SC",
       "shape": "plate",

@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "soft",
-    "brand": "#59276B",
     "base": "lilac",
+    "brand": "#CC2B63",
+    "palette": {
+      "paper": "#FBF6EF",
+      "block": "#59276B",
+      "pop": "#FFB13D"
+    },
+    "font": "round",
+    "layout": "split",
     "wordmark": {
       "letters": "GCT",
       "shape": "plate",

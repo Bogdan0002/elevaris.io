@@ -65,9 +65,15 @@
     }
   ],
   "look": {
-    "font": "fresh",
-    "brand": "#A83219",
     "base": "mint",
+    "brand": "#D63A1A",
+    "palette": {
+      "paper": "#FAF6F0",
+      "block": "#D63A1A",
+      "pop": "#123C5A"
+    },
+    "font": "fresh",
+    "layout": "split",
     "wordmark": {
       "letters": "MX",
       "shape": "plate",

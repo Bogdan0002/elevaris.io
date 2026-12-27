@@ -70,9 +70,15 @@
     }
   ],
   "look": {
-    "font": "fresh",
-    "brand": "#2147B8",
     "base": "mist",
+    "brand": "#2147F0",
+    "palette": {
+      "paper": "#F3F6FF",
+      "block": "#2147F0",
+      "pop": "#FFD84D"
+    },
+    "font": "bold",
+    "layout": "split",
     "wordmark": {
       "letters": "BH",
       "shape": "plate",

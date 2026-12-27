@@ -25,6 +25,8 @@ import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from '.
 import { SpecialtyContext, radius, scrollToQuote, useSpecialty, type QuoteRequest } from './shared'
 import { LocaleProvider, useLocale } from './locale'
 import './light.css'
+import './day.css'
+import { DayAbout, DayClose, DayGallery, DayHeader, DayHero, DayProblems, DayReviews, DayServices, DaySteps, DayVisit } from './Day'
 import { localizeConfig, localizePresentation, localizeProfile, packFor } from '@/lib/previews/site/locale'
 
 // The big tools load on their own, so a shop only downloads the one it uses.
@@ -159,6 +161,20 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
         )}
         <Daylight>
         {config.site?.paintStudio ? <BodyPage /> : config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
+        {theme.day ? <>
+          <DayHeader />
+          <DayHero />
+          {first.map(render)}
+          <DayProblems />
+          <DayServices />
+          {modules.includes('gallery') && <DayGallery />}
+          <DaySteps />
+          <DayAbout />
+          <DayReviews />
+          <DayVisit />
+          <DayClose />
+          <Footer />
+        </> : <>
         <Header />
         <Hero />
         <ProofStrip />
@@ -173,6 +189,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
         <Visit />
         <FinalCta />
         <Footer />
+        </>}
         </>}
 
         {!isPreview && (
@@ -216,7 +233,18 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
 
 /** Turns the page inside it into a light one. Our own card and demo stay outside and keep their look. */
 function Daylight({ children }: { children: ReactNode }) {
-  const { light } = useSpecialty().profile.theme
+  const { light, day, brand, onBrand, mark } = useSpecialty().profile.theme
+  if (day) {
+    const rgb = (hex: string) => hexToRgb(hex).replace(/,/g, '')
+    return (
+      <div className={`sp-day text-white ${light ? 'sp-light' : ''}`} style={Object.fromEntries(Object.entries({
+        'ink-rgb': rgb(day.ink), 'page-ink-rgb': rgb(day.ink), deep: light?.deep || '#060607', block: day.block, 'on-block-rgb': rgb(day.onBlock), 'block-button': day.blockButton, 'on-block-button': day.onBlockButton,
+        pop: day.pop, 'on-pop-rgb': rgb(day.onPop), 'pop-button': day.popButton, 'on-pop-button': day.onPopButton, 'page-brand': brand, 'page-on-brand': onBrand, 'page-mark': mark || brand,
+      }).map(([key, value]) => [`--${key}`, value]))}>
+        {children}
+      </div>
+    )
+  }
   if (!light) return <>{children}</>
   return (
     <div className="sp-light text-white" style={{ ['--ink-rgb' as string]: hexToRgb(light.ink).replace(/,/g, ''), ['--deep' as string]: light.deep }}>

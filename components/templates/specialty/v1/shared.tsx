@@ -220,6 +220,8 @@ export function Reveal({ children, delay = 0, className }: { children: React.Rea
 }
 
 export function Kicker({ children, center = false }: { children: React.ReactNode; center?: boolean }) {
+  // The pages for cleaners have no small label over every title.
+  if (useSpecialty().profile.theme.day) return null
   return (
     <p className={`mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-[var(--mark)] ${center ? 'justify-center' : ''}`}>
       <span className="h-px w-8 bg-gradient-to-r from-transparent to-[var(--mark)]" />
@@ -276,7 +278,8 @@ export function useHeading() {
 
 export function Title({ parts, className = '' }: { parts: [string, string]; className?: string }) {
   const heading = useHeading()
-  const font = useSpecialty().profile.theme.font
+  const { font, day } = useSpecialty().profile.theme
+  if (day) return <h2 className={`${heading} text-[2.3rem] !leading-[1.02] text-white text-balance sm:text-5xl lg:text-[3.75rem] ${className}`}>{parts[0]} {parts[1]}</h2>
   const industrial = font === 'industrial' || font === 'sport'
   return (
     <h2 className={`${heading} ${industrial ? 'text-[2.9rem] sm:text-6xl md:text-7xl [&>span]:inline-block' : 'text-[2.15rem] sm:text-5xl md:text-6xl'} ${className}`}>

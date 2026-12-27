@@ -45,7 +45,7 @@ export function StudioSection({ id, copy, sectionRef, stage, side, canSend, opti
   return (
     <section ref={sectionRef} id={id} className="relative scroll-mt-[calc(var(--preview-bar,0px)+2.25rem)] overflow-hidden bg-[var(--surface)] py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <Reveal className="mb-5 md:mb-7">
+        <Reveal className="studio-head mb-5 md:mb-7">
           <Kicker>{copy.kicker}</Kicker>
           <div className="gap-8 lg:flex lg:items-end lg:justify-between">
             <Title parts={copy.title} />

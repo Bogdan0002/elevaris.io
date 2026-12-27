@@ -288,7 +288,7 @@ function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
         <div className="relative flex items-center justify-between gap-2 p-3">
           <p className="truncate text-xs font-bold text-white">{copy.edition ? 'Tecstar Automotive' : context.businessName}</p>
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-semibold text-white">
-            <Moon className="h-3 w-3" /> 9:42 PM · {copy.edition ? 'Away' : 'Closed'}
+            <Moon className="h-3 w-3" /> 9:42 PM · {context.tireRescue ? 'Open 24/7' : copy.edition ? 'Away' : 'Closed'}
           </span>
         </div>
         <div className="relative px-4 pt-3">
@@ -331,7 +331,7 @@ function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
                       animate={{ scale: 1 }}
                       className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-700"
                     >
-                      <Camera className="h-3.5 w-3.5" /> 2 photos added
+                      {context.tireRescue ? <><MapPin className="h-3.5 w-3.5" /> Location added</> : <><Camera className="h-3.5 w-3.5" /> 2 photos added</>}
                     </motion.span>
                   )}
                 </div>
@@ -340,7 +340,7 @@ function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
               <div className="flex min-h-[126px] flex-col items-center justify-center text-center">
                 <Pop still={still}><Check className="h-7 w-7" strokeWidth={3} /></Pop>
                 <p className="mt-2 text-base font-bold text-slate-900">Request sent to you</p>
-                <p className="text-xs text-slate-500">While you were closed</p>
+                <p className="text-xs text-slate-500">{context.tireRescue ? 'With the driver’s location' : 'While you were closed'}</p>
               </div>
             )}
           </motion.div>
@@ -428,7 +428,7 @@ function TextBack({ copy, still, onSeen }: Pick<SceneProps, 'copy' | 'still' | '
   )
 }
 
-function InboxScene({ copy, still, onSeen }: SceneProps) {
+function InboxScene({ copy, context, still, onSeen }: SceneProps) {
   const beat = useBeats([500, 1700, 3100], still)
   useSeen(beat, { 1: 'customer_record' }, onSeen)
   const rows = [
@@ -457,7 +457,7 @@ function InboxScene({ copy, still, onSeen }: SceneProps) {
                   <span className="truncate text-sm font-bold text-slate-900">{row.title}</span>
                   <span className="shrink-0 text-[11px] text-slate-500">{row.time}</span>
                 </span>
-                <span className={`${copy.truck || copy.damage?.rearCar ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
+                <span className={`${copy.truck || copy.damage?.rearCar || context.tireRescue ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
               </span>
             </motion.div>
           ))}

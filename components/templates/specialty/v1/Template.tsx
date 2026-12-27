@@ -29,6 +29,7 @@ const PartsExplorer = dynamic(() => import('./PartsExplorer').then((module) => m
 const DetailStudio = dynamic(() => import('./DetailStudio').then((module) => module.DetailStudio))
 const DamageStudio = dynamic(() => import('./DamageStudio').then((module) => module.DamageStudio))
 const SymptomExplorer = dynamic(() => import('./SymptomExplorer').then((module) => module.SymptomExplorer))
+const TruckPage = dynamic(() => import('./truck/TruckPage'))
 
 const MODULES: Record<ModuleKey, ComponentType> = {
   'parts-explorer': PartsExplorer,
@@ -123,13 +124,14 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
           ['--radius' as string]: theme.radius,
         }}
       >
-        {theme.finish === 'brushed' && (
+        {theme.finish === 'brushed' && !config.site?.truckStudio && (
           <div
             aria-hidden
             className="pointer-events-none fixed inset-0 z-[1] opacity-[0.045]"
             style={{ backgroundImage: 'repeating-linear-gradient(105deg, #fff 0 1px, transparent 1px 3px)' }}
           />
         )}
+        {config.site?.truckStudio ? <TruckPage /> : <>
         <Header />
         <Hero />
         <ProofStrip />
@@ -144,6 +146,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
         <Visit />
         <FinalCta />
         <Footer />
+        </>}
 
         {!isPreview && (
           <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-white/10 bg-[rgba(var(--bg-rgb),0.95)] p-3 backdrop-blur md:hidden">

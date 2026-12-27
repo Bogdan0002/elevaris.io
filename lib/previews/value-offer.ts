@@ -13,6 +13,7 @@ export interface SmartWebsiteCopy {
   reviewText: string
   /** Wording that only fits some businesses. The demo has neutral defaults for each. */
   siteCta?: string
+  truck?: boolean
   /** A part the customer in the demo taps on the vehicle instead of typing a message. */
   pick?: { view: 'driver'; part: string; label: string; vehicle: string }
   /** A warning light the customer in the demo taps on the dashboard. */
@@ -58,6 +59,25 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
   const [label, ...more] = (demo?.request || copy.request).split(/(?<=[.!?])\s+/)
   const detail = more.join(' ') || context.businessName
   const tidy = label.replace(/\.$/, '')
+  if (demo?.truck) {
+    return {
+      ...copy, ...own, truck: true,
+      searchQuery: `diesel performance near ${context.city || 'me'}`,
+      teasers: ['What happens when you miss a call?', 'A lift request at 9 PM. Now what?', 'What if they want a lift quote?'],
+      siteCta: 'Build your truck',
+      bookedReply: 'Let’s go ahead with the lift.',
+      inbox: { request: 'New build inquiry', ready: { title: 'Lift booked', text: '2019 F-250 · Thursday, 9 AM' } },
+      doneLabel: 'Truck picked up',
+      scenes: {
+        ...copy.scenes,
+        site: { title: 'They try a lift and pick black wheels.', next: 'What if they call?' },
+        missed: { ...copy.scenes.missed, title: 'You’re under a truck. The phone rings.' },
+        inbox: { title: 'You get their build, follow up and book the job.', next: 'After pickup?' },
+        review: { ...copy.scenes.review, title: 'Lift installed. It asks for a Google review.' },
+      },
+      recap: copy.recap.map(item => item.key === 'site' ? { ...item, text: 'Turns truck builds into quote requests' } : item),
+    }
+  }
   if (trade === 'mechanic' || trade === 'diesel') {
     const light = /light/i.test(demo?.request || 'light')
     return { ...copy, ...symptomCopy(copy, context), ...own, light: light ? { id: 'check-engine', label: tidy, detail } : undefined, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }

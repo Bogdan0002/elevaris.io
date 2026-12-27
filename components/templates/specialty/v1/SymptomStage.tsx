@@ -102,7 +102,8 @@ const OUTSIDE_SPOTS: Partial<Record<RegionId, [number, number]>> = {
   engine: [370, 256], cooling: [300, 350], suspension: [640, 300], electrical: [492, 338], transmission: [790, 400], exhaust: [934, 376],
 }
 
-export function TruckScene({ xray, active, picked, hints, enabled, still, onTap }: {
+export function TruckScene({ xray, active, picked, hints, enabled, still, onTap, regions = regionsIn('xray') }: {
+  regions?: SymptomRegion[]
   xray: boolean
   active: RegionId | null
   picked: RegionId[]
@@ -114,7 +115,6 @@ export function TruckScene({ xray, active, picked, hints, enabled, still, onTap 
 }) {
   const id = useId().replace(/:/g, '')
   const { size: [width, height], frame, image, lit, xray: ghost, xrayLit } = TRUCK_SCENE
-  const regions = regionsIn('xray')
   const region = regions.find((item) => item.id === active)
   // Keep the last window in place while it fades out.
   const [last, setLast] = useState<SymptomRegion | undefined>(region)
@@ -185,7 +185,8 @@ export function TruckScene({ xray, active, picked, hints, enabled, still, onTap 
 
 const HOOD_SPOTS: Partial<Record<RegionId, [number, number, number]>> = { engine: [500, 200, 1], cooling: [514, 605, 1], electrical: [880, 300, 1] }
 
-export function HoodScene({ active, picked, hints, enabled, onTap }: {
+export function HoodScene({ active, picked, hints, enabled, onTap, regions = regionsIn('hood') }: {
+  regions?: SymptomRegion[]
   active: RegionId | null
   picked: RegionId[]
   hints: boolean
@@ -194,7 +195,6 @@ export function HoodScene({ active, picked, hints, enabled, onTap }: {
 }) {
   const id = useId().replace(/:/g, '')
   const { size: [width, height], frame, image, lit } = HOOD_SCENE
-  const regions = regionsIn('hood')
   const region = regions.find((item) => item.id === active)
   const zoom = region?.hood?.focus[2] || 1
   const spot = (item: SymptomRegion) => HOOD_SPOTS[item.id] || item.hood!.focus

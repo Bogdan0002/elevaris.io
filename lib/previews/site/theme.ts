@@ -3,6 +3,7 @@ import type { Theme } from '../specialty/types'
 // A shop only has to say which mood and which brand color. Everything readable is worked out from that.
 
 export const BASES = {
+  carbon: { bg: '#0B0D0E', surface: '#15191B', surface2: '#202426', accent: '#A5ADB1', mood: 'carbon black and brushed titanium' },
   ink: { bg: '#0B0C0F', surface: '#16181D', surface2: '#20232A', accent: '#D5D9E0', mood: 'near black, sharp and modern' },
   navy: { bg: '#0B1424', surface: '#14243A', surface2: '#1B2F4A', accent: '#B8C4D1', mood: 'deep blue, calm and dependable' },
   graphite: { bg: '#171816', surface: '#252623', surface2: '#2E2F2B', accent: '#F3EFE5', mood: 'warm gray, metal yard' },

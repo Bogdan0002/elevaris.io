@@ -20,7 +20,9 @@ const look = z.object({
   wordmark: wordmark.optional(),
 }).strict()
 const pair = (max: number) => z.tuple([text(max), text(max)])
+const truckStudio = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/) }).strict().optional()
 const demo = z.object({
+  truck: z.boolean().optional(),
   /** What a customer sends after hours, e.g. "Check engine light, running rough. 2017 Silverado." */
   request: text(90),
   /** The question in the missed-call text, e.g. "What's your car doing?" */
@@ -32,6 +34,7 @@ const demo = z.object({
 /** The part of the file that is stored with the preview and drives the design. */
 export const siteSchema = z.object({
   version: z.literal(1),
+  truckStudio,
   trade: z.enum(TRADE_KEYS),
   look,
   /** Set when the uploaded logo is dark and needs a light plate behind it. */
@@ -44,7 +47,7 @@ export const siteSchema = z.object({
   topics: z.array(z.object({ name: z.string(), topic: z.string() })).max(10),
   about: z.object({ title: pair(28), photo: z.number().int().optional() }),
   facts: z.array(text(34)).length(4),
-  problems: z.array(z.object({ topic: z.string(), says: text(44) })).max(4),
+  problems: z.array(z.object({ topic: z.string(), says: text(52) })).max(4),
   gallery: z.array(z.number().int()).max(9).optional(),
   closing: text(44),
   mobile: z.boolean().optional(),
@@ -54,6 +57,7 @@ export type SiteConfig = z.infer<typeof siteSchema>
 
 /** The whole file: previews/<name>.json */
 export const previewFileSchema = z.object({
+  truckStudio,
   trade: z.enum(TRADE_KEYS),
   business: z.object({
     name: text(60),
@@ -63,6 +67,7 @@ export const previewFileSchema = z.object({
     address: text(120).optional(),
     email: z.string().email().optional(),
     placeId: z.string().regex(/^ChIJ[\w-]{20,}$/, 'A Google Place ID starts with ChIJ').optional(),
+    profileUrl: z.string().url().startsWith('https://www.google.com/maps/').optional(),
     rating: z.number().min(1).max(5).optional(),
     reviewCount: z.number().int().min(1).optional(),
     hours: text(300).optional(),
@@ -84,7 +89,7 @@ export const previewFileSchema = z.object({
   services: z.array(z.object({ topic: z.string(), name: text(34), text: text(170, 40) }).strict()).min(4).max(10),
   about: z.object({ title: pair(28), text: z.array(text(420, 80)).min(1).max(2), photo: z.number().int().optional() }).strict(),
   facts: z.array(text(34)).length(4),
-  problems: z.array(z.object({ topic: z.string(), says: text(44) }).strict()).length(4),
+  problems: z.array(z.object({ topic: z.string(), says: text(52) }).strict()).length(4),
   /** Five photos fill the grid. The first one is shown big. */
   gallery: z.array(z.number().int()).length(5).optional(),
   closing: text(44),

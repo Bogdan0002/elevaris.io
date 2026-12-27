@@ -21,7 +21,7 @@ const sameText = (name: string) => new RegExp(`^${name.trim().replace(/[.*+?^${}
 const seed = (value: string) => Array.from(value).reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 7)
 
 export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'business' | 'slug'>): SpecialtyProfile {
-  const preset = tradePreset(site.trade)
+  const preset = tradePreset(site.trade, Boolean(site.truckStudio))
   const base = preset.profile
   const { name, city, state } = config.business
   const place = [city, state].filter(Boolean).join(', ')
@@ -52,10 +52,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     ...base,
     name: `${name} site`,
     industry: `${preset.label.split(/ [(/]/)[0]} in ${city}`,
-    theme: buildTheme(site.look.base, site.look.brand, site.look.font),
+    theme: buildTheme(site.truckStudio ? 'carbon' : site.look.base, site.look.brand, site.look.font),
     wordmark: site.look.wordmark ? { ...site.look.wordmark, slant: site.look.font === 'sport' } : undefined,
     logoPlate: site.logoPlate ? 'light' : undefined,
-    favicon: faviconFor(site),
+    favicon: site.truckStudio?.emblem || faviconFor(site),
     // A mobile business shows the area it covers, not a pin people would drive to.
     mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
     visit: site.mobile

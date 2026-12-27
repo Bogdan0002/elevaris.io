@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { AlertTriangle, ArrowRight, Check, ChevronDown, Phone, Plus, Power, RotateCcw, X, ZoomOut } from 'lucide-react'
 import {
   HOOD_SCENE, REGION_ORDER, SYMPTOM_VIEWS, TRUCK_SCENE, WARNING_LIGHTS, lightById, regionById, regionsIn,
-  type LightMode, type RegionId, type Symptom, type SymptomView, type WarningLight,
+  type LightMode, type RegionId, type Symptom, type SymptomView, type WarningLight, type SymptomRegion, type SymptomTarget,
 } from '@/lib/previews/specialty/symptom-map'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
 import { concernText, concernsRequest, groupConcerns, onSymptomExplorer, openSymptomExplorer, optionFor, useConcerns, type Concern } from './concerns-store'
@@ -16,7 +16,7 @@ import { Kicker, Reveal, Title, brandButton, radius, scrollToQuote, useHeading, 
 const FIRST_HINTS: RegionId[] = ['engine', 'front-brakes', 'cooling', 'suspension', 'cabin', 'dashboard', 'rear-brakes', 'electrical', 'transmission', 'exhaust']
 const VIEW_TITLES: Record<SymptomView, string> = { outside: 'Tap where it happens', xray: 'Look inside', hood: 'Under the hood', dash: 'Which light is on?' }
 
-export function SymptomExplorer() {
+export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]; target?: SymptomTarget }) {
   const { config, profile, requestQuote } = useSpecialty()
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
@@ -36,9 +36,11 @@ export function SymptomExplorer() {
   const stageRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const region = regionById(regionId)
+  const findRegion = (id?: RegionId | null) => regions ? regions.find(item => item.id === id) : regionById(id)
+  const order = regions?.map(item => item.id) || REGION_ORDER
+  const region = findRegion(regionId)
   const light = lightById(lightId)
-  const pickedRegions = REGION_ORDER.filter((id) => concerns.some((item) => item.target?.region === id || (id === 'dashboard' && item.target?.light)))
+  const pickedRegions = order.filter((id) => concerns.some((item) => item.target?.region === id || (id === 'dashboard' && item.target?.light)))
   const pickedLights = WARNING_LIGHTS.filter((item) => concerns.some((concern) => concern.id === `light:${item.id}`)).map((item) => item.id)
   const groups = groupConcerns(concerns)
 
@@ -71,21 +73,23 @@ export function SymptomExplorer() {
     if (next === 'dash' && view !== 'dash') setStart((value) => value + 1)
     setView(next)
     setAsk(null)
-    if (!regionsIn(next).some((item) => item.id === regionId)) setRegionId(null)
+    if (regions ? next === 'dash' || (next === 'hood' && !region?.hood) : !regionsIn(next).some((item) => item.id === regionId)) setRegionId(null)
   }
 
-  const latest = useRef({ openLight, show })
-  latest.current = { openLight, show }
-  useEffect(() => onSymptomExplorer((target) => {
+  const open = (target: SymptomTarget) => {
     setNear(true)
-    latest.current.show(target.view || 'outside')
+    show(target.view || 'outside')
     setRegionId(target.region || null)
-    latest.current.openLight(target.light || null)
+    openLight(target.light || null)
     setAsk(target.prompt ? { prompt: target.prompt, among: target.among || [] } : null)
-    const from = regionById(target.region)
+    const from = findRegion(target.region)
     const symptom = from?.symptoms.find((item) => item.id === target.symptom)
-    if (from && symptom) concernsRequest.put({ id: `${from.id}:${symptom.id}`, area: from.label, label: symptom.short, option: from.option, target: { view: target.view, region: from.id } })
-  }), [])
+    if (from && symptom) concernsRequest.put({ id: `${from.id}:${symptom.id}`, area: from.label, label: symptom.short, option: from.option, target: { view: target.view, region: from.id, when: target.when } })
+  }
+  const latest = useRef(open)
+  latest.current = open
+  useEffect(() => onSymptomExplorer(next => latest.current(next)), [])
+  useEffect(() => { if (target) latest.current(target) }, [target])
 
   if (!data) return null
 
@@ -103,7 +107,7 @@ export function SymptomExplorer() {
       settle()
       return
     }
-    if (view === 'dash' || !regionsIn(view).some((item) => item.id === id)) setView('xray')
+    if (view === 'dash' || (regions ? view === 'hood' && !findRegion(id)?.hood : !regionsIn(view).some((item) => item.id === id))) setView('xray')
     setRegionId((current) => (current === id && view !== 'dash' ? null : id))
     settle()
   }
@@ -145,14 +149,15 @@ export function SymptomExplorer() {
     if (typed.trim()) concernsRequest.putText(typed)
     const several = typed.trim() ? [...concerns, { id: 'typed', area: '', label: '', option: 'unsure' }] : concerns
     setTyped('')
-    requestQuote(optionFor(several, data.severalOption, data.option))
+    const when = [...new Set(concerns.map(item => item.target?.when).filter(Boolean))].join(', ')
+    requestQuote(regions ? data.option : optionFor(several, data.severalOption, data.option), undefined, undefined, when ? { when } : undefined)
     // The form grows once the concerns are in it, so line it up again.
     window.setTimeout(scrollToQuote, 700)
   }
 
   const starters = !region && !ask && view !== 'dash' && !concerns.length ? profile.quickMatch.items.filter((item) => item.symptoms) : []
   const truck = view === 'outside' || view === 'xray'
-  const hints = ask ? ask.among : FIRST_HINTS
+  const hints = ask ? ask.among : regions ? order : FIRST_HINTS
   const title = view === 'dash' ? light?.label || VIEW_TITLES.dash : region?.label || ask?.prompt || VIEW_TITLES[view]
   const warnings = region ? Array.from(new Set(region.symptoms.filter((item) => item.stop && concerns.some((concern) => concern.id === `${region.id}:${item.id}`)).map((item) => item.stop!))) : []
   const layer = 'absolute inset-0 flex items-center justify-center transition-[opacity,transform,visibility] duration-700 ease-out motion-reduce:transition-none'
@@ -193,12 +198,12 @@ export function SymptomExplorer() {
               {near && (
                 <>
                   <div className={`${layer} ${truck ? '' : 'pointer-events-none invisible opacity-0'} ${view === 'hood' ? '[transform:scale(1.9)_translate(14%,4%)]' : view === 'dash' ? '[transform:scale(2.3)_translate(4%,20%)]' : ''}`} aria-hidden={!truck}>
-                    <TruckScene xray={view === 'xray'} active={truck ? regionId : null} picked={pickedRegions} hints={hints} enabled={truck} still={still} onTap={tapRegion} />
+                    <TruckScene regions={regions} xray={view === 'xray'} active={truck ? regionId : null} picked={pickedRegions} hints={hints} enabled={truck} still={still} onTap={tapRegion} />
                   </div>
                   <div className={`${layer} ${view === 'hood' ? '' : 'pointer-events-none invisible scale-90 opacity-0'}`} aria-hidden={view !== 'hood'}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={HOOD_SCENE.image} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-xl" />
-                    <div className="relative h-full w-full"><HoodScene active={view === 'hood' ? regionId : null} picked={pickedRegions} hints enabled={view === 'hood'} onTap={tapRegion} /></div>
+                    <div className="relative h-full w-full"><HoodScene regions={regions?.filter(item => item.hood)} active={view === 'hood' ? regionId : null} picked={pickedRegions} hints enabled={view === 'hood'} onTap={tapRegion} /></div>
                   </div>
                   <div className={`${layer} ${view === 'dash' ? '' : 'pointer-events-none invisible scale-75 opacity-0'}`} aria-hidden={view !== 'dash'}>
                     <div className="h-full w-full px-1 pb-1 pt-1 sm:p-3"><InstrumentCluster active={lightId} mode={mode} picked={pickedLights} start={start} still={still} disabled={view !== 'dash'} onTap={tapLight} /></div>
@@ -225,8 +230,8 @@ export function SymptomExplorer() {
                   </button>
                   {WARNING_LIGHTS.map((item) => <Chip key={item.id} on={lightId === item.id} kept={pickedLights.includes(item.id)} label={item.label} onClick={() => tapLight(item.id)} />)}
                 </>
-              ) : REGION_ORDER.map((id) => {
-                const item = regionById(id)!
+              ) : order.map((id) => {
+                const item = findRegion(id)!
                 return <Chip key={id} on={regionId === id} kept={pickedRegions.includes(id)} label={item.label} onClick={() => tapRegion(id)} />
               })}
             </div>
@@ -248,7 +253,7 @@ export function SymptomExplorer() {
                     <svg viewBox="0 0 64 64" aria-hidden className={`h-12 w-12 shrink-0 ${light.color === 'red' ? 'text-[#FF4438]' : 'text-[#FFB11F]'}`}><LampSymbol id={light.id} /></svg>
                     <p className={`${heading} text-3xl text-white`}>{light.label}</p>
                   </div>
-                  <p className="mt-3 text-[15px] leading-relaxed text-white/85">{light.means}</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-white/85">{regions ? 'Tell us when this light came on. A mechanic needs to inspect the truck to find the cause.' : light.means}</p>
                   {light.modes && (
                     <div className="mt-4">
                       <p className="mb-2 text-sm font-semibold text-white/75">Is it steady or flashing?</p>
@@ -276,7 +281,7 @@ export function SymptomExplorer() {
             ) : region ? (
               <motion.div key={region.id} initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
                 <p className={`${heading} text-3xl text-white`}>{region.label}</p>
-                <p className="mt-1 text-sm text-white/75">Pick everything that sounds like your car.</p>
+                <p className="mt-1 text-sm text-white/75">Pick everything that sounds like your {regions ? 'truck' : 'car'}.</p>
                 <ul className="mt-3 grid gap-2">
                   {region.symptoms.map((item) => {
                     const on = concerns.some((concern) => concern.id === `${region.id}:${item.id}`)

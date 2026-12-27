@@ -25,7 +25,7 @@ export function Wordmark({ spec, large = false, wrap = false }: { spec: Wordmark
         </svg>
         {spec.icon
           ? <span className="relative text-[var(--on-brand)]"><Icon name={spec.icon} className={large ? 'h-8 w-8' : 'h-5 w-5 md:h-7 md:w-7'} strokeWidth={2.4} /></span>
-          : <span className={`${profile.theme.heading} ${slant} relative leading-none text-[var(--on-brand)] ${large ? 'text-3xl' : 'text-xl md:text-2xl'}`}>{spec.letters}</span>}
+          : <span className={`${profile.theme.heading} ${slant} relative leading-none text-[var(--on-brand)] ${profile.theme.light && spec.letters.length > 2 ? (large ? 'text-xl' : 'text-sm md:text-base') : large ? 'text-3xl' : 'text-xl md:text-2xl'}`}>{spec.letters}</span>}
       </span>
       <span className="min-w-0">
         <span className={`${profile.theme.heading} ${slant} ${metal} block ${wrap ? '' : 'truncate'} leading-[1.02] ${large ? 'text-4xl' : long ? 'text-[1.2rem] sm:text-2xl md:text-[1.9rem]' : 'text-2xl sm:text-3xl md:text-[2.3rem]'}`}>{spec.top}</span>

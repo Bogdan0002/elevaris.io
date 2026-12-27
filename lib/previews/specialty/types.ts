@@ -10,7 +10,7 @@ export type DamageKind = 'dent' | 'scratch' | 'crack' | 'rust' | 'hail' | 'paint
 /** Where a vehicle studio opens: which side, what is already picked, and which panel. */
 export interface StudioTarget {
   /** The last three are the tabs of the tire studio. */
-  view?: 'driver' | 'front' | 'passenger' | 'rear' | 'tires' | 'tread' | 'size'
+  view?: 'driver' | 'front' | 'passenger' | 'rear' | 'tires' | 'tread' | 'size' | RoomKey
   pick?: string
   part?: string
 }
@@ -23,6 +23,8 @@ export interface StudioCopy {
   emptyText: string
   cta: string
   note?: string
+  /** Placeholder of the "in your own words" field. */
+  typeHint?: string
   /** Quote options used with nothing picked and with more than one kind of thing. */
   option: string
   severalOption: string
@@ -39,7 +41,9 @@ export interface WordmarkSpec {
   slant?: boolean
 }
 
-export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio'
+export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio' | '#room-studio'
+
+export type RoomKey = 'kitchen' | 'bathroom' | 'living' | 'office'
 
 export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler' | 'shop'
 
@@ -50,6 +54,7 @@ export type ModuleKey =
   | 'detail-studio'
   | 'damage-studio'
   | 'tire-studio'
+  | 'room-studio'
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
@@ -126,6 +131,8 @@ export interface FormField {
   options?: string[]
   showFor?: string[]
   half?: boolean
+  /** Left out when the visitor already answered it in the tool on the page. */
+  fromTool?: boolean
 }
 
 export interface QuickMatchItem {
@@ -168,8 +175,10 @@ export interface Theme {
   mark?: string
   /** Optional surface treatment. Brushed adds a faint linear metal grain. */
   finish?: 'brushed'
-  /** Industrial is condensed sign lettering, sport is a fast slanted condensed face, heritage a sturdy slab. */
-  font?: 'industrial' | 'sport' | 'heritage'
+  /** Industrial is condensed sign lettering, sport is a fast slanted condensed face, heritage a sturdy slab, fresh a friendly grotesque, soft a warm serif. */
+  font?: 'industrial' | 'sport' | 'heritage' | 'fresh' | 'soft'
+  /** Set on light websites: the text color, the footer, and the highlight used on top of photos. */
+  light?: { ink: string; deep: string; mark: string }
 }
 
 export interface BeforeAfterPair {
@@ -361,6 +370,28 @@ export interface SpecialtyProfile {
     problems: Array<{ id: string; label: string; option: string; text: string; show?: 'tread' | 'size'; depth?: number }>
     kindTitle: string
     kinds: Array<{ label: string; option: string }>
+  }
+  /** Dirty rooms the visitor wipes clean, then the cleaning they want: rooms, how often and extras. */
+  roomStudio?: StudioCopy & {
+    rooms: RoomKey[]
+    /** Other names for the tabs, e.g. "Restroom" for offices. */
+    roomNames?: Partial<Record<RoomKey, string>>
+    dragTitle: string
+    wipingTitle: string
+    doneTitle: string
+    planTitle: string
+    kindTitle: string
+    /** Each one is also an option of the form. */
+    kinds: Array<{ id: string; label: string }>
+    /** Kinds that ask for bedrooms and bathrooms, and the one that asks how often. */
+    homeKinds: string[]
+    repeatKind: string
+    often: string[]
+    sizes: string[]
+    levelTitle: string
+    levels: Array<{ id: string; label: string; amount: number }>
+    /** `needs` hides an extra the business didn't list. `room` and `part` say where it is on the picture. */
+    extras: Array<{ id: string; label: string; room?: RoomKey; part?: string; needs?: string; office?: boolean }>
   }
   gallery?: { nav?: string; kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
   /** Preview inventory. Live sites hide these example units until real stock is added. */

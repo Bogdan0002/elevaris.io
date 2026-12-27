@@ -1,0 +1,46 @@
+/* The specialty design was drawn for dark pages: "white" is the text and "black" the shade. A light website
+   swaps the two inside .sp-light, and .on-dark swaps them back on top of photos and dark areas. */
+.sp-light {
+  --white-rgb: var(--ink-rgb);
+  --black-rgb: 255 255 255;
+  --metal-mid: rgb(var(--ink-rgb));
+  --metal-end: rgb(var(--ink-rgb) / 0.86);
+}
+
+.on-dark {
+  --white-rgb: 255 255 255;
+  --black-rgb: 0 0 0;
+  --mark: var(--mark-dark);
+}
+
+/* Small gray text needs more ink on white than it needs light on black. */
+.sp-light :is(.text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60):not(.on-dark *) {
+  color: rgb(var(--white-rgb) / 0.68);
+}
+.sp-light :is(.text-white\/65, .text-white\/70, .text-white\/75):not(.on-dark *) {
+  color: rgb(var(--white-rgb) / 0.78);
+}
+.sp-light [class*='text-shadow']:not(.on-dark *) {
+  text-shadow: none;
+}
+
+/* Softer buttons and cards, closer to a home than to a shop sign. */
+.sp-light :is(a, button).uppercase {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sp-light :is(a, button).uppercase.text-xs {
+  font-size: 0.875rem;
+}
+.sp-light :is(a, button).uppercase.text-sm {
+  font-size: 1rem;
+}
+.sp-light #quote {
+  box-shadow: 0 30px 70px -30px rgb(var(--ink-rgb) / 0.35);
+}
+.sp-light :is(article, [data-studio-stage], [data-concerns]) {
+  box-shadow: 0 18px 44px -30px rgb(var(--ink-rgb) / 0.4);
+}
+.sp-light header nav.shadow-xl {
+  box-shadow: 0 10px 30px -18px rgb(var(--ink-rgb) / 0.35);
+}

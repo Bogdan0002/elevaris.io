@@ -12,6 +12,7 @@ const TOOLS: Array<[selector: string, tool: ToolId]> = [
   ['#detail-studio', 'detail_studio'],
   ['#damage-studio', 'damage_studio'],
   ['#tire-studio', 'tire_studio'],
+  ['#room-studio', 'room_studio'],
   ['[aria-label="Paint studio"]', 'paint_studio'],
   ['#studio', 'truck_studio'],
   ['#builder', 'truck_edition'],

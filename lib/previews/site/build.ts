@@ -3,6 +3,7 @@ import { slugify } from '@/lib/utils/slugify'
 import { applyPreviewDefaults } from '../helpers'
 import type { PreviewConfig } from '../types'
 import { previewFileSchema, type PreviewFile, type SiteConfig } from './spec'
+import { basesFor, fontsFor } from './theme'
 import { tradePreset, tradeTemplateId } from './trades'
 
 // Everything between "a file about one shop" and "a preview in the database". No file system and no
@@ -30,8 +31,16 @@ const CLAIMS: Array<[RegExp, string]> = [
   [/\b(best|#1|number one|top[- ]rated|5[- ]star|five[- ]star|cheapest|lowest price)\b/i, 'being the best or cheapest'],
   [/\bfree\b/i, 'something being free'],
 ]
+/** What cleaners would have to prove, and what every one of them writes. */
+const CLEANING_CLAIMS: Array<[RegExp, string]> = [
+  [/\b(eco[- ]friendly|green products|non[- ]?toxic|chemical[- ]free|(pet|kid|child)[- ]safe)\b/i, 'which products they use'],
+  [/\b(background[- ]check(ed|s)?|vetted|screened)\b/i, 'that the staff is checked'],
+]
+const CLEANING_BANNED: Array<[RegExp, string]> = [
+  [/\b(sparkling|sparkles?|spotless(ly)?|pristine|squeaky|shine bright|(tailored|customized) (to|cleaning)|attention to detail|every corner|fresh and clean)\b/i, 'Every cleaner says this. Name the thing: the crumbs under the toaster, the ring around the tub, the dog hair on the stairs.'],
+]
 /** Claims in a text that somebody has to have checked. */
-export const claimsIn = (value: string): string[] => CLAIMS.flatMap(([pattern]) => pattern.exec(value)?.[0] || [])
+export const claimsIn = (value: string): string[] => [...CLAIMS, ...CLEANING_CLAIMS].flatMap(([pattern]) => pattern.exec(value)?.[0] || [])
 const GENERIC_HEADLINE = /\b(welcome to|professional|auto repair in|services? in|your trusted|affordable|reliable)\b/i
 
 /** Typed apostrophes look cheap in big letters, so they become real ones. Links and file paths stay as they are. */
@@ -61,6 +70,8 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (file.shopStudio && (file.trade !== 'mechanic' || file.truckStudio || file.paintStudio || file.edition)) fix('shopStudio', 'Use the mechanic trade with no other studio.')
   if (file.languages?.es && file.languages.es.services.length !== file.services.length) fix('languages.es.services', 'Spanish services must match the English list.')
   if (file.languages?.en && file.languages.en.services.length !== file.services.length) fix('languages.en.services', 'English services must match the shop list.')
+  if (!basesFor(Boolean(preset.cleaning)).includes(file.look.base)) fix('look.base', `Use one of: ${basesFor(Boolean(preset.cleaning)).join(', ')}`)
+  if (!fontsFor(Boolean(preset.cleaning)).includes(file.look.font)) fix('look.font', `Use one of: ${fontsFor(Boolean(preset.cleaning)).join(', ')}`)
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
 
@@ -120,8 +131,8 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   for (const [where, value] of visible) {
     // Their own name may contain one of these words ("Premier Auto").
     const text = value.replace(new RegExp(file.business.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
-    for (const [pattern, why] of BANNED) { const hit = pattern.exec(text); if (hit) fix(where, `"${hit[0]}": ${why}`) }
-    for (const [pattern, what] of CLAIMS) {
+    for (const [pattern, why] of preset.cleaning ? [...BANNED, ...CLEANING_BANNED] : BANNED) { const hit = pattern.exec(text); if (hit) fix(where, `"${hit[0]}": ${why}`) }
+    for (const [pattern, what] of preset.cleaning ? [...CLAIMS, ...CLEANING_CLAIMS] : CLAIMS) {
       const hit = pattern.exec(text)
       if (hit && !new RegExp(hit[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(verified)) fix(where, `"${hit[0]}" claims ${what}. Take it out, or add it to "verified" with where you read it.`)
     }
@@ -167,7 +178,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     mode: 'preview',
     attributionId: options.attributionId || randomUUID(),
     slug: options.slug || previewSlug(file),
-    niche: 'auto-repair',
+    niche: preset.cleaning ? 'cleaning' : 'auto-repair',
     templateId: tradeTemplateId(file.trade),
     business: { name: business.name, city: business.city, state: business.state, phone: business.phone, address: business.address, email: business.email, website: business.instagram },
     placeId: business.placeId,

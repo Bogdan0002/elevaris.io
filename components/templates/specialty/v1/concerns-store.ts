@@ -102,7 +102,7 @@ const STUDIO_EVENT = 'elevaris:studio'
 /** Scrolls to the wash, damage or tire studio and turns it to the right place first. */
 export function openStudio(target: StudioTarget = {}) {
   window.dispatchEvent(new CustomEvent<StudioTarget>(STUDIO_EVENT, { detail: target }))
-  document.querySelector('#detail-studio [data-studio-stage], #damage-studio [data-studio-stage], #tire-studio [data-studio-stage]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document.querySelector('#detail-studio [data-studio-stage], #damage-studio [data-studio-stage], #tire-studio [data-studio-stage], #room-studio [data-studio-stage]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export function onStudio(handler: (target: StudioTarget) => void) {

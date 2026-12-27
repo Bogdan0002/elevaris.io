@@ -5,6 +5,19 @@ import { motion } from 'framer-motion'
 import {
   Activity,
   AlertOctagon,
+  AppWindow,
+  Bath,
+  BedDouble,
+  Boxes,
+  CalendarDays,
+  CookingPot,
+  Home,
+  KeyRound,
+  PawPrint,
+  Refrigerator,
+  Repeat,
+  Shirt,
+  Sofa,
   BadgeCheck,
   BadgeDollarSign,
   BatteryWarning,
@@ -82,6 +95,19 @@ import type { SpecialtyProfile } from '@/lib/previews/specialty/types'
 const ICONS: Record<string, LucideIcon> = {
   Activity,
   AlertOctagon,
+  AppWindow,
+  Bath,
+  BedDouble,
+  Boxes,
+  CalendarDays,
+  CookingPot,
+  Home,
+  KeyRound,
+  PawPrint,
+  Refrigerator,
+  Repeat,
+  Shirt,
+  Sofa,
   BadgeCheck,
   BadgeDollarSign,
   BatteryWarning,
@@ -182,7 +208,7 @@ export function Kicker({ children, center = false }: { children: React.ReactNode
 }
 
 // Italic glyphs overhang their box; the padding keeps bg-clip-text from cutting off the last letter.
-export const metal = 'bg-gradient-to-b from-white via-[var(--accent)] to-white/55 bg-clip-text pr-[0.12em] text-transparent [box-decoration-break:clone]'
+export const metal = 'bg-gradient-to-b from-white via-[color:var(--metal-mid)] to-[color:var(--metal-end)] bg-clip-text pr-[0.12em] text-transparent [box-decoration-break:clone]'
 export const radius = 'rounded-[var(--radius)]'
 export const surface = `${radius} border border-white/10 bg-[var(--surface)]`
 export const brandButton = `${radius} inline-flex items-center justify-center gap-2 bg-[var(--brand)] font-bold uppercase tracking-wider text-[var(--on-brand)] shadow-[0_18px_40px_-14px_rgba(var(--brand-rgb),0.8)] transition hover:brightness-110 active:scale-[0.98]`

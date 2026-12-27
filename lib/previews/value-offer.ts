@@ -20,7 +20,7 @@ export interface SmartWebsiteCopy {
   /** A warning light the customer in the demo taps on the dashboard. */
   light?: { id: string; label: string; detail: string }
   /** The customer in the demo washes the truck, or marks a dent on it. */
-  wash?: { label: string; detail: string }
+  wash?: { label: string; detail: string; room?: 'kitchen' | 'office' }
   damage?: { label: string; detail: string; rearCar?: boolean }
   inbox?: { request: string; ready: { title: string; text: string } }
   doneLabel?: string
@@ -169,6 +169,29 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
         review: { ...copy.scenes.review, title: 'They love it. It asks for the review.' },
       },
       recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes detail requests day and night' } : item)),
+    }
+  }
+  if (trade === 'cleaning' || trade === 'office-cleaning') {
+    const office = trade === 'office-cleaning'
+    return {
+      ...copy, ...own,
+      customer: 'Sarah M.',
+      teasers: office ? ['What happens when you miss a call?', 'An office asks for a price at 9 PM. Then what?', 'What if they just want a price?']
+        : ['What happens when you’re mid-clean and the phone rings?', 'Someone wants a price at 9 PM. Then what?', 'What if they just want a price?'],
+      siteCta: 'Get a price',
+      wash: { label: tidy, detail, room: office ? 'office' : 'kitchen' },
+      bookedReply: 'Thursday morning works.',
+      inbox: { request: 'New cleaning request', ready: { title: 'First cleaning booked', text: 'Thursday, 9:00 AM' } },
+      doneLabel: 'Cleaning done',
+      scenes: {
+        ...copy.scenes,
+        search: { ...copy.scenes.search, title: `${office ? 'An office manager' : 'Somebody'}${context.city ? ` in ${context.city}` : ''} needs a cleaner.` },
+        site: { ...copy.scenes.site, title: office ? 'They wipe the office, say how big theirs is, and it’s yours.' : 'They wipe the kitchen, pick their rooms, and it’s yours.' },
+        missed: { ...copy.scenes.missed, title: 'You’re scrubbing a shower. The phone rings.' },
+        inbox: { title: 'The rooms and how often, already written down.', next: 'And after the cleaning?' },
+        review: { ...copy.scenes.review, title: office ? 'The office looks great. It asks for the review.' : 'They come home to clean. It asks for the review.' },
+      },
+      recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes cleaning requests day and night' } : item)),
     }
   }
   if (trade === 'collision' || trade === 'dent') {

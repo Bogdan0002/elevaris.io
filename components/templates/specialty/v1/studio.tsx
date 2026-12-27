@@ -84,7 +84,7 @@ export function StageFrame({ stageRef, tabs, active, onTab, children, footer }: 
           </button>
         ))}
       </div>}
-      <div className="relative h-[clamp(228px,calc(100svh-430px),300px)] overflow-hidden sm:h-[430px] lg:h-[clamp(340px,calc(100vh-400px),540px)]">{children}</div>
+      <div className="on-dark relative h-[clamp(228px,calc(100svh-430px),300px)] overflow-hidden sm:h-[430px] lg:h-[clamp(340px,calc(100vh-400px),540px)]">{children}</div>
       {footer}
     </div>
   )
@@ -174,7 +174,7 @@ function StudioRequest({ copy, beforeSend, optionOf, values }: { copy: StudioCop
         <p className="mt-1 text-sm text-white/75">{copy.emptyText}</p>
       )}
       <form onSubmit={add} className="mt-3 flex gap-2">
-        <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Anything else? Use your own words" aria-label="Add something in your own words" className={`${radius} h-12 w-full min-w-0 border border-white/20 bg-black/30 px-3 text-[15px] text-white placeholder:text-white/60 outline-none transition focus:border-[var(--mark)]`} />
+        <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={copy.typeHint || 'Anything else? Use your own words'} aria-label="Add something in your own words" className={`${radius} h-12 w-full min-w-0 border border-white/20 bg-black/30 px-3 text-[15px] text-white placeholder:text-white/60 outline-none transition focus:border-[var(--mark)]`} />
         <button type="submit" aria-label="Add" disabled={!typed.trim()} className={`${radius} flex h-12 w-12 shrink-0 items-center justify-center border border-white/25 text-white transition enabled:hover:border-white/60 disabled:opacity-40`}><Plus className="h-5 w-5" /></button>
       </form>
       <div className="mt-3 flex flex-col gap-2">

@@ -18,6 +18,30 @@ const Result = ({ show, label, detail }: { show: boolean; label: string; detail:
 
 /** The customer in the demo washing the same truck as the page behind it. */
 export function WashPick({ wash, tapped, still }: { wash: NonNullable<SmartWebsiteCopy['wash']>; tapped: boolean; still: boolean }) {
+  if (wash.room) return <RoomWash room={wash.room} wash={wash} tapped={tapped} still={still} />
+  return <TruckWash wash={wash} tapped={tapped} still={still} />
+}
+
+/** Same idea with the room from the page. */
+function RoomWash({ room, wash, tapped, still }: { room: 'kitchen' | 'office'; wash: NonNullable<SmartWebsiteCopy['wash']>; tapped: boolean; still: boolean }) {
+  return (
+    <>
+      <p className="text-xs font-semibold text-slate-500">Wipe it, then pick what yours needs</p>
+      <div className="mt-1.5 h-[112px] overflow-hidden rounded-lg">
+        <svg viewBox="0 190 1280 430" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
+          <image href={`/room-studio/${room}-clean.webp`} width={1280} height={720} />
+          <clipPath id="demo-room">
+            <motion.rect y="0" height={720} width={1280} initial={{ x: still ? 1280 : 0 }} animate={{ x: 1280 }} transition={{ duration: still ? 0 : 1.9, ease: 'easeInOut', delay: 0.3 }} />
+          </clipPath>
+          <image href={`/room-studio/${room}-dirty.webp`} width={1280} height={720} clipPath="url(#demo-room)" />
+        </svg>
+      </div>
+      <Result show={tapped} label={wash.label} detail={wash.detail} />
+    </>
+  )
+}
+
+function TruckWash({ wash, tapped, still }: { wash: NonNullable<SmartWebsiteCopy['wash']>; tapped: boolean; still: boolean }) {
   const scene = PARTS_SCENES.truck.driver
   const [x, y, width, height] = scene.frame
   return (

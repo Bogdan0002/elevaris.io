@@ -2,7 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ChevronsLeftRight } from 'lucide-react'
+import { Check, ChevronsLeftRight, Plus } from 'lucide-react'
 import type { PartsScene } from '@/lib/previews/specialty/parts-map'
 import { PaintLayer } from './Showroom'
 
@@ -32,6 +32,11 @@ export const WashStage = forwardRef<WashHandle, {
   mask?: string
   /** Seats and carpets are vacuumed instead of foamed, and the picture fills the box. */
   inside?: boolean
+  /** A whole room wiped with suds. Goes together with `inside`. */
+  wipe?: boolean
+  /** Points on the clean picture that can be tapped. */
+  spots?: Array<{ id: string; label: string; at: [number, number]; on: boolean }>
+  onSpot?: (id: string) => void
   /** Water beads on the clean paint. */
   beads?: boolean
   /** Parts that light up once, for the service that was just picked. */
@@ -43,7 +48,7 @@ export const WashStage = forwardRef<WashHandle, {
   onProgress?: (percent: number) => void
   onDone: () => void
   onTouch: () => void
-}>(function WashStage({ scene, dirty, sceneKey, amount, still, paint = 'white', mask, inside = false, beads = false, flash, auto, compare = false, onProgress, onDone, onTouch }, handle) {
+}>(function WashStage({ scene, dirty, sceneKey, amount, still, paint = 'white', mask, inside = false, wipe = false, spots, onSpot, beads = false, flash, auto, compare = false, onProgress, onDone, onTouch }, handle) {
   const id = useId().replace(/:/g, '')
   const boxRef = useRef<HTMLDivElement>(null)
   const dirtRef = useRef<HTMLCanvasElement>(null)
@@ -65,7 +70,8 @@ export const WashStage = forwardRef<WashHandle, {
   const shown = useRef(fit)
   shown.current = fit
   const [width, height] = scene.size
-  const brush = fit.scale && fit.scale < 0.55 ? 66 : 50
+  const dust = inside && !wipe
+  const brush = wipe ? (fit.scale && fit.scale < 0.55 ? 118 : 84) : fit.scale && fit.scale < 0.55 ? 66 : 50
   const outline = useMemo(() => scene.parts.map((item) => item.d).join(' '), [scene])
   const callbacks = useRef({ onDone, onTouch, onProgress })
   callbacks.current = { onDone, onTouch, onProgress }
@@ -151,11 +157,11 @@ export const WashStage = forwardRef<WashHandle, {
     bubbles.current = bubbles.current.filter((item) => now - item.born < item.life)
     for (const item of bubbles.current) {
       const age = (now - item.born) / item.life
-      const [x, y, r] = [item.x + item.vx * age, item.y + item.vy * age * age, item.r * (inside ? 1 - age * 0.7 : 1 - age * 0.35)]
+      const [x, y, r] = [item.x + item.vx * age, item.y + item.vy * age * age, item.r * (dust ? 1 - age * 0.7 : 1 - age * 0.35)]
       pen.globalAlpha = (1 - age) * 0.9
       pen.beginPath()
       pen.arc(x, y, r, 0, Math.PI * 2)
-      if (inside) {
+      if (dust) {
         pen.fillStyle = '#d9c7a4'
         pen.fill()
         continue
@@ -172,7 +178,7 @@ export const WashStage = forwardRef<WashHandle, {
     }
     pen.globalAlpha = 1
     frame.current = bubbles.current.length ? window.requestAnimationFrame(drawFoam) : 0
-  }, [inside, width, height])
+  }, [dust, width, height])
   useEffect(() => () => {
     window.cancelAnimationFrame(frame.current)
     window.cancelAnimationFrame(run.current)
@@ -221,11 +227,11 @@ export const WashStage = forwardRef<WashHandle, {
       if (!still) {
         for (let index = 0; index < 4; index += 1) {
           const angle = Math.random() * Math.PI * 2
-          const spread = Math.random() * brush * (inside ? 1.5 : 0.95)
+          const spread = Math.random() * brush * (dust ? 1.5 : 0.95)
           const [bx, by] = [px + Math.cos(angle) * spread, py + Math.sin(angle) * spread]
           if (!inside && !state.body.has(Math.floor(by / CELL) * 1000 + Math.floor(bx / CELL))) continue
           // Suds slide down the panel; dust gets pulled into the nozzle.
-          bubbles.current.push(inside
+          bubbles.current.push(dust
             ? { x: bx, y: by, r: 1 + Math.random() * 2.6, born: performance.now(), life: 220 + Math.random() * 260, vx: px - bx, vy: py - by }
             : { x: bx, y: by, r: 2.5 + Math.random() * 10, born: performance.now(), life: 700 + Math.random() * 1100, vx: (Math.random() - 0.5) * 14, vy: 24 + Math.random() * 90 })
         }
@@ -235,7 +241,7 @@ export const WashStage = forwardRef<WashHandle, {
     if (!frame.current && !still) frame.current = window.requestAnimationFrame(drawFoam)
     if (state.total && 1 - state.left.size / state.total >= DONE_AT) finish()
     else report(state)
-  }, [brush, drawFoam, finish, inside, report, still])
+  }, [brush, drawFoam, dust, finish, inside, report, still])
 
   /** Moves the sponge along a list of points by itself. */
   const guide = useCallback((points: Array<[number, number]>, ms: number, then?: () => void) => {
@@ -378,7 +384,7 @@ export const WashStage = forwardRef<WashHandle, {
       >
         <div className="absolute inset-0 [isolation:isolate]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={scene.image} alt="" draggable={false} className="absolute inset-0 h-full w-full" style={{ transform: scene.mirrored ? 'scaleX(-1)' : undefined, filter: clean ? 'saturate(1.08) contrast(1.05) brightness(1.03)' : undefined, transition: 'filter 900ms ease' }} />
+        <img src={scene.image} alt="" draggable={false} className="absolute inset-0 h-full w-full" style={{ transform: scene.mirrored ? 'scaleX(-1)' : undefined, filter: clean && !wipe ? 'saturate(1.08) contrast(1.05) brightness(1.03)' : undefined, transition: 'filter 900ms ease' }} />
         {mask && <PaintLayer mask={mask} paint={paint} mirrored={scene.mirrored} />}
         </div>
         <canvas ref={beforeRef} width={width} height={height} data-before className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: comparing ? 1 : 0, clipPath: `inset(0 ${Math.min(100, Math.max(0, 100 - cut))}% 0 0)` }} />
@@ -401,9 +407,9 @@ export const WashStage = forwardRef<WashHandle, {
           </svg>
         )}
         {flash && (
-          <svg key={flash.at} data-flash viewBox={`0 0 ${width} ${height}`} className="pointer-events-none absolute inset-0 h-full w-full [mix-blend-mode:screen]" aria-hidden>
+          <svg key={flash.at} data-flash viewBox={`0 0 ${width} ${height}`} className={`pointer-events-none absolute inset-0 h-full w-full ${wipe ? '' : '[mix-blend-mode:screen]'}`} aria-hidden>
             <motion.g transform={scene.mirrored ? `translate(${width} 0) scale(-1 1)` : undefined} initial={{ opacity: 0 }} animate={{ opacity: still ? [0.6, 0] : [0, 1, 0.35, 1, 0] }} transition={{ duration: 1.9, delay: 0.1 }}>
-              {scene.parts.filter((item) => flash.parts.test(item.key)).map((item) => <path key={item.key} d={item.d} fill="var(--mark)" fillOpacity=".42" stroke="var(--mark)" strokeWidth="2.5" />)}
+              {scene.parts.filter((item) => flash.parts.test(item.key)).map((item) => <path key={item.key} d={item.d} fill={wipe ? 'var(--brand)' : 'var(--mark)'} fillOpacity=".42" stroke={wipe ? 'var(--brand)' : 'var(--mark)'} strokeWidth={wipe ? 5 : 2.5} strokeLinejoin="round" />)}
             </motion.g>
           </svg>
         )}
@@ -436,6 +442,33 @@ export const WashStage = forwardRef<WashHandle, {
       {inside && clean && !still && (
         <motion.div aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent" initial={{ left: '-40%' }} animate={{ left: '110%' }} transition={{ duration: 1.1, ease: 'easeInOut' }} />
       )}
+      {clean && !comparing && spots?.map((spot) => {
+        const [x, y] = [fit.left + spot.at[0] * fit.scale, fit.top + spot.at[1] * fit.scale]
+        const { clientWidth: bw = 0, clientHeight: bh = 0 } = boxRef.current || {}
+        if (x < 22 || y < 60 || x > bw - 22 || y > bh - 74) return null
+        // The name goes to the side that has room for it.
+        const left = x > bw * 0.62
+        return (
+          <motion.button
+            key={spot.id}
+            type="button"
+            data-choice={spot.id}
+            aria-pressed={spot.on}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => onSpot?.(spot.id)}
+            initial={still ? false : { opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: still ? 0 : 0.6, duration: 0.3 }}
+            className={`absolute flex h-11 items-center gap-1.5 ${left ? 'flex-row-reverse' : ''}`}
+            style={{ [left ? 'right' : 'left']: left ? bw - x - 22 : x - 22, top: y - 22 }}
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-white shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition ${spot.on ? 'bg-[var(--brand)] text-[var(--on-brand)]' : 'bg-white text-black'}`}>{spot.on ? <Check className="h-4 w-4" strokeWidth={3.5} /> : <Plus className="h-4 w-4" strokeWidth={3} />}</span>
+            </span>
+            <span className="hidden whitespace-nowrap rounded-full bg-black/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur sm:block">{spot.label}</span>
+          </motion.button>
+        )
+      })}
       {comparing && (
         <div data-compare role="slider" tabIndex={0} aria-label="Before and after" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)} onKeyDown={(event) => { if (event.key === 'ArrowLeft') setSplit((value) => Math.max(0.02, value - 0.05)); if (event.key === 'ArrowRight') setSplit((value) => Math.min(0.98, value + 0.05)) }} className="absolute inset-y-0 w-11 -translate-x-1/2 cursor-ew-resize outline-none [touch-action:none]" style={{ left: `${split * 100}%` }}>
           <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_#000]" />

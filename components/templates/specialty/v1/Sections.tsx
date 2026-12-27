@@ -91,7 +91,7 @@ export function WhyUs() {
   return (
     <section id="about" className="scroll-mt-20 bg-[var(--surface)] py-20 md:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
-        <Reveal className={`${radius} relative overflow-hidden border border-white/10`}>
+        <Reveal className={`${radius} on-dark relative overflow-hidden border border-white/10`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pexels(profile.images.about, 1400)} alt="" loading="lazy" className="h-[340px] w-full object-cover md:h-[500px]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
@@ -192,7 +192,7 @@ export function Reviews() {
             ))
           ) : (
             <Reveal>
-              <div className={`${radius} relative overflow-hidden border border-white/10`}>
+              <div className={`${radius} on-dark relative overflow-hidden border border-white/10`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={pexels(profile.images.process, 1200)} alt="" loading="lazy" className="h-[320px] w-full object-cover opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
@@ -332,7 +332,7 @@ export function Visit() {
                 title={profile.mapEmbed === 'area' ? `Service area map for ${config.business.name}` : `Map to ${config.business.name}`}
                 src={`https://www.google.com/maps?q=${presentation.mapEmbedQuery}&output=embed`}
                 loading="lazy"
-                className="block h-full min-h-[380px] w-full grayscale invert-[0.9] hue-rotate-180"
+                className={`block h-full min-h-[380px] w-full ${profile.theme.light ? '' : 'grayscale invert-[0.9] hue-rotate-180'}`}
               />
             </div>
           </Reveal>
@@ -348,7 +348,7 @@ export function FinalCta() {
   const heading = useHeading()
   const phone = config.business.phone
   return (
-    <section className="relative overflow-hidden bg-[var(--brand)] py-16 text-[var(--on-brand)] md:py-20">
+    <section className="on-dark relative overflow-hidden bg-[var(--brand)] py-16 text-[var(--on-brand)] md:py-20">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(255,255,255,0.25),transparent_45%)]" />
       <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 md:px-6 lg:flex-row lg:items-center">
         <div>
@@ -384,7 +384,7 @@ export function Footer() {
   const phone = config.business.phone
   const base = `/p/${config.slug}`
   return (
-    <footer className="bg-black pb-28 pt-14 text-sm text-white/45 md:pb-14">
+    <footer className={`on-dark ${profile.theme.light ? 'bg-[var(--deep)]' : 'bg-black'} pb-28 pt-14 text-sm text-white/45 md:pb-14`}>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-4 md:px-6">
         <div>
           {config.branding.logoUrl ? (

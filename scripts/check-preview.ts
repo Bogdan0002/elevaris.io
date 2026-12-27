@@ -17,7 +17,7 @@ loadEnv({ path: '.env.local' })
 
 /** Modules a visitor taps or drags, as opposed to ones they only read. */
 const HANDS_ON: ModuleKey[] = [
-  'shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'damage-selector', 'drivetrain', 'engine-check', 'diesel-check', 'exhaust-check', 'tire-finder', 'tire-size', 'stance',
+  'shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio', 'damage-selector', 'drivetrain', 'engine-check', 'diesel-check', 'exhaust-check', 'tire-finder', 'tire-size', 'stance',
   'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'body-map', 'inventory', 'build', 'panel-selector', 'before-after',
 ]
 const GENERIC_HEADLINE = /\b(welcome to|professional .* services|quality service|your trusted|trusted .* (in|near)|best .* in)\b/i

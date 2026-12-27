@@ -69,7 +69,9 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)] }] : []
   })
   const offered = new Set(services.map((item) => item.option))
-  const isOffered = (option: string) => !preset.trimForm || offered.has(option) || !preset.topics.some((item) => item.option === option)
+  // Whoever cleans homes also comes once.
+  if (preset.cleaning && (offered.has('regular') || offered.has('deep'))) offered.add('once')
+  const isOffered = (option: string) => !preset.trimForm || option === 'unsure' || offered.has(option) || !preset.topics.some((item) => item.option === option)
   /** A tire that loses air can still be a valve stem when the shop doesn't list flat repair. Anything else it doesn't list stays open. */
   const nearest = (id: string, option: string) => [option, ...(id === 'leak' ? ['valve'] : [])].find(isOffered) || 'unsure'
 
@@ -86,7 +88,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     // A mobile business shows the area it covers, not a pin people would drive to.
     mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
     visit: site.mobile
-      ? { kicker: 'Where we work', title: ['We come', 'to you'], nav: 'Area', hideAddress: true, hideDirections: true, note: `Based in ${place}` }
+      ? { kicker: 'Where we work', title: preset.cleaning ? ['We clean', `around ${city}`] : ['We come', 'to you'], nav: 'Area', hideAddress: true, hideDirections: true, note: `Based in ${place}` }
       : { kicker: 'Come see us', title: ['Find us in', city], nav: 'Find us' },
     hero: {
       ...base.hero,
@@ -109,6 +111,13 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     // No fleet section for a shop that didn't list fleet work.
     modules: preset.trimForm && !offered.has('fleet') ? base.modules?.filter((item) => item !== 'fleet') : base.modules,
     tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.id, item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
+    roomStudio: base.roomStudio && {
+      ...base.roomStudio,
+      // The office is only on the page of somebody who cleans offices, and windows only when they do windows.
+      rooms: base.roomStudio.rooms.filter((item) => item !== 'office' || offered.has('office')),
+      kinds: base.roomStudio.kinds.filter((item) => isOffered(item.id)),
+      extras: base.roomStudio.extras.filter((item) => !item.needs || site.topics.some((entry) => entry.topic === item.needs)),
+    },
     // Don't ask about machine work when the shop didn't list it.
     quote: preset.trimForm ? { ...base.quote, options: base.quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? base.quote : { ...base.quote, options: base.quote.options.map((item) => (item.key === 'machine' && base.quote.options.length > 7 ? { ...item, hidden: true } : item)) },
     quickMatch: {
@@ -117,7 +126,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
         const found = topicOf(item.topic, item.says)
         if (!found) return []
         // The next free photo, so a problem card doesn't repeat the picture on the service card below it.
-        const image = [...found.images].reverse().find((id) => !usedImages.has(id)) ?? found.images[found.images.length - 1]
+        const image = [...found.images].reverse().find((id) => !usedImages.has(id)) ?? (preset.cleaning ? all.map((entry) => entry.image).find((id) => !usedImages.has(id)) : undefined) ?? found.images[found.images.length - 1]
         usedImages.add(image)
         return [{
           id: `${item.topic}-${index}`, problem: item.says, detail: found.cta, icon: found.icon, option: found.option, answer: item.says, image,

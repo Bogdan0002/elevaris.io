@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useState, type ComponentType } from 'react'
+import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
@@ -22,8 +22,9 @@ import { Inventory } from './Inventory'
 import { FONT_CLASSES } from './fonts'
 import { openTool } from './concerns-store'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
-import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
+import { SpecialtyContext, radius, scrollToQuote, useSpecialty, type QuoteRequest } from './shared'
 import { LocaleProvider, useLocale } from './locale'
+import './light.css'
 import { localizeConfig, localizePresentation, localizeProfile, packFor } from '@/lib/previews/site/locale'
 
 // The big tools load on their own, so a shop only downloads the one it uses.
@@ -32,6 +33,7 @@ const DetailStudio = dynamic(() => import('./DetailStudio').then((module) => mod
 const DamageStudio = dynamic(() => import('./DamageStudio').then((module) => module.DamageStudio))
 const TireStudio = dynamic(() => import('./TireStudio').then((module) => module.TireStudio))
 const SymptomExplorer = dynamic(() => import('./SymptomExplorer').then((module) => module.SymptomExplorer))
+const RoomStudio = dynamic(() => import('./RoomStudio').then((module) => module.RoomStudio))
 const ShopStudio = dynamic(() => import('./ShopStudio').then((module) => module.ShopStudio))
 const TruckPage = dynamic(() => import('./truck/TruckPage'))
 const EditionPage = dynamic(() => import('./truck/edition/EditionPage'))
@@ -44,6 +46,7 @@ const MODULES: Record<ModuleKey, ComponentType> = {
   'detail-studio': DetailStudio,
   'damage-studio': DamageStudio,
   'tire-studio': TireStudio,
+  'room-studio': RoomStudio,
   'damage-selector': DamageSelector,
   drivetrain: Drivetrain,
   'engine-check': EngineCheck,
@@ -79,10 +82,10 @@ const MODULES: Record<ModuleKey, ComponentType> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
-const HERO_TOOLS = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio'])
-const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price' }
+const HERO_TOOLS = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio'])
+const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price', '#room-studio': 'Get a price' }
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
@@ -141,6 +144,9 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
           ['--on-brand' as string]: theme.onBrand,
           ['--accent' as string]: theme.accent,
           ['--mark' as string]: theme.mark || theme.brand,
+          ['--mark-dark' as string]: theme.light?.mark || theme.mark || theme.brand,
+          ['--metal-mid' as string]: 'var(--accent)',
+          ['--metal-end' as string]: 'rgb(255 255 255 / 0.55)',
           ['--radius' as string]: theme.radius,
         }}
       >
@@ -151,6 +157,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
             style={{ backgroundImage: 'repeating-linear-gradient(105deg, #fff 0 1px, transparent 1px 3px)' }}
           />
         )}
+        <Daylight>
         {config.site?.paintStudio ? <BodyPage /> : config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
         <Header />
         <Hero />
@@ -189,9 +196,10 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
             </button>
           </div>
         )}
+        </Daylight>
 
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath={config.niche === 'cleaning' ? '/cleaning' : '/auto-repair'} offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} />}
 
         {showChat && (
           <Script
@@ -203,6 +211,17 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
         )}
       </div>
     </SpecialtyContext.Provider>
+  )
+}
+
+/** Turns the page inside it into a light one. Our own card and demo stay outside and keep their look. */
+function Daylight({ children }: { children: ReactNode }) {
+  const { light } = useSpecialty().profile.theme
+  if (!light) return <>{children}</>
+  return (
+    <div className="sp-light text-white" style={{ ['--ink-rgb' as string]: hexToRgb(light.ink).replace(/,/g, ''), ['--deep' as string]: light.deep }}>
+      {children}
+    </div>
   )
 }
 

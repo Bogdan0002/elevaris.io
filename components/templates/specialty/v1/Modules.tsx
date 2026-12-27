@@ -1344,7 +1344,7 @@ export function Paint() {
         <Reveal className={`${radius} relative overflow-hidden border border-white/10`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pexels(data.image, 1400)} alt="" loading="lazy" className="h-[360px] w-full object-cover md:h-[520px]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          {!profile.theme.light && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />}
         </Reveal>
         <div>
           <Reveal>
@@ -1472,7 +1472,7 @@ export function Gallery() {
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
-                className={`${radius} group relative overflow-hidden border border-white/10 ${index === 0 && filter === 'All' ? 'col-span-2 row-span-2' : ''}`}
+                className={`${radius} on-dark group relative overflow-hidden border border-white/10 ${index === 0 && filter === 'All' ? 'col-span-2 row-span-2' : ''}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.image} alt={tx(item.title)} loading="lazy" className="aspect-square h-full w-full object-cover transition duration-700 group-hover:scale-105" />

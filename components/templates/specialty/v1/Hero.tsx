@@ -28,6 +28,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'detail-studio': { href: '#detail-studio', label: 'Build your detail' },
   'damage-studio': { href: '#damage-studio', label: 'Show the damage' },
   'tire-studio': { href: '#tire-studio', label: 'Pick your tires' },
+  'room-studio': { href: '#room-studio', label: 'Build your cleaning' },
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },
@@ -212,7 +213,7 @@ export function Hero() {
     ? custom.map((text, index) => ({ text, accent: !marked && index === custom.length - 1 }))
     : headlineLines(presentation.headline)
   // Long lines get a smaller size so the headline never breaks in a different place than planned.
-  const reach = Math.max(12, ...lines.map((line) => line.text.replace(/\*/g, '').length * (profile.theme.font === 'heritage' ? 1.42 : profile.theme.font === 'sport' ? 1.08 : 1)))
+  const reach = Math.max(12, ...lines.map((line) => line.text.replace(/\*/g, '').length * (profile.theme.font === 'heritage' ? 1.42 : profile.theme.font === 'fresh' ? 1.24 : profile.theme.font === 'soft' ? 1.2 : profile.theme.font === 'sport' ? 1.08 : 1)))
   const headlineSize = { ['--h-phone' as string]: `${Math.min(17, 205 / reach).toFixed(2)}vw`, ['--h-tablet' as string]: `${Math.min(6, 72 / reach).toFixed(2)}rem`, ['--h-wide' as string]: `${Math.min(7.5, 90 / reach).toFixed(2)}rem`, ['--h-short' as string]: `${Math.min(4.5, 54 / reach).toFixed(2)}rem` }
   const { url: shopUrl, label: shopLabel } = useShopLink()
   const emergency = profile.emergency
@@ -271,7 +272,7 @@ export function Hero() {
               </span>
             )}
           </div>
-          <h1 style={banner ? headlineSize : undefined} className={`${heading} ${banner ? 'text-[length:clamp(2.2rem,var(--h-phone),5.6rem)] sm:text-[length:var(--h-tablet)] lg:text-[length:var(--h-wide)] [@media(min-width:1024px)_and_(max-height:760px)]:!text-[length:var(--h-short)] ' + (profile.theme.font === 'heritage' ? '!leading-[1.02]' : '!leading-[0.9]') : industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
+          <h1 style={banner ? headlineSize : undefined} className={`${heading} ${banner ? 'text-[length:clamp(2.2rem,var(--h-phone),5.6rem)] sm:text-[length:var(--h-tablet)] lg:text-[length:var(--h-wide)] [@media(min-width:1024px)_and_(max-height:760px)]:!text-[length:var(--h-short)] ' + (profile.theme.font === 'heritage' || profile.theme.light ? '!leading-[1.02]' : '!leading-[0.9]') : industrial ? 'text-[clamp(3.5rem,18vw,4.6rem)] sm:text-[6rem] lg:text-[7.5rem] !leading-[0.9]' : lines.some((line) => line.text.length > 22) ? 'text-[2.3rem] sm:text-5xl lg:text-[4.1rem]' : 'text-[2.6rem] sm:text-6xl lg:text-[4.9rem]'}`}>
             {lines.map((line) => (
               line.text.includes('*') ? (
                 <span key={line.text} className="block">
@@ -469,7 +470,8 @@ export function QuoteForm() {
 
   const set = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }))
   const optionLabel = quote.options.find((item) => item.key === option)?.label || ''
-  const fields = quote.fields.filter((field) => !field.showFor || (option && field.showFor.includes(option)))
+  const fields = quote.fields.filter((field) => (!field.showFor || (option && field.showFor.includes(option))) && !(field.fromTool && concerns.some((item) => item.id.startsWith(`${field.key}:`))))
+  const cleaning = config.niche === 'cleaning'
   const hasNotesField = fields.some((field) => field.key === 'notes')
   const towns = [config.business.city, ...presentation.areas.map((area) => area.name)].filter(Boolean)
 
@@ -769,14 +771,14 @@ export function QuoteForm() {
               <p className={`${heading} mt-4 text-2xl text-white`}>{tx(quote.ticket?.heading || 'Request received')}</p>
               <p className="mx-auto mt-2 max-w-xs text-sm text-white/55">
                 {isPreview
-                  ? `${tx('In the live site, this goes straight to the shop’s phone and CRM with the')} ${tx(quote.summaryNoun)} ${tx('details and photos.')}`
+                  ? `${tx(cleaning ? 'In the live site, this goes straight to your phone and CRM with the' : 'In the live site, this goes straight to the shop’s phone and CRM with the')} ${tx(quote.summaryNoun)} ${tx('details and photos.')}`
                   : `${tx("Thanks")} ${name.split(' ')[0]}. ${tx("We'll")} ${tx(contact === 'Text me' ? 'text' : 'call')} ${tx('you about your')} ${tx(quote.summaryNoun)} ${tx('request')}.`}
               </p>
               {quote.ticket && (
                 <div data-ticket className={`${radius} mt-5 overflow-hidden border border-white/15 bg-black/40 text-left`}>
                   <p className={`${heading} flex items-center justify-between gap-3 bg-[var(--brand)] px-4 py-2.5 text-lg text-[var(--on-brand)]`}>
                     {tx(quote.ticket.title)}
-                    <span className="text-sm">{partLabels.length ? `${partLabels.length} ${tx(partLabels.length === 1 ? 'part' : 'parts')}` : concernGroups.length ? `${concerns.length} ${tx(concerns.length === 1 ? 'concern' : 'concerns')}` : ''}</span>
+                    <span className="text-sm">{partLabels.length ? `${partLabels.length} ${tx(partLabels.length === 1 ? 'part' : 'parts')}` : concernGroups.length && !cleaning ? `${concerns.length} ${tx(concerns.length === 1 ? 'concern' : 'concerns')}` : ''}</span>
                   </p>
                   <dl className="divide-y divide-white/10 text-sm">
                     {([

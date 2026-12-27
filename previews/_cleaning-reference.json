@@ -1,0 +1,58 @@
+{
+  "trade": "cleaning",
+  "business": {
+    "name": "Two Porches Cleaning Co",
+    "city": "Collierville",
+    "state": "TN",
+    "phone": "(901) 555-0164",
+    "mobile": true
+  },
+  "areas": ["Collierville", "Germantown", "Piperton", "Bartlett", "Cordova", "Memphis"],
+  "look": {
+    "base": "linen",
+    "brand": "#C2562B",
+    "font": "soft",
+    "wordmark": { "shape": "hex", "letters": "TP", "top": "Two Porches", "bottom": "Cleaning Co" }
+  },
+  "hero": {
+    "photo": 202,
+    "lines": ["Leave the key.", "Come home *to clean.*"],
+    "text": "Red dirt by the door, a sink full of Tuesday, hair on every rug. Wipe the kitchen on this page, tell us about yours, and we’ll send a price.",
+    "button": "Wipe this kitchen"
+  },
+  "services": [
+    { "topic": "regular", "name": "Every Other Week", "text": "The same people each time. Kitchen, bathrooms, dust and floors, and the bed if you leave out sheets." },
+    { "topic": "deep", "name": "The First Big One", "text": "Baseboards, grout, light switches, the inside of the microwave. Everything after this visit is easier." },
+    { "topic": "move", "name": "Moving Day", "text": "We start when the truck pulls out. Closets, drawers, fridge, oven, and the marks where the couch was." },
+    { "topic": "bathroom", "name": "Just the Bathrooms", "text": "Soap film on the glass and hard water on the faucet come off with time and elbow grease. We bring both." },
+    { "topic": "turnover", "name": "Rental Turnovers", "text": "Checkout at eleven, check-in at four. Beds, towels, trash and a last look at the shower drain." },
+    { "topic": "pets", "name": "Homes With Pets", "text": "Hair hides on stair edges and under cushions, so that is where we start. The dog can stay and watch." }
+  ],
+  "about": {
+    "title": ["From Poplar Avenue", "to your back porch"],
+    "text": [
+      "Two Porches cleans homes around Collierville, Germantown and east Memphis. Old brick places near the square with a hundred years of trim, and new builds with more bathrooms than people.",
+      "Most of our calls start with an apology for the mess. No need. Tell us which room you avoid and we’ll begin there."
+    ],
+    "photo": 204
+  },
+  "facts": ["Pick the rooms yourself", "Every week, or just once", "Pets can stay home", "You hear the price first"],
+  "problems": [
+    { "topic": "regular", "says": "I clean all Saturday." },
+    { "topic": "pets", "says": "There’s hair on everything." },
+    { "topic": "move", "says": "I need that deposit back." },
+    { "topic": "bathroom", "says": "The shower won’t come clean." }
+  ],
+  "gallery": [201, 4239091, 203, 211, 208],
+  "closing": "Which room do you avoid?",
+  "slogan": "You keep the porch. We’ll do the rest.",
+  "demo": {
+    "request": "4 bedrooms, 3 baths, two cats. Every other week.",
+    "question": "How many rooms, and how often do you want us?",
+    "reply": "4 bedrooms, 3 baths and two cats. Every other week."
+  },
+  "brief": {
+    "show": ["porch", "Collierville"],
+    "avoid": ["carpet shampoo", "pressure washing"]
+  }
+}

@@ -10,7 +10,8 @@ import { buildValueOfferCopy } from '../value-offer'
 import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, sentencesOf } from './build'
 import { compileSite, profileFor } from './compile'
 import type { PreviewFile } from './spec'
-import { BASES, BASE_KEYS, FONT_KEYS, buildTheme, contrast } from './theme'
+import { ROOM_SCENES } from '../specialty/room-map'
+import { BASES, BASE_KEYS, FONT_KEYS, buildTheme, contrast, isLight } from './theme'
 import { TRADES, TRADE_KEYS } from './trades'
 
 /* Every mix of background, letters and brand color stays readable. */
@@ -28,7 +29,7 @@ function fileFor(trade: (typeof TRADE_KEYS)[number]): PreviewFile {
     trade,
     business: { name: 'Zebulon Works', city: 'Ozark', state: 'MO', phone: '(417) 555-0133', address: '10 Main St, Ozark, MO 65721' },
     areas: ['Ozark', 'Nixa'],
-    look: { base: 'ink', brand: '#D9412B', font: 'industrial', wordmark: { shape: 'hex', letters: 'Z', top: 'Zebulon' } },
+    look: { base: preset.cleaning ? 'mist' : 'ink', brand: '#D9412B', font: preset.cleaning ? 'fresh' : 'industrial', wordmark: { shape: 'hex', letters: 'Z', top: 'Zebulon' } },
     hero: { photo: preset.heroes[0].id, lines: ['Something here', '*broke again.*'], text: 'Tell us what happened and what you drive, and someone from the shop will call you back.' },
     services: preset.topics.slice(0, 8).map((item, index) => ({ topic: item.key, name: `Service ${index + 1}`, text: `This is what we do for job number ${index + 1} when it comes into the shop.` })),
     about: { title: ['Main Street,', 'Ozark'], text: ['The shop is on Main Street in Ozark, and people come here when something on their vehicle quits working.'] },
@@ -75,6 +76,27 @@ for (const trade of TRADE_KEYS) {
   // Salvage shows one part being tapped, so what the customer says has to be about that part.
   if (trade !== 'salvage') assert.equal(copy.missedReply, file.demo.reply)
   assert.ok(copy.missedText.includes(file.demo.question), `${trade}: the missed-call text asks the shop's own question`)
+}
+
+/* Cleaners: light pages for homes, dark ones for shops, and nothing on the page they didn't list. */
+const maid = fileFor('cleaning')
+const maidWith = (topics: string[]) => profileFor(buildPreviewConfig({ ...maid, services: topics.map((topic, index) => ({ ...maid.services[index], topic })), problems: maid.problems.map((item) => ({ ...item, topic: topics[0] })) }))!
+assert.equal(buildPreviewConfig(maid).niche, 'cleaning')
+assert.ok(maidWith(['regular', 'deep', 'move', 'kitchen']).theme.light)
+assert.deepEqual(maidWith(['regular', 'deep', 'move', 'kitchen']).roomStudio!.rooms, ['kitchen', 'bathroom', 'living'], 'no office for somebody who only cleans homes')
+assert.deepEqual(maidWith(['regular', 'deep', 'move', 'kitchen']).roomStudio!.kinds.map((item) => item.id), ['regular', 'deep', 'move', 'once'])
+assert.ok(!maidWith(['regular', 'deep', 'move', 'kitchen']).roomStudio!.extras.some((item) => item.id === 'windows'), 'windows only when they do windows')
+assert.ok(maidWith(['regular', 'deep', 'office', 'windows']).roomStudio!.extras.some((item) => item.id === 'windows'))
+assert.ok(maidWith(['regular', 'deep', 'office', 'windows']).roomStudio!.rooms.includes('office'))
+for (const extra of TRADES.cleaning.profile.roomStudio!.extras) if (extra.part) assert.ok(ROOM_SCENES[extra.room!].parts.some((item) => item.key === extra.part), `${extra.id} points to a missing spot`)
+assert.ok(checkPreviewFile({ ...maid, look: { ...maid.look, base: 'ink' } }).some((item) => item.where === 'look.base'))
+assert.ok(checkPreviewFile({ ...fileFor('mechanic'), look: { ...maid.look } }).some((item) => item.where === 'look.base'))
+for (const said of ['Sparkling clean every time.', 'Eco-friendly products only.', 'Our team is background checked.']) assert.ok(checkPreviewFile({ ...maid, slogan: said }).some((item) => item.level === 'fix' && item.where === 'slogan'), said)
+for (const base of BASE_KEYS.filter(isLight)) for (const brand of ['#FFE600', '#F6A6C1', '#6B46D9', '#0EA5E9', '#111111']) {
+  const theme = buildTheme(base, brand, 'fresh')
+  assert.ok(contrast(theme.mark!, theme.bg) >= 4.5, `${base} ${brand}: highlighted words on the page`)
+  assert.ok(contrast(theme.light!.mark, theme.light!.deep) >= 4.5, `${base} ${brand}: highlighted words in the footer`)
+  assert.ok(contrast(theme.light!.ink, theme.bg) >= 11, base)
 }
 
 /* The files we point to as good ones really pass. */

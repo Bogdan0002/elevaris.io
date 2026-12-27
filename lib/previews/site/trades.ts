@@ -40,6 +40,8 @@ export interface TradePreset {
   problems: Array<{ topic: string; says: string }>
   defaultHeroCta: string
   facts: string[]
+  /** Homes and offices instead of vehicles: light backgrounds, friendlier letters, our cleaning sales page. */
+  cleaning?: boolean
   /** Only ask about what this shop does: form choices for services that aren't in its file stay out. */
   trimForm?: boolean
   /** Neutral profile for everything the shop doesn't write itself. */
@@ -938,9 +940,221 @@ const machineShop = reuse(machineShopProfile, {
   facts: ['Heads, blocks and cranks', 'Tell us the engine', 'Photos of the part welcome', 'Call or send a request'],
 })
 
+/* ---------- Cleaners: wipe a dirty room, then put your own cleaning together ---------- */
+
+const CLEANING_KINDS = [
+  { id: 'regular', label: 'Regular cleaning' },
+  { id: 'deep', label: 'Deep cleaning' },
+  { id: 'move', label: 'Moving in or out' },
+  { id: 'once', label: 'Just once' },
+  { id: 'turnover', label: 'Rental turnover' },
+  { id: 'construction', label: 'After construction' },
+  { id: 'office', label: 'Office or business' },
+]
+const HOME_KINDS = ['regular', 'deep', 'move', 'once', 'turnover', 'several']
+const CLEANING_ICONS: Record<string, string> = { regular: 'Repeat', deep: 'Sparkles', move: 'KeyRound', once: 'Home', turnover: 'BedDouble', construction: 'HardHat', office: 'Building2' }
+const CLEANING_GALLERY: GalleryItem[] = [
+  { image: 201, title: 'Counters, down to the last crumb', tag: 'Kitchen' },
+  { image: 204, title: 'Fresh lines in the carpet', tag: 'Floors' },
+  { image: 4239031, title: 'Mirrors without streaks', tag: 'Bathroom' },
+  { image: 208, title: 'Halfway through an oven door', tag: 'Kitchen' },
+  { image: 203, title: 'Windows, one pull at a time', tag: 'Windows' },
+  { image: 207, title: 'Beds made, towels folded', tag: 'Bedrooms' },
+  { image: 4239091, title: 'Shower glass', tag: 'Bathroom' },
+  { image: 211, title: 'Rugs that live with a dog', tag: 'Living room' },
+  { image: 209, title: 'Drywall dust, first pass', tag: 'After construction' },
+  { image: 210, title: 'Desks before anyone gets in', tag: 'Office' },
+  { image: 205, title: 'Empty and ready for keys', tag: 'Moving' },
+  { image: 9462644, title: 'Around the faucet too', tag: 'Bathroom' },
+  { image: 28576631, title: 'Tile and grout by hand', tag: 'Bathroom' },
+]
+const CLEANING_HEROES: HeroPhoto[] = [
+  { id: 201, label: 'Yellow glove wiping a sunny kitchen counter, calm white space on the left', fx: 0.76, fy: 0.55 },
+  { id: 202, label: 'Front hallway with a cleaning caddy and a vacuum, door open to the morning', fx: 0.8, fy: 0.6 },
+  { id: 203, label: 'Woman from behind cleaning a big bright window', fx: 0.74, fy: 0.5 },
+  { id: 211, label: 'Golden retriever on a clean rug in a sunny living room', fx: 0.7, fy: 0.55 },
+  { id: 207, label: 'Hands smoothing a white bed, folded towels', fx: 0.82, fy: 0.55 },
+  { id: 204, label: 'Vacuum leaving fresh lines in a bedroom carpet', fx: 0.35, fy: 0.6 },
+  { id: 205, label: 'Empty apartment with a shining wood floor and moving boxes', fx: 0.62, fy: 0.55 },
+  { id: 209, label: 'Clean stripe through white drywall dust on a wood floor', fx: 0.7, fy: 0.6 },
+  { id: 210, label: 'Hand wiping a light desk in a bright office', fx: 0.76, fy: 0.6 },
+  { id: 36729576, label: 'Woman mopping a white room with tall windows', fx: 0.35, fy: 0.5 },
+]
+const CLEANING_TOPICS: Topic[] = [
+  topic('regular', 'Repeat', [201, 204], 'regular', 'Plan my visits', { studio: { view: 'kitchen', pick: 'regular' } }),
+  topic('deep', 'Sparkles', [208, 28576631], 'deep', 'Plan a deep clean', { studio: { view: 'kitchen', pick: 'deep' } }),
+  topic('move', 'KeyRound', [205, 4246119], 'move', 'Plan the move', { studio: { view: 'kitchen', pick: 'move' } }),
+  topic('once', 'Home', [202, 201], 'once', 'Plan one visit', { studio: { view: 'living', pick: 'once' } }),
+  topic('turnover', 'BedDouble', [207], 'turnover', 'Plan a turnover', { studio: { view: 'bathroom', pick: 'turnover' } }),
+  topic('construction', 'HardHat', [209], 'construction', 'Tell us about the job', { studio: { view: 'living', pick: 'construction' } }),
+  topic('office', 'Building2', [210, 206], 'office', 'Clean this office', { studio: { view: 'office', pick: 'office' } }),
+  topic('kitchen', 'CookingPot', [208, 201], 'several', 'Wipe the kitchen', { studio: { view: 'kitchen', pick: 'oven' } }),
+  topic('bathroom', 'Bath', [4239091, 4239031, 9462644], 'several', 'Scrub the bathroom', { studio: { view: 'bathroom', pick: 'grout' } }),
+  topic('windows', 'AppWindow', [203, 4239146], 'several', 'Add the windows', { studio: { view: 'living', pick: 'windows' } }),
+  topic('carpet', 'Sofa', [204, 4107278], 'several', 'Add the carpets', { studio: { view: 'living', pick: 'carpet' } }),
+  topic('pets', 'PawPrint', [211], 'several', 'Add pet hair', { studio: { view: 'living', pick: 'pets' } }),
+  topic('floors', 'Sparkle', [4108715, 36729576], 'several', 'Ask about floors'),
+  topic('laundry', 'Shirt', [207], 'several', 'Add laundry', { studio: { pick: 'laundry' } }),
+  topic('organizing', 'Boxes', [4246119, 202], 'several', 'Ask about organizing'),
+  topic('other', 'HelpCircle', [202, 28576631], 'unsure', 'Ask about it'),
+]
+
+const cleaningProfile = neutral(whitesAutoShopProfile, {
+  logoIcon: 'Sparkles',
+  symptomExplorer: undefined,
+  hero: { ...whitesAutoShopProfile.hero, directionsCta: undefined, primaryHref: '#room-studio', primaryCta: 'Build my cleaning', headline: () => 'Come home to clean.', subheadline: () => 'Wipe the kitchen on this page, tell us about your rooms, and get a price for your place.' },
+  areaService: 'House cleaning',
+  quote: {
+    title: 'Get a cleaning price',
+    subtitle: 'Tell us about your place. We’ll get back to you with a price.',
+    optionsTitle: 'What kind of cleaning?',
+    options: [
+      ...CLEANING_KINDS.map(({ id, label }) => ({ key: id, label, icon: CLEANING_ICONS[id] })),
+      { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+      { key: 'several', label: 'My cleaning', icon: 'ClipboardList', hidden: true },
+    ],
+    fields: [
+      { key: 'concerns', label: 'Your cleaning', type: 'concerns' },
+      { key: 'beds', label: 'Bedrooms', type: 'select', options: ['Studio', '1 bedroom', '2 bedrooms', '3 bedrooms', '4 bedrooms', '5 or more'], showFor: HOME_KINDS, half: true, fromTool: true },
+      { key: 'baths', label: 'Bathrooms', type: 'select', options: ['1 bathroom', '2 bathrooms', '3 bathrooms', '4 or more'], showFor: HOME_KINDS, half: true, fromTool: true },
+      { key: 'often', label: 'How often?', type: 'select', options: ['Every week', 'Every 2 weeks', 'Once a month', 'Not sure yet'], showFor: ['regular', 'office'], fromTool: true },
+      { key: 'space', label: 'What kind of place?', type: 'select', options: ['Office', 'Store', 'Medical office', 'Church or school', 'Gym or salon', 'Something else'], showFor: ['office'] },
+      { key: 'zip', label: 'Street or ZIP code', type: 'text', placeholder: 'Street or ZIP code', half: true },
+      { key: 'when', label: 'When?', type: 'select', options: ['As soon as you can', 'This week', 'Next week', 'This month', 'Just checking the price'], half: true },
+      { key: 'notes', label: 'Anything else', type: 'textarea', placeholder: 'Pets, a room that needs more work, how to get in' },
+    ],
+    photo: true,
+    photoLabel: 'Add a photo of the room (optional)',
+    submit: 'Get my price',
+    summaryNoun: 'cleaning',
+    ticket: { heading: 'Here’s what lands on your phone', title: 'New cleaning request' },
+  },
+  roomStudio: {
+    kicker: 'Try it',
+    title: ['Go ahead,', 'wipe it down'],
+    intro: 'Drag across the room. Then tell us about yours and we’ll send you a price.',
+    dragTitle: 'Drag to clean it',
+    wipingTitle: 'Keep going',
+    doneTitle: 'Tap what yours needs',
+    planTitle: 'Now yours',
+    listTitle: 'Your cleaning',
+    emptyText: 'Pick what you need and it lands here.',
+    typeHint: 'Anything else? Pets, stairs, a gate code',
+    cta: 'Get my price',
+    option: 'several',
+    severalOption: 'several',
+    rooms: ['kitchen', 'bathroom', 'living', 'office'],
+    kindTitle: 'What kind?',
+    kinds: CLEANING_KINDS,
+    homeKinds: HOME_KINDS,
+    repeatKind: 'regular',
+    often: ['Every week', 'Every 2 weeks', 'Once a month'],
+    sizes: ['One or two rooms', 'Small office', 'A whole floor', 'A whole building'],
+    levelTitle: 'How does yours look right now?',
+    levels: [
+      { id: 'light', label: 'Not too bad', amount: 0.5 },
+      { id: 'busy', label: 'It’s been a while', amount: 0.8 },
+      { id: 'deep', label: 'Please don’t ask', amount: 1 },
+    ],
+    extras: [
+      { id: 'oven', label: 'Inside the oven', room: 'kitchen', part: 'oven' },
+      { id: 'fridge', label: 'Inside the fridge', room: 'kitchen', part: 'fridge' },
+      { id: 'cabinets', label: 'Inside cabinets', room: 'kitchen', part: 'cabinets' },
+      { id: 'grout', label: 'Tile and grout', room: 'bathroom', part: 'grout' },
+      { id: 'glass', label: 'Cloudy shower glass', room: 'bathroom', part: 'glass' },
+      { id: 'baseboards', label: 'Baseboards', room: 'living', part: 'baseboards' },
+      { id: 'pets', label: 'Pet hair', room: 'living', part: 'sofa' },
+      { id: 'windows', label: 'Windows', room: 'living', part: 'window', needs: 'windows' },
+      { id: 'carpet', label: 'Carpets and rugs', room: 'living', part: 'carpet', needs: 'carpet' },
+      { id: 'laundry', label: 'Laundry', needs: 'laundry' },
+      { id: 'desks', label: 'Desks', room: 'office', part: 'desks', office: true },
+      { id: 'glass-walls', label: 'Glass and doors', room: 'office', part: 'glass', office: true },
+      { id: 'trash', label: 'Trash', room: 'office', part: 'trash', office: true },
+      { id: 'break-room', label: 'Break room', room: 'office', part: 'break', office: true },
+      { id: 'office-carpet', label: 'Vacuuming', room: 'office', part: 'carpet', office: true },
+      { id: 'restrooms', label: 'Restrooms', room: 'bathroom', part: 'mirror', office: true },
+    ],
+  },
+  quickMatch: { layout: 'cards', kicker: 'Sound familiar?', title: ['What’s going on', 'at your place?'], intro: 'Pick the one that sounds like you.', items: [] },
+  modules: ['room-studio', 'gallery', 'paint'],
+  leadModules: ['room-studio'],
+  gallery: { nav: 'Rooms', kicker: 'The work', title: 'Room by room', intro: '', filters: [], items: CLEANING_GALLERY },
+  paint: {
+    kicker: 'How it works', title: ['You tell us,', 'we clean it'], intro: 'No long phone call and no guessing what’s included.', image: 202, option: 'several', cta: 'Build my cleaning',
+    steps: HOW([
+      ['Tell us about your place', 'Rooms, how often, and the spots that bother you most.'],
+      ['We send a price', 'You get a call or a text with the price and open days.'],
+      ['Come home to it', 'We clean, and you get your evening back.'],
+    ]),
+  },
+  copy: {
+    ...whitesAutoShopProfile.copy,
+    servicesKicker: 'What we do', servicesTitle: ['Pick a cleaning,', 'or just one room'], whyKicker: 'About us', serviceCta: 'Plan it',
+    finalTitle: 'Which room first?', aboutFallback: (name, location) => `${name} cleans homes in ${location}.`,
+  },
+  images: { about: 203, process: 207 },
+  ai: { ...whitesAutoShopProfile.ai, subject: 'a house cleaning business', categories: ['House cleaning service'], offer: 'Tell us about your rooms and get a price for your place' },
+})
+
+const cleaning: TradePreset = {
+  label: 'House cleaning (homes, moves, rentals, small offices)',
+  tool: 'A dirty kitchen, bathroom, living room or office the visitor wipes clean with a finger. Then they pick rooms, how often and extras, and get a price.',
+  category: 'House cleaning service',
+  search: 'house cleaning',
+  areaService: 'House cleaning',
+  cleaning: true,
+  trimForm: true,
+  heroes: CLEANING_HEROES,
+  topics: CLEANING_TOPICS,
+  problems: [
+    { topic: 'regular', says: 'My weekend goes to cleaning.' },
+    { topic: 'move', says: 'I need my deposit back.' },
+    { topic: 'deep', says: 'I haven’t looked behind the stove.' },
+    { topic: 'once', says: 'My in-laws land on Friday.' },
+  ],
+  defaultHeroCta: 'Build my cleaning',
+  facts: ['Pick the rooms yourself', 'Weekly, monthly or just once', 'Price before we start', 'Call or send a request'],
+  profile: cleaningProfile,
+}
+
+const officeCleaning: TradePreset = {
+  ...cleaning,
+  label: 'Office and commercial cleaning (janitorial)',
+  tool: 'A dirty office, restroom and break room the visitor wipes clean with a finger. Then they say how big their place is, how often and what it needs.',
+  category: 'Commercial cleaning service',
+  search: 'office cleaning',
+  areaService: 'Office cleaning',
+  heroes: [210, 209, 203, 205, 206].map((id) => CLEANING_HEROES.find((item) => item.id === id) || { id, label: 'Man vacuuming a dark office in the evening, city lights outside', fx: 0.74, fy: 0.5 }),
+  problems: [
+    { topic: 'office', says: 'The trash is full again.' },
+    { topic: 'bathroom', says: 'Nobody wants to use the restroom.' },
+    { topic: 'carpet', says: 'There’s coffee in the carpet.' },
+    { topic: 'construction', says: 'We open Monday and it’s all dust.' },
+  ],
+  defaultHeroCta: 'Clean this office',
+  facts: ['Offices, stores and clinics', 'Evenings or early mornings', 'You pick what gets done', 'Call or send a request'],
+  profile: {
+    ...cleaningProfile,
+    areaService: 'Office cleaning',
+    hero: { ...cleaningProfile.hero, primaryCta: 'Clean this office' },
+    quote: { ...cleaningProfile.quote, options: [...cleaningProfile.quote.options.filter((item) => item.key === 'office'), ...cleaningProfile.quote.options.filter((item) => item.key !== 'office')] },
+    roomStudio: { ...cleaningProfile.roomStudio!, rooms: ['office', 'bathroom', 'kitchen'], roomNames: { bathroom: 'Restroom', kitchen: 'Break room' }, kinds: [CLEANING_KINDS[6], ...CLEANING_KINDS.slice(0, 6)] },
+    gallery: { ...cleaningProfile.gallery!, items: [210, 206, 209, 203, 4239031, 204, 9462644].map((id) => CLEANING_GALLERY.find((item) => item.image === id) || { image: id, title: 'After everyone went home', tag: 'Office' }) },
+    paint: { ...cleaningProfile.paint!, image: 206, steps: HOW([
+      ['Tell us about the place', 'How big it is, how often, and what bothers people most.'],
+      ['We come look', 'You get a price and days that fit your hours.'],
+      ['Open to a clean office', 'Your people walk in and it’s done.'],
+    ]) },
+    copy: { ...cleaningProfile.copy, servicesTitle: ['Clean before', 'the doors open'], aboutFallback: (name, location) => `${name} cleans offices in ${location}.` },
+    images: { about: 210, process: 206 },
+    ai: { ...cleaningProfile.ai, subject: 'an office cleaning business', categories: ['Commercial cleaning service'], offer: 'Tell us about your office and get a price' },
+  },
+}
+
 export const TRADES = {
   mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
   tires, glass, roadside, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
+  cleaning, 'office-cleaning': officeCleaning,
 } satisfies Record<string, TradePreset>
 
 export type TradeKey = keyof typeof TRADES
@@ -1097,4 +1311,4 @@ export const tradePreset = (key: TradeKey, truckStudio = false, shopStudio = fal
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
 /** The older trades run a simpler tool; these families have the full-size one. */
-export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage', 'tires']
+export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning']

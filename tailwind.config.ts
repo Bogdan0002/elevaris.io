@@ -19,6 +19,9 @@ const config = {
     },
     extend: {
       colors: {
+        // Plain white and black everywhere, except inside a light website (see templates/specialty/v1/light.css).
+        white: "rgb(var(--white-rgb, 255 255 255) / <alpha-value>)",
+        black: "rgb(var(--black-rgb, 0 0 0) / <alpha-value>)",
         border: "rgba(255,255,255,0.06)",
         input: "hsl(var(--input))",
         ring: "rgba(255,106,85,0.45)",

@@ -67,6 +67,7 @@ export const TRADE_SEARCH: Record<SiteConfig['trade'], string> = {
   mechanic: 'mechanic', transmission: 'transmission repair', exhaust: 'muffler repair', diesel: 'diesel mechanic', collision: 'body shop', dent: 'dent repair',
   detailing: 'car detailing', salvage: 'salvage yard', tires: 'tire shop', glass: 'windshield repair', roadside: 'roadside assistance', performance: 'performance shop',
   restoration: 'classic car restoration', wheels: 'custom wheels', dealer: 'used cars', powersports: 'ATV repair', farm: 'tractor repair', 'machine-shop': 'engine machine shop',
+  cleaning: 'house cleaning', 'office-cleaning': 'office cleaning',
 }
 
 export function nicheLabel(niche: string): string {

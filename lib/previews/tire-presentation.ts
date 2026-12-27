@@ -198,18 +198,31 @@ export function resolveTireServices(config: PreviewConfig): TireServiceView[] {
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const DAY_LABELS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const DAY_PATTERN = '(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\.?'
+const DAY_PATTERN = '(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\.?(?![a-z])'
+
+const DAY_RANGE = `${DAY_PATTERN}(?:\\s*(?:-|–|—|to|through)\\s*${DAY_PATTERN})?`.replace(/\(sun/g, '(?:sun')
+
+/** People also write "Monday–Friday, 9 AM–5 PM. Sunday closed." and "Open 24 hours, Monday through Sunday". */
+function tidyHours(text: string): string {
+  return text
+    .replace(/\.\s*$/, '')
+    .replace(new RegExp(`^\\s*open (?:24\\s*/\\s*7|24 hours),?\\s*(${DAY_RANGE})\\s*$`, 'i'), '$1 Open 24 hours')
+    .replace(new RegExp(`(${DAY_RANGE}),\\s*(?=\\d|open|closed)`, 'gi'), '$1 ')
+    .replace(/\.\s+(?=(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\b)/gi, '; ')
+}
 
 /** Parses "Monday–Saturday 8 AM–7 PM, Sunday 9 AM–6 PM" style strings; returns null when unsure. */
 export function parseHours(text?: string): HoursRow[] | null {
   if (!text?.trim()) return null
   const table = new Map<number, string>()
   const segment = new RegExp(`^${DAY_PATTERN}(?:\\s*(?:-|–|—|to|through)\\s*${DAY_PATTERN})?\\s*:?\\s*(.+)$`, 'i')
-  for (const part of text.split(/[,;\n|]/)) {
+  for (const part of tidyHours(text).split(/[,;\n|]/)) {
     const match = segment.exec(part.trim())
     if (!match) continue
     const start = DAYS.indexOf(match[1].toLowerCase())
     const end = match[2] ? DAYS.indexOf(match[2].toLowerCase()) : start
+    // "may vary" or "and Sunday, except…" doesn't fit a table. The page shows the shop's own sentence instead.
+    if (!/\d|closed|appointment/i.test(match[3]) || /^and\b/i.test(match[3]) || match[3].length > 45) return null
     const hours = match[3].trim().replace(/\s*[-–—]\s*/g, ' – ').replace(/(\d)\s*([ap])\.?m\b\.?/gi, (_, digit: string, half: string) => `${digit} ${half.toUpperCase()}M`)
     for (let offset = 0; offset < 7; offset++) {
       const day = (start + offset) % 7

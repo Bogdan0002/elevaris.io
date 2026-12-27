@@ -29,6 +29,11 @@ assert.equal(hours![0].hours, '8 AM – 7 PM')
 assert.equal(hours![6].hours, '9 AM – 6 PM')
 assert.equal(parseHours('Mon-Fri 7:30am-6pm; Sat 8am-2pm; Sun closed')![5].hours, '8 AM – 2 PM')
 assert.equal(parseHours('By appointment'), null)
+assert.equal(parseHours('Monday–Friday, 9 AM–5 PM')![0].hours, '9 AM – 5 PM')
+assert.equal(parseHours('Monday–Saturday, 7 AM–6 PM. Sunday closed.')![6].hours, 'closed')
+assert.equal(parseHours('Open 24 hours, Monday through Sunday.')![3].hours, 'Open 24 hours')
+assert.equal(parseHours('Open 24/7, Monday through Sunday')![6].hours, 'Open 24 hours')
+assert.equal(parseHours('Monday–Friday and Sunday, 10 AM–10 PM. Saturday closed.'), null)
 
 const base = {
   slug: 'test',

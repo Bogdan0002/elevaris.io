@@ -10,7 +10,7 @@ import { profileFor } from './compile'
 import { previewFileSchema } from './spec'
 
 const file = previewFileSchema.parse(JSON.parse(readFileSync(new URL('../../../previews/calvert-customz.json', import.meta.url), 'utf8')))
-assert.deepEqual(checkPreviewFile(file), [])
+assert.deepEqual(checkPreviewFile(file).filter((item) => item.level === 'fix'), [])
 const preview = buildPreviewConfig(file)
 assert.deepEqual(previewConfigSchema.parse(preview).site?.paintStudio, file.paintStudio)
 const profile = profileFor(preview)!

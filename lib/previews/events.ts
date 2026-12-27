@@ -1,4 +1,5 @@
 import { supabaseServer } from '@/lib/db/supabaseServer'
+import { SMART_TRACKING_VERSION, occurredAt, type SmartEnvelope, type SmartEvent, type SmartServerEventName } from './smart-events'
 
 export const PREVIEW_EVENTS = [
   'preview_generated',
@@ -24,7 +25,6 @@ export type PreviewEventName = typeof PREVIEW_EVENTS[number]
 export interface PreviewEventMetadata {
   source?: string
   offer_ui_version?: string
-  variant?: string
   depth?: number
 }
 
@@ -102,4 +102,86 @@ export async function recordPreviewEvent(input: {
   } catch (error) {
     console.error('[preview-events]', error)
   }
+}
+
+/** One row of the detailed Smart Website analytics, as stored in preview_events. */
+export interface SmartRow {
+  attribution_id: string
+  event: string
+  event_key: string
+  visitor_id: string | null
+  session_id: string | null
+  run_id: string | null
+  path: string | null
+  occurred_at: string
+  tracking_version: number
+  metadata: Record<string, unknown>
+}
+
+/** Turns a checked browser batch into rows. The key comes from the event's own id, so a repeated delivery changes nothing. */
+export function smartRows(envelope: Omit<SmartEnvelope, 'batch' | 'test' | 'trackingVersion'>, events: SmartEvent[], receivedAt: number): SmartRow[] {
+  return events.map((event) => {
+    const { id, at, runId, event: name, ...details } = event
+    // A visitor sees the card once per session, whichever size of it was shown and however often the page was reloaded.
+    const key = name === 'smart_card_impression' ? `impression:${envelope.attributionId}:${envelope.visitorId}:${envelope.sessionId}` : id
+    return {
+      attribution_id: envelope.attributionId,
+      event: name,
+      event_key: `sw:${key}`,
+      visitor_id: envelope.visitorId,
+      session_id: envelope.sessionId,
+      run_id: runId || null,
+      path: envelope.path,
+      occurred_at: occurredAt(at, envelope.sentAt, receivedAt),
+      tracking_version: SMART_TRACKING_VERSION,
+      metadata: {
+        ...details,
+        ui: envelope.uiVersion,
+        device: envelope.device,
+        viewport: envelope.viewport,
+        ...(envelope.industry && { industry: envelope.industry }),
+        ...(envelope.returning && { returning: true }),
+      },
+    }
+  })
+}
+
+export function smartServerRow(input: {
+  event: SmartServerEventName
+  attributionId: string
+  key: string
+  occurredAt?: Date
+  visitorId?: string
+  sessionId?: string
+  runId?: string
+  metadata?: Record<string, unknown>
+}): SmartRow {
+  return {
+    attribution_id: input.attributionId,
+    event: input.event,
+    event_key: `sw:${input.key}`,
+    visitor_id: input.visitorId || null,
+    session_id: input.sessionId || null,
+    run_id: input.runId || null,
+    path: null,
+    occurred_at: (input.occurredAt || new Date()).toISOString(),
+    tracking_version: SMART_TRACKING_VERSION,
+    metadata: input.metadata || {},
+  }
+}
+
+/** 'retry' means the browser should send the batch again; 'not_ready' that migration 006 has not been run. */
+export async function storeSmartRows(rows: SmartRow[]): Promise<'stored' | 'not_ready' | 'retry'> {
+  const real = rows.filter((row) => !row.attribution_id.startsWith('test_'))
+  if (!real.length) return 'stored'
+  try {
+    const { error } = await supabaseServer.from('preview_events').upsert(real, { onConflict: 'event_key', ignoreDuplicates: true })
+    if (!error) return 'stored'
+    // A missing column (PGRST204, 42703) or the old list of allowed events (23514) both mean the migration is still to come.
+    if (['PGRST204', '42703', '23514'].includes(error.code)) return 'not_ready'
+    console.error('[smart-events]', error.code, error.message)
+  } catch (error) {
+    console.error('[smart-events]', error)
+  }
+  return 'retry'
 }

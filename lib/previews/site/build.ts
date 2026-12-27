@@ -163,7 +163,6 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
   return applyPreviewDefaults({
     mode: 'preview',
     attributionId: options.attributionId || randomUUID(),
-    offerVariant: 'b',
     slug: options.slug || previewSlug(file),
     niche: 'auto-repair',
     templateId: tradeTemplateId(file.trade),

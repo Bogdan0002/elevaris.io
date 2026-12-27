@@ -1,6 +1,5 @@
 import { supabaseServer } from '@/lib/db/supabaseServer'
-import { baseEventKey } from './events'
-import { offerVariantFor, variantFromUiVersion, type OfferVariant } from './offer-variant'
+import { PREVIEW_EVENTS, baseEventKey } from './events'
 
 export interface PreviewFunnel {
   visitors: number
@@ -27,27 +26,7 @@ export interface PreviewEventRow {
   event: string
   event_key: string | null
   created_at: string
-  metadata?: { offer_ui_version?: string; variant?: string; depth?: number } | null
-}
-
-export interface VariantFunnel {
-  variant: OfferVariant
-  previews: number
-  visitors: number
-  engaged: number
-  offerImpressions: number
-  offerOpens: number
-  offerEngaged: number
-  scroll25: number
-  scroll50: number
-  scroll75: number
-  scroll100: number
-  pricingViews: number
-  contactClicks: number
-  ctaClicks: number
-  inquiries: number
-  checkouts: number
-  subscriptions: number
+  metadata?: { offer_ui_version?: string; depth?: number } | null
 }
 
 const COUNTED: Record<string, keyof Omit<PreviewFunnel, 'lastSeenAt' | 'scroll25' | 'scroll50' | 'scroll75' | 'scroll100'>> = {
@@ -75,14 +54,6 @@ export function emptyFunnel(): PreviewFunnel {
   }
 }
 
-export function emptyVariantFunnel(variant: OfferVariant): VariantFunnel {
-  return {
-    variant, previews: 0, visitors: 0, engaged: 0, offerImpressions: 0, offerOpens: 0, offerEngaged: 0,
-    scroll25: 0, scroll50: 0, scroll75: 0, scroll100: 0, pricingViews: 0, contactClicks: 0,
-    ctaClicks: 0, inquiries: 0, checkouts: 0, subscriptions: 0,
-  }
-}
-
 export async function loadPreviewEvents(attributionIds?: string[]): Promise<PreviewEventRow[]> {
   const ids = attributionIds ? Array.from(new Set(attributionIds.filter(Boolean))) : null
   if (ids && !ids.length) return []
@@ -94,6 +65,8 @@ export async function loadPreviewEvents(attributionIds?: string[]): Promise<Prev
       let query = supabaseServer
         .from('preview_events')
         .select('attribution_id, event, event_key, created_at, metadata')
+        // The detailed smart_ and tool_ events have their own dashboard and would only fill up this query.
+        .in('event', PREVIEW_EVENTS)
         .order('created_at', { ascending: true })
         .range(from, from + PAGE - 1)
       if (group) query = query.in('attribution_id', group)
@@ -147,31 +120,6 @@ export function funnelsFromEvents(rows: PreviewEventRow[]): Record<string, Previ
     }
   }
   return funnels
-}
-
-export function eventVariant(row: PreviewEventRow): OfferVariant {
-  if (row.metadata?.variant === 'a' || row.metadata?.variant === 'b') return row.metadata.variant
-  return variantFromUiVersion(row.metadata?.offer_ui_version) || offerVariantFor(row.attribution_id)
-}
-
-export function variantFunnelsFromEvents(rows: PreviewEventRow[], attributionIds: string[], assignedVariants?: Record<string, OfferVariant>): Record<OfferVariant, VariantFunnel> {
-  const assigned = new Map(attributionIds.map((id) => [id, assignedVariants?.[id] || offerVariantFor(id)]))
-  const result = { a: emptyVariantFunnel('a'), b: emptyVariantFunnel('b') }
-  for (const variant of ['a', 'b'] as OfferVariant[]) {
-    result[variant].previews = attributionIds.filter((id) => assigned.get(id) === variant).length
-  }
-
-  const seen = new Set<string>()
-  for (const row of rows) {
-    const variant = eventVariant(row)
-    const funnel = result[variant]
-    const field = row.event === 'offer_scroll' ? scrollField(row.metadata?.depth, row.event_key) : COUNTED[row.event]
-    const unique = `${variant}:${row.attribution_id}:${baseEventKey(row.event_key || row.event)}`
-    if (!field || field === 'salesPageViews' || seen.has(unique)) continue
-    seen.add(unique)
-    if (field in funnel) (funnel[field as keyof VariantFunnel] as number) += 1
-  }
-  return result
 }
 
 export async function getFunnels(attributionIds: string[]): Promise<Record<string, PreviewFunnel>> {

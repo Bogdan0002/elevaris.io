@@ -3,8 +3,7 @@ import { cookies } from 'next/headers'
 import { STRIPE_CHECKOUT_URLS } from '@/lib/constants/pricing'
 import { previewPrice } from '@/lib/constants/preview-price'
 import { OFFER_SOURCES, type OfferSource } from '@/lib/constants/offer'
-import { isValidUiVersion, recordPreviewEvent } from '@/lib/previews/events'
-import { variantFromUiVersion } from '@/lib/previews/offer-variant'
+import { isLikelyBot, isValidUiVersion, isValidVisitorId, recordPreviewEvent, smartServerRow, storeSmartRows } from '@/lib/previews/events'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 import { INTERNAL_MARKER_COOKIE, verifyInternalMarker } from '@/lib/ops/session'
 
@@ -31,15 +30,24 @@ export async function GET(request: Request) {
     const uiVersion = url.searchParams.get('ui')
     const validSource = OFFER_SOURCES.includes(source as OfferSource) ? source as string : undefined
     const validVersion = isValidUiVersion(uiVersion) ? uiVersion : undefined
-    const variant = variantFromUiVersion(validVersion) || undefined
+    const internal = await verifyInternalMarker(cookies().get(INTERNAL_MARKER_COOKIE)?.value)
     await recordPreviewEvent({
       event: 'checkout_started',
       attributionId: ref,
       path: `/api/checkout?plan=${plan}`,
       userAgent: request.headers.get('user-agent'),
-      internal: await verifyInternalMarker(cookies().get(INTERNAL_MARKER_COOKIE)?.value),
-      metadata: validSource || validVersion ? { source: validSource, offer_ui_version: validVersion, variant } : undefined,
+      internal,
+      metadata: validSource || validVersion ? { source: validSource, offer_ui_version: validVersion } : undefined,
     })
+    // Which visit was sent to Stripe. Stripe only reports the preview back, so this is how a payment finds its visitor.
+    const id = (name: string) => { const value = url.searchParams.get(name); return isValidVisitorId(value) ? value : undefined }
+    const visitorId = id('vid')
+    if (visitorId && !internal && ref.length >= 8 && !isLikelyBot(request.headers.get('user-agent'))) {
+      await storeSmartRows([smartServerRow({
+        event: 'smart_checkout_redirect', attributionId: ref, key: `redirect:${crypto.randomUUID()}`,
+        visitorId, sessionId: id('sid'), runId: id('run'), metadata: validVersion ? { ui: validVersion } : undefined,
+      })])
+    }
   }
 
   // Previews have their own price. Links from the main website keep the plan they show.

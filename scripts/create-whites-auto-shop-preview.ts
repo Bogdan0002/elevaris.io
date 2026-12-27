@@ -38,7 +38,6 @@ async function main() {
   const config = applyPreviewDefaults({
     mode: 'preview',
     attributionId: existingAttribution || randomUUID(),
-    offerVariant: 'b',
     slug,
     niche: 'auto-repair',
     templateId: 'whites-auto-shop-v1',

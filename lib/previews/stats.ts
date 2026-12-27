@@ -1,6 +1,5 @@
 import { listPreviews } from './repo'
-import { emptyFunnel, funnelsFromEvents, loadPreviewEvents, offerImpressionsReady, variantFunnelsFromEvents, type PreviewFunnel, type VariantFunnel } from './funnel'
-import { offerVariantFor, type OfferVariant } from './offer-variant'
+import { emptyFunnel, funnelsFromEvents, loadPreviewEvents, offerImpressionsReady, type PreviewFunnel } from './funnel'
 
 export interface StatsFilters {
   from?: string
@@ -23,7 +22,6 @@ export interface StatsRow {
   status: string
   createdAt: string
   funnel: PreviewFunnel
-  variant: OfferVariant
 }
 
 export interface PreviewStats {
@@ -45,7 +43,6 @@ export interface PreviewStats {
   }
   byDay: { date: string; generated: number; visited: number; converted: number }[]
   byTemplate: { templateId: string; generated: number; visited: number; seen: number; converted: number }[]
-  byVariant: VariantFunnel[]
   rows: StatsRow[]
 }
 
@@ -66,7 +63,7 @@ export async function getPreviewStats(filters: StatsFilters): Promise<PreviewSta
   ])
 
   const prepared = previews.map((preview) => {
-    const config = preview.config as { attributionId?: string; offerVariant?: OfferVariant; templateId?: string; business?: { name?: string; city?: string; state?: string } }
+    const config = preview.config as { attributionId?: string; templateId?: string; business?: { name?: string; city?: string; state?: string } }
     return {
       id: preview.id,
       slug: preview.slug,
@@ -78,7 +75,6 @@ export async function getPreviewStats(filters: StatsFilters): Promise<PreviewSta
       status: preview.status,
       createdAt: preview.created_at,
       attributionId: config.attributionId || '',
-      offerVariant: config.offerVariant,
     }
   })
 
@@ -112,7 +108,6 @@ export async function getPreviewStats(filters: StatsFilters): Promise<PreviewSta
     status: row.status,
     createdAt: row.createdAt,
     funnel: funnels[row.attributionId] || emptyFunnel(),
-    variant: offerVariantFor(row.attributionId, null, row.offerVariant),
   }))
 
   const stage = filters.stage && STAGES[filters.stage]
@@ -152,16 +147,6 @@ export async function getPreviewStats(filters: StatsFilters): Promise<PreviewSta
     templates.set(row.templateId, item)
   }
 
-  const scopedIds = new Set(rows.map((row) => attributionById.get(row.id) || '').filter(Boolean))
-  const variantEvents = events.filter((event) => scopedIds.has(event.attribution_id))
-  const assignedVariants = Object.fromEntries(
-    rows.flatMap((row) => {
-      const attributionId = attributionById.get(row.id)
-      return attributionId ? [[attributionId, row.variant] as const] : []
-    })
-  )
-  const variants = variantFunnelsFromEvents(variantEvents, Array.from(scopedIds), assignedVariants)
-
   return {
     impressionsReady,
     filters,
@@ -169,7 +154,6 @@ export async function getPreviewStats(filters: StatsFilters): Promise<PreviewSta
     totals,
     byDay: Array.from(days.values()).sort((a, b) => b.date.localeCompare(a.date)),
     byTemplate: Array.from(templates.values()).sort((a, b) => b.generated - a.generated),
-    byVariant: [variants.a, variants.b],
     rows,
   }
 }

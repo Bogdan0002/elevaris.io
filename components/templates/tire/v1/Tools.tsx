@@ -208,7 +208,7 @@ export function TireFinder({ config, presentation }: ToolProps) {
                   className={`mt-2 h-11 w-full border bg-black/40 px-3.5 font-mono text-sm text-white outline-none transition placeholder:text-zinc-600 ${size.trim() && !parsed ? 'border-amber-400/50' : 'border-white/15 focus:border-[var(--brand)]'}`}
                 />
                 <p className="mt-1.5 text-[11px] text-zinc-500">{size.trim() && !parsed ? 'We’ll double-check it for you.' : 'No size? Year, make and model are enough.'}</p>
-                <button type="button" onClick={send} className={`${brandButton} mt-4 h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} mt-4 h-12 w-full px-5 text-xs`}>
                   Get my tire quote
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -305,7 +305,7 @@ export function SizeDecoder({ presentation }: ToolProps) {
                   placeholder={`e.g. ${example.text.split(' ')[0]}`}
                   className={`h-12 flex-1 border bg-black/40 px-4 font-mono text-sm text-white outline-none transition placeholder:text-zinc-600 ${typed && !mine ? 'border-rose-400/60' : 'border-white/15 focus:border-[var(--brand)]'}`}
                 />
-                <button type="button" onClick={() => requestQuote('new', undefined, mine ? { size: mine.text } : undefined)} className={`${brandButton} h-12 px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={() => requestQuote('new', undefined, mine ? { size: mine.text } : undefined)} className={`${brandButton} h-12 px-5 text-xs`}>
                   {mine ? `Quote ${mine.text.split(' ')[0]}` : 'Get a tire quote'}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>

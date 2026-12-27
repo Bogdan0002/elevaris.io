@@ -237,11 +237,11 @@ export function SymptomExplorer({ regions, target, embedded }: { regions?: Sympt
                   <button type="button" onClick={() => { openLight(null); setStart((value) => value + 1) }} className={`${radius} flex h-10 shrink-0 items-center gap-1.5 border border-white/20 px-3 text-[13px] font-semibold text-white transition hover:border-white/60`}>
                     <Power className="h-4 w-4 text-[var(--mark)]" /> {tx('Turn the key')}
                   </button>
-                  {WARNING_LIGHTS.map((item) => <Chip key={item.id} on={lightId === item.id} kept={pickedLights.includes(item.id)} label={tx(item.label)} onClick={() => tapLight(item.id)} />)}
+                  {WARNING_LIGHTS.map((item) => <Chip key={item.id} id={`light:${item.id}`} on={lightId === item.id} kept={pickedLights.includes(item.id)} label={tx(item.label)} onClick={() => tapLight(item.id)} />)}
                 </>
               ) : order.map((id) => {
                 const item = findRegion(id)!
-                return <Chip key={id} on={regionId === id} kept={pickedRegions.includes(id)} label={tx(item.label)} onClick={() => tapRegion(id)} />
+                return <Chip key={id} id={`region:${id}`} on={regionId === id} kept={pickedRegions.includes(id)} label={tx(item.label)} onClick={() => tapRegion(id)} />
               })}
             </div>
 
@@ -374,9 +374,9 @@ export function SymptomExplorer({ regions, target, embedded }: { regions?: Sympt
   )
 }
 
-function Chip({ on, kept, label, onClick }: { on: boolean; kept: boolean; label: string; onClick: () => void }) {
+function Chip({ id, on, kept, label, onClick }: { id: string; on: boolean; kept: boolean; label: string; onClick: () => void }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`${radius} flex h-10 shrink-0 items-center gap-1.5 px-3 text-[13px] font-semibold transition ${on ? 'bg-[var(--accent)] text-[var(--bg)]' : 'text-white/75 hover:bg-white/10 hover:text-white'}`}>
+    <button type="button" data-chip={id} aria-pressed={on} onClick={onClick} className={`${radius} flex h-10 shrink-0 items-center gap-1.5 px-3 text-[13px] font-semibold transition ${on ? 'bg-[var(--accent)] text-[var(--bg)]' : 'text-white/75 hover:bg-white/10 hover:text-white'}`}>
       {kept && <Check className={`h-3.5 w-3.5 ${on ? '' : 'text-[var(--mark)]'}`} strokeWidth={3.5} />}
       {label}
     </button>

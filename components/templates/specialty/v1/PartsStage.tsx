@@ -78,7 +78,7 @@ export function VehicleStage({ scene, active, picked, apart, showHints = false, 
                 }}
                 className={`cursor-pointer outline-none transition-[stroke-opacity,fill] duration-150 [-webkit-tap-highlight-color:transparent] hover:fill-[rgba(255,115,51,0.16)] focus-visible:[stroke-opacity:1] ${isActive || isPicked ? '[stroke-opacity:1]' : apart ? '[stroke-opacity:0.3] hover:[stroke-opacity:1]' : '[stroke-opacity:0] hover:[stroke-opacity:0.9]'}`}
               />
-              {item.hit && onTap && <circle cx={item.center[0]} cy={item.center[1]} r={item.hit} fill="transparent" className="cursor-pointer" onClick={() => onTap(item)} />}
+              {item.hit && onTap && <circle cx={item.center[0]} cy={item.center[1]} r={item.hit} data-tap={item.key} fill="transparent" className="cursor-pointer" onClick={() => onTap(item)} />}
               {isPicked && (
                 <g transform={`translate(${item.center[0]} ${item.center[1]}) scale(${scene.mirrored ? -1 : 1} 1)`} className="pointer-events-none">
                   <circle r="14" fill="#171816" stroke="#fff" strokeWidth="2" />

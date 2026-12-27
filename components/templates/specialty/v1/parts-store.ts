@@ -33,14 +33,16 @@ export const partsRequest = {
   clear() {
     if (picks.length) commit(EMPTY)
   },
+  list: () => picks,
+  subscribe(listener: () => void) {
+    listeners.add(listener)
+    return () => { listeners.delete(listener) }
+  },
 }
 
 export function usePartsRequest(): PartPick[] {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    partsRequest.subscribe,
     () => picks,
     () => EMPTY,
   )

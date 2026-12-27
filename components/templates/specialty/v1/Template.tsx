@@ -190,8 +190,8 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
           </div>
         )}
 
-        {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} offerVariant={config.offerVariant} />}
+        {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} />}
 
         {showChat && (
           <Script

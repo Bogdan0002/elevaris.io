@@ -49,6 +49,16 @@ export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   return context.lang === 'es' ? spanishOffer(built, context) : built
 }
 
+/** Which story the demo plays on this website. Stored with the analytics, so stories can be compared. */
+export function demoScenario(copy: SmartWebsiteCopy): string {
+  if (copy.edition) return 'edition'
+  if (copy.truck) return 'truck_build'
+  if (copy.pick) return 'part_pick'
+  if (copy.light) return 'warning_light'
+  if (copy.wash) return 'wash'
+  return copy.damage ? 'damage' : 'quote_request'
+}
+
 function spanishOffer(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteCopy {
   const name = context.businessName
   const city = context.city || 'tu ciudad'

@@ -50,7 +50,7 @@ export function readAttributionCookie(): string {
 export function trackPreviewEvent(
   event: ClientEvent,
   attributionId: string | undefined,
-  options: { beacon?: boolean; source?: string; uiVersion?: string; variant?: string; depth?: number } = {},
+  options: { beacon?: boolean; source?: string; uiVersion?: string; depth?: number } = {},
 ) {
   // Local review visits would otherwise count as prospects in the real funnel.
   if (!attributionId || navigator.webdriver || window.location.hostname === 'localhost') return
@@ -61,7 +61,6 @@ export function trackPreviewEvent(
     path: window.location.pathname,
     source: options.source,
     uiVersion: options.uiVersion,
-    variant: options.variant,
     depth: options.depth,
   })
   if (options.beacon && navigator.sendBeacon) {

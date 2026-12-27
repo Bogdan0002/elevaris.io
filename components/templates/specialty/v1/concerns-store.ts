@@ -44,14 +44,16 @@ export const concernsRequest = {
   clear() {
     if (concerns.length) commit(EMPTY)
   },
+  list: () => concerns,
+  subscribe(listener: () => void) {
+    listeners.add(listener)
+    return () => { listeners.delete(listener) }
+  },
 }
 
 export function useConcerns(): Concern[] {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    concernsRequest.subscribe,
     () => concerns,
     () => EMPTY,
   )

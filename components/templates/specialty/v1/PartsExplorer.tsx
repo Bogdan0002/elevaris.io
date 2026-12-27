@@ -170,6 +170,7 @@ export function PartsExplorer({ embedded }: { embedded?: boolean }) {
                 <button
                   key={item.id}
                   type="button"
+                  data-view={item.id}
                   aria-pressed={view === item.id}
                   onClick={() => show(item.id, index > viewIndex ? 1 : -1)}
                   className={`relative h-12 px-1 text-[12px] font-bold transition sm:text-[13px] ${view === item.id ? 'bg-white/[0.07] text-white' : 'text-white/60 hover:text-white'}`}
@@ -200,7 +201,7 @@ export function PartsExplorer({ embedded }: { embedded?: boolean }) {
                 </p>
                 <div className={`${radius} pointer-events-auto shrink-0 overflow-hidden border border-white/20 bg-black/60 ${sharedVehicle || view === 'hood' ? 'hidden' : 'flex'} ${sharedVehicle ? '' : view === 'hood' ? 'sm:flex' : ''}`} role="group" aria-label={tx('Vehicle')}>
                   {VEHICLES.map((item) => (
-                    <button key={item.id} type="button" aria-pressed={vehicle === item.id} onClick={() => pickVehicle(item.id)} className={`h-10 px-3.5 text-xs font-bold transition ${vehicle === item.id ? 'bg-[var(--accent)] text-[var(--bg)]' : 'text-white/80 hover:text-white'}`}>
+                    <button key={item.id} type="button" data-vehicle={item.id} aria-pressed={vehicle === item.id} onClick={() => pickVehicle(item.id)} className={`h-10 px-3.5 text-xs font-bold transition ${vehicle === item.id ? 'bg-[var(--accent)] text-[var(--bg)]' : 'text-white/80 hover:text-white'}`}>
                       {tx(item.label)}
                     </button>
                   ))}
@@ -208,16 +209,16 @@ export function PartsExplorer({ embedded }: { embedded?: boolean }) {
               </div>
 
               <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:justify-end">
-                <button type="button" aria-pressed={apart} onClick={() => { setApart((value) => !value); setZoom(false); setTouched(true) }} className={`${tool} pointer-events-auto ${apart ? '!border-[var(--brand)] !bg-[var(--brand)] !text-[var(--on-brand)]' : ''}`}>
+                <button type="button" data-tool="pull-apart" aria-pressed={apart} onClick={() => { setApart((value) => !value); setZoom(false); setTouched(true) }} className={`${tool} pointer-events-auto ${apart ? '!border-[var(--brand)] !bg-[var(--brand)] !text-[var(--on-brand)]' : ''}`}>
                   <Layers className="h-4 w-4" />
                   {apart ? tx('Put it back') : tx('Pull it apart')}
                 </button>
                 <div className="pointer-events-auto flex gap-1.5">
-                  <button type="button" aria-label={zoom ? tx('Zoom out') : tx('Zoom in')} aria-pressed={zoom} onClick={() => setZoom((value) => !value)} className={`${tool} w-10 justify-center !px-0`}>
+                  <button type="button" data-tool="zoom" aria-label={zoom ? tx('Zoom out') : tx('Zoom in')} aria-pressed={zoom} onClick={() => setZoom((value) => !value)} className={`${tool} w-10 justify-center !px-0`}>
                     {zoom ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
                   </button>
-                  <button type="button" aria-label={tx(`Turn the ${noun} left`)} onClick={() => step(-1)} className={`${tool} w-10 justify-center !px-0`}><ChevronLeft className="h-5 w-5" /></button>
-                  <button type="button" aria-label={tx(`Turn the ${noun} right`)} onClick={() => step(1)} className={`${tool} w-10 justify-center !px-0`}><ChevronRight className="h-5 w-5" /></button>
+                  <button type="button" data-tool="turn-left" aria-label={tx(`Turn the ${noun} left`)} onClick={() => step(-1)} className={`${tool} w-10 justify-center !px-0`}><ChevronLeft className="h-5 w-5" /></button>
+                  <button type="button" data-tool="turn-right" aria-label={tx(`Turn the ${noun} right`)} onClick={() => step(1)} className={`${tool} w-10 justify-center !px-0`}><ChevronRight className="h-5 w-5" /></button>
                 </div>
               </div>
             </div>

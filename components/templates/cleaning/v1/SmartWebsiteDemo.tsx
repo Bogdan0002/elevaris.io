@@ -1,15 +1,17 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight, CalendarCheck, Camera, Check, CheckCheck, ChevronDown, Globe, Inbox, Lock, MapPin, MessageSquare,
   Moon, Pause, Phone, PhoneMissed, PhoneOff, Play, RotateCcw, Search, Star,
 } from 'lucide-react'
-import { PREVIEW_OFFER } from '@/lib/constants/offer'
+import { OFFER_UI_VERSION as uiVersion, PREVIEW_OFFER } from '@/lib/constants/offer'
 import { previewPrice } from '@/lib/constants/preview-price'
 import type { OfferContext } from '@/lib/previews/offer-context'
+import type { DemoRun } from '@/lib/previews/smart-demo'
+import { STAGES, type Transition } from '@/lib/previews/smart-events'
 import { trackPreviewEvent } from '@/lib/previews/track'
 import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value-offer'
 import { useLocale } from '../../specialty/v1/locale'
@@ -26,6 +28,7 @@ const EditionPick = dynamic(() => import('../../specialty/v1/truck/edition/RamRe
 
 const ENGAGE_MS = 15000
 const RING_MS = 4500
+const PRICE_SEEN_MS = 500
 
 type SceneKey = keyof SmartWebsiteCopy['scenes']
 const SCENES: Array<{ key: SceneKey; ms: number }> = [
@@ -52,19 +55,22 @@ interface SceneProps {
   context: OfferContext
   site: SiteLook
   still: boolean
+  /** Tells the analytics what just appeared. */
+  onSeen: (substep: string) => void
 }
 
 export function SmartWebsiteDemo({
-  context, attributionId, uiVersion, variant, source, checkoutHref, onCheckout, onContact,
+  context, attributionId, run, source, checkoutHref, onCheckout, onContact, onReplay,
 }: {
   context: OfferContext
   attributionId?: string
-  uiVersion: string
-  variant: string
+  /** Measures this viewing. It only listens and is empty when the visit is not measured. */
+  run: MutableRefObject<DemoRun | null>
   source: string
   checkoutHref: string
-  onCheckout: () => void
+  onCheckout: (event: MouseEvent<HTMLAnchorElement>) => void
   onContact: () => void
+  onReplay: () => void
 }) {
   const { lang, tx } = useLocale()
   const copy = buildValueOfferCopy({ ...context, lang })
@@ -78,10 +84,16 @@ export function SmartWebsiteDemo({
 
   useEffect(() => setSite(readSiteLook()), [])
 
-  const go = useCallback((next: number) => {
+  const go = useCallback((next: number, how?: Transition) => {
+    const target = Math.max(0, Math.min(RECAP, next))
+    if (how) run.current?.moveTo(STAGES[target], how)
     setMissed(false)
-    setIndex(Math.max(0, Math.min(RECAP, next)))
-  }, [])
+    setIndex(target)
+  }, [run])
+
+  const onSeen = useCallback((substep: string) => run.current?.substep(substep), [run])
+
+  useEffect(() => run.current?.setAutoplay(!still), [run, still])
 
   useEffect(() => {
     if (!attributionId) return
@@ -91,26 +103,27 @@ export function SmartWebsiteDemo({
       visibleMs += 1000
       if (visibleMs < ENGAGE_MS) return
       window.clearInterval(tick)
-      trackPreviewEvent('offer_engaged', attributionId, { source, uiVersion, variant })
+      trackPreviewEvent('offer_engaged', attributionId, { source, uiVersion })
     }, 1000)
     return () => window.clearInterval(tick)
-  }, [attributionId, source, uiVersion, variant])
+  }, [attributionId, source])
 
   // Reuses offer_scroll as demo progress: 25/50/75 = scenes 2/3/4 reached, 100 = the recap.
   useEffect(() => {
     if (index <= furthest.current) return
     const depths: Record<number, number> = { 1: 25, 2: 50, 3: 75, [RECAP]: 100 }
     furthest.current = index
-    if (depths[index]) trackPreviewEvent('offer_scroll', attributionId, { source, uiVersion, variant, depth: depths[index] })
-  }, [index, attributionId, source, uiVersion, variant])
+    if (depths[index]) trackPreviewEvent('offer_scroll', attributionId, { source, uiVersion, depth: depths[index] })
+  }, [index, attributionId, source])
 
   const scene = SCENES[index]
   const sceneCopy = scene ? copy.scenes[scene.key] : null
   const title = scene?.key === 'missed' && missed ? copy.scenes.missed.afterTitle : sceneCopy?.title
-  const props: SceneProps = { copy, context, site, still }
+  const props: SceneProps = { copy, context, site, still, onSeen }
+  const presence = () => run.current?.presence()
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onScroll={presence} onPointerMove={presence} onKeyDown={presence}>
       <div className="mx-auto max-w-lg px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-3">
         <div className="flex gap-1.5">
           {[...SCENES, null].map((item, position) => (
@@ -119,7 +132,7 @@ export function SmartWebsiteDemo({
               type="button"
               aria-label={`Go to step ${position + 1} of ${RECAP + 1}`}
               aria-current={position === index ? 'step' : undefined}
-              onClick={() => go(position)}
+              onClick={() => { run.current?.progressClick(STAGES[position]); go(position, 'progress_bar') }}
               className="flex-1 py-2"
             >
               <span className="block h-1 overflow-hidden rounded-full bg-white/15">
@@ -131,7 +144,7 @@ export function SmartWebsiteDemo({
                     initial={{ scaleX: item && auto ? 0 : 1 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: item && auto ? item.ms / 1000 : 0, ease: 'linear' }}
-                    onAnimationComplete={() => { if (item && auto) go(index + 1) }}
+                    onAnimationComplete={() => { if (item && auto) go(index + 1, 'automatic') }}
                   />
                 )}
               </span>
@@ -152,11 +165,11 @@ export function SmartWebsiteDemo({
               {title}
             </motion.h2>
 
-            <div className="relative mt-2 h-[min(48dvh,400px)] min-h-[310px] overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top,rgba(255,106,85,0.38),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(123,99,255,0.42),transparent_65%)] bg-[#17131a] px-6 pt-5">
+            <div onClick={onStageTap(run)} className="relative mt-2 h-[min(48dvh,400px)] min-h-[310px] overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top,rgba(255,106,85,0.38),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(123,99,255,0.42),transparent_65%)] bg-[#17131a] px-6 pt-5">
               <div key={scene.key} className="h-full">
                 {scene.key === 'search' && <SearchScene {...props} />}
                 {scene.key === 'site' && <SiteScene {...props} />}
-                {scene.key === 'missed' && <MissedScene {...props} missed={missed} onMissed={() => setMissed(true)} />}
+                {scene.key === 'missed' && <MissedScene {...props} missed={missed} onMissed={(tapped) => { if (tapped) run.current?.interaction('decline_call'); setMissed(true) }} />}
                 {scene.key === 'inbox' && <InboxScene {...props} />}
                 {scene.key === 'review' && <ReviewScene {...props} />}
               </div>
@@ -167,13 +180,13 @@ export function SmartWebsiteDemo({
                 <button
                   type="button"
                   aria-label={playing ? 'Pause' : 'Play'}
-                  onClick={() => setPlaying((value) => !value)}
+                  onClick={() => { run.current?.setPaused(playing); setPlaying(!playing) }}
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/15 text-white/80 transition hover:bg-white/10"
                 >
                   {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
                 </button>
               )}
-              <button type="button" onClick={() => go(index + 1)} className={`${GRADIENT} group flex h-14 flex-1 items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110 active:scale-[0.98]`}>
+              <button type="button" onClick={() => { run.current?.next(); go(index + 1, 'next_button') }} className={`${GRADIENT} group flex h-14 flex-1 items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110 active:scale-[0.98]`}>
                 {sceneCopy.next}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </button>
@@ -190,8 +203,13 @@ export function SmartWebsiteDemo({
             checkoutHref={checkoutHref}
             onCheckout={onCheckout}
             onContact={onContact}
-            onReplay={() => { setPlaying(true); go(0) }}
-            onPrice={() => trackPreviewEvent('pricing_viewed', attributionId, { source, uiVersion, variant })}
+            onReplay={() => { onReplay(); run.current?.setAutoplay(!still); setPlaying(true); go(0) }}
+            onPriceClick={() => run.current?.priceClick()}
+            onPriceSeen={() => {
+              run.current?.priceVisible()
+              trackPreviewEvent('pricing_viewed', attributionId, { source, uiVersion })
+            }}
+            onInclusions={() => run.current?.action('smart_inclusions_expand')}
           />
         )}
       </div>
@@ -201,8 +219,9 @@ export function SmartWebsiteDemo({
 
 /* ---------- Scenes ---------- */
 
-function SearchScene({ copy, context, still }: SceneProps) {
+function SearchScene({ copy, context, still, onSeen }: SceneProps) {
   const beat = useBeats([1900, 2700, 4300], still)
+  useSeen(beat, { 0: 'search_query', 2: 'search_result' }, onSeen)
   return (
     <PhoneFrame>
       <div className="p-3">
@@ -256,8 +275,9 @@ function SearchScene({ copy, context, still }: SceneProps) {
   )
 }
 
-function SiteScene({ copy, context, site, still }: SceneProps) {
+function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
   const beat = useBeats(copy.wash ? [1200, 1900, 4300, 6300] : copy.pick || copy.light || copy.damage || copy.truck ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
+  useSeen(beat, { 0: 'website_opens', 2: 'customer_request' }, onSeen)
   return (
     <PhoneFrame time="9:42">
       <div className="relative h-full overflow-hidden bg-slate-900">
@@ -330,17 +350,18 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
   )
 }
 
-function MissedScene({ copy, context, still, missed, onMissed }: SceneProps & { missed: boolean; onMissed: () => void }) {
+function MissedScene({ copy, context, still, missed, onMissed, onSeen }: SceneProps & { missed: boolean; onMissed: (tapped: boolean) => void }) {
   // Letting it ring is the point: the call is missed whether or not the visitor taps.
   const miss = useRef(onMissed)
   miss.current = onMissed
+  useEffect(() => onSeen(missed ? 'missed_call' : 'incoming_call'), [missed, onSeen])
   useEffect(() => {
     if (missed) return
-    const timer = window.setTimeout(() => miss.current(), RING_MS)
+    const timer = window.setTimeout(() => miss.current(false), RING_MS)
     return () => window.clearTimeout(timer)
   }, [missed])
 
-  if (missed) return <TextBack copy={copy} context={context} still={still} />
+  if (missed) return <TextBack copy={copy} still={still} onSeen={onSeen} />
 
   return (
     <PhoneFrame dark time="2:14">
@@ -367,7 +388,7 @@ function MissedScene({ copy, context, still, missed, onMissed }: SceneProps & { 
         </div>
         <button
           type="button"
-          onClick={onMissed}
+          onClick={() => onMissed(true)}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-red-500 text-sm font-bold transition active:scale-95"
         >
           <PhoneOff className="h-4 w-4" /> I can’t answer right now
@@ -377,8 +398,9 @@ function MissedScene({ copy, context, still, missed, onMissed }: SceneProps & { 
   )
 }
 
-function TextBack({ copy, still }: Pick<SceneProps, 'copy' | 'context' | 'still'>) {
+function TextBack({ copy, still, onSeen }: Pick<SceneProps, 'copy' | 'still' | 'onSeen'>) {
   const beat = useBeats([900, 2100, 4400], still)
+  useSeen(beat, { 2: 'automatic_text', 3: 'customer_reply' }, onSeen)
   return (
     <PhoneFrame time="2:14">
       <div className="flex h-full flex-col gap-2.5 p-3">
@@ -406,8 +428,9 @@ function TextBack({ copy, still }: Pick<SceneProps, 'copy' | 'context' | 'still'
   )
 }
 
-function InboxScene({ copy, still }: SceneProps) {
+function InboxScene({ copy, still, onSeen }: SceneProps) {
   const beat = useBeats([500, 1700, 3100], still)
+  useSeen(beat, { 1: 'customer_record' }, onSeen)
   const rows = [
     { icon: Globe, tone: 'bg-[#7B63FF]', title: copy.inbox?.request || 'New quote request', text: copy.request, time: '9:42 PM' },
     { icon: MessageSquare, tone: 'bg-[#FF6A55]', title: `${copy.customer} replied`, text: copy.bookedReply, time: '2:15 PM' },
@@ -444,8 +467,9 @@ function InboxScene({ copy, still }: SceneProps) {
   )
 }
 
-function ReviewScene({ copy, still }: SceneProps) {
+function ReviewScene({ copy, still, onSeen }: SceneProps) {
   const beat = useBeats([800, 1700, 3400], still)
+  useSeen(beat, { 2: 'review_request' }, onSeen)
   return (
     <PhoneFrame time="4:30">
       <div className="flex h-full flex-col gap-3 p-3">
@@ -529,15 +553,17 @@ function PriceTicket({ now, next, lastDay, name, still }: { now: number; next: n
   )
 }
 
-function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onReplay, onPrice }: {
+function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onReplay, onPriceClick, onPriceSeen, onInclusions }: {
   copy: SmartWebsiteCopy
   context: OfferContext
   still: boolean
   checkoutHref: string
-  onCheckout: () => void
+  onCheckout: (event: MouseEvent<HTMLAnchorElement>) => void
   onContact: () => void
   onReplay: () => void
-  onPrice: () => void
+  onPriceClick: () => void
+  onPriceSeen: () => void
+  onInclusions: () => void
 }) {
   const { lang, tx } = useLocale()
   const [priceShown, setPriceShown] = useState(false)
@@ -547,6 +573,37 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
   useEffect(() => {
     if (priceShown) priceRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' })
   }, [priceShown, still])
+
+  // The price counts as seen once at least half of it has been on screen for half a second, not when the button is pressed.
+  const seen = useRef(onPriceSeen)
+  seen.current = onPriceSeen
+  useEffect(() => {
+    const amount = priceRef.current?.firstElementChild
+    if (!priceShown || !amount) return
+    let timer = 0
+    const check = (visible: boolean) => {
+      window.clearTimeout(timer)
+      if (visible) timer = window.setTimeout(() => {
+        if (document.visibilityState !== 'visible') return
+        observer.disconnect()
+        document.removeEventListener('visibilitychange', onVisibility)
+        seen.current()
+      }, PRICE_SEEN_MS)
+    }
+    let onScreen = false
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.intersectionRatio >= 0.5
+      check(onScreen)
+    }, { threshold: [0, 0.5, 1] })
+    const onVisibility = () => check(onScreen && document.visibilityState === 'visible')
+    observer.observe(amount)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.clearTimeout(timer)
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [priceShown])
 
   return (
     <div className="pt-3">
@@ -576,7 +633,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
       {!priceShown ? (
         <button
           type="button"
-          onClick={() => { setPriceShown(true); onPrice() }}
+          onClick={() => { setPriceShown(true); onPriceClick() }}
           className={`${GRADIENT} group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110 active:scale-[0.98]`}
         >
           {tx('See what it costs')}
@@ -618,7 +675,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/55">
             <Lock className="h-3.5 w-3.5" /> {tx('Secure checkout by Stripe')}
           </p>
-          <details className="group mt-3 rounded-xl border border-white/10 px-4 py-3">
+          <details onToggle={(event) => event.currentTarget.open && onInclusions()} className="group mt-3 rounded-xl border border-white/10 px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-white/80">
               {tx('Everything that’s included')}
               <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
@@ -735,6 +792,19 @@ function useBeats(times: number[], still: boolean): number {
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [schedule, still])
   return beat
+}
+
+/** Reports each named moment of a scene once it has been reached. With reduced motion they are all there at once. */
+function useSeen(beat: number, moments: Record<number, string>, onSeen: (substep: string) => void) {
+  const list = JSON.stringify(moments)
+  useEffect(() => {
+    for (const [at, name] of Object.entries(JSON.parse(list) as Record<string, string>)) if (beat >= Number(at)) onSeen(name)
+  }, [beat, list, onSeen])
+}
+
+/** Taps on the picture itself. Nothing there reacts, so this shows how many people expect it to. */
+const onStageTap = (run: MutableRefObject<DemoRun | null>) => (event: MouseEvent<HTMLElement>) => {
+  if (!(event.target as Element).closest('button')) run.current?.interaction('tap_screen')
 }
 
 /** Reads the hero photo and headline from the page, so every template works without extra config or downloads. */

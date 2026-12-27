@@ -204,7 +204,7 @@ export function EngineRequest() {
                   Serial number <span className="text-white/35">(if known)</span>
                   <input value={serial} onChange={(event) => setSerial(event.target.value)} placeholder="From the engine tag" className={`${radius} mt-2 h-11 w-full border border-white/15 bg-black/40 px-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[var(--brand)]`} />
                 </label>
-                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.cta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -322,7 +322,7 @@ export function ExhaustRequest() {
                   Model
                   <input value={model} onChange={(event) => setModel(event.target.value)} placeholder="e.g. Silverado" className={`${radius} mt-2 h-11 w-full border border-white/15 bg-black/40 px-3.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-[var(--brand)]`} />
                 </label>
-                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.cta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -622,7 +622,7 @@ export function Stance() {
                 ))}
               </dl>
               <div className="px-5 pb-5 pt-4">
-                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.cta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -815,7 +815,7 @@ export function Customize() {
                 ))}
               </dl>
               <div className="px-5 pb-5 pt-4">
-                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.cta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -967,7 +967,7 @@ export function Build() {
                 ))}
               </dl>
               <div className="px-5 pb-5 pt-4">
-                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.cta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -1129,7 +1129,7 @@ export function TireFinder() {
                   className={`${radius} mt-2 h-11 w-full border bg-black/40 px-3.5 font-mono text-sm text-white outline-none transition placeholder:text-white/35 ${size.trim() && !parsed ? 'border-amber-400/50' : 'border-white/15 focus:border-[var(--brand)]'}`}
                 />
                 <p className="mt-1.5 text-[11px] text-white/40">{size.trim() && !parsed ? 'We’ll double-check it for you.' : 'No size? Year, make and model are enough.'}</p>
-                <button type="button" onClick={send} className={`${brandButton} mt-4 h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} mt-4 h-12 w-full px-5 text-xs`}>
                   {data.cta}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>

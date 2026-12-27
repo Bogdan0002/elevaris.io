@@ -137,7 +137,7 @@ export function Dispatch() {
                 ))}
               </dl>
               <div className="px-5 pb-5 pt-4">
-                <button type="button" onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
+                <button type="button" data-tool-send onClick={send} className={`${brandButton} h-12 w-full px-5 text-xs`}>
                   {data.submitLabel || 'Send to the crew'}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>

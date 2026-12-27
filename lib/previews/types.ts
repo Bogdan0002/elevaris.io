@@ -258,7 +258,6 @@ export interface PreviewConfig {
   mode?: SiteMode
   attributionId?: string
   /** Pins this preview to one offer card. Omit to keep the stable hash assignment. */
-  offerVariant?: 'a' | 'b'
   cleaningProfile?: CleaningProfile
   googleBusinessProfile?: GoogleBusinessProfile
   // Required identifiers

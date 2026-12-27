@@ -1,13 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Moon, PhoneMissed, Star, X } from 'lucide-react'
 import { trackPreviewEvent } from '@/lib/previews/track'
-import { PREVIEW_OFFER, previewCheckoutHref, type OfferSource } from '@/lib/constants/offer'
+import { OFFER_UI_VERSION as uiVersion, PREVIEW_OFFER, previewCheckoutHref, type OfferSource } from '@/lib/constants/offer'
 import type { OfferContext } from '@/lib/previews/offer-context'
-import { offerUiVersion, offerVariantFor, readOfferOverride, type OfferVariant } from '@/lib/previews/offer-variant'
-import { buildValueOfferCopy } from '@/lib/previews/value-offer'
+import type { DemoRun } from '@/lib/previews/smart-demo'
+import { entryFromSource, type CloseReason } from '@/lib/previews/smart-events'
+import { setSmartIndustry, startDemoRun, trackSmart, withVisit } from '@/lib/previews/smart-tracker'
+import { buildValueOfferCopy, demoScenario } from '@/lib/previews/value-offer'
 import { useLocale } from '../../specialty/v1/locale'
 import { SmartWebsiteDemo } from './SmartWebsiteDemo'
 
@@ -92,11 +94,12 @@ function Teaser({ teasers, active }: { teasers: string[]; active: boolean }) {
 const primaryButton =
   'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] font-bold text-white shadow-lg shadow-[#FF6A55]/25 transition hover:brightness-110 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0a0c]'
 
-export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attributionId?: string; salesPath?: string; offer?: OfferContext; offerVariant?: OfferVariant }) {
+export function PreviewSalesCta({ attributionId, offer }: { attributionId?: string; salesPath?: string; offer?: OfferContext }) {
   const { lang, tx } = useLocale()
   const offerContext = { ...(offer || FALLBACK_OFFER), lang }
-  const { teasers } = buildValueOfferCopy(offerContext)
-  const [variant, setVariant] = useState<OfferVariant>(() => offerVariantFor(attributionId, null, offerVariant))
+  const copy = buildValueOfferCopy(offerContext)
+  const { teasers } = copy
+  const scenario = demoScenario(copy)
   const [entered, setEntered] = useState(false)
   const [panelSource, setPanelSource] = useState<OfferSource | null>(null)
   const [endInView, setEndInView] = useState(false)
@@ -107,15 +110,12 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
   const endRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const lastFocus = useRef<HTMLElement | null>(null)
+  const run = useRef<DemoRun | null>(null)
 
   const panelOpen = panelSource !== null
   const barVisible = entered && !panelOpen && !endInView && !typing && !chatActive
 
-  const uiVersion = offerUiVersion(variant)
-
-  useEffect(() => {
-    setVariant(offerVariantFor(attributionId, readOfferOverride(window.location.search), offerVariant))
-  }, [attributionId, offerVariant])
+  useEffect(() => setSmartIndustry(offerContext.niche), [offerContext.niche])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setEntered(true), 700)
@@ -159,7 +159,8 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
           timers.set(entry.target, window.setTimeout(() => {
             if (sent || document.visibilityState !== 'visible') return
             sent = true
-            trackPreviewEvent('offer_impression', attributionId, { source, uiVersion, variant })
+            trackPreviewEvent('offer_impression', attributionId, { source, uiVersion })
+            trackSmart({ event: 'smart_card_impression', entry: entryFromSource(source) })
             observer.disconnect()
           }, IMPRESSION_MS))
         } else if (existing) {
@@ -174,7 +175,7 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
       observer.disconnect()
       timers.forEach((timer) => window.clearTimeout(timer))
     }
-  }, [attributionId, uiVersion, variant])
+  }, [attributionId])
 
   // Lift the demo chat launcher above the sticky bar on phones.
   useEffect(() => {
@@ -246,17 +247,22 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
   const openPanel = useCallback((source: OfferSource) => {
     lastFocus.current = document.activeElement as HTMLElement | null
     setPanelSource(source)
-    trackPreviewEvent('offer_opened', attributionId, { source, uiVersion, variant })
-  }, [attributionId, uiVersion, variant])
+    trackPreviewEvent('offer_opened', attributionId, { source, uiVersion })
+    const entry = entryFromSource(source)
+    trackSmart({ event: 'smart_card_click', entry })
+    run.current = startDemoRun(entry, scenario)
+  }, [attributionId, scenario])
 
-  const closePanel = useCallback(() => {
+  const closePanel = useCallback((reason: CloseReason) => {
+    run.current?.close(reason)
+    run.current = null
     setPanelSource(null)
     lastFocus.current?.focus?.()
   }, [])
 
   useEffect(() => {
     if (!panelOpen) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && closePanel()
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && closePanel('escape')
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
@@ -269,8 +275,16 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
 
   const source = panelSource || 'offer_panel'
   const checkoutHref = previewCheckoutHref(attributionId, source, uiVersion)
-  const trackCheckoutClick = () => trackPreviewEvent('cta_clicked', attributionId, { beacon: true, source, uiVersion, variant })
-  const trackContactClick = () => trackPreviewEvent('contact_clicked', attributionId, { beacon: true, source, uiVersion, variant })
+  const trackCheckoutClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    trackPreviewEvent('cta_clicked', attributionId, { beacon: true, source, uiVersion })
+    run.current?.action('smart_checkout_click')
+    event.currentTarget.setAttribute('href', withVisit(checkoutHref, run.current))
+  }
+  const trackContactClick = () => {
+    trackPreviewEvent('contact_clicked', attributionId, { beacon: true, source, uiVersion })
+    if (run.current) run.current.action('smart_contact_click')
+    else trackSmart({ event: 'smart_contact_click', entry: 'end_of_page' })
+  }
 
   return (
     <>
@@ -348,14 +362,14 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
 
       {panelOpen && (
         <div data-elevaris-offer className="fixed inset-0 z-[2147483647] flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-labelledby="elevaris-offer-title">
-          <button type="button" aria-label="Close" tabIndex={-1} onClick={closePanel} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <button type="button" aria-label="Close" tabIndex={-1} onClick={() => closePanel('outside_click')} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
           <div className="relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#0d0a0c] text-white shadow-2xl md:max-w-xl md:rounded-3xl">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/5 bg-[#0d0a0c]/95 px-5 py-3 backdrop-blur md:px-8">
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">
                 <ElevarisMark className="h-6 w-6" />
                 Elevaris<span className="hidden min-[360px]:inline"> · Smart Website</span>
               </p>
-              <button ref={closeRef} type="button" aria-label="Close" onClick={closePanel} className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
+              <button ref={closeRef} type="button" aria-label="Close" onClick={() => closePanel('close_button')} className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -363,8 +377,8 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
             <SmartWebsiteDemo
               context={offerContext}
               attributionId={attributionId}
-              uiVersion={uiVersion}
-              variant={variant}
+              run={run}
+              onReplay={() => { run.current = startDemoRun(entryFromSource(source), scenario, run.current) }}
               source={source}
               checkoutHref={checkoutHref}
               onCheckout={trackCheckoutClick}

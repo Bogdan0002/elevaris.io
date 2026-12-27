@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { offerContextFromConfig } from './offer-context'
-import { hashAttribution, offerUiVersion, offerVariantFor } from './offer-variant'
 import { buildValueOfferCopy, exampleRequest } from './value-offer'
 import type { PreviewConfig } from './types'
 
@@ -22,13 +21,6 @@ const copy = buildValueOfferCopy(context)
 const blob = JSON.stringify(copy).toLowerCase()
 
 assert.equal(context.businessName, 'Farside Auto Repair')
-assert.equal(offerVariantFor('same-preview'), offerVariantFor('same-preview'))
-assert.equal(offerUiVersion('a'), 'v4')
-assert.equal(offerUiVersion('b'), 'v4')
-assert.equal(offerVariantFor('abc', 'b'), 'b')
-assert.equal(offerVariantFor('abc', null, 'b'), 'b')
-assert.equal(offerVariantFor('abc', 'a', 'b'), 'a')
-assert.equal(typeof hashAttribution('abc'), 'number')
 assert.equal(copy.searchQuery, 'auto repair near me')
 assert.match(copy.scenes.search.title, /Tahlequah/)
 assert.match(copy.missedText, /Farside Auto Repair/)

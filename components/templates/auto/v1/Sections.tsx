@@ -190,7 +190,7 @@ export function SymptomChecker({ config, presentation, onBook }: BookableProps) 
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                   <button
                     type="button"
-                    onClick={() => onBook(current.service.name)}
+                    data-tool-send onClick={() => onBook(current.service.name)}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-6 text-sm font-bold text-white transition hover:brightness-110"
                   >
                     Book a check

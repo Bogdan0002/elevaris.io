@@ -2,27 +2,30 @@
 
 import { useEffect } from 'react'
 import { trackPreviewEvent } from '@/lib/previews/track'
-import { offerUiVersion, offerVariantFor, readOfferOverride, type OfferVariant } from '@/lib/previews/offer-variant'
+import { OFFER_UI_VERSION as uiVersion } from '@/lib/constants/offer'
+import { startSmartTracking } from '@/lib/previews/smart-tracker'
+import { startToolTracking } from './smart-tools'
 
 /**
  * Always-on preview funnel tracker (independent of the sales CTA UI).
  * Counts unique browsers that keep the tab visible briefly.
  */
-export function PreviewAnalytics({ attributionId, offerVariant }: { attributionId?: string; offerVariant?: OfferVariant }) {
+export function PreviewAnalytics({ attributionId }: { attributionId?: string }) {
   useEffect(() => {
     const ref = attributionId?.trim()
     if (!ref) return
 
+    startSmartTracking(ref)
+    startToolTracking()
+
     let visibleMs = 0
     let viewed = false
     let engaged = false
-    const variant = offerVariantFor(ref, readOfferOverride(window.location.search), offerVariant)
-    const uiVersion = offerUiVersion(variant)
 
     const markEngaged = () => {
       if (engaged || !viewed) return
       engaged = true
-      trackPreviewEvent('preview_engaged', ref, { uiVersion, variant })
+      trackPreviewEvent('preview_engaged', ref, { uiVersion })
     }
 
     const tick = window.setInterval(() => {
@@ -30,7 +33,7 @@ export function PreviewAnalytics({ attributionId, offerVariant }: { attributionI
       visibleMs += 1000
       if (!viewed && visibleMs >= 2000) {
         viewed = true
-        trackPreviewEvent('preview_viewed', ref, { uiVersion, variant })
+        trackPreviewEvent('preview_viewed', ref, { uiVersion })
       }
       if (visibleMs >= 30000) markEngaged()
     }, 1000)
@@ -46,7 +49,7 @@ export function PreviewAnalytics({ attributionId, offerVariant }: { attributionI
       window.clearInterval(tick)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [attributionId, offerVariant])
+  }, [attributionId])
 
   return null
 }

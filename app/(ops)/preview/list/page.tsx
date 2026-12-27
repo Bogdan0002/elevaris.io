@@ -33,7 +33,7 @@ const FUNNEL_STEPS: { key: keyof Omit<PreviewFunnel, 'lastSeenAt'>; label: strin
   { key: 'offerOpens', label: 'Offer', title: 'Opened the detailed offer panel' },
   { key: 'ctaClicks', label: 'CTA', title: 'Clicked "Get my website live" (purchase CTA)' },
   { key: 'inquiries', label: 'Inquiry', title: 'Booked a call or sent the contact form' },
-  { key: 'checkouts', label: 'Checkout', title: 'Started Stripe checkout' },
+  { key: 'checkouts', label: 'Stripe', title: 'Followed the checkout button to Stripe' },
   { key: 'subscriptions', label: 'Paid', title: 'Completed subscription' },
 ]
 

@@ -58,7 +58,7 @@ export default function TruckBuilder({ build, onChange }: { build: Build; onChan
         <dl aria-live="polite">
           {Object.entries(describe(build)).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
-        <button type="button" className={s.primary} onClick={() => requestQuote('build', undefined, undefined, quoteValues(build))}>
+        <button type="button" data-tool-send className={s.primary} onClick={() => requestQuote('build', undefined, undefined, quoteValues(build))}>
           Get a quote for my build <ArrowRight size={17}/>
         </button>
       </div>

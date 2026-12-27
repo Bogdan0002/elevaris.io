@@ -115,7 +115,7 @@ export function QuickMatch({ presentation }: SectionProps) {
                 <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[var(--brand)]">Recommended</p>
                 <h3 className={`${heading} mt-2 text-3xl text-white md:text-4xl`}>{QUOTE_OPTIONS[match.quote].label}</h3>
                 <p className="mt-3 max-w-lg text-zinc-300">{match.answer}</p>
-                <button type="button" onClick={() => requestQuote(match.quote, match.problem)} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
+                <button type="button" data-tool-send onClick={() => requestQuote(match.quote, match.problem)} className={`${brandButton} mt-6 h-12 px-6 text-xs`}>
                   Start this quote
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>

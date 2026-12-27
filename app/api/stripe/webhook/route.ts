@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { recordPreviewEvent } from '@/lib/previews/events'
+import { recordPreviewEvent, storeSmartRows } from '@/lib/previews/events'
+import { smartRowsFromStripe, type StripeCheckoutEvent } from '@/lib/previews/smart-stripe'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -33,12 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
-  const event = JSON.parse(payload) as {
-    id?: string
-    type?: string
-    livemode?: boolean
-    data?: { object?: { id?: string; client_reference_id?: string; metadata?: { attributionId?: string } } }
-  }
+  const event = JSON.parse(payload) as StripeCheckoutEvent
   // Test-mode payments (shared endpoint or Stripe CLI) must never count as real subscriptions.
   if (event.type === 'checkout.session.completed' && event.livemode === true) {
     const session = event.data?.object
@@ -52,6 +48,8 @@ export async function POST(request: Request) {
       })
     }
   }
+
+  await storeSmartRows(smartRowsFromStripe(event))
 
   return NextResponse.json({ received: true })
 }

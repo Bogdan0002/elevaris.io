@@ -40,6 +40,7 @@ const RoomStudio = dynamic(() => import('./RoomStudio').then((module) => module.
 const ShopStudio = dynamic(() => import('./ShopStudio').then((module) => module.ShopStudio))
 const TruckPage = dynamic(() => import('./truck/TruckPage'))
 const EditionPage = dynamic(() => import('./truck/edition/EditionPage'))
+const RescuePage = dynamic(() => import('./rescue/RescuePage'))
 const BodyPage = dynamic(() => import('./paint/BodyPage'))
 
 const MODULES: Record<ModuleKey, ComponentType> = {
@@ -153,7 +154,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
           ['--radius' as string]: theme.radius,
         }}
       >
-        {theme.finish === 'brushed' && !config.site?.truckStudio && !config.site?.edition && !config.site?.paintStudio && (
+        {theme.finish === 'brushed' && !config.site?.truckStudio && !config.site?.edition && !config.site?.paintStudio && !config.site?.tireRescue && (
           <div
             aria-hidden
             className="pointer-events-none fixed inset-0 z-[1] opacity-[0.045]"
@@ -161,7 +162,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
           />
         )}
         <Daylight>
-        {config.site?.paintStudio ? <BodyPage /> : config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
+        {config.site?.tireRescue ? <RescuePage /> : config.site?.paintStudio ? <BodyPage /> : config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
         {theme.day ? <>
           <DayHeader />
           <DayHero />

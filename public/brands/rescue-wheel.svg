@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 94" role="img" aria-label="Roadside tire rescue">
+  <g transform="translate(16 4) skewX(-11)" fill="#ff671c">
+    <circle cx="44" cy="43" r="37" fill="#101114" stroke="#ff671c" stroke-width="10" stroke-dasharray="9 3.9"/>
+    <circle cx="44" cy="43" r="30" fill="none" stroke="#fff" stroke-width="2"/>
+    <path d="M21 27H68L63 37H50L43 62H31L38 37H21Z"/>
+  </g>
+</svg>

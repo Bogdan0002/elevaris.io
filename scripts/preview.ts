@@ -315,6 +315,8 @@ async function inspect(page: Page, own: PreviewConfig, strangers: string[], say:
 
 /** Every tool answers to at least one of these. */
 async function tryTool(page: Page) {
+  const wheel = page.locator('#rescue [data-wheel]:visible').first()
+  if (await wheel.count()) { await wheel.click(); return }
   const wash = page.locator('[data-wash-all]:visible').first()
   if (await wash.count()) { await wash.click(); await page.waitForTimeout(2400); await page.locator('[data-choice][aria-pressed="false"]:visible').first().click(); return }
   if (await page.locator('[data-tire]').count() || await page.locator('#tire-studio').count()) {

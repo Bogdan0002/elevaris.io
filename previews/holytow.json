@@ -1,0 +1,61 @@
+{
+  "trade": "roadside",
+  "business": {
+    "name": "HolyTow",
+    "city": "Cincinnati",
+    "state": "OH",
+    "phone": "(513) 904-3382",
+    "address": "659 E McMillan St, Cincinnati, OH 45206",
+    "mobile": true
+  },
+  "areas": ["Cincinnati", "Walnut Hills", "Norwood", "Clifton", "Oakley", "Hyde Park", "Westwood", "Price Hill", "Blue Ash", "Mason"],
+  "look": {
+    "base": "graphite",
+    "brand": "#3DDC14",
+    "palette": { "paper": "#161A16", "block": "#3DDC14", "pop": "#FF6A00" },
+    "font": "industrial",
+    "logo": "previews/assets/holytow-logo.jpg"
+  },
+  "hero": {
+    "photo": "previews/assets/holytow-hero.jpg",
+    "lines": ["Stuck on I-75.", "Need it *gone.*"],
+    "text": "The car died on the shoulder, or it will not roll after a wreck. We put it on a flatbed. Send where you are, where it has to go, and what you drive. Or call.",
+    "button": "Show us what happened"
+  },
+  "services": [
+    { "topic": "tow", "name": "Flatbed towing", "text": "The car stays off the pavement. Tell us if it still rolls and steers, and where it has to go after we load it." },
+    { "topic": "roadside", "name": "Breakdown towing", "text": "It quit on I-71, I-75, or a side street in Walnut Hills. Send the nearest exit or the cross street and what the car did." },
+    { "topic": "stuck", "name": "Stuck or off the road", "text": "In a ditch, on a curb, or sitting where it should not be. Tell us how far off the pavement it is and what it is sitting in." },
+    { "topic": "jump", "name": "Jump-starts", "text": "Clicks, slow crank, or nothing at all. Leave the key off, hazards on, and tell us what you hear when you try it." },
+    { "topic": "lockout", "name": "Lockouts", "text": "Keys on the seat, or the fob locked in. Tell us the make and year. If a child or a pet is inside, call 911 first." },
+    { "topic": "flat", "name": "Tire changes", "text": "Do not drive on it. Tell us which corner went down and whether a spare is in the trunk." },
+    { "topic": "mobile", "name": "Local transport", "text": "Need a car moved across town, to the shop on McMillan, or to a driveway in Covington. Give us both addresses." }
+  ],
+  "about": {
+    "title": ["On McMillan,", "in Walnut Hills"],
+    "text": [
+      "HolyTow works from 659 E McMillan St in Walnut Hills, the same block as Affordable Auto Repair. Calls come from I-75, I-71, and the streets around Greater Cincinnati when a car will not roll.",
+      "Send where you are, where the car has to go, and what it is doing. We come to the car."
+    ],
+    "photo": 110
+  },
+  "facts": ["Flatbed towing first", "Based on E McMillan", "Greater Cincinnati runs", "Send where you are"],
+  "problems": [
+    { "topic": "tow", "says": "It won't roll off the shoulder." },
+    { "topic": "jump", "says": "It clicks and then nothing." },
+    { "topic": "flat", "says": "The tire is shredded." },
+    { "topic": "lockout", "says": "The keys are locked inside." }
+  ],
+  "gallery": [17600886, 32282232, 7019604, 28264496, 18468416],
+  "closing": "Where is the car sitting?",
+  "slogan": "Send the location. We come to the car.",
+  "demo": {
+    "request": "Won't roll after it died. 2016 Civic on I-75.",
+    "question": "Where is the car sitting?",
+    "reply": "Stuck on I-75 near downtown. The Civic won't roll. Can you tow it?"
+  },
+  "brief": {
+    "show": ["Cincinnati", "flatbed", "McMillan", "Walnut Hills", "Greater Cincinnati"],
+    "avoid": []
+  }
+}

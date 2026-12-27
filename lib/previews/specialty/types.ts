@@ -104,7 +104,8 @@ export type FieldSystem = 'engine' | 'hydraulics' | 'drivetrain' | 'electrical' 
 export type AtvSystem = 'engine' | 'electrical' | 'drivetrain' | 'suspension' | 'wheels'
 export type BodyZone = 'front' | 'side' | 'rear' | 'finish'
 export type MobileSystem = 'starting' | 'engine' | 'cooling' | 'brakes' | 'electrical'
-export type TruckSystem = 'tires' | 'brakes' | 'diesel' | 'battery' | 'trailer'
+export type TireSpot = 'tire-front' | 'tire-rear' | 'tire-steer' | 'tire-drive' | 'tire-trailer'
+export type TruckSystem = 'tires' | 'brakes' | 'diesel' | 'battery' | 'trailer' | TireSpot
 
 export interface ServiceSpec {
   key: string
@@ -623,8 +624,12 @@ export interface SpecialtyProfile {
     vehicles: Array<{ label: string; icon: string; image: number; needs?: string[] }>
     /** `needs` lists service topics. Without one of them on the page, the entry stays out. */
     systems: Array<{ id: TruckSystem; label: string; text: string; option: string; needs?: string[] }>
-    /** `text` is for problems no part of the picture stands for, like a lockout. */
-    symptoms: Array<{ id: string; label: string; systems: TruckSystem[]; option: string; needs?: string[]; text?: string }>
+    /** `text` is for problems no part of the picture stands for, like a lockout. With `tap`, every system lights up the same and the visitor points at the right one. */
+    symptoms: Array<{ id: string; label: string; systems: TruckSystem[]; option: string; needs?: string[]; text?: string; tap?: boolean }>
+    /** Asks which tire it is exactly and what size, for shops that bring the tire along. */
+    tires?: boolean
+    /** Name in the menu. */
+    nav?: string
     /** Heading over the symptoms. */
     ask?: string
     /** Asks where the vehicle is, right in the tool. The value is the heading. */

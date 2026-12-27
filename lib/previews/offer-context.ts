@@ -13,7 +13,6 @@ export interface OfferContext {
   trade?: SiteConfig['trade']
   edition?: boolean
   paintStudio?: boolean
-  tireRescue?: boolean
   shopStudio?: boolean
   lang?: 'en' | 'es'
   languages?: SiteConfig['languages']
@@ -39,7 +38,6 @@ export function offerContextFromConfig(config: PreviewConfig): OfferContext {
     hours: config.hours?.trim() || undefined,
     trade: config.site?.trade,
     paintStudio: Boolean(config.site?.paintStudio),
-    tireRescue: config.site?.tireRescue,
     shopStudio: Boolean(config.site?.shopStudio),
     languages: config.site?.languages,
     lang: config.site?.languages?.default === 'es' ? 'es' : 'en',
@@ -67,7 +65,7 @@ export function searchPhraseFor(templateId?: string, niche?: string): string {
 // Kept here instead of read from the presets, so the offer panel doesn't download every trade.
 export const TRADE_SEARCH: Record<SiteConfig['trade'], string> = {
   mechanic: 'mechanic', transmission: 'transmission repair', exhaust: 'muffler repair', diesel: 'diesel mechanic', collision: 'body shop', dent: 'dent repair',
-  detailing: 'car detailing', salvage: 'salvage yard', tires: 'tire shop', glass: 'windshield repair', 'truck-road': 'mobile diesel mechanic', roadside: 'roadside assistance', performance: 'performance shop',
+  detailing: 'car detailing', salvage: 'salvage yard', tires: 'tire shop', glass: 'windshield repair', 'truck-road': 'mobile diesel mechanic', roadside: 'roadside assistance', 'tire-rescue': 'mobile tire repair', performance: 'performance shop',
   restoration: 'classic car restoration', wheels: 'custom wheels', dealer: 'used cars', powersports: 'ATV repair', farm: 'tractor repair', 'machine-shop': 'engine machine shop',
   cleaning: 'house cleaning', 'office-cleaning': 'office cleaning',
   gutters: 'gutter cleaning', 'window-cleaning': 'window cleaning', 'pressure-washing': 'pressure washing', 'carpet-cleaning': 'carpet cleaning', 'air-duct': 'air duct cleaning', 'hood-cleaning': 'restaurant hood cleaning',

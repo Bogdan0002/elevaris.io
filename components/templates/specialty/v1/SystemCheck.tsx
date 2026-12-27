@@ -11,7 +11,7 @@ import { StageFrame, bringBack, useNear } from './studio'
 import { Kicker, Reveal, Title, brandButton, radius, useHeading, useSpecialty } from './shared'
 
 export interface CheckSystem { id: string; label: string; text: string; option: string }
-export interface CheckSymptom { id: string; label: string; systems: string[]; option?: string; text?: string }
+export interface CheckSymptom { id: string; label: string; systems: string[]; option?: string; text?: string; tap?: boolean }
 
 export interface CheckResult {
   /** Vehicle or machine label, empty when the tool has only one. */
@@ -38,7 +38,10 @@ interface SystemCheckProps {
   /** A symptom that only fits one of the machines switches to it. */
   machineFor?: (symptom: CheckSymptom) => number | undefined
   before?: ReactNode
-  after?: ReactNode
+  /** Extra questions under the symptoms. As a function it can follow what is picked. */
+  after?: ReactNode | ((result: CheckResult) => ReactNode)
+  /** Line over the picture. */
+  hint?: string
   phone?: boolean
   tone?: 'surface' | 'bg'
 }
@@ -54,7 +57,7 @@ const shorten = (label: string) => label.split(/ \/ | or |, /)[0].replace(/^Week
  * The one symptom tool behind every trade: the visitor says what it is doing, the machine opens up and the systems
  * worth checking light up. It points to a starting place and never names a cause.
  */
-export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, ask, cta, onSend, machineFor, before, after, phone, tone = 'surface' }: SystemCheckProps) {
+export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, ask, cta, onSend, machineFor, before, after, hint = 'Tap a system', phone, tone = 'surface' }: SystemCheckProps) {
   const { config } = useSpecialty()
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
@@ -91,15 +94,18 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
   const fitting = symptoms.filter((item) => !item.systems.length || item.systems.some(system))
   const chosen = fitting.filter((item) => selected.includes(item.id))
   const scores: Record<string, number> = {}
-  chosen.forEach((item) => item.systems.filter(system).forEach((key, rank) => { scores[key] = (scores[key] || 0) + Math.max(3 - rank, 1) }))
+  const pointing = chosen.filter((item) => item.tap)
+  chosen.filter((item) => !item.tap).forEach((item) => item.systems.filter(system).forEach((key, rank) => { scores[key] = (scores[key] || 0) + Math.max(3 - rank, 1) }))
   const top = Math.max(1, ...Object.values(scores))
   const levels = Object.fromEntries(Object.entries(scores).map(([key, score]) => [key, score / top]))
+  pointing.forEach((item) => item.systems.filter(system).forEach((key) => { levels[key] = 1 }))
   const ranked = Object.keys(scores).sort((a, b) => scores[b] - scores[a])
   const likely = ranked[0] ? system(ranked[0]) : null
   const tapped = focus ? system(focus) : null
   const latest = fitting.find((item) => item.id === selected[selected.length - 1]) || chosen[chosen.length - 1]
   // A lockout or a tow has its own words, whatever else was picked before it.
   const shown = tapped || (latest?.text ? null : likely)
+  const result: CheckResult = { machine, symptoms: chosen, latest, shown, likely }
   const contact = phone ? config.business.phone : ''
 
   const pickMachine = (index: number) => {
@@ -120,8 +126,10 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     if (other !== undefined) setMachineIndex(other)
     setSelected((current) => (!own ? [item.id] : adding ? [...current, item.id] : current.filter((key) => key !== item.id)))
     setOwn(true)
-    setFocus(null)
-    setZoomed(adding && item.systems.length > 0)
+    // Whoever already pointed at a tire keeps it.
+    const keep = Boolean(item.tap && focus && (item.systems.includes(focus) || !adding))
+    if (!keep) setFocus(null)
+    setZoomed(keep || (adding && !item.tap && item.systems.length > 0))
     setOpen(true)
     bringBack(stageRef.current, still)
   }
@@ -143,7 +151,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     if (keys.length && !keys.some((key) => scene.parts[key])) setMachineIndex(Math.max(0, machines.findIndex(({ label }) => keys.some((key) => sceneFor(tool, label).parts[key]))))
     if (item) { setSelected([item.id]); setOwn(true) }
     setFocus(part?.id || null)
-    setZoomed(keys.length > 0)
+    setZoomed(keys.length > 0 && !item?.tap)
     setOpen(true)
   }
   useEffect(() => onCheck((target) => jump.current(target)), [])
@@ -190,7 +198,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
               </AnimatePresence>
             )}
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-              <p className="pt-2 text-[13px] font-semibold text-white/80 [text-shadow:0_1px_8px_#000]">Tap a system</p>
+              <p className="pt-2 text-[13px] font-semibold text-white/80 [text-shadow:0_1px_8px_#000]">{hint}</p>
               {scene.xray && <BodySwitch open={open} onChange={setOpen} />}
             </div>
             {zoomed && (
@@ -216,7 +224,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
                 })}
               </div>
             </div>
-            {after}
+            {typeof after === 'function' ? after(result) : after}
             <div data-check-result className={`${radius} border border-white/10 p-5 md:p-6 ${tone === 'bg' ? 'bg-[var(--surface)]' : 'bg-[var(--bg)]'}`}>
               <AnimatePresence mode="wait" initial={false}>
                 {shown ? (
@@ -230,7 +238,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
                       </p>
                     )}
                   </motion.div>
-                ) : own && latest?.text ? (
+                ) : (own || latest?.tap) && latest?.text ? (
                   <motion.div key={latest.id} initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.2 }} aria-live="polite">
                     <p className={`${heading} text-2xl text-white md:text-3xl`}>{latest.label}</p>
                     <p className="mt-2.5 text-[15px] leading-relaxed text-white/80">{latest.text}</p>
@@ -241,7 +249,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
                   </motion.p>
                 )}
               </AnimatePresence>
-              <button type="button" data-check-send onClick={() => onSend({ machine, symptoms: chosen, latest, shown, likely })} className={`${brandButton} mt-5 min-h-14 w-full px-5 py-3 text-sm`}>
+              <button type="button" data-check-send onClick={() => onSend(result)} className={`${brandButton} mt-5 min-h-14 w-full px-5 py-3 text-sm`}>
                 {typeof cta === 'function' ? cta(chosen.length > 0) : cta}
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={3} />
               </button>

@@ -925,6 +925,137 @@ const roadside: TradePreset = {
   },
 }
 
+/* ---------- Mobile tires: they drive out with the tire, and help with the rest of the roadside while they are there ---------- */
+
+const RESCUE_VEHICLES = [
+  { label: 'Car or SUV', icon: 'Car', image: 110 },
+  { label: 'Pickup', icon: 'Truck', image: 113 },
+  { label: 'Semi', icon: 'Truck', image: 40115475, needs: ['semi', 'truck', 'fleet'] },
+  { label: 'Trailer', icon: 'Container', image: 117, needs: ['trailer'] },
+]
+const RESCUE_PROBLEMS = ['Flat or low tire', 'Blowout', 'Need a tire put on', 'Won’t start', 'Locked out', 'Out of gas', 'Needs a tow', 'Stuck or off the road', 'Something else']
+const RESCUE_CALLS = ['emergency', 'tires', 'jump', 'roadside']
+const tireRescueBase = reuse(roadsideProfile, {
+  label: 'Mobile tire repair (they drive out to flats and blowouts, often with jump-starts and other roadside help)',
+  tool: 'See-through car, pickup, semi and trailer. The driver taps the bad tire, says which side, axle and dual, adds the size, and the location goes along.',
+  category: 'Tire repair shop', search: 'mobile tire repair', areaService: 'Mobile tire repair and roadside help',
+  heroes: [
+    { id: 114, label: 'Tire tech in orange at a semi wheel at night, service truck lights behind, dark empty road on the left', fx: 0.72, fy: 0.5 },
+    { id: 119, label: 'Tire tech in a hi-vis vest tightening a semi wheel on the shoulder, bright day, cones', fx: 0.6, fy: 0.5 },
+    { id: 116, label: 'Tech putting a wheel on a dark car at the roadside, blue evening, amber light', fx: 0.6, fy: 0.5 },
+    { id: 118, label: 'Open tire service truck at dusk: tires, compressor, orange hose', fx: 0.6, fy: 0.55 },
+    { id: 117, label: 'Trailer wheels and a warning triangle at sunset', fx: 0.6, fy: 0.6 },
+    { id: 115, label: 'Shredded truck tire on the shoulder at sunset', fx: 0.35, fy: 0.5 },
+    { id: 110, label: 'Dark SUV on a flat tire in a parking lot at dusk', fx: 0.4, fy: 0.55 },
+    { id: 28264496, label: 'White semi on an open highway, low sun', fx: 0.5, fy: 0.5 },
+  ],
+  topics: [
+    topic('flat', 'CircleDot', [110, 19499388], 'emergency', 'Show us which tire', { check: 'flat' }),
+    topic('blowout', 'AlertOctagon', [115, 116], 'emergency', 'Show us which tire', { check: 'blowout' }),
+    topic('semi', 'Truck', [119, 114], 'emergency', 'Show us on the truck', { check: 'tire-drive' }),
+    topic('trailer', 'Container', [117, 2199293], 'emergency', 'Show us on the trailer', { check: 'tire-trailer' }),
+    topic('jump', 'BatteryWarning', [37177070, 32282233], 'jump', 'Get a jump', { check: 'start' }),
+    topic('new', 'Disc', [118, 112], 'tires', 'Tell us the size', { check: 'mount' }),
+    topic('used', 'Repeat', [106, 108], 'tires', 'Tell us the size', { check: 'mount' }),
+    topic('mount', 'Wrench', [116, 105], 'tires', 'Show us where it goes', { check: 'mount' }),
+    topic('spare', 'RefreshCw', [17600886, 102], 'emergency', 'Show us which tire', { check: 'flat' }),
+    topic('lockout', 'Key', [34242746, 6873119], 'roadside', 'Tell us where you are', { check: 'lock' }),
+    topic('gas', 'Fuel', [13601011, 34242746], 'roadside', 'Tell us where you are', { check: 'gas' }),
+    topic('tow', 'Siren', [6496813, 11053643], 'roadside', 'Ask for a tow', { check: 'tow' }),
+    topic('stuck', 'MapPin', [33799044, 13601011], 'roadside', 'Tell us where you are', { check: 'stuck' }),
+    topic('fleet', 'Building2', [18468416, 35996049], 'fleet', 'Tell us about your trucks'),
+  ],
+  gallery: { title: 'Out where the tire quit', items: [
+    { image: 119, title: 'Steer tire, back on', tag: 'Trucks' },
+    { image: 118, title: 'The shop, on wheels', tag: 'Road' },
+    { image: 116, title: 'Wheel on, almost done', tag: 'Cars' },
+    { image: 115, title: 'What a blowout leaves', tag: 'Road' },
+    { image: 117, title: 'Triangle out first', tag: 'Trucks' },
+    { image: 114, title: 'Night call', tag: 'Trucks' },
+    { image: 19499388, title: 'Found the screw', tag: 'Cars' },
+    { image: 28264496, title: 'Rolling again', tag: 'Road' },
+    { image: 110, title: 'Flat at the end of the day', tag: 'Cars' },
+    { image: 32282233, title: 'Battery and cables', tag: 'Cars' },
+  ] },
+  modules: ['truck-check', 'fleet', 'gallery'], defaultHeroCta: 'Show us the tire',
+  words: {
+    services: { kicker: 'What we do on the road', title: ['Tires and help', 'where you sit'], cta: 'Ask for this' },
+    quote: { title: 'Get us out there', subtitle: 'Where you are, what you drive and which tire it is.', notes: 'Do you have a spare? Which way were you headed? Anything heavy on board?' },
+    how: { title: ['From flat', 'to rolling again'], intro: 'The right tire has to be on our truck before we leave. That’s why we ask first.', image: 118, steps: [['Tap the bad tire', 'Pick what you drive and touch the tire. Add the size if you can read it.'], ['Send where you are', 'One tap on your phone, or a highway and mile marker.'], ['We call you', 'We go over the tire and the price with you, then head out.']] },
+  },
+  problems: [{ topic: 'flat', says: 'I’ve got a flat and no spare.' }, { topic: 'blowout', says: 'My tire just came apart.' }, { topic: 'semi', says: 'I lost a dual on my semi.' }, { topic: 'jump', says: 'It just clicks.' }],
+  facts: ['We come to you', 'Cars, trucks and trailers', 'Send your location in one tap', 'In traffic? Call first'],
+})
+const tireRescue: TradePreset = {
+  ...tireRescueBase,
+  profile: {
+    ...tireRescueBase.profile,
+    emergency: { callCta: 'Call for tire help', requestCta: 'Send my location', requestOption: 'emergency', secondaryOption: 'unsure', secondaryCta: 'Not stranded? Send us a question' },
+    dispatch: undefined,
+    fleet: tireRescueBase.profile.fleet && {
+      ...tireRescueBase.profile.fleet,
+      kicker: 'Trucks and trailers', title: ['Tires for', 'the whole yard'],
+      intro: 'A truck on the shoulder doesn’t earn. Give your drivers one number for tires.',
+      points: [
+        { icon: 'Siren', title: 'On the road', text: 'Your driver sends the location and the tire. You don’t have to play telephone.' },
+        { icon: 'MapPinned', title: 'In your yard', text: 'Worn or damaged tires changed where your trucks park.' },
+        { icon: 'ClipboardList', title: 'Sizes on file', text: 'Tell us what your trucks and trailers run, so we know it before the call.' },
+        { icon: 'Truck', title: 'Steer, drive, trailer', text: 'Singles and duals, inside and outside.' },
+      ],
+      cta: 'Talk to us about your trucks',
+    },
+    quote: {
+      ...tireRescueBase.profile.quote,
+      optionsTitle: 'What do you need?',
+      options: [
+        { key: 'emergency', label: 'Flat or blowout', icon: 'CircleDot' },
+        { key: 'tires', label: 'A new or used tire', icon: 'Disc' },
+        { key: 'jump', label: 'Jump-start', icon: 'BatteryWarning' },
+        { key: 'roadside', label: 'Other roadside help', icon: 'Siren' },
+        { key: 'fleet', label: 'Tires for our trucks', icon: 'Building2' },
+        { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+      ],
+      fields: [
+        { key: 'location', label: 'Where are you?', type: 'geo', placeholder: 'Highway, exit, mile marker or address', showFor: RESCUE_CALLS },
+        { key: 'vehicle', label: 'What do you drive?', type: 'chips', options: [...RESCUE_VEHICLES.map((item) => item.label), 'Box truck', 'RV'], showFor: RESCUE_CALLS },
+        { key: 'problem', label: 'What happened?', type: 'chips', options: RESCUE_PROBLEMS, showFor: ['emergency', 'roadside'] },
+        { key: 'wheel', label: 'Which tire?', type: 'text', placeholder: 'Which tire? Front or rear, side, inside or outside', showFor: ['emergency', 'tires'] },
+        { key: 'size', label: 'Tire size', type: 'text', placeholder: 'Tire size, like 225/65R17', showFor: ['emergency', 'tires'] },
+        { key: 'model', label: 'Make and model', type: 'text', placeholder: 'Make, model and year', showFor: ['jump', 'roadside'] },
+        { key: 'urgency', label: 'How urgent?', type: 'chips', options: ['Stranded now', 'Safe spot, need it today', 'This week'], showFor: RESCUE_CALLS },
+        ...tireRescueBase.profile.quote.fields.filter((field) => ['company', 'fleetSize', 'notes'].includes(field.key)),
+      ],
+      photoLabel: 'Photo of the tire or the numbers on its side (optional)',
+      summaryNoun: 'tire call',
+    },
+    truckCheck: {
+      kicker: 'Which tire is it?', title: ['Tap the tire', 'that quit'],
+      intro: 'Pick what you drive and touch the bad tire. Add the size and where you are, and it all comes to us in one go.',
+      ask: 'What’s going on?', location: 'Where are you?', tires: true, nav: 'Tire check',
+      vehicles: RESCUE_VEHICLES,
+      systems: [
+        { id: 'tire-front', label: 'Front tire', text: 'Don’t drive on it. Tell us the side, and whether you have a spare that holds air.', option: 'emergency' },
+        { id: 'tire-rear', label: 'Rear tire', text: 'Don’t drive on it. Tell us the side, and whether you have a spare that holds air.', option: 'emergency' },
+        { id: 'tire-steer', label: 'Steer tire', text: 'Leave the truck where it’s safe. Tell us the side and read us the size if you can get to it.', option: 'emergency' },
+        { id: 'tire-drive', label: 'Drive tires', text: 'Two axles, two tires on each end. Tell us which one, because an inside dual takes more work than an outside one.', option: 'emergency' },
+        { id: 'tire-trailer', label: 'Trailer tires', text: 'Tell us the axle and the side. On a small trailer the size matters most, so read it to us if you can.', option: 'emergency' },
+        { id: 'battery', label: 'Battery', text: 'Clicking, slow or nothing at all. Leave the key off, and tell us what you hear when you try it.', option: 'jump', needs: ['jump'] },
+      ],
+      symptoms: [
+        { id: 'flat', label: 'Flat or low tire', systems: ['tire-front', 'tire-rear', 'tire-steer', 'tire-drive', 'tire-trailer'], option: 'emergency', tap: true, text: 'Tap the tire that’s down. If there’s a nail or a screw in it, leave it in.' },
+        { id: 'blowout', label: 'Blowout', systems: ['tire-front', 'tire-rear', 'tire-steer', 'tire-drive', 'tire-trailer'], option: 'emergency', tap: true, text: 'Tap the tire that came apart. Stay away from the wheel and the traffic side until we get there.' },
+        { id: 'mount', label: 'Need a tire put on', systems: ['tire-front', 'tire-rear', 'tire-steer', 'tire-drive', 'tire-trailer'], option: 'tires', tap: true, needs: ['new', 'used', 'mount'], text: 'Tap where it goes and add the size. If you already have the tire with you, say so in the notes.' },
+        { id: 'start', label: 'Won’t start', systems: ['battery'], option: 'jump', needs: ['jump'] },
+        { id: 'lock', label: 'Locked out', systems: [], option: 'roadside', needs: ['lockout'], text: 'Tell us the make and year and where the keys are. If a child or a pet is inside, call 911 first.' },
+        { id: 'gas', label: 'Out of gas', systems: [], option: 'roadside', needs: ['gas'], text: 'Tell us gas or diesel, and which way you were headed.' },
+        { id: 'tow', label: 'Needs a tow', systems: [], option: 'roadside', needs: ['tow'], text: 'Tell us where it is, where it has to go, and whether it still rolls and steers.' },
+        { id: 'stuck', label: 'Stuck or off the road', systems: [], option: 'roadside', needs: ['stuck'], text: 'Tell us how far off the road it is and what it’s sitting in. A photo helps.' },
+      ],
+      note: 'In traffic? Hazards on, get to a safe spot, then call us.',
+      cta: 'Send this and my location',
+    },
+  },
+}
 /* ---------- Truck road service: the shop drives out to semis and trailers ---------- */
 
 const TRUCK_VEHICLES = [
@@ -1308,7 +1439,7 @@ const officeCleaning: TradePreset = {
 
 export const TRADES = {
   mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
-  tires, glass, 'truck-road': truckRoad, roadside, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
+  tires, glass, 'truck-road': truckRoad, roadside, 'tire-rescue': tireRescue, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
   cleaning, 'office-cleaning': officeCleaning,
   gutters: cleaningKind(cleaning, GUTTERS), 'window-cleaning': cleaningKind(cleaning, WINDOWS), 'pressure-washing': cleaningKind(cleaning, PRESSURE),
   'carpet-cleaning': cleaningKind(cleaning, CARPET), 'air-duct': cleaningKind(cleaning, DUCTS), 'hood-cleaning': cleaningKind(cleaning, HOODS),
@@ -1470,4 +1601,4 @@ export const tradePreset = (key: TradeKey, truckStudio = false, shopStudio = fal
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
 /** The older trades run a simpler tool; these families have the full-size one. */
-export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'truck-road', 'roadside', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning', 'gutters', 'window-cleaning', 'pressure-washing', 'carpet-cleaning', 'air-duct', 'hood-cleaning']
+export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'truck-road', 'roadside', 'tire-rescue', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning', 'gutters', 'window-cleaning', 'pressure-washing', 'carpet-cleaning', 'air-duct', 'hood-cleaning']

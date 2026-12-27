@@ -92,6 +92,8 @@ const pickup: MachineScene = {
     brakes: part([pickupFront, pickupRear], 1.35),
     tires: part([{ ...pickupFrontTire, d: pickupFrontTire.d + pickupFront.d }, { ...pickupRearTire, d: pickupRearTire.d + pickupRear.d }], 1.3),
     electrical: part([round(366, 308, 24, 24), trace([121, 238], [130, 226], [146, 232], [148, 262], [140, 300], [124, 296]), trace([917, 192], [926, 189], [927, 244], [919, 247])], 1.5),
+    'tire-front': part([{ ...pickupFrontTire, d: pickupFrontTire.d + pickupFront.d }], 1.5),
+    'tire-rear': part([{ ...pickupRearTire, d: pickupRearTire.d + pickupRear.d }], 1.6),
     trailer: part([trace([893, 300], [906, 268], [924, 262], [930, 296], [918, 304], [896, 314]), trace([917, 192], [926, 189], [927, 244], [919, 247])], 1.55),
     turbo: part([round(366, 308, 25, 25), trace([285, 214], [326, 205], [380, 207], [398, 223], [340, 232], [296, 230])], 1.6),
     fuel: part([trace([330, 252], [345, 244], [410, 236], [421, 246], [418, 262], [344, 283], [334, 270])], 1.6),
@@ -115,6 +117,8 @@ const car: MachineScene = {
     engine: part([carEngine]),
     diesel: part([carEngine]),
     tires: part([{ ...carFrontTire, d: carFrontTire.d + carFront.d }, { ...carRearTire, d: carRearTire.d + carRear.d }], 1.3),
+    'tire-front': part([{ ...carFrontTire, d: carFrontTire.d + carFront.d }], 1.5),
+    'tire-rear': part([{ ...carRearTire, d: carRearTire.d + carRear.d }], 1.6),
     cooling: part([trace([183, 257], [212, 250], [268, 252], [311, 256], [325, 292], [330, 316], [313, 320], [311, 397], [268, 397], [182, 384], [181, 316])]),
     brakes: part([carFront, carRear], 1.35),
     electrical: part([round(366, 312, 24, 24), trace([127, 240], [150, 234], [172, 246], [152, 262], [128, 260]), trace([896, 191], [907, 189], [909, 212], [898, 212])], 1.5),
@@ -134,6 +138,9 @@ const semi: MachineScene = {
     diesel: part([trace([190, 272], [222, 262], [250, 265], [284, 288], [290, 330], [270, 350], [216, 358], [192, 334], [184, 294]), trace([97, 300], [165, 294], [169, 378], [101, 378]), trace([398, 350], [488, 347], [497, 362], [495, 388], [484, 396], [404, 398], [393, 375])], 1.6),
     battery: part([trace([313, 354], [328, 350], [376, 353], [379, 402], [364, 408], [316, 407])], 1.75),
     tires: part([round(572, 378, 28, 44, 0.52), round(270, 407, 37, 43, 0.56), ...semiTrailerTires], 1.35),
+    'tire-steer': part([round(270, 407, 37, 43, 0.56)], 1.7),
+    'tire-drive': part([round(572, 378, 28, 44, 0.52), round(522, 374, 28, 42, 0.52)], 1.7),
+    'tire-trailer': part(semiTrailerTires, 1.6),
     brakes: part([round(519, 373, 27, 33), round(274, 406, 17, 21), semiTrailerAxle], 1.6),
   },
 }
@@ -143,6 +150,7 @@ const trailer: MachineScene = {
   parts: {
     trailer: part([semiTrailer], 1.05, [742, 240]),
     tires: part(semiTrailerTires, 1.5),
+    'tire-trailer': part(semiTrailerTires, 1.5),
     brakes: part([semiTrailerAxle], 1.6),
   },
 }
@@ -154,6 +162,8 @@ const boxTruck: MachineScene = {
     diesel: part([trace([288, 292], [360, 290], [383, 316], [386, 335], [376, 355], [356, 386], [334, 382], [318, 346], [302, 318]), trace([206, 326], [286, 322], [290, 408], [208, 406])], 1.6),
     battery: part([trace([405, 322], [430, 318], [460, 319], [463, 327], [461, 364], [440, 368], [407, 364])], 1.75),
     tires: part([round(430, 430, 38, 52, 0.62), round(780, 390, 24, 43, 0.6), trace([718, 356], [738, 352], [752, 364], [752, 418], [738, 428], [720, 410])], 1.4),
+    'tire-front': part([round(430, 430, 38, 52, 0.62)], 1.6),
+    'tire-rear': part([round(780, 390, 24, 43, 0.6), trace([718, 356], [738, 352], [752, 364], [752, 418], [738, 428], [720, 410])], 1.6),
     brakes: part([round(433, 430, 23, 33), round(782, 390, 15, 26), trace([655, 356], [690, 350], [716, 358], [714, 396], [680, 404], [658, 392])], 1.55),
   },
 }

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { DrivetrainComponent } from '@/lib/previews/specialty/types'
 import { GeoField } from './GeoField'
+import { NO_TIRE, TireDetails, tireWords, type TireAnswer } from './TireDetails'
 import { SystemCheck, checkChip, checkLabel, type CheckResult } from './SystemCheck'
 import { radius, useSpecialty } from './shared'
 
@@ -29,18 +30,29 @@ export function TruckCheck() {
   const { profile, requestQuote } = useSpecialty()
   const data = profile.truckCheck
   const [location, setLocation] = useState('')
+  const [tire, setTire] = useState<TireAnswer>(NO_TIRE)
   if (!data) return null
   return (
     <SystemCheck
       id="truck-check" tool="truck" tone="bg" copy={data} machines={data.vehicles} systems={data.systems} symptoms={data.symptoms} cta={data.cta}
-      ask={(machine) => (/^trailer/i.test(machine) ? 'What is the trailer doing?' : data.ask || 'What is the truck doing?')}
-      after={data.location && (
-        <div data-check-location>
-          <p className={checkLabel}>{data.location}</p>
-          <GeoField value={location} onChange={setLocation} placeholder="Highway, exit, dock or address" inputClassName={`${radius} h-12 border border-white/20 bg-black/40 px-4 text-sm text-white outline-none transition placeholder:text-white/45 focus:border-[var(--brand)]`} />
-        </div>
+      hint={data.tires ? 'Tap the bad tire' : undefined}
+      ask={(machine) => (!data.tires && /^trailer/i.test(machine) ? 'What is the trailer doing?' : data.ask || 'What is the truck doing?')}
+      after={(result) => data.location && (
+        <>
+          {data.tires && <TireDetails result={result} value={tire} onChange={setTire} />}
+          <div data-check-location>
+            <p className={checkLabel}>{data.location}</p>
+            <GeoField value={location} onChange={setLocation} placeholder="Highway, exit, dock or address" inputClassName={`${radius} h-12 border border-white/20 bg-black/40 px-4 text-sm text-white outline-none transition placeholder:text-white/45 focus:border-[var(--brand)]`} />
+          </div>
+        </>
       )}
-      onSend={(result) => requestQuote(result.latest?.option || result.shown?.option || profile.quote.options[0].key, sentence(result), undefined, { vehicle: result.machine, problem: result.latest?.label || '', notes: sentence(result), ...(location.trim() && { location: location.trim() }) })}
+      onSend={(result) => {
+        const where = location.trim() ? { location: location.trim() } : undefined
+        const option = result.latest?.option || result.shown?.option || profile.quote.options[0].key
+        // The form has a field for every answer here, so nothing has to be said twice in the notes.
+        if (data.tires) return requestQuote(option, undefined, undefined, { vehicle: result.machine, problem: result.latest?.label || '', ...tireWords(result, tire), ...where })
+        requestQuote(option, sentence(result), undefined, { vehicle: result.machine, problem: result.latest?.label || '', notes: sentence(result), ...where })
+      }}
     />
   )
 }

@@ -25,6 +25,10 @@ export interface SmartWebsiteCopy {
   damage?: { label: string; detail: string; rearCar?: boolean }
   inbox?: { request: string; ready: { title: string; text: string } }
   doneLabel?: string
+  /** Shown instead of "Closed" when they answer day and night. */
+  openLabel?: string
+  /** What goes along with the request, when it isn't photos. */
+  sent?: { chip: string; text: string }
   scenes: {
     search: DemoScene
     site: DemoScene
@@ -41,6 +45,8 @@ export interface DemoScene {
   /** Label on the button that leads to the next scene. */
   next: string
 }
+
+const alwaysOpen = (hours = '') => /\b24\s*\/\s*7\b|24 hours a day/i.test(hours)
 
 export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   const copy = baseCopy(context)
@@ -163,23 +169,26 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
     return { ...copy, ...symptomCopy(copy, context), ...own, light: light ? { id: 'check-engine', label: tidy, detail } : undefined, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
   }
   if (trade === 'transmission' || trade === 'exhaust') return { ...copy, ...symptomCopy(copy, context), ...own, searchQuery: copy.searchQuery, light: undefined, teasers: copy.teasers, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
-  if (trade === 'truck-road' || trade === 'roadside') {
-    const truck = trade === 'truck-road'
+  if (trade === 'truck-road' || trade === 'roadside' || trade === 'tire-rescue') {
+    const truck = trade === 'truck-road', tire = trade === 'tire-rescue'
+    const open = tire && alwaysOpen(context.hours)
     return {
       ...copy, ...own,
-      teasers: context.tireRescue ? ['Busy on a callout? Who answers?', 'A blowout at 2 AM. What next?', 'How do drivers share their location?']
+      openLabel: open ? 'Open 24/7' : undefined,
+      sent: tire ? { chip: 'Location added', text: 'With the tire and the location' } : undefined,
+      teasers: tire ? ['Busy on a callout? Who answers?', 'A blowout at 2 AM. What next?', 'How do drivers share their location?']
         : ['What happens when you’re under a truck and the phone rings?', `${truck ? 'A truck' : 'Somebody'} breaks down at 9 PM. Then what?`, 'What if they can’t say where they are?'],
-      searchQuery: context.tireRescue ? `24 hour mobile tire repair ${context.city}` : copy.searchQuery,
-      siteCta: context.tireRescue ? 'Request tire rescue' : truck ? 'Show us what broke' : 'Show us what happened',
+      searchQuery: open ? `24 hour mobile tire repair ${context.city}` : copy.searchQuery,
+      siteCta: tire ? 'Show us the tire' : truck ? 'Show us what broke' : 'Show us what happened',
       bookedReply: truck ? 'Yes, come on out. I’m at the dock.' : 'Yes, come on out. I’ll wait here.',
       inbox: { request: 'New breakdown', ready: { title: 'You’re on the way', text: 'Location and problem attached' } },
       doneLabel: truck ? 'Truck rolling again' : 'Back on the road',
       scenes: {
         ...copy.scenes,
-        search: { ...copy.scenes.search, title: context.tireRescue ? `A driver blows a tire near ${context.city}.` : `A ${truck ? 'truck' : 'car'} breaks down${context.city ? ` near ${context.city}` : ''}.` },
-        site: { ...copy.scenes.site, title: `They show you what ${truck ? 'broke' : 'happened'} and where they are.` },
+        search: { ...copy.scenes.search, title: tire ? `A driver blows a tire near ${context.city}.` : `A ${truck ? 'truck' : 'car'} breaks down${context.city ? ` near ${context.city}` : ''}.` },
+        site: { ...copy.scenes.site, title: tire ? 'They tap the bad tire and send where they are.' : `They show you what ${truck ? 'broke' : 'happened'} and where they are.` },
         missed: { ...copy.scenes.missed, title: 'You’re out on a job. The phone rings.' },
-        inbox: { title: 'The problem and the location, already written down.', next: 'And after the repair?' },
+        inbox: { title: tire ? 'The tire, the size and the location, written down.' : 'The problem and the location, already written down.', next: 'And after the repair?' },
         review: { ...copy.scenes.review, title: `${truck ? 'The truck rolls' : 'They’re moving'} again. It asks for the review.` },
       },
       recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes breakdown requests day and night' } : item)),

@@ -88,7 +88,7 @@ assert.equal(plainRoad.hero.primaryHref, '#truck-check')
 assert.ok(!plainRoad.truckCheck!.symptoms.some((item) => ['tire', 'gear', 'trailer'].includes(item.id)), 'no tire, gear or trailer work unless the shop lists it')
 assert.ok(['tire', 'gear', 'trailer'].every((id) => fullRoad.truckCheck!.symptoms.some((item) => item.id === id)))
 assert.equal(fullRoad.quickMatch.items[0].check, 'air')
-for (const trade of ['truck-road', 'roadside'] as const) {
+for (const trade of ['truck-road', 'roadside', 'tire-rescue'] as const) {
   const { truckCheck, quote } = TRADES[trade].profile as SpecialtyProfile, chips = (key: string) => quote.fields.find((field) => field.key === key)!.options!
   for (const item of truckCheck!.vehicles) assert.ok(chips('vehicle').includes(item.label), `${trade}: ${item.label} is not in the form`)
   for (const item of truckCheck!.symptoms) assert.ok(chips('problem').includes(item.label), `${trade}: ${item.label} is not in the form`)

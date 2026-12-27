@@ -39,8 +39,10 @@ Open the photo sheet and look at it. Pick the photo for the first screen with yo
 | drive out to semis and trailers that broke down | `truck-road` |
 | have the trucks brought to their shop | `diesel` |
 | tow, jump, change flats and open cars, mostly cars | `roadside` |
+| drive out to flats and blowouts and bring the tire, with or without jump-starts and other roadside help | `tire-rescue` |
+| sell and fit tires at a shop people drive to | `tires` |
 
-Tires, trailer and clutch work each have their own topic in `truck-road`. The see-through truck only asks about what is in the file. The hero button opens that truck, so name it that way ("Show us what broke"), not "Request service".
+Tires, trailer and clutch work each have their own topic in `truck-road`. In `tire-rescue` the visitor taps the bad tire, then the side, axle, inside or outside, the size and the location. Semis and trailers only show up there when a `semi`, `trailer` or `fleet` service is in the file. The see-through truck only asks about what is in the file. The hero button opens that truck, so name it that way ("Show us what broke"), not "Request service".
 
 ### 3. Read one reference, then write the file
 First copy the request into `brief`:

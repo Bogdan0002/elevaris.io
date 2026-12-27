@@ -95,7 +95,7 @@ export function Header() {
   const links = [
     { href: '#services', label: tx('Services') },
     ...presentation.modules
-      .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : module === 'gallery' && profile.gallery?.nav ? { href: '#gallery', label: profile.gallery.nav } : module === 'room-studio' && profile.roomStudio?.tool ? { href: '#room-studio', label: 'Try it' } : MODULE_LINKS[module]))
+      .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : module === 'gallery' && profile.gallery?.nav ? { href: '#gallery', label: profile.gallery.nav } : module === 'truck-check' && profile.truckCheck?.nav ? { href: '#truck-check', label: profile.truckCheck.nav } : module === 'room-studio' && profile.roomStudio?.tool ? { href: '#room-studio', label: 'Try it' } : MODULE_LINKS[module]))
       .filter(Boolean)
       .slice(0, shop.url ? 2 : 3),
     { href: '#reviews', label: tx('Reviews') },

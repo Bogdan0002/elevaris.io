@@ -43,7 +43,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   const found: Finding[] = []
   const fix = (where: string, text: string) => found.push({ level: 'fix', where, text })
   const warn = (where: string, text: string) => found.push({ level: 'warn', where, text })
-  const preset = tradePreset(file.trade)
+  const preset = tradePreset(file.trade, Boolean(file.truckStudio))
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
 
@@ -122,7 +122,7 @@ export interface BuildOptions {
 }
 
 export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}): PreviewConfig {
-  const preset = tradePreset(file.trade)
+  const preset = tradePreset(file.trade, Boolean(file.truckStudio))
   const { business, look } = file
   const headline = file.hero.lines.join(' ').replace(/\*/g, '')
   const place = `${business.name} ${business.city} ${business.state}`
@@ -141,7 +141,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       primaryCategory: preset.category,
       rating: business.rating,
       reviewCount: business.reviewCount,
-      profileUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}${business.placeId ? `&query_place_id=${business.placeId}` : ''}`,
+      profileUrl: business.profileUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}${business.placeId ? `&query_place_id=${business.placeId}` : ''}`,
     },
     offer: { shortText: preset.profile.ai.offer },
     branding: { primaryColor: look.brand, accentColor: look.brand, logoUrl: options.logoUrl, logoAlt: business.name },
@@ -154,6 +154,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     features: { mobileService: Boolean(business.mobile), insuranceHelp: false, showReviews: true, enableChat: true },
     site: {
       version: 1,
+      truckStudio: file.truckStudio,
       trade: file.trade,
       look: { base: look.base, brand: look.brand, font: look.font, wordmark: options.logoUrl ? undefined : look.wordmark },
       logoPlate: look.logoPlate,

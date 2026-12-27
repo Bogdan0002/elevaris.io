@@ -138,7 +138,13 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     .filter((item) => item.beforeAfter?.before && item.beforeAfter.after)
     .map((item) => ({ before: item.beforeAfter!.before, after: item.beforeAfter!.after, label: item.caption || item.alt }))
 
-  const profileGallery = (profile.gallery?.items || []).map((item) => ({ image: pexels(item.image, 900), title: item.title, tag: item.tag }))
+  const profileGallery = config.site?.truckStudio ? [
+    { image: '/truck-studio/wheel.webp', title: 'Black wheels & all-terrain tires', tag: 'Chassis' },
+    { image: '/truck-studio/turbo.webp', title: 'Turbocharger', tag: 'Diesel' },
+    { image: '/truck-studio/lift.webp', title: 'Spring & shock', tag: 'Chassis' },
+    { image: '/truck-studio/workshop.webp', title: 'Under the hood', tag: 'Diesel' },
+    { image: '/truck-studio/pump.webp', title: 'Fuel pump', tag: 'Diesel' },
+  ] : (profile.gallery?.items || []).map((item) => ({ image: pexels(item.image, 900), title: item.title, tag: item.tag }))
   const fallbackGallery = profile.services.flatMap((service) => service.images.slice(0, 1).map((image) => ({
     image: pexels(image, 900),
     title: service.key.replace(/-/g, ' ').replace(/^./, (char) => char.toUpperCase()),

@@ -20,6 +20,7 @@ const LightPick = dynamic(() => import('./LightPick').then((module) => module.Li
 
 const WashPick = dynamic(() => import('./StudioPick').then((module) => module.WashPick), { ssr: false })
 const DamagePick = dynamic(() => import('./StudioPick').then((module) => module.DamagePick), { ssr: false })
+const BuildPick = dynamic(() => import('../../specialty/v1/truck/TruckRender').then((module) => module.BuildPick), { ssr: false })
 
 const ENGAGE_MS = 15000
 const RING_MS = 4500
@@ -253,7 +254,7 @@ function SearchScene({ copy, context, still }: SceneProps) {
 }
 
 function SiteScene({ copy, context, site, still }: SceneProps) {
-  const beat = useBeats(copy.wash ? [1200, 1900, 4300, 6300] : copy.pick || copy.light || copy.damage ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
+  const beat = useBeats(copy.wash ? [1200, 1900, 4300, 6300] : copy.pick || copy.light || copy.damage || copy.truck ? [1200, 1900, 3500, 6300] : [1500, 2300, 4900, 5700], still)
   return (
     <PhoneFrame time="9:42">
       <div className="relative h-full overflow-hidden bg-slate-900">
@@ -282,7 +283,9 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
             transition={{ type: 'spring', stiffness: 220, damping: 26 }}
             className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-4 shadow-2xl"
           >
-            {beat < 4 && copy.pick ? (
+            {beat < 4 && copy.truck ? (
+              <BuildPick tapped={beat >= 3} />
+            ) : beat < 4 && copy.pick ? (
               <PartPick pick={copy.pick} tapped={beat >= 3} />
             ) : beat < 4 && copy.light ? (
               <LightPick light={copy.light} tapped={beat >= 3} />
@@ -426,7 +429,7 @@ function InboxScene({ copy, still }: SceneProps) {
                   <span className="truncate text-sm font-bold text-slate-900">{row.title}</span>
                   <span className="shrink-0 text-[11px] text-slate-500">{row.time}</span>
                 </span>
-                <span className="line-clamp-1 text-xs text-slate-600">{row.text}</span>
+                <span className={`${copy.truck ? 'line-clamp-2' : 'line-clamp-1'} text-xs text-slate-600`}>{row.text}</span>
               </span>
             </motion.div>
           ))}

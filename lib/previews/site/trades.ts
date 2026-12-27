@@ -739,7 +739,62 @@ export const TRADES = {
 
 export type TradeKey = keyof typeof TRADES
 export const TRADE_KEYS = Object.keys(TRADES) as [TradeKey, ...TradeKey[]]
-export const tradePreset = (key: TradeKey): TradePreset => TRADES[key]
+// Opt in per site. Existing diesel previews retain their own topics, quote and imagery.
+const truckPreset: TradePreset = {
+  ...diesel,
+  topics: [
+    topic('engine', 'Gauge', [7564861], 'repair', 'Show us the symptoms', { symptoms: { view: 'xray', region: 'engine' } }),
+    topic('fuel', 'Fuel', [7564861], 'repair', 'Ask about fuel pumps', { symptoms: { view: 'xray', region: 'fuel', symptom: 'pump' } }),
+    topic('lift', 'MoveVertical', [8985613], 'build', 'Try a 4-inch lift'),
+    topic('electrical', 'Zap', [32282233], 'repair', 'Show us the issue', { symptoms: { view: 'xray', region: 'electrical' } }),
+    topic('turbo', 'Wind', [7564861], 'repair', 'Describe the symptoms', { symptoms: { view: 'xray', region: 'turbo' } }),
+    topic('fleet', 'Truck', [28264496], 'work', 'Discuss your equipment'),
+    topic('towing', 'Truck', [28264496], 'repair', 'Power under load', { symptoms: { view: 'xray', region: 'turbo', symptom: 'load', when: 'Towing' } }),
+    topic('no-start', 'BatteryWarning', [32282233], 'repair', 'Hard starts', { symptoms: { view: 'xray', region: 'engine', symptom: 'start', when: 'Starting' } }),
+    topic('light', 'Lightbulb', [4116193], 'repair', 'Find your light', { symptoms: { view: 'dash' } }),
+  ],
+  profile: {
+    ...diesel.profile,
+    modules: ['symptom-explorer', 'gallery'],
+    symptomExplorer: {
+      ...diesel.profile.symptomExplorer!,
+      title: ["What's your truck", 'doing?'],
+      kicker: 'Diesel truck diagnostics',
+      intro: 'Tap the truck or match a warning light. Pick as many symptoms as you need.',
+      cta: 'Send my truck details', option: 'repair', severalOption: 'repair',
+    },
+    quote: {
+      ...diesel.profile.quote,
+      title: 'Truck details', subtitle: 'What do you drive, and what do you need?',
+      optionsTitle: 'How can we help?',
+      options: [
+        { key: 'repair', label: 'Diesel repair', icon: 'Wrench' },
+        { key: 'build', label: 'Build quote', icon: 'Truck' },
+        { key: 'work', label: 'Work equipment', icon: 'Settings' },
+        { key: 'fuel', label: 'Fuel upgrades', icon: 'Fuel' },
+      ],
+      fields: [
+        { key: 'concerns', label: 'Symptoms & warning lights', type: 'concerns', showFor: ['repair'] },
+        { key: 'concept', label: 'Your build', type: 'textarea', showFor: ['build'], placeholder: 'Lift, wheels, tires and finish' },
+        ...diesel.profile.quote.fields.filter(field => ['year', 'make', 'model'].includes(field.key)),
+        { key: 'mileage', label: 'Mileage', type: 'text', half: true },
+        { key: 'engine', label: 'Diesel engine', type: 'text', placeholder: 'Diesel engine (e.g. 6.7L)' },
+        { key: 'mods', label: 'Existing modifications', type: 'text' },
+        { key: 'when', label: 'When does it happen?', type: 'multi', options: ['Towing', 'Accelerating', 'Starting', 'Idling', 'Driving normally'], showFor: ['repair'] },
+        { key: 'notes', label: 'Additional details', type: 'textarea', placeholder: 'Anything else we should know?' },
+      ],
+      submit: 'Send my truck details', summaryNoun: 'truck',
+      ticket: { heading: 'Here’s what the shop gets', title: 'Truck inquiry' },
+    },
+    gallery: {
+      ...diesel.profile.gallery!, kicker: 'Illustrative examples', title: 'The details behind the build',
+      intro: 'Concept images and stock photography. These illustrate parts and ideas, not customer projects.',
+      filters: ['All', 'Chassis', 'Diesel'],
+    },
+  },
+}
+
+export const tradePreset = (key: TradeKey, truckStudio = false): TradePreset => truckStudio ? truckPreset : TRADES[key]
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
 /** The older trades run a simpler tool; these four families have the full-size one. */

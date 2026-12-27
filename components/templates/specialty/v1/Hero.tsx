@@ -13,7 +13,7 @@ import { PartsField } from './PartsField'
 import { concernText, concernsRequest, groupConcerns, openTarget, openTool, useConcerns } from './concerns-store'
 import { partsRequest, usePartsRequest } from './parts-store'
 import { Wordmark } from './Wordmark'
-import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink, useSpecialty } from './shared'
+import { Icon, brandButton, ghostButton, metal, radius, scrollToQuote, useHeading, useShopLink, useSpecialty } from './shared'
 
 export const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
 export const MAKES = ['Chevrolet', 'Ford', 'GMC', 'Ram', 'Toyota', 'Nissan', 'Honda', 'Jeep', 'Dodge', 'Hyundai', 'Kia', 'Subaru', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Tesla']
@@ -407,7 +407,7 @@ export function Hero() {
   )
 }
 
-function QuoteForm() {
+export function QuoteForm() {
   const { config, presentation, profile, request, isPreview } = useSpecialty()
   const heading = useHeading()
   const { quote } = profile
@@ -470,10 +470,11 @@ function QuoteForm() {
   const input = `${radius} w-full border border-white/15 bg-black/40 px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[var(--brand)]`
   const vehicle = [values.year, values.make, values.model].filter(Boolean).join(' ')
   const partLabels = quote.fields.some((field) => field.type === 'parts') ? picks.map((item) => item.label) : []
-  const concernGroups = quote.fields.some((field) => field.type === 'concerns') ? groupConcerns(concerns).map((group) => ({ area: group.area, text: group.items.map(concernText).join(', ') })) : []
+  const concernGroups = fields.some((field) => field.type === 'concerns') ? groupConcerns(concerns).map((group) => ({ area: group.area, text: group.items.map(concernText).join(', ') })) : []
   const fileNoun = photos.some((photo) => photo.video) ? 'file' : 'photo'
   const summary = [
     optionLabel,
+    config.site?.truckStudio && option === 'build' && values.concept,
     ...partLabels,
     ...concernGroups.map((group) => `${group.area}: ${group.text}`),
     vehicle,
@@ -511,7 +512,7 @@ function QuoteForm() {
       case 'geo':
         return <GeoField value={value} onChange={(next) => set(field.key, next)} placeholder={field.placeholder} inputClassName={input} />
       case 'textarea':
-        return <textarea value={value} onChange={(event) => set(field.key, event.target.value)} rows={2} placeholder={field.placeholder || field.label} aria-label={field.label} className={`${input} resize-none`} />
+        return <textarea value={value} onChange={(event) => set(field.key, event.target.value)} rows={field.key === 'concept' ? 4 : 2} placeholder={field.placeholder || field.label} aria-label={field.label} className={`${input} resize-none`} />
       case 'chips':
         return (
           <div>
@@ -535,6 +536,7 @@ function QuoteForm() {
                   <button
                     key={item}
                     type="button"
+                    aria-pressed={config.site?.truckStudio ? active : undefined}
                     onClick={() => set(field.key, (active ? selected.filter((choice) => choice !== item) : [...selected, item]).join(', '))}
                     className={chip(active)}
                   >
@@ -690,7 +692,7 @@ function QuoteForm() {
                 <button type="button" onClick={() => setStep(0)} aria-label="Back" className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
                   <ArrowLeft className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => setStep(2)} className={`${brandButton} h-12 flex-1 text-sm`}>
+                <button type="button" onClick={() => { setStep(2); if (config.site?.truckStudio) scrollToQuote() }} className={`${brandButton} h-12 flex-1 text-sm`}>
                   Continue
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
@@ -754,6 +756,7 @@ function QuoteForm() {
                       ['Parts', partLabels.join(', ')],
                       ...concernGroups.map((group) => [group.area, group.text]),
                       ['Vehicle', vehicle],
+                      ...fields.filter(field => field.key === 'concept' || (config.site?.truckStudio && field.type === 'multi')).map(field => [field.label, values[field.key]]),
                       ...fields.filter((field) => (field.type === 'text' && field.key !== 'model') || (concernGroups.length > 0 && field.type === 'select')).map((field) => [field.label, values[field.key] || '']),
                       ['Details', values.notes || ''],
                       [fileNoun === 'file' ? 'Files' : 'Photos', photos.length ? `${photos.length} attached` : ''],

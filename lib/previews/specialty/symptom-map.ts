@@ -8,6 +8,7 @@ export type SymptomView = 'outside' | 'xray' | 'hood' | 'dash'
 export type LightMode = 'steady' | 'flashing'
 
 export type RegionId =
+  | 'turbo' | 'fuel'
   | 'engine' | 'front-brakes' | 'rear-brakes' | 'suspension' | 'electrical'
   | 'cooling' | 'transmission' | 'exhaust' | 'dashboard' | 'cabin'
 
@@ -52,6 +53,7 @@ export interface WarningLight {
 }
 
 export interface SymptomTarget {
+  when?: string
   view?: SymptomView
   region?: RegionId
   light?: string

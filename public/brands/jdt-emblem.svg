@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70" role="img" aria-label="JDT">
+  <g transform="translate(22 4) skewX(-18)" fill="#f4f6f5">
+    <path d="M22 0H67V45L51 61H9L0 51V34H22V44H40L45 39V17H9Z"/>
+    <path fill-rule="evenodd" d="M71 0H124L140 15V45L124 61H71V22H93V44H111L118 37V23L112 17H71Z"/>
+    <path fill="#c2f52b" d="M130 0H198L185 17H170V61H147V17Z"/>
+  </g>
+</svg>

@@ -34,7 +34,7 @@ Open the photo sheet and look at it. Pick the photo for the first screen with yo
 
 ### 3. Read one reference, then write the file
 First copy the request into `brief`:
-- `show`: words that have to be on the page. The rating, the review count, "Sunday", whatever the request says makes them different.
+- `show`: words that have to be on the page. The rating, the review count, "Sunday", whatever fact the request says makes them different. Facts only, no "friendly".
 - `avoid`: work they don't do, as short words ("alignment", "engine"). The check and the walk-through refuse them everywhere on the page.
 
 Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json`, `previews/_collision-reference.json` or `previews/_tires-reference.json`. They show the level to reach. The check refuses lines copied from them.
@@ -56,6 +56,17 @@ Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detai
 You may assume normal things: what a shop like this works on, the towns nearby, the usual problems. You may not make up reviews, star ratings, prices, hours, years in business, licences, warranties or who owns it. If you read one of those somewhere, add it to `verified` with the source.
 
 Write like a person who works there. Short sentences. No long dashes.
+
+Don't paste the request into the page. It describes the shop to you. Turn it into what the shop would say:
+
+| The request says | The page says |
+| --- | --- |
+| straightforward pricing | You hear the number before we touch the car. |
+| help finding suitable tires | Not sure what fits? Tell us what you drive. |
+| open seven days including Sundays | No need to burn a day off over a bald tire. |
+| demo around a customer calling while the shop is busy | Nothing. That goes in `demo` only. |
+
+Read the headline out loud. It has to make sense in one go, to somebody who has never seen the request.
 
 ### 4. Check it
 ```

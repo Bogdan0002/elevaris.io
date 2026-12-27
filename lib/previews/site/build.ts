@@ -15,6 +15,8 @@ export interface Neighbor { slug: string; headline?: string; site?: SiteConfig; 
 const BANNED: Array<[RegExp, string]> = [
   [/\b(example|sample|placeholder|lorem|preview|demo)\b/i, 'Write it as the shop’s real website. No "example", "sample" or "preview".'],
   [/\b(quality (service|work|repair)|you can trust|trusted|one[- ]stop|look no further|state[- ]of[- ]the[- ]art|top[- ]notch|second to none|elevate|unleash|seamless|hassle[- ]free|peace of mind|passionate|premier|your (vehicle|car) deserves|we pride ourselves|committed to|nestled|dedicated to|expert(s|ise)?|unmatched|exceptional)\b/i, 'Every shop says this. Say something only this shop or this trade would say.'],
+  [/\b(friendly (service|staff|team)|(straightforward|honest|fair|competitive|transparent|upfront) (pricing|prices)|(great|excellent|outstanding) (service|prices|customer service)|suitable|customer satisfaction|wide (range|selection|variety)|(all|for all) your \w+ needs)\b/i, 'That is how the request describes the shop, not how the shop talks. Show it: "You hear the price before we start", "Not sure what fits? Tell us what you drive".'],
+  [/\b((counter|shop|phone|line)( is|’s|'s) (slammed|busy|packed|ringing)|(we’re|we're|we are) (slammed|swamped|too busy)|miss(ed)? (a |your )?calls?)\b/i, 'That belongs to the demo, not to the shop’s website. Customers shouldn’t read that the shop is too busy for them.'],
   [/—/, 'No long dashes. Use a period or a comma.'],
 ]
 /** Fine when true, but someone has to have checked. */
@@ -29,9 +31,17 @@ const CLAIMS: Array<[RegExp, string]> = [
 ]
 const GENERIC_HEADLINE = /\b(welcome to|professional|auto repair in|services? in|your trusted|affordable|reliable)\b/i
 
+/** Typed apostrophes look cheap in big letters, so they become real ones. Links and file paths stay as they are. */
+function curly<T>(value: T): T {
+  if (typeof value === 'string') return (/[/\\@]/.test(value) ? value : value.replace(/(\w)'(\w)/g, '$1’$2')) as T
+  if (Array.isArray(value)) return value.map(curly) as T
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, curly(item)])) as T
+  return value
+}
+
 export function parsePreviewFile(raw: unknown): { file?: PreviewFile; findings: Finding[] } {
   const parsed = previewFileSchema.safeParse(raw)
-  if (parsed.success) return { file: parsed.data, findings: [] }
+  if (parsed.success) return { file: curly(parsed.data), findings: [] }
   return { findings: parsed.error.issues.map((issue) => ({ level: 'fix', where: issue.path.join('.') || 'file', text: issue.message })) }
 }
 
@@ -77,6 +87,12 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (words(headline).includes(words(file.business.name))) warn('hero.lines', 'The name is already in the logo. Use the headline for the idea.')
 
   if (!file.look.logo && !file.look.wordmark) fix('look', 'Add the real logo, or a wordmark when there is no logo online')
+  const { wordmark } = file.look
+  if (wordmark && !file.look.logo) {
+    const missing = words(file.business.name).split(' ').filter((word) => word.length > 3 && !/^(llc|inc|corp|company)$/.test(word) && !words(`${wordmark.top} ${wordmark.bottom || ''}`).includes(word))
+    if (missing.length) warn('look.wordmark', `The sign leaves out "${missing.join(' ')}" from the name. Spell the whole name if it fits.`)
+  }
+  for (const word of file.brief?.show || []) if (/^(friendly|straightforward|honest|quality|professional|reliable|helpful|affordable|fair)\b/i.test(word)) fix('brief.show', `"${word}" is an opinion. List facts a customer can check, and show the rest in how you write.`)
   if (file.business.address && !file.business.address.toLowerCase().includes(file.business.city.toLowerCase())) warn('business.address', 'The address doesn’t mention the city')
   if (!file.business.address && !file.business.mobile) warn('business', 'No address. Set mobile: true if they go to the customer.')
   if (!file.business.placeId) warn('business.placeId', 'No Google Place ID, so the map and review links are a search instead of their profile')

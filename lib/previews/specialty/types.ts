@@ -39,13 +39,14 @@ export interface WordmarkSpec {
   slant?: boolean
 }
 
-export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#detail-studio' | '#damage-studio' | '#tire-studio'
+export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio'
 
 export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler' | 'shop'
 
 export type ModuleKey =
   | 'parts-explorer'
   | 'symptom-explorer'
+  | 'shop-studio'
   | 'detail-studio'
   | 'damage-studio'
   | 'tire-studio'
@@ -322,6 +323,8 @@ export interface SpecialtyProfile {
     /** Quote options opened with one part and with more than one. */
     option: string
     severalOption: string
+    /** Passenger car first when the shop mostly sees cars. */
+    defaultVehicle?: PartsVehicle
   }
   /** See-through vehicle and working dashboard that collect what the driver noticed. Regions, symptoms and lights live in symptom-map.ts. */
   symptomExplorer?: {

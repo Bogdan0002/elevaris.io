@@ -296,7 +296,7 @@ async function look(slug?: string) {
 
     // The offer: closed at first, no price until the end.
     // At the footer the sticky controls move offscreen and the inline offer takes over.
-    const open = page.locator('button:visible:not([tabindex="-1"])', { hasText: 'See how it works' }).last()
+    const open = page.locator('button:visible:not([tabindex="-1"])', { hasText: /See how it works|Ver cómo funciona/ }).last()
     if (!(await open.count())) say('the sticky card is missing')
     else {
       await open.click(); await page.waitForTimeout(5200)
@@ -338,7 +338,8 @@ async function inspect(page: Page, own: PreviewConfig, strangers: string[], say:
     links: Array.from(document.querySelectorAll('a[href^="#"]')).map((link) => link.getAttribute('href') || '').filter((href) => href.length > 1 && !document.getElementById(href.slice(1))),
   }))
   const plain = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
-  if (plain(found.title) !== plain(own.hero?.headline || '')) say(`the headline reads "${found.title}"`)
+  const headlines = [own.hero?.headline || '', own.site?.languages?.es?.hero.lines.join(' ').replace(/\*/g, '') || '', own.site?.languages?.en?.hero.lines.join(' ').replace(/\*/g, '') || '']
+  if (!headlines.some((item) => item && plain(found.title) === plain(item))) say(`the headline reads "${found.title}"`)
   if (found.wide > 1) say(`the page is ${found.wide}px too wide`)
   const digits = own.business.phone.replace(/\D/g, '').slice(-10)
   const ours = PREVIEW_OFFER.contact.phoneHref.replace(/\D/g, '').slice(-10)

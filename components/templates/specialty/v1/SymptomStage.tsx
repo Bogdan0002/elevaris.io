@@ -2,7 +2,9 @@
 
 import { useId, useState } from 'react'
 import { motion } from 'framer-motion'
+import { CAR_REGION_SPOTS, CAR_SCENE } from '@/lib/previews/specialty/shop-regions'
 import { HOOD_SCENE, TRUCK_SCENE, regionsIn, type RegionId, type SymptomRegion } from '@/lib/previews/specialty/symptom-map'
+import { useLocale } from './locale'
 
 const CAMERA = 'transform 850ms cubic-bezier(.3,.85,.25,1)'
 const BLUE = '#4396FF'
@@ -46,6 +48,7 @@ interface RegionShapesProps {
 
 /** Tap areas drawn on the picture's own shapes. */
 function RegionShapes({ regions, path, center, active, picked, enabled, zoomed, onTap }: RegionShapesProps) {
+  const { tx } = useLocale()
   const [over, setOver] = useState<RegionId | null>(null)
   const named = regions.find((item) => item.id === over && item.id !== active)
   return (
@@ -65,7 +68,7 @@ function RegionShapes({ regions, path, center, active, picked, enabled, zoomed, 
               strokeLinejoin="round"
               role={onTap ? 'button' : undefined}
               tabIndex={onTap && enabled ? 0 : undefined}
-              aria-label={item.label}
+              aria-label={tx(item.label)}
               aria-pressed={on}
               onClick={() => onTap?.(item.id)}
               onPointerEnter={(event) => event.pointerType === 'mouse' && setOver(item.id)}
@@ -86,7 +89,7 @@ function RegionShapes({ regions, path, center, active, picked, enabled, zoomed, 
       {named && (
         <g transform={`translate(${center(named)[0]} ${center(named)[1]}) scale(${1 / zoomed})`} className="pointer-events-none">
           <rect x={-named.label.length * 5.6 - 14} y="-20" width={named.label.length * 11.2 + 28} height="40" rx="5" fill="#0B1424" stroke={BLUE} strokeWidth="1.500" />
-          <text y="7" textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">{named.label}</text>
+          <text y="7" textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff">{tx(named.label)}</text>
         </g>
       )}
     </>
@@ -114,6 +117,7 @@ export function TruckScene({ xray, active, picked, hints, enabled, still, onTap,
   onTap?: (id: RegionId) => void
 }) {
   const id = useId().replace(/:/g, '')
+  const { tx } = useLocale()
   const { size: [width, height], frame, image, lit, xray: ghost, xrayLit } = TRUCK_SCENE
   const region = regions.find((item) => item.id === active)
   // Keep the last window in place while it fades out.
@@ -129,7 +133,7 @@ export function TruckScene({ xray, active, picked, hints, enabled, still, onTap,
   const duration = still ? 0 : 1.15
 
   return (
-    <svg viewBox={frame.join(' ')} className="block h-full w-full select-none overflow-visible [font-family:var(--font-industrial-body),sans-serif]" role="group" aria-label="Pickup. Tap where the problem is.">
+    <svg viewBox={frame.join(' ')} className="block h-full w-full select-none overflow-visible [font-family:var(--font-industrial-body),sans-serif]" role="group" aria-label={tx('Pickup. Tap where the problem is.')}>
       <defs>
         <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="22" /></filter>
         <mask id={`${id}-edge`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><rect x="44" y="40" width={width - 88} height={height - 80} fill="#fff" filter={`url(#${id}-soft)`} /></mask>
@@ -183,6 +187,46 @@ export function TruckScene({ xray, active, picked, hints, enabled, still, onTap,
   )
 }
 
+/** Passenger car used by shops that also sell parts. Same tap-a-region pattern as the truck. */
+export function CarScene({ active, picked, hints, enabled, onTap, regions }: {
+  regions: SymptomRegion[]
+  active: RegionId | null
+  picked: RegionId[]
+  hints: RegionId[]
+  enabled: boolean
+  onTap?: (id: RegionId) => void
+}) {
+  const id = useId().replace(/:/g, '')
+  const { tx } = useLocale()
+  const { size: [width, height], frame, image, lit } = CAR_SCENE
+  const region = regions.find((item) => item.id === active)
+  const zoom = (region && CAR_REGION_SPOTS[region.id]?.focus[2]) || 1
+  const spot = (item: SymptomRegion): readonly [number, number, number] => {
+    const found = CAR_REGION_SPOTS[item.id]
+    return found ? [found.x, found.y, 1] : [item.focus[0], item.focus[1], 1]
+  }
+  const path = (item: SymptomRegion) => CAR_REGION_SPOTS[item.id]?.d || item.outside
+
+  return (
+    <svg viewBox={frame.join(' ')} className="block h-full w-full select-none overflow-visible [font-family:var(--font-industrial-body),sans-serif]" role="group" aria-label={tx('Car. Tap where the problem is.')}>
+      <defs>
+        <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16" /></filter>
+        <mask id={`${id}-edge`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><rect x="34" y="34" width={width - 68} height={height - 68} fill="#fff" filter={`url(#${id}-soft)`} /></mask>
+      </defs>
+      <g className="motion-reduce:!transition-none" style={{ transform: camera(frame, region ? CAR_REGION_SPOTS[region.id]?.focus : undefined), transition: CAMERA }}>
+        <g mask={`url(#${id}-edge)`}>
+          <image href={image} width={width} height={height} />
+          {region && <rect width={width} height={height} fill="#060B15" opacity=".28" className="pointer-events-none" />}
+          {region && <image href={lit} width={width} height={height} opacity=".55" className="pointer-events-none" />}
+        </g>
+        <RegionShapes regions={regions} path={path} center={spot} active={active} picked={picked} enabled={enabled} zoomed={zoom} onTap={onTap} />
+        {regions.filter((item) => picked.includes(item.id) && item.id !== active).map((item) => <Badge key={item.id} x={spot(item)[0]} y={spot(item)[1]} scale={1.15 / zoom} />)}
+        {!region && regions.filter((item) => hints.includes(item.id) && !picked.includes(item.id)).map((item, index) => <Pulse key={item.id} x={spot(item)[0]} y={spot(item)[1]} delay={index * 170} />)}
+      </g>
+    </svg>
+  )
+}
+
 const HOOD_SPOTS: Partial<Record<RegionId, [number, number, number]>> = { engine: [500, 200, 1], cooling: [514, 605, 1], electrical: [880, 300, 1] }
 
 export function HoodScene({ active, picked, hints, enabled, onTap, regions = regionsIn('hood') }: {
@@ -194,13 +238,14 @@ export function HoodScene({ active, picked, hints, enabled, onTap, regions = reg
   onTap?: (id: RegionId) => void
 }) {
   const id = useId().replace(/:/g, '')
+  const { tx } = useLocale()
   const { size: [width, height], frame, image, lit } = HOOD_SCENE
   const region = regions.find((item) => item.id === active)
   const zoom = region?.hood?.focus[2] || 1
   const spot = (item: SymptomRegion) => HOOD_SPOTS[item.id] || item.hood!.focus
 
   return (
-    <svg viewBox={frame.join(' ')} className="block h-full w-full select-none overflow-visible [font-family:var(--font-industrial-body),sans-serif]" role="group" aria-label="Under the hood. Tap where the problem is.">
+    <svg viewBox={frame.join(' ')} className="block h-full w-full select-none overflow-visible [font-family:var(--font-industrial-body),sans-serif]" role="group" aria-label={tx('Under the hood. Tap where the problem is.')}>
       <defs>
         <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16" /></filter>
         <mask id={`${id}-edge`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><rect x="34" y="34" width={width - 68} height={height - 68} fill="#fff" filter={`url(#${id}-soft)`} /></mask>

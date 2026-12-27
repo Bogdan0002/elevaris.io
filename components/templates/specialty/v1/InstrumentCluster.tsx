@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { WARNING_LIGHTS, type LightMode } from '@/lib/previews/specialty/symptom-map'
+import { useLocale } from './locale'
 
 const RED = '#FF4438'
 const AMBER = '#FFB11F'
@@ -175,6 +176,7 @@ export function InstrumentCluster({ active, mode = 'steady', picked = [], start 
   onTap?: (id: string) => void
 }) {
   const id = useId().replace(/:/g, '')
+  const { tx } = useLocale()
   const [phase, setPhase] = useState<'rest' | 'sweep'>('rest')
   useEffect(() => {
     if (!start || still) return
@@ -189,7 +191,7 @@ export function InstrumentCluster({ active, mode = 'steady', picked = [], start 
   const lamp = (color: 'red' | 'amber') => (color === 'red' ? RED : AMBER)
 
   return (
-    <svg viewBox="0 0 1280 760" className="block h-full w-full select-none [font-family:var(--font-industrial),Arial,sans-serif]" role="group" aria-label="Dashboard warning lights">
+    <svg viewBox="0 0 1280 760" className="block h-full w-full select-none [font-family:var(--font-industrial),Arial,sans-serif]" role="group" aria-label={tx('Dashboard warning lights')}>
       <defs>
         <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#F4F6F8" /><stop offset=".3" stopColor="#6d7c8f" /><stop offset=".55" stopColor="#dfe6ee" /><stop offset="1" stopColor="#3a4657" />
@@ -217,13 +219,13 @@ export function InstrumentCluster({ active, mode = 'steady', picked = [], start 
       <rect x="516" y="372" width="248" height="126" rx="10" fill="#0a1a33" stroke="#2b4569" strokeWidth="2" />
       {current && !sweep ? (
         <>
-          <text x="640" y="424" textAnchor="middle" fontSize={current.label.length > 13 ? 31 : 40} fontWeight="800" fill={lamp(current.color)}>{current.label.toUpperCase()}</text>
-          <text x="640" y="470" textAnchor="middle" fontSize="27" fontWeight="600" fill="#dbe6f2">{current.modes ? (flashing ? 'FLASHING' : 'STEADY') : 'LIGHT ON'}</text>
+          <text x="640" y="424" textAnchor="middle" fontSize={tx(current.label).length > 13 ? 31 : 40} fontWeight="800" fill={lamp(current.color)}>{tx(current.label).toUpperCase()}</text>
+          <text x="640" y="470" textAnchor="middle" fontSize="27" fontWeight="600" fill="#dbe6f2">{current.modes ? (flashing ? tx('FLASHING') : tx('STEADY')) : tx('LIGHT ON')}</text>
         </>
       ) : (
         <>
-          <text x="640" y="426" textAnchor="middle" fontSize="38" fontWeight="800" fill="#F4F6F8">{sweep ? 'CHECKING' : 'TAP A LIGHT'}</text>
-          <text x="640" y="471" textAnchor="middle" fontSize="28" fontWeight="600" fill="#7fb4ff">{sweep ? 'ALL SYSTEMS' : 'P   R   N   D'}</text>
+          <text x="640" y="426" textAnchor="middle" fontSize="38" fontWeight="800" fill="#F4F6F8">{sweep ? tx('CHECKING') : tx('TAP A LIGHT')}</text>
+          <text x="640" y="471" textAnchor="middle" fontSize="28" fontWeight="600" fill="#7fb4ff">{sweep ? tx('ALL SYSTEMS') : 'P   R   N   D'}</text>
         </>
       )}
 
@@ -241,7 +243,7 @@ export function InstrumentCluster({ active, mode = 'steady', picked = [], start 
             data-light={item.id}
             role={onTap ? 'button' : undefined}
             tabIndex={onTap && !disabled ? 0 : undefined}
-            aria-label={`${item.label} light`}
+            aria-label={`${tx(item.label)} ${tx('light')}`}
             aria-pressed={active === item.id}
             onClick={() => onTap?.(item.id)}
             onKeyDown={(event) => {

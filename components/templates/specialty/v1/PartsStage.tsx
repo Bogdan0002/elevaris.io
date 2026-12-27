@@ -2,6 +2,7 @@
 
 import { useId, useMemo } from 'react'
 import type { PartShape, PartsScene } from '@/lib/previews/specialty/parts-map'
+import { useLocale } from './locale'
 
 const EASE = 'transform 520ms cubic-bezier(.2,.9,.25,1.12), opacity 320ms ease'
 
@@ -15,13 +16,14 @@ export function VehicleStage({ scene, active, picked, apart, showHints = false, 
   onTap?: (part: PartShape) => void
 }) {
   const id = useId().replace(/:/g, '')
+  const { tx } = useLocale()
   const [width, height] = scene.size
   // The lifted part is drawn last so it sits on top of its neighbours.
   const ordered = useMemo(() => (active ? [...scene.parts.filter((item) => item !== active), active] : scene.parts), [scene, active])
   const hints = useMemo(() => scene.parts.filter((item) => /^(mirror|headlight|taillight|door-f|tailgate|alternator|battery|trunk)/.test(item.key)), [scene])
 
   return (
-    <svg viewBox={scene.frame.join(' ')} className="block h-full max-h-full w-full select-none overflow-visible" role="group" aria-label="Vehicle parts">
+    <svg viewBox={scene.frame.join(' ')} className="block h-full max-h-full w-full select-none overflow-visible" role="group" aria-label={tx('Vehicle parts')}>
       <defs>
         {scene.parts.map((item) => <clipPath key={item.key} id={`${id}-${item.key}`}><path d={item.d} /></clipPath>)}
         <filter id={`${id}-soft`} x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="9" /></filter>
@@ -66,7 +68,7 @@ export function VehicleStage({ scene, active, picked, apart, showHints = false, 
                 strokeLinejoin="round"
                 role={onTap ? 'button' : undefined}
                 tabIndex={onTap ? 0 : undefined}
-                aria-label={item.label}
+                aria-label={tx(item.label)}
                 aria-pressed={isActive}
                 onClick={() => onTap?.(item)}
                 onKeyDown={(event) => {

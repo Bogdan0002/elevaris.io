@@ -43,9 +43,46 @@ export interface DemoScene {
 
 export function buildValueOfferCopy(context: OfferContext): SmartWebsiteCopy {
   const copy = baseCopy(context)
-  if (context.templateId === 'whites-auto-shop-v1') return { ...copy, ...symptomCopy(copy, context) }
-  if (context.trade) return tradeCopy(copy, context)
-  return /salvage/.test(context.templateId || '') ? { ...copy, ...salvageCopy(copy, context) } : copy
+  const built = context.templateId === 'whites-auto-shop-v1' ? { ...copy, ...symptomCopy(copy, context) }
+    : context.trade ? tradeCopy(copy, context)
+    : /salvage/.test(context.templateId || '') ? { ...copy, ...salvageCopy(copy, context) } : copy
+  return context.lang === 'es' ? spanishOffer(built, context) : built
+}
+
+function spanishOffer(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteCopy {
+  const name = context.businessName
+  const city = context.city || 'tu ciudad'
+  return {
+    ...copy,
+    teasers: ['¿Qué pasa cuando no puedes contestar una llamada?', 'Una luz del tablero a las 9 PM. ¿Y luego?', '¿Y si no pueden explicar el problema?'],
+    searchQuery: context.shopStudio ? 'Mecánico cerca de mí' : copy.searchQuery,
+    customer: copy.customer,
+    missedText: context.demo
+      ? `¡Hola! Gracias por llamar a ${name}. Disculpa que no pudimos contestar. ${context.demo.question}`
+      : copy.missedText,
+    missedReply: context.demo?.reply || copy.missedReply,
+    bookedReply: 'El jueves en la mañana me queda bien.',
+    reviewText: `Gracias por confiar en ${name}. ¿Nos dejas una reseña en Google? Nos ayuda mucho.`,
+    siteCta: copy.siteCta === 'Show us the problem' || context.shopStudio ? 'Mostrar mi problema' : copy.siteCta,
+    light: copy.light ? { ...copy.light, label: 'Luz de check engine', detail: 'Fija, y el carro está temblando' } : copy.light,
+    inbox: { request: 'Nueva solicitud', ready: { title: 'Cita lista', text: 'Honda Civic 2017 · Jueves, 9:00 AM' } },
+    doneLabel: 'Carro entregado',
+    scenes: {
+      search: { title: `Un cliente busca “Mecánico cerca de mí” y encuentra ${name} en ${city}.`, next: '¿Qué ven después?' },
+      site: { title: 'Entran a la página y marcan la luz del tablero.', next: '¿Y si llaman?' },
+      missed: { title: 'El mecánico está ocupado. Suena el teléfono.', afterTitle: 'La página les escribe de vuelta.', next: '¿A dónde llega todo?' },
+      inbox: { title: 'El carro y el problema, ya anotados en la app.', next: '¿Y después de la reparación?' },
+      review: { title: 'Terminan el trabajo y piden una reseña en Google.', next: '¿Qué incluye?' },
+    },
+    recapTitle: 'Eso es lo que la hace inteligente.',
+    recap: [
+      { key: 'search', text: 'Ayuda a que te encuentren en tu ciudad' },
+      { key: 'site', text: 'Toma solicitudes de día y de noche' },
+      { key: 'missed', text: 'Contesta por mensaje cuando no puedes' },
+      { key: 'inbox', text: 'Guarda cada cliente en una sola app' },
+      { key: 'review', text: 'Pide reseñas de Google por ti' },
+    ],
+  }
 }
 
 /** Sites described as data: the trade picks the scene, the shop's own file picks the words. */

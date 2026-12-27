@@ -1,0 +1,109 @@
+{
+  "trade": "mechanic",
+  "shopStudio": { "emblem": "/brands/pedroflash-emblem.svg" },
+  "slug": "pedroflash-auto-repair-jasper-in",
+  "languages": {
+    "default": "es",
+    "es": {
+      "hero": {
+        "eyebrow": "TALLER MECÁNICO EN JASPER, INDIANA",
+        "lines": ["¿Problemas", "con tu *carro?*"],
+        "text": "Cuéntanos qué le pasa a tu carro o qué pieza necesitas. En PedroFlash te ayudamos a encontrar la solución.",
+        "button": "Mostrar mi problema",
+        "secondary": "Buscar una pieza",
+        "call": "Llamar ahora"
+      },
+      "services": [
+        { "name": "Diagnóstico automotriz", "text": "Si el carro hace algo raro y no sabes por dónde empezar, cuéntanos qué notaste y cuándo empezó." },
+        { "name": "Reparación mecánica", "text": "Ruidos, pérdida de fuerza o un carro que ya no se siente igual. Revisamos lo que está pasando antes de cambiar piezas." },
+        { "name": "Reparación de motores", "text": "Si el motor tiembla, pierde potencia o ya te hablaron de cambiarlo, dinos el año, la marca y lo que ya le hicieron." },
+        { "name": "Motores y autopartes", "text": "¿Buscas un motor o una pieza y no sabes el nombre? Tócala en el carro o descríbela con tus palabras." },
+        { "name": "Calefacción y enfriamiento", "text": "Si no sale calor, el motor se calienta o ves refrigerante en el piso, cuéntanos cuándo pasa." },
+        { "name": "Problemas eléctricos", "text": "Batería que se descarga, luces que fallan o un carro que no enciende. Dinos qué hace al girar la llave." }
+      ],
+      "about": {
+        "title": ["¿Ya fuiste a otro taller", "y sigues igual?"],
+        "text": [
+          "Cuéntanos qué está pasando, qué reparaciones ya hicieron y cuándo empezó el problema. En PedroFlash te escuchamos y te explicamos con claridad.",
+          "Atendemos en Jasper, Indiana, en inglés y en español. Puedes llamar, pasar por 150 E 30th St o mandar lo que le pasa a tu carro desde esta página."
+        ]
+      },
+      "facts": ["Calificación 5.0 en Google", "19 reseñas en Google", "Se habla español", "Lunes a sábado"],
+      "problems": [
+        "Mi carro no quiere arrancar.",
+        "Se encendió una luz en el tablero.",
+        "Necesito una pieza, pero no sé cómo se llama.",
+        "Ya fui a otro taller y sigo igual."
+      ],
+      "closing": "Cuéntanos qué le pasa",
+      "slogan": "Reparación y autopartes en Jasper, Indiana.",
+      "demo": {
+        "request": "Luz del motor y el carro tiembla. Honda Civic 2017.",
+        "question": "¿Qué problema tienes con tu carro?",
+        "reply": "Tengo un Honda Civic 2017. Se encendió la luz del motor y el carro está temblando."
+      }
+    }
+  },
+  "business": {
+    "name": "PedroFlash Auto Repair & Auto Parts",
+    "city": "Jasper",
+    "state": "IN",
+    "phone": "(812) 630-1540",
+    "address": "150 E 30th St, Jasper, IN 47546",
+    "placeId": "ChIJpyKrW9RjbogRwhf6YxY2vFQ",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=PedroFlash+Auto+Repair+Auto+Parts+Jasper+Indiana&query_place_id=ChIJpyKrW9RjbogRwhf6YxY2vFQ",
+    "instagram": "https://www.instagram.com/pedroalejandroyero/",
+    "rating": 5,
+    "reviewCount": 19,
+    "hours": "Monday–Saturday: 10:00 AM–6:00 PM, Sunday: Closed"
+  },
+  "areas": ["Jasper", "Huntingburg", "Ferdinand", "Ireland", "Celestine", "Dubois"],
+  "look": {
+    "base": "ink",
+    "brand": "#FFCE00",
+    "font": "industrial",
+    "logo": "public/brands/pedroflash.svg"
+  },
+  "hero": {
+    "photo": 3807277,
+    "lines": ["Car trouble?", "Let's get it *fixed.*"],
+    "text": "Tell us what's happening with your vehicle or which part you need. PedroFlash is here to help.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "inspection", "name": "Automotive diagnostics", "text": "If the car is doing something odd and you don't know where to start, tell us what you noticed and when it began." },
+    { "topic": "engine", "name": "General mechanical repairs", "text": "Noise, lost power or a car that no longer feels right. We look at what it's doing before parts get replaced." },
+    { "topic": "engine-sale", "name": "Engine repair inquiries", "text": "If the engine shakes, loses power or someone already mentioned replacing it, tell us the year, make and what's been done." },
+    { "topic": "parts", "name": "Engines and auto parts", "text": "Need an engine or a part and don't know the name? Tap it on the car or describe it in your own words." },
+    { "topic": "cooling", "name": "Heating and cooling", "text": "If the heater is cold, the engine runs hot or you see coolant on the ground, tell us when it happens." },
+    { "topic": "no-start", "name": "Electrical concerns", "text": "A battery that dies, lights that fail or a car that won't turn on. Tell us what it does when you turn the key." }
+  ],
+  "problems": [
+    { "topic": "no-start", "says": "My car won't start." },
+    { "topic": "light", "says": "A warning light came on." },
+    { "topic": "parts", "says": "I need a part, but I don't know its name." },
+    { "topic": "inspection", "says": "Another shop couldn't fix it." }
+  ],
+  "about": {
+    "title": ["Still having", "the same problem?"],
+    "text": [
+      "Tell us what's happening, what repairs were already done and when the problem started. At PedroFlash we listen and explain things clearly.",
+      "We're in Jasper, Indiana, and we help in English and Spanish. Call, stop by 150 E 30th St, or send what the car is doing from this page."
+    ],
+    "photo": 17575475
+  },
+  "facts": ["5.0 Google rating", "19 Google reviews", "Se habla español", "Open Monday–Saturday"],
+  "gallery": [29149427, 17575475, 32282233, 190574, 7019600],
+  "closing": "Tell us what's going on",
+  "slogan": "Auto repair and parts in Jasper, Indiana.",
+  "demo": {
+    "request": "Check engine light, car shaking. 2017 Honda Civic.",
+    "question": "What's going on with your car?",
+    "reply": "I have a 2017 Honda Civic. The check engine light came on and the car is shaking."
+  },
+  "verified": [
+    "Customer brief supplies the Google profile, 5.0 rating from 19 reviews, hours, address, phone and Instagram.",
+    "Public customer feedback in the brief mentions engine replacement, parts questions and Spanish-language service."
+  ],
+  "approvedComponents": "The brief authorizes EXTEND mode for bilingual repair-and-parts preview infrastructure."
+}

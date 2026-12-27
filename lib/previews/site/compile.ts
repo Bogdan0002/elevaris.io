@@ -21,8 +21,9 @@ const sameText = (name: string) => new RegExp(`^${name.trim().replace(/[.*+?^${}
 const seed = (value: string) => Array.from(value).reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 7)
 
 export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'business' | 'slug'>): SpecialtyProfile {
-  const preset = tradePreset(site.trade, Boolean(site.truckStudio))
-  const base = site.paintStudio ? paintProfile(preset.profile) : preset.profile
+  const preset = tradePreset(site.trade, Boolean(site.truckStudio), Boolean(site.shopStudio))
+  const painted = site.paintStudio ? paintProfile(preset.profile) : preset.profile
+  const base = site.shopStudio ? shopProfile(painted) : painted
   const { name, city, state } = config.business
   const place = [city, state].filter(Boolean).join(', ')
   const topicOf = (key: string, words: string) => preset.topics.find((item) => item.key === key) || preset.topics.find((item) => item.key === preset.renamed?.(key, words))
@@ -76,10 +77,12 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     ...base,
     name: `${name} site`,
     industry: `${preset.label.split(/ [(/]/)[0]} in ${city}`,
-    theme: buildTheme(site.truckStudio ? 'carbon' : site.look.base, site.look.brand, site.look.font),
+    theme: site.shopStudio
+      ? { ...buildTheme('ink', site.look.brand, site.look.font), bg: '#0B0B0D', surface: '#1C1D21', surface2: '#26272C', accent: '#BFC3CA' }
+      : buildTheme(site.truckStudio ? 'carbon' : site.look.base, site.look.brand, site.look.font),
     wordmark: site.look.wordmark ? { ...site.look.wordmark, slant: site.look.font === 'sport' } : undefined,
     logoPlate: site.logoPlate ? 'light' : undefined,
-    favicon: site.paintStudio?.emblem || site.edition?.emblem || site.truckStudio?.emblem || faviconFor(site),
+    favicon: site.shopStudio?.emblem || site.paintStudio?.emblem || site.edition?.emblem || site.truckStudio?.emblem || faviconFor(site),
     // A mobile business shows the area it covers, not a pin people would drive to.
     mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
     visit: site.mobile
@@ -96,9 +99,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       headline: () => headline,
       lines: site.hero.lines,
       primaryCta: button,
-      secondaryCta: phone ? `Call ${phone}` : 'Call us',
-      secondaryHref: 'call',
+      secondaryCta: site.shopStudio ? (base.hero.secondaryCta || 'Find a part') : phone ? `Call ${phone}` : 'Call us',
+      secondaryHref: site.shopStudio ? '#parts-finder' : 'call',
       secondaryOption: undefined,
+      tertiaryCta: site.shopStudio ? 'Call now' : undefined,
       directionsCta: site.mobile ? undefined : 'Get directions',
     },
     services,
@@ -142,6 +146,15 @@ const ICON_SHAPES = {
   hex: 'M32 2L58 17V47L32 62L6 47V17Z',
   circle: 'M32 3A29 29 0 1 1 31.99 3Z',
   plate: 'M8 8H56L62 14V50L56 56H8L2 50V14Z',
+}
+
+function shopProfile(base: SpecialtyProfile): SpecialtyProfile {
+  return {
+    ...base,
+    hero: { ...base.hero, primaryHref: '#shop-studio', secondaryHref: '#parts-finder' },
+    modules: ['shop-studio', 'gallery', 'paint'],
+    leadModules: ['shop-studio'],
+  }
 }
 
 /** Keep paint requests and marked panels in the same project and photo form. */

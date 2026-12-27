@@ -10,14 +10,19 @@ import {
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
 import { concernText, concernsRequest, groupConcerns, onSymptomExplorer, openSymptomExplorer, optionFor, useConcerns, type Concern } from './concerns-store'
 import { InstrumentCluster, LampSymbol } from './InstrumentCluster'
-import { HoodScene, TruckScene } from './SymptomStage'
+import { CarScene, HoodScene, TruckScene } from './SymptomStage'
 import { Kicker, Reveal, Title, brandButton, radius, scrollToQuote, useHeading, useSpecialty } from './shared'
+import { useLocale } from './locale'
+import { useShopVehicle } from './shop-vehicle-store'
 
 const FIRST_HINTS: RegionId[] = ['engine', 'front-brakes', 'cooling', 'suspension', 'cabin', 'dashboard', 'rear-brakes', 'electrical', 'transmission', 'exhaust']
 const VIEW_TITLES: Record<SymptomView, string> = { outside: 'Tap where it happens', xray: 'Look inside', hood: 'Under the hood', dash: 'Which light is on?' }
 
-export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]; target?: SymptomTarget }) {
+export function SymptomExplorer({ regions, target, embedded }: { regions?: SymptomRegion[]; target?: SymptomTarget; embedded?: boolean }) {
   const { config, profile, requestQuote } = useSpecialty()
+  const { tx } = useLocale()
+  const shopVehicle = useShopVehicle()
+  const car = Boolean(config.site?.shopStudio) && shopVehicle === 'car'
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
   const data = profile.symptomExplorer
@@ -74,6 +79,7 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
     setView(next)
     setAsk(null)
     if (regions ? next === 'dash' || (next === 'hood' && !region?.hood) : !regionsIn(next).some((item) => item.id === regionId)) setRegionId(null)
+    if (car && next === 'xray') setView('outside')
   }
 
   const open = (target: SymptomTarget) => {
@@ -107,7 +113,7 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
       settle()
       return
     }
-    if (view === 'dash' || (regions ? view === 'hood' && !findRegion(id)?.hood : !regionsIn(view).some((item) => item.id === id))) setView('xray')
+    if (view === 'dash' || (regions ? view === 'hood' && !findRegion(id)?.hood : !regionsIn(view).some((item) => item.id === id))) setView(car ? 'outside' : 'xray')
     setRegionId((current) => (current === id && view !== 'dash' ? null : id))
     settle()
   }
@@ -157,28 +163,29 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
 
   const starters = !region && !ask && view !== 'dash' && !concerns.length ? profile.quickMatch.items.filter((item) => item.symptoms) : []
   const truck = view === 'outside' || view === 'xray'
+  const views = car ? SYMPTOM_VIEWS.filter((item) => item.id !== 'xray') : SYMPTOM_VIEWS
   const hints = ask ? ask.among : regions ? order : FIRST_HINTS
-  const title = view === 'dash' ? light?.label || VIEW_TITLES.dash : region?.label || ask?.prompt || VIEW_TITLES[view]
+  const title = view === 'dash' ? tx(light?.label || VIEW_TITLES.dash) : tx(region?.label || ask?.prompt || VIEW_TITLES[view])
   const warnings = region ? Array.from(new Set(region.symptoms.filter((item) => item.stop && concerns.some((concern) => concern.id === `${region.id}:${item.id}`)).map((item) => item.stop!))) : []
   const layer = 'absolute inset-0 flex items-center justify-center transition-[opacity,transform,visibility] duration-700 ease-out motion-reduce:transition-none'
-  const count = `${concerns.length} concern${concerns.length === 1 ? '' : 's'}`
+  const count = `${concerns.length} ${tx(concerns.length === 1 ? 'concern' : 'concerns')}`
 
   return (
-    <section ref={sectionRef} id="symptom-explorer" className="relative scroll-mt-[calc(var(--preview-bar,0px)+2.25rem)] overflow-hidden bg-[var(--surface)] py-14 md:py-20">
+    <section ref={sectionRef} id="symptom-explorer" className={`relative scroll-mt-[calc(var(--preview-bar,0px)+2.25rem)] overflow-hidden bg-[var(--surface)] ${embedded ? 'py-8 md:py-10' : 'py-14 md:py-20'}`}>
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mb-5 md:mb-7">
-          <Kicker>{data.kicker}</Kicker>
+          <Kicker>{tx(data.kicker)}</Kicker>
           <div className="gap-8 lg:flex lg:items-end lg:justify-between">
-            <Title parts={data.title} />
-            <p className="mt-3 max-w-sm text-white/75 lg:mt-0 lg:pb-1">{data.intro}</p>
+            <Title parts={[tx(data.title[0]), tx(data.title[1])]} />
+            <p className="mt-3 max-w-sm text-white/75 lg:mt-0 lg:pb-1">{tx(data.intro)}</p>
           </div>
         </Reveal>
 
         <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
           {/* Stage */}
           <div ref={stageRef} id="symptom-stage" className={`${radius} -mx-4 scroll-mt-[calc(var(--preview-bar,0px)+5.25rem)] overflow-hidden border-y border-white/10 bg-[#0a0f1e] sm:mx-0 sm:border-x md:scroll-mt-[calc(var(--preview-bar,0px)+6.5rem)]`}>
-            <div className="grid grid-cols-4 border-b border-white/10 bg-[var(--bg)]" role="group" aria-label="View">
-              {SYMPTOM_VIEWS.map((item) => (
+            <div className={`grid ${car ? 'grid-cols-3' : 'grid-cols-4'} border-b border-white/10 bg-[var(--bg)]`} role="group" aria-label={tx('View')}>
+              {views.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -187,8 +194,8 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
                   onClick={() => { show(item.id); settle() }}
                   className={`relative h-12 px-1 text-[13px] font-bold transition sm:text-sm ${view === item.id ? 'bg-white/[0.07] text-white' : 'text-white/65 hover:text-white'}`}
                 >
-                  <span className="sm:hidden">{item.short}</span>
-                  <span className="hidden sm:inline">{item.label}</span>
+                  <span className="sm:hidden">{tx(item.short)}</span>
+                  <span className="hidden sm:inline">{tx(item.label)}</span>
                   {view === item.id && <motion.span layoutId="symptom-tab" transition={{ duration: still ? 0 : 0.3 }} className="absolute inset-x-0 bottom-0 h-[3px] bg-[var(--brand)]" />}
                 </button>
               ))}
@@ -198,7 +205,9 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
               {near && (
                 <>
                   <div className={`${layer} ${truck ? '' : 'pointer-events-none invisible opacity-0'} ${view === 'hood' ? '[transform:scale(1.9)_translate(14%,4%)]' : view === 'dash' ? '[transform:scale(2.3)_translate(4%,20%)]' : ''}`} aria-hidden={!truck}>
-                    <TruckScene regions={regions} xray={view === 'xray'} active={truck ? regionId : null} picked={pickedRegions} hints={hints} enabled={truck} still={still} onTap={tapRegion} />
+                    {car
+                      ? <CarScene regions={regions || []} active={truck ? regionId : null} picked={pickedRegions} hints={hints} enabled={truck} onTap={tapRegion} />
+                      : <TruckScene regions={regions} xray={view === 'xray'} active={truck ? regionId : null} picked={pickedRegions} hints={hints} enabled={truck} still={still} onTap={tapRegion} />}
                   </div>
                   <div className={`${layer} ${view === 'hood' ? '' : 'pointer-events-none invisible scale-90 opacity-0'}`} aria-hidden={view !== 'hood'}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,29 +225,29 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
               )}
               {view !== 'dash' && region && (
                 <button type="button" onClick={() => setRegionId(null)} className={`${radius} absolute bottom-3 right-3 flex h-11 items-center gap-1.5 border border-white/25 bg-[rgba(var(--bg-rgb),0.85)] px-3 text-xs font-bold text-white transition hover:border-white/60 sm:bottom-4 sm:right-4`}>
-                  <ZoomOut className="h-4 w-4" /> See it all
+                  <ZoomOut className="h-4 w-4" /> {tx('See it all')}
                 </button>
               )}
             </div>
 
             {/* The same places as words, for anyone who would rather read than tap. */}
-            <div className="flex gap-1.5 overflow-x-auto border-t border-white/10 bg-[var(--bg)] p-2 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden" role="group" aria-label={view === 'dash' ? 'Warning lights by name' : 'Vehicle areas by name'}>
+            <div className="flex gap-1.5 overflow-x-auto border-t border-white/10 bg-[var(--bg)] p-2 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden" role="group" aria-label={view === 'dash' ? tx('Warning lights by name') : tx('Vehicle areas by name')}>
               {view === 'dash' ? (
                 <>
                   <button type="button" onClick={() => { openLight(null); setStart((value) => value + 1) }} className={`${radius} flex h-10 shrink-0 items-center gap-1.5 border border-white/20 px-3 text-[13px] font-semibold text-white transition hover:border-white/60`}>
-                    <Power className="h-4 w-4 text-[var(--mark)]" /> Turn the key
+                    <Power className="h-4 w-4 text-[var(--mark)]" /> {tx('Turn the key')}
                   </button>
-                  {WARNING_LIGHTS.map((item) => <Chip key={item.id} on={lightId === item.id} kept={pickedLights.includes(item.id)} label={item.label} onClick={() => tapLight(item.id)} />)}
+                  {WARNING_LIGHTS.map((item) => <Chip key={item.id} on={lightId === item.id} kept={pickedLights.includes(item.id)} label={tx(item.label)} onClick={() => tapLight(item.id)} />)}
                 </>
               ) : order.map((id) => {
                 const item = findRegion(id)!
-                return <Chip key={id} on={regionId === id} kept={pickedRegions.includes(id)} label={item.label} onClick={() => tapRegion(id)} />
+                return <Chip key={id} on={regionId === id} kept={pickedRegions.includes(id)} label={tx(item.label)} onClick={() => tapRegion(id)} />
               })}
             </div>
 
             {concerns.length > 0 && (
               <button type="button" onClick={() => listRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' })} className="flex h-11 w-full items-center justify-between border-t border-white/10 bg-[rgba(var(--brand-rgb),0.3)] px-3 text-left lg:hidden">
-                <span className={`${heading} text-lg text-white`}>Your vehicle concerns</span>
+                <span className={`${heading} text-lg text-white`}>{tx('Your vehicle concerns')}</span>
                 <span className="flex items-center gap-1.5 text-xs font-bold text-white">{count} <ChevronDown className="h-4 w-4" /></span>
               </button>
             )}
@@ -251,15 +260,15 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
                 <motion.div key={light.id} initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
                   <div className="flex items-center gap-3">
                     <svg viewBox="0 0 64 64" aria-hidden className={`h-12 w-12 shrink-0 ${light.color === 'red' ? 'text-[#FF4438]' : 'text-[#FFB11F]'}`}><LampSymbol id={light.id} /></svg>
-                    <p className={`${heading} text-3xl text-white`}>{light.label}</p>
+                    <p className={`${heading} text-3xl text-white`}>{tx(light.label)}</p>
                   </div>
-                  <p className="mt-3 text-[15px] leading-relaxed text-white/85">{regions ? 'Tell us when this light came on. A mechanic needs to inspect the truck to find the cause.' : light.means}</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-white/85">{tx(regions ? (car ? 'Tell us when this light came on. A mechanic needs to inspect the car to find the cause.' : 'Tell us when this light came on. A mechanic needs to inspect the truck to find the cause.') : light.means)}</p>
                   {light.modes && (
                     <div className="mt-4">
-                      <p className="mb-2 text-sm font-semibold text-white/75">Is it steady or flashing?</p>
-                      <div className={`${radius} grid grid-cols-2 overflow-hidden border border-white/20`} role="group" aria-label="Steady or flashing">
+                      <p className="mb-2 text-sm font-semibold text-white/75">{tx('Is it steady or flashing?')}</p>
+                      <div className={`${radius} grid grid-cols-2 overflow-hidden border border-white/20`} role="group" aria-label={tx('Steady or flashing')}>
                         {(['steady', 'flashing'] as LightMode[]).map((item) => (
-                          <button key={item} type="button" aria-pressed={mode === item} onClick={() => pickMode(item)} className={`h-11 text-sm font-bold capitalize transition ${mode === item ? 'bg-[var(--accent)] text-[var(--bg)]' : 'text-white/80 hover:text-white'}`}>{item}</button>
+                          <button key={item} type="button" aria-pressed={mode === item} onClick={() => pickMode(item)} className={`h-11 text-sm font-bold capitalize transition ${mode === item ? 'bg-[var(--accent)] text-[var(--bg)]' : 'text-white/80 hover:text-white'}`}>{tx(item)}</button>
                         ))}
                       </div>
                     </div>
@@ -267,21 +276,21 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
                   <Safety text={light.modes ? light.modes[mode]! : light.stop!} urgent={light.color === 'red' || (light.id === 'check-engine' && mode === 'flashing')} />
                   {pickedLights.includes(light.id) ? (
                     <div className="mt-4 flex items-center gap-2">
-                      <span className={`${radius} flex h-12 flex-1 items-center justify-center gap-2 border border-[var(--brand)] text-sm font-bold text-white`}><Check className="h-4 w-4 text-[var(--mark)]" strokeWidth={3} /> On your request</span>
-                      <button type="button" onClick={() => concernsRequest.remove(`light:${light.id}`)} className="h-12 px-3 text-sm font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline">Remove</button>
+                      <span className={`${radius} flex h-12 flex-1 items-center justify-center gap-2 border border-[var(--brand)] text-sm font-bold text-white`}><Check className="h-4 w-4 text-[var(--mark)]" strokeWidth={3} /> {tx('On your request')}</span>
+                      <button type="button" onClick={() => concernsRequest.remove(`light:${light.id}`)} className="h-12 px-3 text-sm font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline">{tx('Remove')}</button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => putLight(light, mode)} className={`${brandButton} mt-4 h-12 w-full text-sm`}><Plus className="h-4 w-4" strokeWidth={3} /> Add to my repair request</button>
+                    <button type="button" onClick={() => putLight(light, mode)} className={`${brandButton} mt-4 h-12 w-full text-sm`}><Plus className="h-4 w-4" strokeWidth={3} /> {tx('Add to my repair request')}</button>
                   )}
                   <Tip text={light.share} />
                 </motion.div>
               ) : (
-                <Empty heading={heading} title="Tap the light you see" text="Match it to your own dashboard. You’ll see what it’s called, what it means and what to tell the shop." />
+                <Empty heading={heading} title={tx('Tap the light you see')} text={tx('Match it to your own dashboard. You’ll see what it’s called, what it means and what to tell the shop.')} />
               )
             ) : region ? (
               <motion.div key={region.id} initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
-                <p className={`${heading} text-3xl text-white`}>{region.label}</p>
-                <p className="mt-1 text-sm text-white/75">Pick everything that sounds like your {regions ? 'truck' : 'car'}.</p>
+                <p className={`${heading} text-3xl text-white`}>{tx(region.label)}</p>
+                <p className="mt-1 text-sm text-white/75">{tx(`Pick everything that sounds like your ${car || !regions ? 'car' : 'truck'}.`)}</p>
                 <ul className="mt-3 grid gap-2">
                   {region.symptoms.map((item) => {
                     const on = concerns.some((concern) => concern.id === `${region.id}:${item.id}`)
@@ -289,7 +298,7 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
                       <li key={item.id}>
                         <button type="button" data-symptom={item.id} aria-pressed={on} onClick={() => toggleSymptom(item)} className={`${radius} flex min-h-12 w-full items-center gap-3 border px-3 py-2.5 text-left text-[15px] font-semibold leading-snug text-white transition ${on ? 'border-[var(--mark)] bg-[rgba(var(--brand-rgb),0.28)]' : 'border-white/15 bg-white/[0.03] hover:border-white/45'}`}>
                           <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border-2 transition ${on ? 'border-[var(--brand)] bg-[var(--brand)]' : 'border-white/40'}`}>{on && <Check className="h-4 w-4" strokeWidth={3.5} />}</span>
-                          {item.label}
+                          {tx(item.label)}
                         </button>
                       </li>
                     )
@@ -299,16 +308,16 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
                 <Tip text={region.tip} />
               </motion.div>
             ) : (
-              <Empty heading={heading} title={ask?.prompt || 'Tap where the problem is'} text={ask ? 'Tap one of the glowing spots. If you can’t tell, describe the sound in your own words below.' : view === 'outside' ? 'Tap the hood, a wheel, the grille or the glass. Try X-ray to see what’s inside.' : 'Tap any part. You’ll see what people usually notice there, in plain words.'} />
+              <Empty heading={heading} title={tx(ask?.prompt || 'Tap where the problem is')} text={tx(ask ? 'Tap one of the glowing spots. If you can’t tell, describe the sound in your own words below.' : view === 'outside' ? (car ? 'Tap the hood, a wheel, the glass or the dash.' : 'Tap the hood, a wheel, the grille or the glass. Try X-ray to see what’s inside.') : 'Tap any part. You’ll see what people usually notice there, in plain words.')} />
             )}
             {starters.length > 0 && (
               <div className="mt-5 hidden border-t border-white/10 pt-4 lg:block">
-                <p className="text-sm font-bold text-white">Or start with what you noticed</p>
+                <p className="text-sm font-bold text-white">{tx('Or start with what you noticed')}</p>
                 <ul className="mt-2 grid gap-2">
                   {starters.map((item) => (
                     <li key={item.id}>
                       <button type="button" onClick={() => openSymptomExplorer(item.symptoms)} className={`${radius} group flex min-h-12 w-full items-center justify-between gap-3 border border-white/15 bg-white/[0.03] px-3 py-2.5 text-left text-[15px] font-semibold leading-snug text-white transition hover:border-white/45`}>
-                        {item.problem}
+                        {tx(item.problem)}
                         <ArrowRight className="h-4 w-4 shrink-0 text-[var(--mark)] transition group-hover:translate-x-1" strokeWidth={3} />
                       </button>
                     </li>
@@ -321,9 +330,9 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
           {/* Request */}
           <div ref={listRef} data-concerns className={`${radius} border border-white/10 bg-[var(--bg)] p-4 md:p-5`}>
             <div className="flex items-baseline justify-between gap-3">
-              <p className={`${heading} text-2xl text-white`}>Your vehicle concerns</p>
+              <p className={`${heading} text-2xl text-white`}>{tx('Your vehicle concerns')}</p>
               {concerns.length > 0 && (
-                <button type="button" onClick={() => concernsRequest.clear()} className="flex items-center gap-1.5 py-1 text-xs font-semibold text-white/70 hover:text-white"><RotateCcw className="h-3.5 w-3.5" /> Clear</button>
+                <button type="button" onClick={() => concernsRequest.clear()} className="flex items-center gap-1.5 py-1 text-xs font-semibold text-white/70 hover:text-white"><RotateCcw className="h-3.5 w-3.5" /> {tx('Clear')}</button>
               )}
             </div>
             <p className="sr-only" aria-live="polite">{count}</p>
@@ -331,12 +340,12 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
               <dl className="mt-2 divide-y divide-white/10">
                 {groups.map((group) => (
                   <div key={group.area} className="grid gap-1.5 py-2.5 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-3">
-                    <dt className="text-sm font-semibold text-white/70">{group.area}</dt>
+                    <dt className="text-sm font-semibold text-white/70">{tx(group.area)}</dt>
                     <dd className="flex flex-wrap gap-1.5">
                       {group.items.map((item) => (
                         <motion.span key={item.id} initial={still ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className={`${radius} flex max-w-full items-center bg-[rgba(var(--brand-rgb),0.24)]`}>
                           {item.target
-                            ? <button type="button" onClick={() => edit(item)} aria-label={`Edit ${item.label}`} className="min-w-0 py-2 pl-3 text-left text-sm font-semibold text-white hover:underline">{concernText(item)}</button>
+                            ? <button type="button" onClick={() => edit(item)} aria-label={`Edit ${item.label}`} className="min-w-0 py-2 pl-3 text-left text-sm font-semibold text-white hover:underline">{item.mode ? `${tx(item.label)} (${tx(item.mode)})` : tx(concernText(item))}</button>
                             : <span className="min-w-0 break-words py-2 pl-3 text-sm font-semibold text-white">{item.label}</span>}
                           <button type="button" aria-label={`Remove ${item.label}`} onClick={() => concernsRequest.remove(item.id)} className="flex h-10 w-10 shrink-0 items-center justify-center text-white/70 hover:text-white"><X className="h-4 w-4" /></button>
                         </motion.span>
@@ -346,18 +355,18 @@ export function SymptomExplorer({ regions, target }: { regions?: SymptomRegion[]
                 ))}
               </dl>
             ) : (
-              <p className="mt-1 text-sm text-white/75">Nothing added yet. Everything you pick shows up here.</p>
+              <p className="mt-1 text-sm text-white/75">{tx('Nothing added yet. Everything you pick shows up here.')}</p>
             )}
 
             <form onSubmit={addTyped} className="mt-3 flex gap-2">
-              <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Can’t find it? Tell us in your own words" aria-label="Describe the problem in your own words" className={`${radius} h-12 w-full min-w-0 border border-white/20 bg-black/30 px-3 text-[15px] text-white placeholder:text-white/60 outline-none transition focus:border-[var(--mark)]`} />
-              <button type="submit" aria-label="Add your description" disabled={!typed.trim()} className={`${radius} flex h-12 w-12 shrink-0 items-center justify-center border border-white/25 text-white transition enabled:hover:border-white/60 disabled:opacity-40`}><Plus className="h-5 w-5" /></button>
+              <input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={tx('Can’t find it? Tell us in your own words')} aria-label={tx('Describe the problem in your own words')} className={`${radius} h-12 w-full min-w-0 border border-white/20 bg-black/30 px-3 text-[15px] text-white placeholder:text-white/60 outline-none transition focus:border-[var(--mark)]`} />
+              <button type="submit" aria-label={tx('Add your description')} disabled={!typed.trim()} className={`${radius} flex h-12 w-12 shrink-0 items-center justify-center border border-white/25 text-white transition enabled:hover:border-white/60 disabled:opacity-40`}><Plus className="h-5 w-5" /></button>
             </form>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <button type="button" data-studio-send onClick={send} className={`${brandButton} h-14 w-full shrink-0 text-base sm:w-auto sm:flex-1`}>{data.cta} <ArrowRight className="h-4 w-4" strokeWidth={3} /></button>
+              <button type="button" data-studio-send onClick={send} className={`${brandButton} h-14 w-full shrink-0 text-base sm:w-auto sm:flex-1`}>{tx(data.cta)} <ArrowRight className="h-4 w-4" strokeWidth={3} /></button>
               {phone && <a href={`tel:${formatPhoneLink(phone)}`} className={`${radius} flex h-14 items-center justify-center gap-2 border border-white/25 px-5 text-sm font-bold text-white transition hover:border-white/60`}><Phone className="h-4 w-4" /> {formatPhoneDisplay(phone)}</a>}
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-white/65">{data.note}</p>
+            <p className="mt-2.5 text-xs leading-relaxed text-white/65">{tx(data.note)}</p>
           </div>
         </div>
       </div>
@@ -375,19 +384,21 @@ function Chip({ on, kept, label, onClick }: { on: boolean; kept: boolean; label:
 }
 
 function Safety({ text, urgent }: { text: string; urgent: boolean }) {
+  const { tx } = useLocale()
   return (
     <div role="note" className={`${radius} mt-4 flex gap-3 border p-3 ${urgent ? 'border-[#FF6A5F]/60 bg-[#FF4438]/15' : 'border-[#FFB11F]/40 bg-[#FFB11F]/10'}`}>
       <AlertTriangle className={`mt-0.5 h-5 w-5 shrink-0 ${urgent ? 'text-[#FF8379]' : 'text-[#FFB11F]'}`} />
-      <p className="text-sm font-semibold leading-relaxed text-white">{text}</p>
+      <p className="text-sm font-semibold leading-relaxed text-white">{tx(text)}</p>
     </div>
   )
 }
 
 function Tip({ text }: { text: string }) {
+  const { tx } = useLocale()
   return (
     <div className="mt-4 border-t border-white/10 pt-3">
-      <p className="text-sm font-bold text-white">What helps the mechanic</p>
-      <p className="mt-1 text-sm leading-relaxed text-white/75">{text}</p>
+      <p className="text-sm font-bold text-white">{tx('What helps the mechanic')}</p>
+      <p className="mt-1 text-sm leading-relaxed text-white/75">{tx(text)}</p>
     </div>
   )
 }

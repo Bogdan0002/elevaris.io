@@ -8,6 +8,7 @@ import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previe
 import type { AudioChoice, LightChoice, LookChoice } from '@/lib/previews/specialty/types'
 import { Icon, Kicker, Reveal, Title, brandButton, ghostButton, radius, surface, useHeading, useShopLink, useSpecialty } from './shared'
 import { openTarget, openTool } from './concerns-store'
+import { useLocale } from './locale'
 import { ProblemCards } from './ProblemCards'
 import { CustomizeStage, HoldStage, StanceStage, showVehicle, type StanceMode, type WheelSize } from './Showroom'
 import { explainTirePart, parseTireSize, type TireSizePart } from '@/lib/previews/specialty/tire-size'
@@ -1332,6 +1333,7 @@ export function BeforeAfter() {
 
 export function Paint() {
   const { profile, requestQuote } = useSpecialty()
+  const { tx } = useLocale()
   const heading = useHeading()
   const data = profile.paint
   if (!data) return null
@@ -1345,9 +1347,9 @@ export function Paint() {
         </Reveal>
         <div>
           <Reveal>
-            <Kicker>{data.kicker}</Kicker>
-            <Title parts={data.title} />
-            <p className="mt-4 text-white/60">{data.intro}</p>
+            <Kicker>{tx(data.kicker)}</Kicker>
+            <Title parts={[tx(data.title[0]), tx(data.title[1])]} />
+            <p className="mt-4 text-white/60">{tx(data.intro)}</p>
           </Reveal>
           <ol className="mt-8 space-y-3">
             {data.steps.map((step, index) => (
@@ -1355,15 +1357,15 @@ export function Paint() {
                 <li className={`${radius} flex gap-4 border border-white/10 bg-[var(--bg)] p-5`}>
                   <span className={`${heading} text-3xl text-[var(--mark)]`}>{String(index + 1).padStart(2, '0')}</span>
                   <span>
-                    <span className="block font-bold text-white">{step.title}</span>
-                    <span className="mt-1 block text-sm text-white/60">{step.text}</span>
+                    <span className="block font-bold text-white">{tx(step.title)}</span>
+                    <span className="mt-1 block text-sm text-white/60">{tx(step.text)}</span>
                   </span>
                 </li>
               </Reveal>
             ))}
           </ol>
           <button type="button" onClick={() => (data.cta && profile.hero.primaryHref ? openTool(profile.hero.primaryHref) : requestQuote(data.option || 'paint'))} className={`${brandButton} mt-7 h-12 px-6 text-xs`}>
-            {data.cta || 'Get a paint estimate'}
+            {tx(data.cta || 'Get a paint estimate')}
             <ArrowRight className="h-4 w-4" strokeWidth={3} />
           </button>
         </div>
@@ -1433,6 +1435,7 @@ export function Paths() {
 
 export function Gallery() {
   const { presentation, profile } = useSpecialty()
+  const { tx } = useLocale()
   const heading = useHeading()
   const { items, isExample } = presentation.gallery
   const filters = isExample ? profile.gallery?.filters || [] : ['All', ...Array.from(new Set(items.map((item) => item.tag).filter(Boolean) as string[]))]
@@ -1445,15 +1448,15 @@ export function Gallery() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <Reveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <Kicker>{profile.gallery?.kicker || 'Our work'}</Kicker>
-            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{profile.gallery?.title || 'From the shop'}</h2>
-            {profile.gallery?.intro && <p className="mt-4 text-white/60">{profile.gallery.intro}</p>}
+            <Kicker>{tx(profile.gallery?.kicker || 'Our work')}</Kicker>
+            <h2 className={`${heading} text-[2.15rem] text-white sm:text-5xl md:text-6xl`}>{tx(profile.gallery?.title || 'From the shop')}</h2>
+            {profile.gallery?.intro && <p className="mt-4 text-white/60">{tx(profile.gallery.intro)}</p>}
           </div>
           {filters.length > 2 && (
             <div className="flex flex-wrap gap-2">
               {filters.map((item) => (
                 <button key={item} type="button" onClick={() => setFilter(item)} className={`${radius} border px-4 py-2 text-xs font-bold transition ${item === filter ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`}>
-                  {item}
+                  {tx(item)}
                 </button>
               ))}
             </div>
@@ -1471,10 +1474,10 @@ export function Gallery() {
                 className={`${radius} group relative overflow-hidden border border-white/10 ${index === 0 && filter === 'All' ? 'col-span-2 row-span-2' : ''}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image} alt={item.title} loading="lazy" className="aspect-square h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <img src={item.image} alt={tx(item.title)} loading="lazy" className="aspect-square h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 md:p-4">
-                  {item.tag && <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{item.tag}</span>}
-                  <span className="block text-sm font-bold text-white">{item.title}</span>
+                  {item.tag && <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--mark)]">{tx(item.tag)}</span>}
+                  <span className="block text-sm font-bold text-white">{tx(item.title)}</span>
                 </figcaption>
               </motion.figure>
             ))}

@@ -53,8 +53,11 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   const found: Finding[] = []
   const fix = (where: string, text: string) => found.push({ level: 'fix', where, text })
   const warn = (where: string, text: string) => found.push({ level: 'warn', where, text })
-  const preset = tradePreset(file.trade, Boolean(file.truckStudio))
-  if (file.paintStudio && (!preset.profile.damageStudio || file.truckStudio || file.edition)) fix('paintStudio', 'Choose a body shop with a damage selector and no other studio.')
+  const preset = tradePreset(file.trade, Boolean(file.truckStudio), Boolean(file.shopStudio))
+  if (file.paintStudio && (!preset.profile.damageStudio || file.truckStudio || file.edition || file.shopStudio)) fix('paintStudio', 'Choose a body shop with a damage selector and no other studio.')
+  if (file.shopStudio && (file.trade !== 'mechanic' || file.truckStudio || file.paintStudio || file.edition)) fix('shopStudio', 'Use the mechanic trade with no other studio.')
+  if (file.languages?.es && file.languages.es.services.length !== file.services.length) fix('languages.es.services', 'Spanish services must match the English list.')
+  if (file.languages?.en && file.languages.en.services.length !== file.services.length) fix('languages.en.services', 'English services must match the shop list.')
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
 
@@ -142,7 +145,7 @@ export const sentencesOf = (file: PreviewFile): string[] => [
   file.hero.lines.join(' '), file.hero.text, ...file.services.map((item) => item.text), ...file.about.text, ...file.problems.map((item) => item.says), file.closing, file.slogan, file.demo.request, file.demo.question, file.demo.reply,
 ]
 
-export const previewSlug = (file: Pick<PreviewFile, 'business'>) => slugify(file.business.name, file.business.city, file.business.state)
+export const previewSlug = (file: Pick<PreviewFile, 'business'> & { slug?: string }) => file.slug || slugify(file.business.name, file.business.city, file.business.state)
 
 export interface BuildOptions {
   /** From the preview that is being updated, so its link and its numbers carry on. */
@@ -153,7 +156,7 @@ export interface BuildOptions {
 }
 
 export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}): PreviewConfig {
-  const preset = tradePreset(file.trade, Boolean(file.truckStudio))
+  const preset = tradePreset(file.trade, Boolean(file.truckStudio), Boolean(file.shopStudio))
   const { business, look } = file
   const headline = file.hero.lines.join(' ').replace(/\*/g, '')
   const place = `${business.name} ${business.city} ${business.state}`
@@ -164,7 +167,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     slug: options.slug || previewSlug(file),
     niche: 'auto-repair',
     templateId: tradeTemplateId(file.trade),
-    business: { name: business.name, city: business.city, state: business.state, phone: business.phone, address: business.address, email: business.email },
+    business: { name: business.name, city: business.city, state: business.state, phone: business.phone, address: business.address, email: business.email, website: business.instagram },
     placeId: business.placeId,
     hours: business.hours,
     googleBusinessProfile: {
@@ -188,6 +191,8 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       edition: file.edition,
       truckStudio: file.truckStudio,
       paintStudio: file.paintStudio,
+      shopStudio: file.shopStudio,
+      languages: file.languages,
       trade: file.trade,
       look: { base: look.base, brand: look.brand, font: look.font, wordmark: options.logoUrl ? undefined : look.wordmark },
       logoPlate: look.logoPlate,

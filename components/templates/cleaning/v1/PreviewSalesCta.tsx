@@ -8,6 +8,7 @@ import { PREVIEW_OFFER, previewCheckoutHref, type OfferSource } from '@/lib/cons
 import type { OfferContext } from '@/lib/previews/offer-context'
 import { offerUiVersion, offerVariantFor, readOfferOverride, type OfferVariant } from '@/lib/previews/offer-variant'
 import { buildValueOfferCopy } from '@/lib/previews/value-offer'
+import { useLocale } from '../../specialty/v1/locale'
 import { SmartWebsiteDemo } from './SmartWebsiteDemo'
 
 const FALLBACK_OFFER: OfferContext = {
@@ -47,6 +48,7 @@ function ElevarisMark({ className = 'h-8 w-8' }: { className?: string }) {
 
 /** Rotating question for the sticky bar. It opens a loop the demo answers, so no price and no feature list here. */
 function Teaser({ teasers, active }: { teasers: string[]; active: boolean }) {
+  const { tx } = useLocale()
   const still = useReducedMotion()
   const [index, setIndex] = useState(0)
 
@@ -70,7 +72,7 @@ function Teaser({ teasers, active }: { teasers: string[]; active: boolean }) {
         <Icon className="h-5 w-5" />
       </motion.span>
       <span className="min-w-0 flex-1 overflow-hidden">
-        <span className="block text-xs font-medium text-white/60">This is a Smart Website</span>
+        <span className="block text-xs font-medium text-white/60">{tx('This is a Smart Website')}</span>
         <span className="sr-only">{teasers[0]}</span>
         <motion.span
           key={index}
@@ -91,7 +93,8 @@ const primaryButton =
   'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] font-bold text-white shadow-lg shadow-[#FF6A55]/25 transition hover:brightness-110 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0a0c]'
 
 export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attributionId?: string; salesPath?: string; offer?: OfferContext; offerVariant?: OfferVariant }) {
-  const offerContext = offer || FALLBACK_OFFER
+  const { lang, tx } = useLocale()
+  const offerContext = { ...(offer || FALLBACK_OFFER), lang }
   const { teasers } = buildValueOfferCopy(offerContext)
   const [variant, setVariant] = useState<OfferVariant>(() => offerVariantFor(attributionId, null, offerVariant))
   const [entered, setEntered] = useState(false)
@@ -279,19 +282,19 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
             Elevaris
           </p>
           <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
-            You’ve seen the website. Now see what makes it smart.
+            {tx('You’ve seen the website. Now see what makes it smart.')}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-white/70 md:text-lg">
-            Watch what it does when a customer calls {offerContext.businessName} and nobody can answer.
+            {lang === 'es' ? `Mira qué pasa cuando un cliente llama a ${offerContext.businessName} y nadie puede contestar.` : `Watch what it does when a customer calls ${offerContext.businessName} and nobody can answer.`}
           </p>
           <button type="button" onClick={() => openPanel('end_section')} className={`${primaryButton} mt-7 h-14 w-full max-w-sm px-6 text-base`}>
-            See how it works
+            {tx('See how it works')}
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </button>
           <p className="mt-5 text-sm text-white/50">
-            Have a question?{' '}
+            {lang === 'es' ? '¿Tienes una pregunta?' : 'Have a question?'}{' '}
             <a href={PREVIEW_OFFER.contact.phoneHref} onClick={trackContactClick} className="font-semibold text-white/80 underline-offset-4 hover:underline">
-              Talk to {PREVIEW_OFFER.contact.name} from Elevaris
+              {lang === 'es' ? `Habla con ${PREVIEW_OFFER.contact.name} de Elevaris` : `Talk to ${PREVIEW_OFFER.contact.name} from Elevaris`}
             </a>
           </p>
         </div>
@@ -315,7 +318,7 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
           onClick={() => openPanel('mobile_bar')}
           className={`${primaryButton} mt-2.5 h-12 w-full px-5 text-[15px]`}
         >
-          See how it works
+          {tx('See how it works')}
           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </button>
       </div>
@@ -332,7 +335,7 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
         <div className="flex w-[550px] items-center gap-4 rounded-2xl border border-white/10 bg-[#0d0a0c]/95 p-2.5 shadow-2xl shadow-black/40 backdrop-blur-xl">
           <Teaser teasers={teasers} active={barVisible} />
           <button type="button" tabIndex={barVisible ? 0 : -1} onClick={() => openPanel('desktop_card')} className={`${primaryButton} h-11 shrink-0 px-4 text-sm`}>
-            See how it works
+            {tx('See how it works')}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>

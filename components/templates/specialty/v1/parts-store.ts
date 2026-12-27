@@ -51,7 +51,8 @@ const OPEN_EVENT = 'elevaris:parts-explorer'
 /** Scrolls to the explorer and, when given, turns the vehicle to a view first. */
 export function openPartsExplorer(target: PartsExploreTarget = {}) {
   window.dispatchEvent(new CustomEvent<PartsExploreTarget>(OPEN_EVENT, { detail: target }))
-  document.getElementById('parts-finder')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const stage = document.getElementById('shop-studio') || document.getElementById('parts-finder')
+  stage?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export function onPartsExplorer(handler: (target: PartsExploreTarget) => void) {

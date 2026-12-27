@@ -12,6 +12,7 @@ import { previewPrice } from '@/lib/constants/preview-price'
 import type { OfferContext } from '@/lib/previews/offer-context'
 import { trackPreviewEvent } from '@/lib/previews/track'
 import { buildValueOfferCopy, type SmartWebsiteCopy } from '@/lib/previews/value-offer'
+import { useLocale } from '../../specialty/v1/locale'
 
 // Only parts businesses show the vehicle, so nobody else downloads it.
 const PartPick = dynamic(() => import('./PartPick').then((module) => module.PartPick), { ssr: false })
@@ -65,7 +66,8 @@ export function SmartWebsiteDemo({
   onCheckout: () => void
   onContact: () => void
 }) {
-  const copy = buildValueOfferCopy(context)
+  const { lang, tx } = useLocale()
+  const copy = buildValueOfferCopy({ ...context, lang })
   const still = Boolean(useReducedMotion())
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(true)
@@ -495,14 +497,15 @@ function ReviewScene({ copy, still }: SceneProps) {
 
 /** Today's price on a torn-off ticket, next to what the next shop will pay. The lock closes when it appears. */
 function PriceTicket({ now, next, lastDay, name, still }: { now: number; next: number; lastDay?: string; name: string; still: boolean }) {
+  const { tx, lang } = useLocale()
   return (
     <div className="overflow-hidden rounded-2xl border border-[#FF8A78]/45 bg-[linear-gradient(120deg,rgba(255,106,85,0.2),rgba(124,92,255,0.16))]">
       <div className="grid grid-cols-[1.45fr_1fr]">
         <div className="px-5 py-4">
-          <p className="text-[13px] font-semibold text-[#FFB3A6]">Today</p>
+          <p className="text-[13px] font-semibold text-[#FFB3A6]">{tx('Today')}</p>
           <p className="mt-1 whitespace-nowrap leading-none">
             <span className="text-5xl font-extrabold tracking-tight">${now}</span>
-            <span className="ml-1 text-base font-semibold text-white/70">/month</span>
+            <span className="ml-1 text-base font-semibold text-white/70">{tx('/month')}</span>
           </p>
         </div>
         <div className="relative border-l border-dashed border-white/30 px-4 py-4">
@@ -511,7 +514,7 @@ function PriceTicket({ now, next, lastDay, name, still }: { now: number; next: n
           <p className="text-[13px] font-semibold text-white/60">{lastDay ? `After ${lastDay}` : 'Going up to'}</p>
           <p className="mt-2 whitespace-nowrap leading-none text-white/60">
             <span className="text-3xl font-bold tracking-tight">${next}</span>
-            <span className="ml-0.5 text-sm font-semibold">/mo</span>
+            <span className="ml-0.5 text-sm font-semibold">{tx('/mo')}</span>
           </p>
         </div>
       </div>
@@ -520,7 +523,7 @@ function PriceTicket({ now, next, lastDay, name, still }: { now: number; next: n
           <motion.path d="M8 11V7.5a4 4 0 0 1 8 0V11" initial={still ? false : { y: -3.5, rotate: -14 }} animate={{ y: 0, rotate: 0 }} transition={{ delay: 0.55, type: 'spring', stiffness: 420, damping: 16 }} style={{ originX: 0, originY: 1 }} />
           <rect x="5" y="11" width="14" height="9.5" rx="2.2" fill="currentColor" />
         </svg>
-        <span>Start now and {name} stays at ${now} for as long as you keep it.</span>
+        <span>{lang === 'es' ? `Empieza ahora y ${name} se queda en $${now} mientras lo mantengas.` : `Start now and ${name} stays at $${now} for as long as you keep it.`}</span>
       </p>
     </div>
   )
@@ -536,6 +539,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
   onReplay: () => void
   onPrice: () => void
 }) {
+  const { lang, tx } = useLocale()
   const [priceShown, setPriceShown] = useState(false)
   const price = previewPrice()
   const priceRef = useRef<HTMLDivElement>(null)
@@ -547,7 +551,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
   return (
     <div className="pt-3">
       <h2 id="elevaris-offer-title" className="text-balance text-center text-[28px] font-bold leading-tight tracking-tight">{copy.recapTitle}</h2>
-      <p className="mt-1.5 text-center text-[15px] text-white/65">Your Smart Website for {context.businessName}</p>
+      <p className="mt-1.5 text-center text-[15px] text-white/65">{lang === 'es' ? `Tu página inteligente para ${context.businessName}` : `Your Smart Website for ${context.businessName}`}</p>
       {copy.edition && <p className="mt-3 text-center text-xs leading-relaxed text-white/75">A production configurator, dealer integrations and inventory sync are outside the standard offer.</p>}
 
       <ul className="mt-5 space-y-2">
@@ -575,7 +579,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
           onClick={() => { setPriceShown(true); onPrice() }}
           className={`${GRADIENT} group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110 active:scale-[0.98]`}
         >
-          See what it costs
+          {tx('See what it costs')}
           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </button>
       ) : (
@@ -591,16 +595,16 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
           ) : (
             <p className="text-center leading-none">
               <span className="text-5xl font-extrabold tracking-tight">${price.now}</span>
-              <span className="ml-1 text-base font-semibold text-white/65">/month</span>
+              <span className="ml-1 text-base font-semibold text-white/65">{tx('/month')}</span>
             </p>
           )}
-          <p className="mt-3 text-balance text-center text-sm text-white/70">{PREVIEW_OFFER.terms.join('. ')}. We set it up and run it for you.</p>
+          <p className="mt-3 text-balance text-center text-sm text-white/70">{PREVIEW_OFFER.terms.map((item) => tx(item)).join('. ')}. {lang === 'es' ? 'Sin contratos a largo plazo. Nosotros la armamos y la mantenemos.' : 'We set it up and run it for you.'}</p>
           <a
             href={checkoutHref}
             onClick={onCheckout}
             className={`${GRADIENT} mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition hover:brightness-110`}
           >
-            {price.next ? `Lock in $${price.now} a month` : 'Get my Smart Website live'}
+            {price.next ? (lang === 'es' ? `Quedarme en $${price.now} al mes` : `Lock in $${price.now} a month`) : tx('Get my Smart Website live')}
             <ArrowRight className="h-4 w-4" />
           </a>
           <a
@@ -609,14 +613,14 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
             className="mt-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 text-[15px] font-semibold transition hover:bg-white/10"
           >
             <Phone className="h-4 w-4" />
-            Talk to {PREVIEW_OFFER.contact.name} first
+            {lang === 'es' ? `Hablar primero con ${PREVIEW_OFFER.contact.name}` : `Talk to ${PREVIEW_OFFER.contact.name} first`}
           </a>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/55">
-            <Lock className="h-3.5 w-3.5" /> Secure checkout by Stripe
+            <Lock className="h-3.5 w-3.5" /> {tx('Secure checkout by Stripe')}
           </p>
           <details className="group mt-3 rounded-xl border border-white/10 px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-white/80">
-              Everything that’s included
+              {tx('Everything that’s included')}
               <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
             </summary>
             <ul className="mt-3 space-y-2 pb-1">
@@ -632,7 +636,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
       )}
 
       <button type="button" onClick={onReplay} className="mx-auto mt-3 flex items-center gap-2 p-2 text-sm font-semibold text-white/60 transition hover:text-white">
-        <RotateCcw className="h-3.5 w-3.5" /> Watch again
+        <RotateCcw className="h-3.5 w-3.5" /> {tx('Watch again')}
       </button>
     </div>
   )

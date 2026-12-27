@@ -23,6 +23,8 @@ import { FONT_CLASSES } from './fonts'
 import { openTool } from './concerns-store'
 import { FinalCta, Footer, ProofStrip, Reviews, Services, Visit, WhyUs } from './Sections'
 import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './shared'
+import { LocaleProvider, useLocale } from './locale'
+import { localizeConfig, localizePresentation, localizeProfile, packFor } from '@/lib/previews/site/locale'
 
 // The big tools load on their own, so a shop only downloads the one it uses.
 const PartsExplorer = dynamic(() => import('./PartsExplorer').then((module) => module.PartsExplorer))
@@ -30,6 +32,7 @@ const DetailStudio = dynamic(() => import('./DetailStudio').then((module) => mod
 const DamageStudio = dynamic(() => import('./DamageStudio').then((module) => module.DamageStudio))
 const TireStudio = dynamic(() => import('./TireStudio').then((module) => module.TireStudio))
 const SymptomExplorer = dynamic(() => import('./SymptomExplorer').then((module) => module.SymptomExplorer))
+const ShopStudio = dynamic(() => import('./ShopStudio').then((module) => module.ShopStudio))
 const TruckPage = dynamic(() => import('./truck/TruckPage'))
 const EditionPage = dynamic(() => import('./truck/edition/EditionPage'))
 const BodyPage = dynamic(() => import('./paint/BodyPage'))
@@ -37,6 +40,7 @@ const BodyPage = dynamic(() => import('./paint/BodyPage'))
 const MODULES: Record<ModuleKey, ComponentType> = {
   'parts-explorer': PartsExplorer,
   'symptom-explorer': SymptomExplorer,
+  'shop-studio': ShopStudio,
   'detail-studio': DetailStudio,
   'damage-studio': DamageStudio,
   'tire-studio': TireStudio,
@@ -75,23 +79,35 @@ const MODULES: Record<ModuleKey, ComponentType> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
-const HERO_TOOLS = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio'])
-const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price' }
+const HERO_TOOLS = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio'])
+const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price' }
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
-  const profile = useMemo(() => profileFor(config), [config])
-  if (!profile) notFound()
-  const presentation = useMemo(() => resolveSpecialtyPresentation(config, profile, area), [config, profile, area])
+  return (
+    <LocaleProvider slug={config.slug} site={config.site}>
+      <SpecialtySite config={config} embedded={embedded} area={area} />
+    </LocaleProvider>
+  )
+}
+
+function SpecialtySite({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {
+  const { lang } = useLocale()
+  const pack = packFor(config.site, lang)
+  const baseProfile = useMemo(() => profileFor(config), [config])
+  const profile = useMemo(() => (baseProfile ? localizeProfile(baseProfile, pack) : undefined), [baseProfile, pack])
+  const liveConfig = useMemo(() => localizeConfig(config, pack), [config, pack])
+  const presentation = useMemo(() => (profile ? localizePresentation(resolveSpecialtyPresentation(liveConfig, profile, area), pack) : undefined), [liveConfig, profile, area, pack])
+  if (!profile || !presentation) notFound()
   const [request, setRequest] = useState<QuoteRequest>({ nonce: 0 })
   const requestQuote = useCallback((option?: string, note?: string, panels?: string[], values?: Record<string, string>) => {
     setRequest((current) => ({ option, note, panels, values, nonce: current.nonce + 1 }))
     scrollToQuote()
   }, [])
   const isPreview = config.mode !== 'production'
-  const value = useMemo(() => ({ config, profile, presentation, isPreview, request, requestQuote }), [config, profile, presentation, isPreview, request, requestQuote])
+  const value = useMemo(() => ({ config: liveConfig, profile, presentation, isPreview, request, requestQuote }), [liveConfig, profile, presentation, isPreview, request, requestQuote])
   const showChat = !embedded && (isPreview || Boolean(config.features?.enableChat))
   const { theme } = profile
   // Example imagery is a sales aid; a live site never shows stock photos as the shop's own work.
@@ -175,7 +191,7 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
         )}
 
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} offerVariant={config.offerVariant} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={offerContextFromConfig(config)} offerVariant={config.offerVariant} />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath="/auto-repair" offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} offerVariant={config.offerVariant} />}
 
         {showChat && (
           <Script

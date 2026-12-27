@@ -85,7 +85,8 @@ const OPEN_EVENT = 'elevaris:symptom-explorer'
 /** Scrolls to the explorer and turns it to the right place first. */
 export function openSymptomExplorer(target: SymptomTarget = {}) {
   window.dispatchEvent(new CustomEvent<SymptomTarget>(OPEN_EVENT, { detail: target }))
-  document.getElementById('symptom-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const stage = document.getElementById('shop-studio') || document.getElementById('symptom-stage')
+  stage?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export function onSymptomExplorer(handler: (target: SymptomTarget) => void) {
@@ -110,7 +111,10 @@ export function onStudio(handler: (target: StudioTarget) => void) {
 
 /** Opens whichever on-page tool a profile leads with. */
 export function openTool(href: ToolHref) {
-  if (href === '#symptom-explorer') openSymptomExplorer()
+  if (href === '#shop-studio') {
+    window.dispatchEvent(new CustomEvent('elevaris:shop-studio', { detail: 'repair' }))
+    document.getElementById('shop-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  } else if (href === '#symptom-explorer') openSymptomExplorer()
   else if (href === '#parts-finder') openPartsExplorer()
   else openStudio()
 }

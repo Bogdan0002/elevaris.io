@@ -15,6 +15,7 @@ import { concernText, concernsRequest, groupConcerns, openTarget, openTool, useC
 import { partsRequest, usePartsRequest } from './parts-store'
 import { Wordmark } from './Wordmark'
 import { Icon, brandButton, ghostButton, metal, radius, scrollToQuote, useHeading, useShopLink, useSpecialty } from './shared'
+import { LanguageSwitch, useLocale } from './locale'
 
 export const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
 export const MAKES = ['Chevrolet', 'Ford', 'GMC', 'Ram', 'Toyota', 'Nissan', 'Honda', 'Jeep', 'Dodge', 'Hyundai', 'Kia', 'Subaru', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Tesla']
@@ -23,6 +24,7 @@ const CONTACT = ['Call me', 'Text me']
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'parts-explorer': { href: '#parts-finder', label: 'Find a part' },
   'symptom-explorer': { href: '#symptom-explorer', label: 'Show the problem' },
+  'shop-studio': { href: '#shop-studio', label: 'Show the problem' },
   'detail-studio': { href: '#detail-studio', label: 'Build your detail' },
   'damage-studio': { href: '#damage-studio', label: 'Show the damage' },
   'tire-studio': { href: '#tire-studio', label: 'Pick your tires' },
@@ -75,6 +77,7 @@ export function useOpenStatus(hours: HoursRow[] | null) {
 
 export function Header() {
   const { config, presentation, profile } = useSpecialty()
+  const { tx } = useLocale()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const phone = config.business.phone
@@ -89,13 +92,13 @@ export function Header() {
   }, [])
 
   const links = [
-    { href: '#services', label: 'Services' },
+    { href: '#services', label: tx('Services') },
     ...presentation.modules
       .map((module) => (module === 'paths' && profile.pathsCopy?.nav ? { href: '#paths', label: profile.pathsCopy.nav } : module === 'gallery' && profile.gallery?.nav ? { href: '#gallery', label: profile.gallery.nav } : MODULE_LINKS[module]))
       .filter(Boolean)
       .slice(0, shop.url ? 2 : 3),
-    { href: '#reviews', label: 'Reviews' },
-    { href: '#visit', label: profile.visit?.nav || 'Visit' },
+    { href: '#reviews', label: tx('Reviews') },
+    { href: '#visit', label: tx(profile.visit?.nav || 'Visit') },
     ...(shop.url ? [{ href: shop.url, label: shop.label, external: true }] : []),
   ] as Array<{ href: string; label: string; external?: boolean }>
 
@@ -106,8 +109,17 @@ export function Header() {
           <a href={presentation.area ? `/p/${config.slug}` : '#top'} className="flex min-w-0 items-center gap-3">
             {config.branding.logoUrl ? (
               <span className={profile.logoPlate === 'light' ? `${radius} inline-flex max-w-full items-center bg-[#f4f0e8] px-1.5 py-1` : 'contents'}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className={profile.logoPlate === 'light' ? 'h-12 w-auto max-w-[156px] object-contain sm:max-w-[188px] md:h-16 md:max-w-[228px]' : profile.logoFit === 'emblem' ? 'h-[4.25rem] w-auto max-w-[4.25rem] object-contain md:h-[5.5rem] md:max-w-[5.5rem]' : 'h-14 w-auto max-w-[168px] object-contain sm:max-w-[200px] md:h-[4.5rem] md:max-w-[240px]'} />
+                {config.site?.shopStudio && profile.favicon ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={profile.favicon} alt={config.branding.logoAlt || config.business.name} className="h-11 w-11 object-contain sm:hidden" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="hidden h-11 w-auto max-w-[220px] object-contain sm:block md:h-16 md:max-w-[340px]" />
+                  </>
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className={profile.logoPlate === 'light' ? 'h-12 w-auto max-w-[156px] object-contain sm:max-w-[188px] md:h-16 md:max-w-[228px]' : profile.logoFit === 'emblem' ? 'h-[4.25rem] w-auto max-w-[4.25rem] object-contain md:h-[5.5rem] md:max-w-[5.5rem]' : 'h-14 w-auto max-w-[168px] object-contain sm:max-w-[200px] md:h-[4.5rem] md:max-w-[240px]'} />
+                )}
               </span>
             ) : profile.wordmark ? (
               <Wordmark spec={profile.wordmark} />
@@ -123,7 +135,7 @@ export function Header() {
           <div className="hidden items-center gap-7 lg:flex">
             {links.map((link) => (
               <a key={link.href} href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.15em] text-white/70 transition hover:text-white">
-                {link.label}
+                {tx(link.label)}
               </a>
             ))}
           </div>
@@ -137,7 +149,7 @@ export function Header() {
               today && (
                 <span className="hidden items-center gap-1.5 text-xs font-semibold text-white/70 xl:inline-flex">
                   <Clock className="h-3.5 w-3.5 text-[var(--mark)]" />
-                  Today {today.hours}
+                  {tx('Today')} {tx(today.hours)}
                 </span>
               )
             )}
@@ -145,7 +157,7 @@ export function Header() {
               <a href={`tel:${formatPhoneLink(phone)}`} className={`${brandButton} h-10 px-3 text-xs md:h-11 md:px-5 md:text-sm`}>
                 <Phone className="h-4 w-4" strokeWidth={2.5} />
                 <span className="hidden sm:inline">{formatPhoneDisplay(phone)}</span>
-                <span className="sm:hidden">{profile.emergency ? 'Call now' : 'Call'}</span>
+                <span className="sm:hidden">{tx(profile.emergency ? 'Call now' : 'Call')}</span>
               </a>
             )}
             {phone && profile.hero.textCta && (
@@ -154,9 +166,10 @@ export function Header() {
                 <span>Text</span>
               </a>
             )}
+            <LanguageSwitch />
             <button
               type="button"
-              aria-label="Menu"
+              aria-label={tx('Menu')}
               onClick={() => setOpen((value) => !value)}
               className={`${radius} flex h-10 w-10 items-center justify-center border border-white/20 text-white lg:hidden`}
             >
@@ -168,7 +181,7 @@ export function Header() {
           <div className="border-t border-white/10 bg-[var(--bg)] px-4 py-3 lg:hidden">
             {links.map((link) => (
               <a key={link.href} href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={() => setOpen(false)} className="block py-3 text-sm font-bold uppercase tracking-[0.15em] text-white/80">
-                {link.label}
+                {tx(link.label)}
               </a>
             ))}
           </div>
@@ -189,6 +202,7 @@ function headlineLines(headline: string): Array<{ text: string; accent: boolean 
 
 export function Hero() {
   const { config, presentation, profile, requestQuote } = useSpecialty()
+  const { tx } = useLocale()
   const heading = useHeading()
   const phone = config.business.phone
   const industrial = profile.theme.font === 'industrial' || profile.theme.font === 'sport'
@@ -298,7 +312,7 @@ export function Hero() {
                 {profile.hero.directionsCta && (
                   <a href={presentation.directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
                     <Navigation className="h-4 w-4 text-[var(--mark)]" />
-                    {profile.hero.directionsCta}
+                    {tx(profile.hero.directionsCta)}
                   </a>
                 )}
               </div>
@@ -306,23 +320,23 @@ export function Hero() {
           ) : (
           <div className={`${banner ? 'mt-6 md:mt-8 [@media(min-width:1024px)_and_(max-height:760px)]:!mt-5' : 'mt-8'} flex flex-col gap-3 sm:flex-row sm:flex-wrap`}>
             <button type="button" onClick={() => (profile.hero.primaryHref ? openTool(profile.hero.primaryHref) : requestQuote(profile.hero.primaryOption))} className={`${brandButton} group h-14 px-7 text-sm`}>
-              {profile.hero.primaryCta}
+              {tx(profile.hero.primaryCta)}
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} />
             </button>
             {profile.hero.secondaryHref.startsWith('#') ? (
-              <a href={profile.hero.secondaryHref} className={`${ghostButton} h-14 px-7 text-sm`}>
+              <button type="button" onClick={() => openTool(profile.hero.secondaryHref as '#parts-finder')} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Icon name={profile.quote.options.find((item) => item.key === profile.hero.secondaryOption)?.icon || profile.logoIcon || 'Wrench'} className="h-4 w-4" />
-                {profile.hero.secondaryCta}
-              </a>
+                {tx(profile.hero.secondaryCta)}
+              </button>
             ) : profile.hero.secondaryOption ? (
               <button type="button" onClick={() => requestQuote(profile.hero.secondaryOption)} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Icon name={profile.quote.options.find((item) => item.key === profile.hero.secondaryOption)?.icon || 'Wrench'} className="h-4 w-4" />
-                {profile.hero.secondaryCta}
+                {tx(profile.hero.secondaryCta)}
               </button>
             ) : phone ? (
               <a href={`tel:${formatPhoneLink(phone)}`} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Phone className="h-4 w-4" />
-                {profile.hero.secondaryCta || `Call ${formatPhoneDisplay(phone)}`}
+                {tx(profile.hero.secondaryCta) || `Call ${formatPhoneDisplay(phone)}`}
               </a>
             ) : (
               <a href={profile.hero.secondaryHref} className={`${ghostButton} h-14 px-7 text-sm`}>
@@ -332,8 +346,14 @@ export function Hero() {
             {profile.hero.tertiaryOption && profile.hero.tertiaryCta && (
               <button type="button" onClick={() => requestQuote(profile.hero.tertiaryOption)} className={`${ghostButton} h-14 px-7 text-sm`}>
                 <Icon name={profile.quote.options.find((item) => item.key === profile.hero.tertiaryOption)?.icon || 'Wrench'} className="h-4 w-4" />
-                {profile.hero.tertiaryCta}
+                {tx(profile.hero.tertiaryCta)}
               </button>
+            )}
+            {!profile.hero.tertiaryOption && profile.hero.tertiaryCta && phone && (
+              <a href={`tel:${formatPhoneLink(phone)}`} className={`${ghostButton} h-14 px-7 text-sm`}>
+                <Phone className="h-4 w-4" />
+                {tx(profile.hero.tertiaryCta)}
+              </a>
             )}
             {profile.hero.textCta && phone && (
               <a href={`sms:${formatSmsLink(phone)}`} className={`${ghostButton} h-14 px-7 text-sm`}>
@@ -366,7 +386,7 @@ export function Hero() {
                   {showDirections && (
                     <a href={presentation.directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-white/85 transition hover:text-white">
                       <Navigation className="h-4 w-4 text-[var(--mark)]" />
-                      {profile.hero.directionsCta}
+                      {tx(profile.hero.directionsCta || 'Get directions')}
                     </a>
                   )}
                 </div>
@@ -375,7 +395,7 @@ export function Hero() {
           )}
 
           <div className="mt-9">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">{profile.quickMatch.kicker}</p>
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/45">{tx(profile.quickMatch.kicker)}</p>
             <div className="flex flex-wrap gap-2">
               {profile.quickMatch.items.slice(0, 4).map((match) => (
                 <button
@@ -385,7 +405,7 @@ export function Hero() {
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-white/85 backdrop-blur transition hover:border-[var(--brand)] hover:text-white"
                 >
                   <Icon name={match.icon} className="h-3.5 w-3.5 text-[var(--mark)]" />
-                  {match.problem}
+                  {tx(match.problem)}
                 </button>
               ))}
             </div>
@@ -399,8 +419,8 @@ export function Hero() {
                 ))}
               </div>
               <p className="text-sm text-white/75">
-                <span className="font-black text-white">{presentation.rating.toFixed(1)}</span> on Google
-                {presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}
+                <span className="font-black text-white">{presentation.rating.toFixed(1)}</span> {tx('on Google')}
+                {presentation.reviewCount ? ` · ${presentation.reviewCount} ${tx(presentation.reviewCount === 1 ? 'review' : 'reviews')}` : ''}
               </p>
             </div>
           )}
@@ -416,6 +436,7 @@ export function Hero() {
 
 export function QuoteForm() {
   const { config, presentation, profile, request, isPreview } = useSpecialty()
+  const { tx } = useLocale()
   const heading = useHeading()
   const { quote } = profile
   const [step, setStep] = useState(0)
@@ -476,8 +497,8 @@ export function QuoteForm() {
     `${radius} border px-3 py-2 text-xs font-bold transition ${active ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]' : 'border-white/15 text-white/75 hover:border-white/40'}`
   const input = `${radius} w-full border border-white/15 bg-black/40 px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[var(--brand)]`
   const vehicle = [values.year, values.make, values.model].filter(Boolean).join(' ')
-  const partLabels = quote.fields.some((field) => field.type === 'parts') ? picks.map((item) => item.label) : []
-  const concernGroups = fields.some((field) => field.type === 'concerns') ? groupConcerns(concerns).map((group) => ({ area: group.area, text: group.items.map(concernText).join(', ') })) : []
+  const partLabels = quote.fields.some((field) => field.type === 'parts') ? picks.map((item) => tx(item.label)) : []
+  const concernGroups = fields.some((field) => field.type === 'concerns') ? groupConcerns(concerns).map((group) => ({ area: tx(group.area), text: group.items.map((item) => (item.mode ? `${tx(item.label)} (${tx(item.mode)})` : tx(concernText(item)))).join(', ') })) : []
   const fileNoun = photos.some((photo) => photo.video) ? 'file' : 'photo'
   const summary = [
     optionLabel,
@@ -495,15 +516,15 @@ export function QuoteForm() {
     switch (field.type) {
       case 'year':
         return (
-          <select value={value} onChange={(event) => set(field.key, event.target.value)} aria-label={field.label} className={`${input} appearance-none`}>
-            <option value="">Year</option>
-            {YEARS.map((year) => <option key={year} value={year}>{year}</option>)}
+          <select value={value} onChange={(event) => set(field.key, event.target.value)} aria-label={tx(field.label)} className={`${input} appearance-none`}>
+            <option value="">{tx('Year')}</option>
+            {YEARS.map((year) => <option key={year} value={year}>{tx(year)}</option>)}
           </select>
         )
       case 'make':
         return (
           <>
-            <input value={value} onChange={(event) => set(field.key, event.target.value)} list="specialty-makes" placeholder="Make" aria-label={field.label} className={input} />
+            <input value={value} onChange={(event) => set(field.key, event.target.value)} list="specialty-makes" placeholder={tx('Make')} aria-label={tx(field.label)} className={input} />
             <datalist id="specialty-makes">
               {MAKES.map((make) => <option key={make} value={make} />)}
             </datalist>
@@ -511,22 +532,22 @@ export function QuoteForm() {
         )
       case 'select':
         return (
-          <select value={value} onChange={(event) => set(field.key, event.target.value)} aria-label={field.label} className={`${input} appearance-none`}>
-            <option value="">{field.label}</option>
-            {field.options?.map((item) => <option key={item} value={item}>{item}</option>)}
+          <select value={value} onChange={(event) => set(field.key, event.target.value)} aria-label={tx(field.label)} className={`${input} appearance-none`}>
+            <option value="">{tx(field.label)}</option>
+            {field.options?.map((item) => <option key={item} value={item}>{tx(item)}</option>)}
           </select>
         )
       case 'geo':
         return <GeoField value={value} onChange={(next) => set(field.key, next)} placeholder={field.placeholder} inputClassName={input} />
       case 'textarea':
-        return <textarea value={value} onChange={(event) => set(field.key, event.target.value)} rows={field.key === 'concept' ? 4 : 2} placeholder={field.placeholder || field.label} aria-label={field.label} className={`${input} resize-none`} />
+        return <textarea value={value} onChange={(event) => set(field.key, event.target.value)} rows={field.key === 'concept' ? 4 : 2} placeholder={tx(field.placeholder || field.label)} aria-label={tx(field.label)} className={`${input} resize-none`} />
       case 'chips':
         return (
           <div>
-            <p className="mb-2 text-xs font-semibold text-white/55">{field.label}</p>
+            <p className="mb-2 text-xs font-semibold text-white/55">{tx(field.label)}</p>
             <div className="flex flex-wrap gap-2">
               {field.options?.map((item) => (
-                <button key={item} type="button" onClick={() => set(field.key, value === item ? '' : item)} className={chip(value === item)}>{item}</button>
+                <button key={item} type="button" onClick={() => set(field.key, value === item ? '' : item)} className={chip(value === item)}>{tx(item)}</button>
               ))}
             </div>
           </div>
@@ -535,7 +556,7 @@ export function QuoteForm() {
         const selected = value ? value.split(', ').filter(Boolean) : []
         return (
           <div>
-            <p className="mb-2 text-xs font-semibold text-white/55">{field.label}</p>
+            <p className="mb-2 text-xs font-semibold text-white/55">{tx(field.label)}</p>
             <div className="flex flex-wrap gap-2">
               {field.options?.map((item) => {
                 const active = selected.includes(item)
@@ -547,7 +568,7 @@ export function QuoteForm() {
                     onClick={() => set(field.key, (active ? selected.filter((choice) => choice !== item) : [...selected, item]).join(', '))}
                     className={chip(active)}
                   >
-                    {item}
+                    {tx(item)}
                   </button>
                 )
               })}
@@ -600,7 +621,7 @@ export function QuoteForm() {
           </div>
         )
       default:
-        return <input value={value} onChange={(event) => set(field.key, event.target.value)} placeholder={field.placeholder || field.label} aria-label={field.label} className={input} />
+        return <input value={value} onChange={(event) => set(field.key, event.target.value)} placeholder={tx(field.placeholder || field.label)} aria-label={tx(field.label)} className={input} />
     }
   }
 
@@ -617,8 +638,8 @@ export function QuoteForm() {
       <div className="p-5 md:p-7">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <p className={`${heading} text-xl text-white`}>{quote.title}</p>
-            <p className="mt-1 text-xs text-white/55">{quote.subtitle}</p>
+            <p className={`${heading} text-xl text-white`}>{tx(quote.title)}</p>
+            <p className="mt-1 text-xs text-white/55">{tx(quote.subtitle)}</p>
           </div>
           {step < 3 && <span className={`${radius} border border-white/15 px-2 py-1 text-[11px] font-bold text-white/55`}>{step + 1}/3</span>}
         </div>
@@ -633,7 +654,7 @@ export function QuoteForm() {
         <AnimatePresence mode="wait">
           {step === 0 && (
             <motion.div key="option" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}>
-              <p className="mb-3 text-sm font-semibold text-white/85">{quote.optionsTitle}</p>
+              <p className="mb-3 text-sm font-semibold text-white/85">{tx(quote.optionsTitle)}</p>
               <div className="grid grid-cols-2 gap-2">
                 {quote.options.filter((item) => !item.hidden).map((item) => (
                   <button
@@ -646,7 +667,7 @@ export function QuoteForm() {
                     className={`${radius} flex items-center gap-2.5 border px-3 py-3 text-left text-[13px] font-semibold transition ${option === item.key ? 'border-[var(--brand)] bg-[rgba(var(--brand-rgb),0.1)] text-white' : 'border-white/15 text-white/85 hover:border-[rgba(var(--brand-rgb),0.6)] hover:bg-white/[0.03]'}`}
                   >
                     <Icon name={item.icon} className="h-5 w-5 shrink-0 text-[var(--mark)]" />
-                    {item.label}
+                    {tx(item.label)}
                   </button>
                 ))}
               </div>
@@ -657,7 +678,7 @@ export function QuoteForm() {
             <motion.div key="details" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} className="space-y-3.5">
               <p className="flex items-center gap-2 text-sm font-semibold text-white/85">
                 <CheckCircle2 className="h-4 w-4 text-[var(--mark)]" />
-                {optionLabel}
+                {tx(optionLabel)}
               </p>
               {grouped.map((group) =>
                 group.length === 2 ? (
@@ -669,7 +690,7 @@ export function QuoteForm() {
                 ),
               )}
               {!hasNotesField && values.notes && (
-                <textarea value={values.notes} onChange={(event) => set('notes', event.target.value)} rows={2} aria-label="Notes" className={`${input} resize-none`} />
+                <textarea value={values.notes} onChange={(event) => set('notes', event.target.value)} rows={2} aria-label={tx('Notes')} className={`${input} resize-none`} />
               )}
               {quote.photo && (
                 <div>
@@ -681,7 +702,7 @@ export function QuoteForm() {
                           ? <video src={photo.url} muted playsInline preload="metadata" aria-label={photo.name} className="h-full w-full object-cover" />
                           // eslint-disable-next-line @next/next/no-img-element
                           : <img src={photo.url} alt={photo.name} className="h-full w-full object-cover" />}
-                        <button type="button" aria-label="Remove photo" onClick={() => removePhoto(photo.url)} className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white">
+                        <button type="button" aria-label={tx('Remove photo')} onClick={() => removePhoto(photo.url)} className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white">
                           <X className="h-3 w-3" />
                         </button>
                       </span>
@@ -689,18 +710,18 @@ export function QuoteForm() {
                     {photos.length < 4 && (
                       <button type="button" onClick={() => fileInput.current?.click()} className={`${radius} flex min-h-14 flex-1 items-center justify-center gap-2 border border-dashed border-white/25 px-3 py-3 text-xs font-semibold text-white/70 transition hover:border-[var(--brand)] hover:text-white`}>
                         <Camera className="h-4 w-4 text-[var(--mark)]" />
-                        {photos.length ? (quote.video ? 'Add another' : 'Add another photo') : (option && quote.photoLabels?.[option]) || quote.photoLabel}
+                        {tx(photos.length ? (quote.video ? 'Add another' : 'Add another photo') : (option && quote.photoLabels?.[option]) || quote.photoLabel || 'Add a photo or video (optional)')}
                       </button>
                     )}
                   </div>
                 </div>
               )}
               <div className="flex gap-2 pt-1">
-                <button type="button" onClick={() => setStep(0)} aria-label="Back" className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
+                <button type="button" onClick={() => setStep(0)} aria-label={tx('Back')} className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <button type="button" onClick={() => { setStep(2); if (config.site?.truckStudio || config.site?.paintStudio) scrollToQuote() }} className={`${brandButton} h-12 flex-1 text-sm`}>
-                  Continue
+                  {tx('Continue')}
                   <ArrowRight className="h-4 w-4" strokeWidth={3} />
                 </button>
               </div>
@@ -713,29 +734,29 @@ export function QuoteForm() {
                 <span className="font-bold text-white">{summary[0]}</span>
                 {summary.slice(1).map((item) => ` · ${item}`)}
               </div>
-              <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" autoComplete="name" className={input} required />
-              <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone number" type="tel" autoComplete="tel" className={input} required />
+              <input value={name} onChange={(event) => setName(event.target.value)} placeholder={tx('Your name')} autoComplete="name" className={input} required />
+              <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={tx('Phone number')} type="tel" autoComplete="tel" className={input} required />
               <div className="flex gap-2">
                 {CONTACT.map((value) => (
-                  <button key={value} type="button" onClick={() => setContact(value)} className={chip(contact === value)}>{value}</button>
+                  <button key={value} type="button" onClick={() => setContact(value)} className={chip(contact === value)}>{tx(value)}</button>
                 ))}
               </div>
               {contact === 'Text me' && (
                 <label className="flex items-start gap-2 text-xs leading-relaxed text-white/70">
                   <input type="checkbox" checked={smsOk} onChange={(event) => setSmsOk(event.target.checked)} className="mt-0.5" required />
-                  I agree to receive a text about this request.
+                  {tx('I agree to receive a text about this request.')}
                 </label>
               )}
               <div className="flex gap-2 pt-1">
-                <button type="button" onClick={() => setStep(1)} aria-label="Back" className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
+                <button type="button" onClick={() => setStep(1)} aria-label={tx('Back')} className={`${radius} flex h-12 w-12 items-center justify-center border border-white/15 text-white/75 hover:border-white/40`}>
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <button type="submit" className={`${brandButton} h-12 flex-1 text-sm`}>
-                  {quote.submit}
+                  {tx(quote.submit)}
                 </button>
               </div>
               <p className="text-center text-[11px] text-white/45">
-                {isPreview ? 'Preview demo. Nothing is sent and photos stay on your device.' : 'We reply with next steps and an estimate. No spam.'}
+                {tx(isPreview ? 'Preview demo. Nothing is sent and photos stay on your device.' : 'We reply with next steps and an estimate. No spam.')}
               </p>
             </motion.form>
           )}
@@ -745,21 +766,21 @@ export function QuoteForm() {
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand)]">
                 <CheckCircle2 className="h-7 w-7 text-[var(--on-brand)]" strokeWidth={2.5} />
               </span>
-              <p className={`${heading} mt-4 text-2xl text-white`}>{quote.ticket?.heading || 'Request received'}</p>
+              <p className={`${heading} mt-4 text-2xl text-white`}>{tx(quote.ticket?.heading || 'Request received')}</p>
               <p className="mx-auto mt-2 max-w-xs text-sm text-white/55">
                 {isPreview
-                  ? `In the live site, this goes straight to the shop’s phone and CRM with the ${quote.summaryNoun} details and photos.`
-                  : `Thanks ${name.split(' ')[0]}. We'll ${contact === 'Text me' ? 'text' : 'call'} you about your ${quote.summaryNoun} request.`}
+                  ? `${tx('In the live site, this goes straight to the shop’s phone and CRM with the')} ${tx(quote.summaryNoun)} ${tx('details and photos.')}`
+                  : `${tx("Thanks")} ${name.split(' ')[0]}. ${tx("We'll")} ${tx(contact === 'Text me' ? 'text' : 'call')} ${tx('you about your')} ${tx(quote.summaryNoun)} ${tx('request')}.`}
               </p>
               {quote.ticket && (
                 <div data-ticket className={`${radius} mt-5 overflow-hidden border border-white/15 bg-black/40 text-left`}>
                   <p className={`${heading} flex items-center justify-between gap-3 bg-[var(--brand)] px-4 py-2.5 text-lg text-[var(--on-brand)]`}>
-                    {quote.ticket.title}
-                    <span className="text-sm">{partLabels.length ? `${partLabels.length} part${partLabels.length === 1 ? '' : 's'}` : concernGroups.length ? `${concerns.length} concern${concerns.length === 1 ? '' : 's'}` : ''}</span>
+                    {tx(quote.ticket.title)}
+                    <span className="text-sm">{partLabels.length ? `${partLabels.length} ${tx(partLabels.length === 1 ? 'part' : 'parts')}` : concernGroups.length ? `${concerns.length} ${tx(concerns.length === 1 ? 'concern' : 'concerns')}` : ''}</span>
                   </p>
                   <dl className="divide-y divide-white/10 text-sm">
                     {([
-                      ['Request', optionLabel],
+                      ['Request', tx(optionLabel)],
                       ['Parts', partLabels.join(', ')],
                       ...concernGroups.map((group) => [group.area, group.text]),
                       ['Vehicle', vehicle],
@@ -771,8 +792,8 @@ export function QuoteForm() {
                       ['Reply by', contact === 'Text me' ? 'Text' : 'Phone call'],
                     ] as Array<[string, string]>).filter(([, value]) => value).map(([label, value]) => (
                       <div key={label} className="grid grid-cols-[84px_1fr] gap-3 px-4 py-2.5">
-                        <dt className="text-white/60">{label}</dt>
-                        <dd className="min-w-0 break-words font-semibold text-white">{value}</dd>
+                        <dt className="text-white/60">{tx(label)}</dt>
+                        <dd className="min-w-0 break-words font-semibold text-white">{tx(value)}</dd>
                       </div>
                     ))}
                   </dl>
@@ -781,7 +802,7 @@ export function QuoteForm() {
               {config.business.phone && (
                 <a href={`tel:${formatPhoneLink(config.business.phone)}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--mark)]">
                   <Phone className="h-4 w-4" />
-                  Need it now? Call {formatPhoneDisplay(config.business.phone)}
+                  {tx('Need it now? Call')} {formatPhoneDisplay(config.business.phone)}
                 </a>
               )}
               <button
@@ -795,7 +816,7 @@ export function QuoteForm() {
                 }}
                 className="mt-4 block w-full text-xs font-semibold text-white/45 hover:text-white/75"
               >
-                Start another request
+                {tx('Start another request')}
               </button>
             </motion.div>
           )}

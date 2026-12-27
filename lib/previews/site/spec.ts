@@ -38,6 +38,28 @@ const demo = z.object({
   /** What the customer texts back. */
   reply: text(100),
 }).strict()
+const localePack = z.object({
+  hero: z.object({
+    eyebrow: text(48).optional(),
+    lines: z.array(text(26)).min(2).max(3),
+    text: text(200, 60),
+    button: text(24).optional(),
+    secondary: text(24).optional(),
+    call: text(24).optional(),
+  }).strict(),
+  services: z.array(z.object({ name: text(34), text: text(170, 40) }).strict()).min(4).max(10),
+  about: z.object({ title: pair(28), text: z.array(text(420, 80)).min(1).max(2) }).strict(),
+  facts: z.array(text(34)).length(4),
+  problems: z.array(text(52)).length(4),
+  closing: text(44),
+  slogan: text(70),
+  demo,
+}).strict()
+const languages = z.object({
+  default: z.enum(['en', 'es']),
+  es: localePack.optional(),
+  en: localePack.optional(),
+}).strict().optional()
 
 /** The part of the file that is stored with the preview and drives the design. */
 export const siteSchema = z.object({
@@ -45,6 +67,8 @@ export const siteSchema = z.object({
   edition,
   truckStudio: studioBrand,
   paintStudio: studioBrand,
+  shopStudio: studioBrand,
+  languages,
   trade: z.enum(TRADE_KEYS),
   look,
   /** Set when the uploaded logo is dark and needs a light plate behind it. */
@@ -64,12 +88,16 @@ export const siteSchema = z.object({
   demo: demo.optional(),
 })
 export type SiteConfig = z.infer<typeof siteSchema>
+export type LocalePack = NonNullable<NonNullable<SiteConfig['languages']>['es']>
 
 /** The whole file: previews/<name>.json */
 export const previewFileSchema = z.object({
   edition,
   truckStudio: studioBrand,
   paintStudio: studioBrand,
+  shopStudio: studioBrand,
+  languages,
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80).optional(),
   trade: z.enum(TRADE_KEYS),
   business: z.object({
     name: text(60),
@@ -80,6 +108,7 @@ export const previewFileSchema = z.object({
     email: z.string().email().optional(),
     placeId: z.string().regex(/^ChIJ[\w-]{20,}$/, 'A Google Place ID starts with ChIJ').optional(),
     profileUrl: z.string().url().startsWith('https://www.google.com/maps/').optional(),
+    instagram: z.string().url().startsWith('https://www.instagram.com/').optional(),
     rating: z.number().min(1).max(5).optional(),
     reviewCount: z.number().int().min(1).optional(),
     hours: text(300).optional(),

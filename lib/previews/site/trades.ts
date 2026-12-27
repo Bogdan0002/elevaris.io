@@ -950,7 +950,100 @@ const truckPreset: TradePreset = {
   },
 }
 
-export const tradePreset = (key: TradeKey, truckStudio = false): TradePreset => truckStudio ? truckPreset : TRADES[key]
+const shopPreset: TradePreset = {
+  ...mechanic,
+  label: 'Auto repair and parts',
+  tool: 'Repair symptoms, dashboard lights and a tap-a-part vehicle on the same page.',
+  category: 'Auto repair shop',
+  search: 'mechanic',
+  areaService: 'Auto repair and parts',
+  topics: [
+    ...MECHANIC_TOPICS,
+    topic('parts', 'Cog', [17575475, 190574], 'parts', 'Find a part', { explore: { vehicle: 'car', view: 'hood', part: 'engine' } }),
+    topic('engine-sale', 'Cog', [29149427, 17575475], 'engine-sale', 'Ask about an engine', { explore: { vehicle: 'car', view: 'hood', part: 'engine' } }),
+  ],
+  profile: {
+    ...mechanicProfile,
+    modules: ['shop-studio', 'gallery', 'paint'],
+    leadModules: ['shop-studio'],
+    areaService: 'Auto repair and parts',
+    hero: {
+      ...mechanicProfile.hero,
+      primaryHref: '#shop-studio',
+      primaryCta: 'Show us the problem',
+      secondaryCta: 'Find a part',
+      secondaryHref: '#parts-finder',
+      tertiaryCta: 'Call now',
+    },
+    partsExplorer: {
+      kicker: 'Parts explorer',
+      title: ['Which part', 'do you need?'],
+      intro: 'If you don’t know the name, just tap it on the car.',
+      cta: 'Request a quote',
+      note: 'The car is a picture for choosing parts. We confirm what we can get when we reply.',
+      option: 'parts',
+      severalOption: 'several',
+      defaultVehicle: 'car',
+    },
+    symptomExplorer: {
+      ...mechanicProfile.symptomExplorer!,
+      title: ['What’s wrong', 'with your car?'],
+      intro: 'You don’t need to know anything about mechanics. Tap the part of the car where you notice the problem.',
+      cta: 'Request a quote',
+    },
+    quote: {
+      ...mechanicProfile.quote,
+      title: 'Quote request',
+      subtitle: 'Tell us the car, the problem and any part you need.',
+      optionsTitle: 'How can we help?',
+      options: [
+        { key: 'engine', label: 'Engine', icon: 'Gauge' },
+        { key: 'electrical', label: 'Won’t start or electrical', icon: 'BatteryWarning' },
+        { key: 'brakes', label: 'Brakes', icon: 'Disc' },
+        { key: 'steering', label: 'Steering & suspension', icon: 'MoveVertical' },
+        { key: 'light', label: 'Warning light', icon: 'Lightbulb' },
+        { key: 'cooling', label: 'Heating & cooling', icon: 'Thermometer' },
+        { key: 'parts', label: 'A replacement part', icon: 'Cog' },
+        { key: 'engine-sale', label: 'Engine inquiry', icon: 'Cog' },
+        { key: 'unsure', label: 'I’m not sure', icon: 'HelpCircle' },
+        { key: 'several', label: 'More than one concern', icon: 'ClipboardList', hidden: true },
+      ],
+      fields: [
+        { key: 'concerns', label: 'Your vehicle concerns', type: 'concerns' },
+        { key: 'parts', label: 'Parts you need', type: 'parts' },
+        { key: 'year', label: 'Year', type: 'year', half: true },
+        { key: 'make', label: 'Make', type: 'make', half: true },
+        { key: 'model', label: 'Model', type: 'text', placeholder: 'Model', half: true },
+        { key: 'engine', label: 'Engine size (optional)', type: 'text', placeholder: 'Engine size (optional)', half: true },
+        { key: 'mileage', label: 'Mileage (optional)', type: 'text', placeholder: 'Mileage (optional)' },
+        { key: 'install', label: 'I need the part installed.', type: 'chips', options: ['I need the part installed.'] },
+        { key: 'language', label: 'Preferred language', type: 'chips', options: ['Spanish', 'English'] },
+        { key: 'notes', label: 'Additional information', type: 'textarea', placeholder: 'What happens, previous repairs, or anything else we should know' },
+      ],
+      submit: 'Request a quote',
+      summaryNoun: 'vehicle',
+      ticket: { heading: 'Here’s what the shop gets', title: 'New repair request' },
+    },
+    gallery: { ...mechanicProfile.gallery!, title: 'Engines, brakes and cars' },
+    paint: {
+      ...mechanicProfile.paint!,
+      steps: HOW([
+        ['Show us where', 'Tap the spot on the car, or find the light on the dashboard.'],
+        ['Tell us what you drive', 'Year, make and model. A photo or a short video helps too.'],
+        ['We call you back', 'You hear from us about the problem and when to bring it in.'],
+      ]),
+    },
+    copy: {
+      ...mechanicProfile.copy,
+      servicesKicker: 'What we do',
+      servicesTitle: ['Repair and', 'parts help'],
+      whyKicker: 'Still stuck?',
+    },
+  },
+}
+
+export const tradePreset = (key: TradeKey, truckStudio = false, shopStudio = false): TradePreset =>
+  shopStudio ? shopPreset : truckStudio ? truckPreset : TRADES[key]
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
 /** The older trades run a simpler tool; these families have the full-size one. */

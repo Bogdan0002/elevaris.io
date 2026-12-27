@@ -815,7 +815,7 @@ const glass = reuse(glassProfile, {
   problems: [{ topic: 'chip', says: 'A rock chipped it.' }, { topic: 'crack', says: 'The crack is spreading.' }, { topic: 'side-rear', says: 'Someone broke my window.' }, { topic: 'calibration', says: 'My car has cameras up there.' }],
   facts: ['Windshields and side glass', 'Send a photo of the chip', 'Insurance or out of pocket', 'Call or send a request'],
 })
-const roadside = reuse(roadsideProfile, {
+const roadsideBase = reuse(roadsideProfile, {
   label: 'Roadside, towing and mobile truck repair', tool: 'Breakdown request with location, vehicle and problem.', category: 'Towing service', search: 'roadside assistance', areaService: 'Roadside help',
   heroes: [
     { id: 11053643, label: 'Truck on a dark road at dusk', fx: 0.4, fy: 0.55 },
@@ -823,20 +823,70 @@ const roadside = reuse(roadsideProfile, {
     { id: 28264496, label: 'White semi on an open highway, low sun', fx: 0.5, fy: 0.5 },
     { id: 7018493, label: 'Mechanic working under a red truck, dark', fx: 0.6, fy: 0.5 },
     { id: 13601011, label: 'RV alone in open country at dusk', fx: 0.5, fy: 0.5 },
+    { id: 110, label: 'Dark SUV on a flat tire in a parking lot at dusk', fx: 0.4, fy: 0.55 },
+    { id: 34242746, label: 'View through a windshield at night, for cars and lockouts', fx: 0.6, fy: 0.4 },
+  ],
+  topics: [
+    topic('tow', 'Truck', [6496813, 11053643], 'emergency', 'Ask for a tow'),
+    topic('lockout', 'Key', [34242746, 6873119], 'emergency', 'Tell us where you are'),
+    topic('jump', 'BatteryWarning', [32282233, 37177070], 'emergency', 'Get a jump'),
+    topic('flat', 'CircleDot', [110, 19499388], 'emergency', 'Get it changed'),
+    topic('stuck', 'MapPin', [13601011, 33799044], 'emergency', 'Tell us where you are'),
+    ...topicsFrom(roadsideProfile, 'Tell us about it').map((item) => ({ ...item, images: item.images.filter((id) => id !== 5180600) })),
   ],
   gallery: { title: 'Out where it broke down', items: [
     { image: 28264496, title: 'Rolling again', tag: 'Road' },
     { image: 7019604, title: 'Night call', tag: 'Repair' },
-    { image: 5180600, title: 'Hood up on the street', tag: 'Road' },
+    { image: 110, title: 'Flat at the end of the day', tag: 'Road' },
+    { image: 17600886, title: 'Wheel off, spare on', tag: 'Repair' },
+    { image: 7018493, title: 'Under the truck', tag: 'Repair' },
     { image: 32282232, title: 'Battery and cables', tag: 'Repair' },
     { image: 6720542, title: 'Into the front end', tag: 'Repair' },
     { image: 18468416, title: 'The whole fleet', tag: 'Road' },
   ] },
   modules: ['dispatch', 'fleet', 'gallery'], defaultHeroCta: 'Get help now',
-  words: { services: { kicker: 'What we do on the road', title: ['Help that comes', 'to you'], cta: 'Ask for this' }, quote: { title: 'Get help', subtitle: 'Tell us where you are and what happened.', notes: 'What it did before it stopped, warning lights, anything heavy on board' }, how: { title: ['From the shoulder', 'to rolling again'], intro: 'The more we know before we leave, the better we show up prepared.', image: 5180600, steps: [['Send your location', 'One tap on your phone, or a highway and exit.'], ['Tell us what it does', 'What you drive and what happened.'], ['We call you', 'You hear who is coming and what to do until then.']] } },
-  problems: [{ topic: 'roadside', says: 'I’m stuck on the shoulder.' }, { topic: 'engine', says: 'The truck died on me.' }, { topic: 'electrical', says: 'It won’t crank.' }, { topic: 'air', says: 'I’m losing air.' }],
+  words: { services: { kicker: 'What we do on the road', title: ['Help that comes', 'to you'], cta: 'Ask for this' }, quote: { title: 'Get help', subtitle: 'Tell us where you are and what happened.', notes: 'What it did before it stopped, warning lights, anything heavy on board' }, how: { title: ['From the shoulder', 'to rolling again'], intro: 'The more we know before we leave, the better we show up prepared.', image: 17600886, steps: [['Send your location', 'One tap on your phone, or a highway and exit.'], ['Tell us what it does', 'What you drive and what happened.'], ['We call you', 'You hear who is coming and what to do until then.']] } },
+  problems: [{ topic: 'tow', says: 'It died on the shoulder.' }, { topic: 'jump', says: 'It just clicks.' }, { topic: 'flat', says: 'I’ve got a flat and no jack.' }, { topic: 'lockout', says: 'My keys are on the seat.' }],
   facts: ['We come to you', 'Cars, trucks and trailers', 'Send your location in one tap', 'Call first if you’re in traffic'],
 })
+/** The older form was written for semis. Most calls are a car with a flat, so cars come first here. */
+const ROADSIDE_PROBLEMS = [
+  { label: 'Needs a tow', icon: 'Truck' },
+  { label: 'Won’t start', icon: 'BatteryWarning' },
+  { label: 'Flat tire', icon: 'CircleDot' },
+  { label: 'Locked out', icon: 'Key' },
+  { label: 'Stuck or off the road', icon: 'MapPin' },
+  { label: 'Overheating', icon: 'Thermometer' },
+  { label: 'Air or brake problem', icon: 'Wind' },
+  { label: 'Something else', icon: 'HelpCircle' },
+]
+const ROADSIDE_VEHICLES = [
+  { label: 'Car or SUV', icon: 'Car', image: 110 },
+  { label: 'Pickup', icon: 'Truck', image: 113 },
+  { label: 'Semi or box truck', icon: 'Truck', image: 40115475 },
+  { label: 'RV or motorhome', icon: 'Caravan', image: 33799044 },
+]
+const roadside: TradePreset = {
+  ...roadsideBase,
+  profile: {
+    ...roadsideBase.profile,
+    emergency: roadsideBase.profile.emergency && { ...roadsideBase.profile.emergency, secondaryOption: 'unsure', secondaryCta: 'Not stranded? Send us a question' },
+    quote: {
+      ...roadsideBase.profile.quote,
+      fields: roadsideBase.profile.quote.fields.map((field) => (
+        field.key === 'vehicle' ? { ...field, options: ROADSIDE_VEHICLES.map((item) => item.label) }
+          : field.key === 'make' ? { key: 'make', label: 'Make', type: 'make', showFor: field.showFor }
+            : field.key === 'model' ? { ...field, placeholder: 'Model and year' }
+              : field.key === 'problem' ? { ...field, options: ROADSIDE_PROBLEMS.map((item) => item.label) }
+                : field)),
+    },
+    dispatch: roadsideBase.profile.dispatch && {
+      ...roadsideBase.profile.dispatch,
+      vehicles: ROADSIDE_VEHICLES, problems: ROADSIDE_PROBLEMS,
+      safety: ['Get as far off the road as you safely can.', 'Turn your hazards on.', 'If the shoulder feels unsafe, wait away from the vehicle and traffic.', 'Note the nearest exit, mile marker or cross street.'],
+    },
+  },
+}
 const performance = reuse(performanceProfile, {
   label: 'Performance and custom builds', tool: 'Build planner with vehicle, goal and focus.', category: 'Auto tune up service', search: 'performance shop', areaService: 'Performance work',
   gallery: { title: 'Power, sound and paint', items: performanceProfile.gallery!.items },

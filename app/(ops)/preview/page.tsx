@@ -19,6 +19,7 @@ import { SPECIALTY_PROFILES, specialtyProfileFor } from '@/lib/previews/specialt
 import type { SpecialtyKey } from '@/lib/previews/specialty/types'
 import { MismatchPill, TemplateFamilyBadge, TemplateFitPanel } from './TemplateFitPanel'
 import { useRouter } from 'next/navigation'
+import { SiteGenerator } from './SiteGenerator'
 
 type OpsNiche = 'cleaning' | 'auto-repair' | 'heavy-equipment' | 'tire-wheel' | SpecialtyKey
 
@@ -102,6 +103,7 @@ function OpsConsoleContent() {
   const isAuthorized = key && key === OPS_KEY
   const isOpsSubdomain = hostname.startsWith('ops.')
 
+  const [older, setOlder] = useState(false)
   const [companyDescription, setCompanyDescription] = useState('')
   const [nicheChoice, setNicheChoice] = useState<OpsNiche | 'auto'>('auto')
   const detectedNiche = useMemo(() => {
@@ -473,7 +475,7 @@ function OpsConsoleContent() {
                 Preview Generator
               </h1>
               <p className="text-[#CFCFCF]">
-                Paste company details and let AI generate everything
+                Paste a business and get a finished draft to check
               </p>
             </div>
             <div className="flex gap-2">
@@ -496,7 +498,13 @@ function OpsConsoleContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="mb-6 inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-white/10 bg-[#141216] p-1" role="group" aria-label="Generator">
+          <button type="button" aria-pressed={!older} onClick={() => setOlder(false)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'text-[#A8A5AE] hover:text-white' : 'bg-white/10 text-white'}`}>Vehicle businesses</button>
+          <button type="button" aria-pressed={older} onClick={() => setOlder(true)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'bg-white/10 text-white' : 'text-[#A8A5AE] hover:text-white'}`}>Cleaning and older designs</button>
+        </div>
+        <div className={older ? 'hidden' : ''}><SiteGenerator opsKey={key || ''} onPublished={() => fetchPreviewHistory({ silent: true })} onOther={() => setOlder(true)} /></div>
+
+        <div className={older ? 'grid grid-cols-1 lg:grid-cols-2 gap-8' : 'hidden'}>
           {/* Left: Form */}
           <div className="space-y-6">
             {/* Step 1: Company Description Input */}

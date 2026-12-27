@@ -17,18 +17,21 @@ const BANNED: Array<[RegExp, string]> = [
   [/\b(quality (service|work|repair)|you can trust|trusted|one[- ]stop|look no further|state[- ]of[- ]the[- ]art|top[- ]notch|second to none|elevate|unleash|seamless|hassle[- ]free|peace of mind|passionate|premier|your (vehicle|car) deserves|we pride ourselves|committed to|nestled|dedicated to|expert(s|ise)?|unmatched|exceptional)\b/i, 'Every shop says this. Say something only this shop or this trade would say.'],
   [/\b(friendly (service|staff|team)|(straightforward|honest|fair|competitive|transparent|upfront) (pricing|prices)|(great|excellent|outstanding) (service|prices|customer service)|suitable|customer satisfaction|wide (range|selection|variety)|(all|for all) your \w+ needs)\b/i, 'That is how the request describes the shop, not how the shop talks. Show it: "You hear the price before we start", "Not sure what fits? Tell us what you drive".'],
   [/\b((counter|shop|phone|line)( is|’s|'s) (slammed|busy|packed|ringing)|(we’re|we're|we are) (slammed|swamped|too busy)|miss(ed)? (a |your )?calls?)\b/i, 'That belongs to the demo, not to the shop’s website. Customers shouldn’t read that the shop is too busy for them.'],
+  [/\b(not provided|not available|to be confirmed|tbd|n\/a)\b/i, 'This is a gap, not a sentence. Write the real line.'],
   [/—/, 'No long dashes. Use a period or a comma.'],
 ]
 /** Fine when true, but someone has to have checked. */
 const CLAIMS: Array<[RegExp, string]> = [
   [/\b(certified|licensed|insured|bonded|accredited|award)/i, 'a licence, certificate or award'],
   [/\b(warrant(y|ies)|guarantee[ds]?|money back)\b/i, 'a warranty or guarantee'],
-  [/\b(family[- ](owned|run)|veteran[- ]owned|locally owned|woman[- ]owned)\b/i, 'who owns the shop'],
+  [/\b(family[- ]run|[a-z]+[- ]owned)\b/i, 'who owns the shop'],
   [/\b(since (19|20)\d\d|\d+\+? years|decades|generations?)\b/i, 'how long the shop has been open'],
-  [/\b(24\/7|24[- ]hours?|around the clock|open late|same[- ]day|walk[- ]ins?)\b/i, 'hours or same-day service'],
+  [/\b(24\/7|24[- ]hours?|around the clock|open late|same[- ]day|walk[- ]ins?|by appointment|appointments? (required|only|needed))\b/i, 'hours, appointments or same-day service'],
   [/\b(best|#1|number one|top[- ]rated|5[- ]star|five[- ]star|cheapest|lowest price)\b/i, 'being the best or cheapest'],
   [/\bfree\b/i, 'something being free'],
 ]
+/** Claims in a text that somebody has to have checked. */
+export const claimsIn = (value: string): string[] => CLAIMS.flatMap(([pattern]) => pattern.exec(value)?.[0] || [])
 const GENERIC_HEADLINE = /\b(welcome to|professional|auto repair in|services? in|your trusted|affordable|reliable)\b/i
 
 /** Typed apostrophes look cheap in big letters, so they become real ones. Links and file paths stay as they are. */

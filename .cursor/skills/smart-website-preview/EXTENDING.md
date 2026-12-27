@@ -10,6 +10,7 @@ Only with the user's OK, and with a strong model. Everything added here is reuse
 | Backgrounds and letter styles | `lib/previews/site/theme.ts` |
 | What the JSON file may contain | `lib/previews/site/spec.ts` |
 | JSON file to page | `lib/previews/site/compile.ts` and `build.ts` |
+| The generator in OPS: what the AI is told, which facts it may use | `lib/ai/site/` (try it with `npx -y tsx scripts/preview-ai.ts listing.txt`) |
 | Tools and sections | `components/templates/specialty/v1/` |
 | Demo scenes in the sticky card | `components/templates/cleaning/v1/` and `lib/previews/value-offer.ts` |
 | Price and its last day | `lib/constants/preview-price.ts` |

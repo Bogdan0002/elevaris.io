@@ -2,10 +2,13 @@
 
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import { ChevronsLeftRight } from 'lucide-react'
 import type { PartsScene } from '@/lib/previews/specialty/parts-map'
+import { PaintLayer } from './Showroom'
 
 const CELL = 24
 const DONE_AT = 0.72
+const FADE = 'linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 12%, #000 86%, transparent)'
 
 export interface WashHandle {
   /** Washes the whole vehicle on its own. */
@@ -13,7 +16,8 @@ export interface WashHandle {
   dirtyAgain: () => void
 }
 
-interface Saved { canvas: HTMLCanvasElement; left: Set<number>; total: number; done: boolean }
+interface Saved { canvas: HTMLCanvasElement; before: HTMLCanvasElement; left: Set<number>; body: Set<number>; total: number; done: boolean }
+interface Bubble { x: number; y: number; r: number; born: number; life: number; vx: number; vy: number }
 
 /** A dirty vehicle on top of the clean one. Dragging rubs the dirt off, and the last bits rinse away on their own. */
 export const WashStage = forwardRef<WashHandle, {
@@ -23,17 +27,32 @@ export const WashStage = forwardRef<WashHandle, {
   /** How strong the dirt is, 0 to 1. */
   amount: number
   still: boolean
+  /** Body color, and the picture that says where the paint is. */
+  paint?: string
+  mask?: string
+  /** Seats and carpets are vacuumed instead of foamed, and the picture fills the box. */
+  inside?: boolean
+  /** Water beads on the clean paint. */
+  beads?: boolean
+  /** Parts that light up once, for the service that was just picked. */
+  flash?: { parts: RegExp; at: number } | null
+  /** Cleans this view on its own as soon as its pictures are there. */
+  auto?: string | null
+  /** Shows the dirty side again behind a line that can be dragged. */
+  compare?: boolean
+  onProgress?: (percent: number) => void
   onDone: () => void
   onTouch: () => void
-}>(function WashStage({ scene, dirty, sceneKey, amount, still, onDone, onTouch }, handle) {
+}>(function WashStage({ scene, dirty, sceneKey, amount, still, paint = 'white', mask, inside = false, beads = false, flash, auto, compare = false, onProgress, onDone, onTouch }, handle) {
   const id = useId().replace(/:/g, '')
   const boxRef = useRef<HTMLDivElement>(null)
   const dirtRef = useRef<HTMLCanvasElement>(null)
   const foamRef = useRef<HTMLCanvasElement>(null)
+  const beforeRef = useRef<HTMLCanvasElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
   const saved = useRef(new Map<string, Saved>())
   const current = useRef<Saved | null>(null)
-  const bubbles = useRef<Array<{ x: number; y: number; r: number; born: number; life: number; vy: number }>>([])
+  const bubbles = useRef<Bubble[]>([])
   const frame = useRef(0)
   const run = useRef(0)
   const last = useRef<[number, number] | null>(null)
@@ -41,11 +60,22 @@ export const WashStage = forwardRef<WashHandle, {
   const [fit, setFit] = useState({ scale: 0, left: 0, top: 0 })
   const [clean, setClean] = useState(false)
   const [ready, setReady] = useState(false)
+  const [split, setSplit] = useState(0.5)
+  const percent = useRef(-1)
+  const shown = useRef(fit)
+  shown.current = fit
   const [width, height] = scene.size
   const brush = fit.scale && fit.scale < 0.55 ? 66 : 50
   const outline = useMemo(() => scene.parts.map((item) => item.d).join(' '), [scene])
-  const callbacks = useRef({ onDone, onTouch })
-  callbacks.current = { onDone, onTouch }
+  const callbacks = useRef({ onDone, onTouch, onProgress })
+  callbacks.current = { onDone, onTouch, onProgress }
+  const report = useCallback((state: Saved) => {
+    const next = state.done ? 100 : Math.min(99, Math.round((1 - state.left.size / Math.max(1, state.total)) * (100 / DONE_AT)))
+    if (next === percent.current) return
+    percent.current = next
+    callbacks.current.onProgress?.(next)
+  }, [])
+  const drops = useMemo(() => (beads ? scatter(width, height) : []), [beads, width, height])
 
   useEffect(() => {
     const box = boxRef.current
@@ -53,20 +83,42 @@ export const WashStage = forwardRef<WashHandle, {
     const measure = () => {
       const { width: bw, height: bh } = box.getBoundingClientRect()
       const [fx, fy, fw, fh] = scene.frame
-      const scale = Math.min((bw * 0.96) / fw, (bh * 0.8) / fh)
-      setFit({ scale, left: bw / 2 - (fx + fw / 2) * scale, top: bh * 0.51 - (fy + fh / 2) * scale })
+      const scale = inside ? Math.max(bw / fw, bh / fh) : Math.min((bw * 0.96) / fw, (bh * 0.8) / fh)
+      setFit({ scale, left: bw / 2 - (fx + fw / 2) * scale, top: bh * (inside ? 0.5 : 0.51) - (fy + fh / 2) * scale })
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(box)
     return () => observer.disconnect()
-  }, [scene])
+  }, [scene, inside])
+
+  /** The dirt on its own, see-through where the vehicle is clean, plus the squares that still hold some. */
+  const soil = useCallback(async (): Promise<Saved> => {
+    const [mud, base] = await Promise.all([load(dirty), load(scene.image)])
+    const canvas = lift(mud, base, width, height, Boolean(scene.mirrored))
+    const before = document.createElement('canvas')
+    before.width = width
+    before.height = height
+    before.getContext('2d')!.drawImage(canvas, 0, 0)
+    const left = dirtyCells(mud, base, width, height, Boolean(scene.mirrored))
+    if (inside && boxRef.current) {
+      // Only what fits in the box can be cleaned by hand.
+      const { scale, left: x, top: y } = shown.current
+      const { width: bw, height: bh } = boxRef.current.getBoundingClientRect()
+      left.forEach((cell) => {
+        const [cx, cy] = [((cell % 1000) + 0.5) * CELL * scale + x, (Math.floor(cell / 1000) + 0.5) * CELL * scale + y]
+        if (cx < 0 || cy < 0 || cx > bw || cy > bh) left.delete(cell)
+      })
+    }
+    return { canvas, before, left, body: new Set(left), total: left.size, done: false }
+  }, [dirty, height, inside, scene, width])
 
   // Put the dirt on, or bring back the state this view was left in.
   useEffect(() => {
     let gone = false
     window.cancelAnimationFrame(run.current)
     last.current = null
+    current.current = null
     setReady(false)
     const paint = (state: Saved) => {
       const canvas = dirtRef.current
@@ -76,32 +128,19 @@ export const WashStage = forwardRef<WashHandle, {
       pen.globalCompositeOperation = 'source-over'
       pen.clearRect(0, 0, width, height)
       pen.drawImage(state.canvas, 0, 0)
+      const old = beforeRef.current?.getContext('2d')
+      old?.clearRect(0, 0, width, height)
+      old?.drawImage(state.before, 0, 0)
+      percent.current = -1
+      report(state)
       setClean(state.done)
       setReady(true)
     }
     const known = saved.current.get(sceneKey)
-    if (known) {
-      paint(known)
-      return () => { gone = true }
-    }
-    Promise.all([load(dirty), load(scene.image)]).then(([mud, base]) => {
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
-      const pen = canvas.getContext('2d')!
-      if (scene.mirrored) {
-        pen.translate(width, 0)
-        pen.scale(-1, 1)
-      }
-      pen.drawImage(mud, 0, 0, width, height)
-      pen.setTransform(1, 0, 0, 1, 0, 0)
-      const left = dirtyCells(mud, base, width, height, Boolean(scene.mirrored))
-      const state = { canvas, left, total: left.size, done: false }
-      saved.current.set(sceneKey, state)
-      paint(state)
-    }).catch(() => undefined)
+    if (known) paint(known)
+    else soil().then((state) => { saved.current.set(sceneKey, state); paint(state) }).catch(() => undefined)
     return () => { gone = true }
-  }, [sceneKey, dirty, scene, width, height])
+  }, [sceneKey, soil, report, width, height])
 
   const drawFoam = useCallback(() => {
     const canvas = foamRef.current
@@ -112,15 +151,28 @@ export const WashStage = forwardRef<WashHandle, {
     bubbles.current = bubbles.current.filter((item) => now - item.born < item.life)
     for (const item of bubbles.current) {
       const age = (now - item.born) / item.life
-      pen.globalAlpha = (1 - age) * 0.85
+      const [x, y, r] = [item.x + item.vx * age, item.y + item.vy * age * age, item.r * (inside ? 1 - age * 0.7 : 1 - age * 0.35)]
+      pen.globalAlpha = (1 - age) * 0.9
       pen.beginPath()
-      pen.arc(item.x, item.y + item.vy * age, item.r * (1 - age * 0.4), 0, Math.PI * 2)
-      pen.fillStyle = '#f4f9ff'
+      pen.arc(x, y, r, 0, Math.PI * 2)
+      if (inside) {
+        pen.fillStyle = '#d9c7a4'
+        pen.fill()
+        continue
+      }
+      pen.fillStyle = 'rgba(244,249,255,0.78)'
+      pen.fill()
+      pen.lineWidth = 1.2
+      pen.strokeStyle = 'rgba(255,255,255,0.95)'
+      pen.stroke()
+      pen.beginPath()
+      pen.arc(x - r * 0.32, y - r * 0.34, r * 0.24, 0, Math.PI * 2)
+      pen.fillStyle = '#fff'
       pen.fill()
     }
     pen.globalAlpha = 1
     frame.current = bubbles.current.length ? window.requestAnimationFrame(drawFoam) : 0
-  }, [width, height])
+  }, [inside, width, height])
   useEffect(() => () => {
     window.cancelAnimationFrame(frame.current)
     window.cancelAnimationFrame(run.current)
@@ -133,8 +185,10 @@ export const WashStage = forwardRef<WashHandle, {
     window.cancelAnimationFrame(run.current)
     state.canvas.getContext('2d')!.clearRect(0, 0, width, height)
     setClean(true)
+    setSplit(0.5)
+    report(state)
     callbacks.current.onDone()
-  }, [width, height])
+  }, [report, width, height])
 
   const rub = useCallback((x: number, y: number) => {
     const state = current.current
@@ -165,17 +219,23 @@ export const WashStage = forwardRef<WashHandle, {
         }
       }
       if (!still) {
-        for (let index = 0; index < 3; index += 1) {
+        for (let index = 0; index < 4; index += 1) {
           const angle = Math.random() * Math.PI * 2
-          const spread = Math.random() * brush * 0.8
-          bubbles.current.push({ x: px + Math.cos(angle) * spread, y: py + Math.sin(angle) * spread, r: 2.5 + Math.random() * 9, born: performance.now(), life: 450 + Math.random() * 600, vy: 10 + Math.random() * 34 })
+          const spread = Math.random() * brush * (inside ? 1.5 : 0.95)
+          const [bx, by] = [px + Math.cos(angle) * spread, py + Math.sin(angle) * spread]
+          if (!inside && !state.body.has(Math.floor(by / CELL) * 1000 + Math.floor(bx / CELL))) continue
+          // Suds slide down the panel; dust gets pulled into the nozzle.
+          bubbles.current.push(inside
+            ? { x: bx, y: by, r: 1 + Math.random() * 2.6, born: performance.now(), life: 220 + Math.random() * 260, vx: px - bx, vy: py - by }
+            : { x: bx, y: by, r: 2.5 + Math.random() * 10, born: performance.now(), life: 700 + Math.random() * 1100, vx: (Math.random() - 0.5) * 14, vy: 24 + Math.random() * 90 })
         }
       }
     }
     last.current = [x, y]
     if (!frame.current && !still) frame.current = window.requestAnimationFrame(drawFoam)
     if (state.total && 1 - state.left.size / state.total >= DONE_AT) finish()
-  }, [brush, drawFoam, finish, still])
+    else report(state)
+  }, [brush, drawFoam, finish, inside, report, still])
 
   /** Moves the sponge along a list of points by itself. */
   const guide = useCallback((points: Array<[number, number]>, ms: number, then?: () => void) => {
@@ -218,8 +278,7 @@ export const WashStage = forwardRef<WashHandle, {
     return () => observer.disconnect()
   }, [ready, scene, guide, still])
 
-  useImperativeHandle(handle, () => ({
-    washAll() {
+  const washAll = useCallback(() => {
       greeted.current = true
       if (still) return finish()
       const [fx, fy, fw, fh] = scene.frame
@@ -230,34 +289,35 @@ export const WashStage = forwardRef<WashHandle, {
         points.push(...((row % 2 ? [[fx + fw, y], [fx, y]] : [[fx, y], [fx + fw, y]]) as Array<[number, number]>))
       }
       guide(points, 1900, finish)
-    },
+  }, [brush, finish, guide, scene, still])
+
+  const wanted = useRef<string | null>(null)
+  useEffect(() => {
+    if (!auto || auto === wanted.current || !ready || !auto.startsWith(`${sceneKey}#`)) return
+    if (!current.current) return
+    wanted.current = auto
+    if (!current.current.done) washAll()
+  }, [auto, ready, sceneKey, washAll])
+
+  useImperativeHandle(handle, () => ({
+    washAll,
     dirtyAgain() {
       window.cancelAnimationFrame(run.current)
       saved.current.delete(sceneKey)
       current.current = null
       setClean(false)
-      Promise.all([load(dirty), load(scene.image)]).then(([mud, base]) => {
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const pen = canvas.getContext('2d')!
-        if (scene.mirrored) {
-          pen.translate(width, 0)
-          pen.scale(-1, 1)
-        }
-        pen.drawImage(mud, 0, 0, width, height)
-        const left = dirtyCells(mud, base, width, height, Boolean(scene.mirrored))
-        const state = { canvas, left, total: left.size, done: false }
+      soil().then((state) => {
         saved.current.set(sceneKey, state)
         current.current = state
         const view = dirtRef.current?.getContext('2d')
         if (!view) return
         view.globalCompositeOperation = 'source-over'
         view.clearRect(0, 0, width, height)
-        view.drawImage(canvas, 0, 0)
+        view.drawImage(state.canvas, 0, 0)
+        report(state)
       }).catch(() => undefined)
     },
-  }), [brush, dirty, finish, guide, height, scene, sceneKey, still, width])
+  }), [height, report, sceneKey, soil, washAll, width])
 
   const point = (event: React.PointerEvent): [number, number] => {
     const box = dirtRef.current!.getBoundingClientRect()
@@ -268,15 +328,24 @@ export const WashStage = forwardRef<WashHandle, {
     const box = boxRef.current?.getBoundingClientRect()
     if (!node || !box) return
     node.style.opacity = show && !clean ? '1' : '0'
+    if (compare && clean) node.style.opacity = '0'
     node.style.transform = `translate(${event.clientX - box.left}px, ${event.clientY - box.top}px) translate(-50%, -50%)`
   }
+
+  const slide = (event: React.PointerEvent) => {
+    const box = boxRef.current!.getBoundingClientRect()
+    setSplit(Math.min(0.98, Math.max(0.02, (event.clientX - box.left) / box.width)))
+  }
+  const comparing = compare && clean
+  // Where the line sits inside the picture, which can be wider or narrower than the box.
+  const cut = fit.scale && boxRef.current ? ((split * boxRef.current.clientWidth - fit.left) / (width * fit.scale)) * 100 : 50
 
   return (
     <div
       ref={boxRef}
       data-wash
       data-clean={clean}
-      className={`absolute inset-0 select-none ${clean ? '' : 'cursor-none'}`}
+      className={`absolute inset-0 select-none ${comparing ? 'cursor-ew-resize' : clean ? '' : 'cursor-none'}`}
       style={{ touchAction: 'pan-y' }}
       onPointerDown={(event) => {
         greeted.current = true
@@ -284,10 +353,12 @@ export const WashStage = forwardRef<WashHandle, {
         last.current = null
         if (event.pointerType === 'mouse') event.currentTarget.setPointerCapture(event.pointerId)
         callbacks.current.onTouch()
+        if (comparing) return slide(event)
         rub(...point(event))
         ring(event, true)
       }}
       onPointerMove={(event) => {
+        if (comparing) return void ((event.buttons || event.pointerType === 'touch') && slide(event))
         ring(event, event.pointerType === 'mouse' || event.buttons > 0)
         if (event.buttons || event.pointerType === 'touch') rub(...point(event))
       }}
@@ -299,17 +370,44 @@ export const WashStage = forwardRef<WashHandle, {
         className="absolute"
         style={{
           left: fit.left, top: fit.top, width: width * fit.scale, height: height * fit.scale,
-          maskImage: 'linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 12%, #000 86%, transparent)',
-          WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 12%, #000 86%, transparent)',
+          maskImage: inside ? undefined : FADE,
+          WebkitMaskImage: inside ? undefined : FADE,
           maskComposite: 'intersect',
           WebkitMaskComposite: 'source-in',
         }}
       >
+        <div className="absolute inset-0 [isolation:isolate]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={scene.image} alt="" draggable={false} className="absolute inset-0 h-full w-full" style={{ transform: scene.mirrored ? 'scaleX(-1)' : undefined, filter: clean ? 'saturate(1.08) contrast(1.05) brightness(1.03)' : undefined, transition: 'filter 900ms ease' }} />
+        {mask && <PaintLayer mask={mask} paint={paint} mirrored={scene.mirrored} />}
+        </div>
+        <canvas ref={beforeRef} width={width} height={height} data-before className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: comparing ? 1 : 0, clipPath: `inset(0 ${Math.min(100, Math.max(0, 100 - cut))}% 0 0)` }} />
         <canvas ref={dirtRef} width={width} height={height} className="absolute inset-0 h-full w-full transition-opacity duration-500" style={{ opacity: clean ? 0 : amount }} />
         <canvas ref={foamRef} width={width} height={height} className="pointer-events-none absolute inset-0 h-full w-full" />
-        {clean && !still && (
+        {beads && clean && !comparing && (
+          <svg data-beads viewBox={`0 0 ${width} ${height}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+            <clipPath id={`${id}-wet`}>{scene.parts.filter((item) => !/wheel|tire|glass|light|window|windshield|grille/.test(item.key)).map((item) => <path key={item.key} d={item.d} />)}</clipPath>
+            <g transform={scene.mirrored ? `translate(${width} 0) scale(-1 1)` : undefined}>
+              <motion.g clipPath={`url(#${id}-wet)`} initial={{ opacity: still ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: still ? 0 : 0.7 }}>
+                {drops.map(([x, y, r]) => (
+                  <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+                    <ellipse rx={r} ry={r * 1.12} cy={r * 0.35} fill="#000" opacity=".28" />
+                    <ellipse rx={r} ry={r * 1.12} fill="#dff1ff" fillOpacity=".34" stroke="#fff" strokeOpacity=".55" strokeWidth=".6" />
+                    <circle cx={-r * 0.3} cy={-r * 0.4} r={r * 0.3} fill="#fff" />
+                  </g>
+                ))}
+              </motion.g>
+            </g>
+          </svg>
+        )}
+        {flash && (
+          <svg key={flash.at} data-flash viewBox={`0 0 ${width} ${height}`} className="pointer-events-none absolute inset-0 h-full w-full [mix-blend-mode:screen]" aria-hidden>
+            <motion.g transform={scene.mirrored ? `translate(${width} 0) scale(-1 1)` : undefined} initial={{ opacity: 0 }} animate={{ opacity: still ? [0.6, 0] : [0, 1, 0.35, 1, 0] }} transition={{ duration: 1.9, delay: 0.1 }}>
+              {scene.parts.filter((item) => flash.parts.test(item.key)).map((item) => <path key={item.key} d={item.d} fill="var(--mark)" fillOpacity=".42" stroke="var(--mark)" strokeWidth="2.5" />)}
+            </motion.g>
+          </svg>
+        )}
+        {clean && !still && !inside && (
           <svg viewBox={`0 0 ${width} ${height}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
             <defs>
               <clipPath id={`${id}-body`}><path d={outline} /></clipPath>
@@ -335,6 +433,17 @@ export const WashStage = forwardRef<WashHandle, {
           </svg>
         )}
       </div>
+      {inside && clean && !still && (
+        <motion.div aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent" initial={{ left: '-40%' }} animate={{ left: '110%' }} transition={{ duration: 1.1, ease: 'easeInOut' }} />
+      )}
+      {comparing && (
+        <div data-compare role="slider" tabIndex={0} aria-label="Before and after" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split * 100)} onKeyDown={(event) => { if (event.key === 'ArrowLeft') setSplit((value) => Math.max(0.02, value - 0.05)); if (event.key === 'ArrowRight') setSplit((value) => Math.min(0.98, value + 0.05)) }} className="absolute inset-y-0 w-11 -translate-x-1/2 cursor-ew-resize outline-none [touch-action:none]" style={{ left: `${split * 100}%` }}>
+          <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_#000]" />
+          <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-xl"><ChevronsLeftRight className="h-5 w-5" /></span>
+          <span className="absolute right-full top-[24%] mr-1 bg-black/70 px-2 py-1 text-xs font-bold text-white">Before</span>
+          <span className="absolute left-full top-[24%] ml-1 bg-black/70 px-2 py-1 text-xs font-bold text-white">After</span>
+        </div>
+      )}
       <div ref={ringRef} aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-full border-2 border-white/90 bg-white/10 opacity-0 shadow-[0_0_24px_rgba(255,255,255,0.35)] transition-opacity" style={{ width: brush * 1.7 * fit.scale, height: brush * 1.7 * fit.scale }} />
     </div>
   )
@@ -352,6 +461,38 @@ export function load(src: string): Promise<HTMLImageElement> {
   })
   pictures.set(src, next)
   return next
+}
+
+/** Water drops in fixed places, so they do not jump around between renders. */
+function scatter(width: number, height: number): Array<[number, number, number]> {
+  let seed = 7
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  return Array.from({ length: 420 }, () => [Math.round(next() * width), Math.round(next() * height), Math.round((1.1 + next() ** 3 * 4.2) * 10) / 10])
+}
+
+/** Takes the dirt off the dirty picture, so any paint color can sit under it. */
+function lift(mud: HTMLImageElement, base: HTMLImageElement, width: number, height: number, mirrored: boolean): HTMLCanvasElement {
+  const sheet = (image: HTMLImageElement) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const pen = canvas.getContext('2d', { willReadFrequently: true })!
+    if (mirrored) {
+      pen.translate(width, 0)
+      pen.scale(-1, 1)
+    }
+    pen.drawImage(image, 0, 0, width, height)
+    pen.setTransform(1, 0, 0, 1, 0, 0)
+    return { canvas, pen, data: pen.getImageData(0, 0, width, height) }
+  }
+  const top = sheet(mud)
+  const [a, b] = [top.data.data, sheet(base).data.data]
+  for (let at = 0; at < a.length; at += 4) {
+    const change = Math.max(Math.abs(a[at] - b[at]), Math.abs(a[at + 1] - b[at + 1]), Math.abs(a[at + 2] - b[at + 2]))
+    a[at + 3] = Math.max(0, Math.min(255, (change - 6) * 6))
+  }
+  top.pen.putImageData(top.data, 0, 0)
+  return top.canvas
 }
 
 /** Which squares of the picture hold dirt, found by comparing the dirty and the clean render. */

@@ -71,7 +71,7 @@ export function StageFrame({ stageRef, tabs, active, onTab, children, footer }: 
   const still = Boolean(useReducedMotion())
   return (
     <div ref={stageRef} data-studio-stage className={`${radius} -mx-4 scroll-mt-[calc(var(--preview-bar,0px)+5.25rem)] overflow-hidden border-y border-white/10 bg-[#161618] sm:mx-0 sm:border-x md:scroll-mt-[calc(var(--preview-bar,0px)+6.5rem)]`}>
-      <div className="grid border-b border-white/10 bg-[var(--bg)]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} role="group" aria-label="View">
+      {tabs.length > 0 && <div className="grid border-b border-white/10 bg-[var(--bg)]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} role="group" aria-label="View">
         {tabs.map((item) => (
           <button key={item.id} type="button" data-view={item.id} aria-pressed={active === item.id} onClick={() => onTab(item.id)} className={`relative h-12 px-1 text-[13px] font-bold transition sm:text-sm ${active === item.id ? 'bg-white/[0.07] text-white' : 'text-white/65 hover:text-white'}`}>
             <span className="sm:hidden">{item.short}</span>
@@ -79,7 +79,7 @@ export function StageFrame({ stageRef, tabs, active, onTab, children, footer }: 
             {active === item.id && <motion.span layoutId="studio-tab" transition={{ duration: still ? 0 : 0.3 }} className="absolute inset-x-0 bottom-0 h-[3px] bg-[var(--brand)]" />}
           </button>
         ))}
-      </div>
+      </div>}
       <div className="relative h-[clamp(228px,calc(100svh-430px),300px)] overflow-hidden sm:h-[430px] lg:h-[clamp(340px,calc(100vh-400px),540px)]">{children}</div>
       {footer}
     </div>
@@ -104,6 +104,14 @@ export function settle(stage: HTMLElement | null, still: boolean) {
   window.setTimeout(() => {
     const box = stage?.getBoundingClientRect()
     if (box && box.bottom > window.innerHeight - 260) stage?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  }, 60)
+}
+
+/** After a pick made next to the picture: scroll back only when the picture is out of sight. */
+export function bringBack(stage: HTMLElement | null, still: boolean) {
+  window.setTimeout(() => {
+    const box = stage?.getBoundingClientRect()
+    if (box && (box.top < 40 || box.top > window.innerHeight * 0.45)) stage?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   }, 60)
 }
 

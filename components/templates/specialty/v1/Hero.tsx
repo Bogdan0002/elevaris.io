@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, Camera, CheckCircle2, 
 import type { HoursRow } from '@/lib/previews/tire-presentation'
 import type { FormField } from '@/lib/previews/specialty/types'
 import { formatPhoneDisplay, formatPhoneLink, formatSmsLink } from '@/lib/previews/helpers'
-import { BODY_PANELS, VehicleDiagram } from './VehicleDiagram'
+import { PANEL_LABELS } from '@/lib/previews/specialty/panel-map'
+import { PanelPicker } from './PanelPicker'
 import { GeoField } from './GeoField'
 import { ConcernsField } from './ConcernsField'
 import { PartsField } from './PartsField'
@@ -18,7 +19,6 @@ import { Icon, brandButton, ghostButton, metal, radius, useHeading, useShopLink,
 export const YEARS = Array.from({ length: 2027 - 1990 }, (_, index) => String(2026 - index)).concat('Older')
 export const MAKES = ['Chevrolet', 'Ford', 'GMC', 'Ram', 'Toyota', 'Nissan', 'Honda', 'Jeep', 'Dodge', 'Hyundai', 'Kia', 'Subaru', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Tesla']
 const CONTACT = ['Call me', 'Text me']
-const PANEL_LABELS = Object.fromEntries(BODY_PANELS.map((panel) => [panel.id, panel.label]))
 
 const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'parts-explorer': { href: '#parts-finder', label: 'Find a part' },
@@ -570,23 +570,23 @@ function QuoteForm() {
         return (
           <div className={`${radius} border border-white/10 bg-black/30 p-3`}>
             <p className="mb-2 text-xs font-semibold text-white/55">{field.label}</p>
-            <div className="grid grid-cols-[96px_1fr] items-start gap-3">
-              <VehicleDiagram
-                mode="body"
-                selected={panels}
-                labels={PANEL_LABELS}
-                onToggle={(id) => setPanels((current) => (current.includes(id) ? current.filter((panel) => panel !== id) : [...current, id]))}
-                className="h-48 w-full"
-              />
-              <div className="flex flex-wrap content-start gap-1.5">
-                {panels.length ? (
-                  panels.map((id) => (
-                    <span key={id} className={`${radius} bg-[rgba(var(--brand-rgb),0.15)] px-2 py-1 text-[11px] font-semibold text-white`}>{PANEL_LABELS[id]}</span>
-                  ))
-                ) : (
-                  <p className="text-xs leading-relaxed text-white/45">Tap the damaged panels on the car.</p>
-                )}
-              </div>
+            <PanelPicker
+              compact
+              mode="body"
+              labels={PANEL_LABELS}
+              levels={Object.fromEntries(panels.map((id) => [id, 1]))}
+              onTap={(id) => setPanels((current) => (current.includes(id) ? current.filter((panel) => panel !== id) : [...current, id]))}
+              show={panels[panels.length - 1]}
+              hint=""
+            />
+            <div className="mt-2 flex min-h-7 flex-wrap content-start gap-1.5" aria-live="polite">
+              {panels.length ? (
+                panels.map((id) => (
+                  <button key={id} type="button" aria-label={`Remove ${PANEL_LABELS[id]}`} onClick={() => setPanels((current) => current.filter((panel) => panel !== id))} className={`${radius} min-h-9 bg-[rgba(var(--brand-rgb),0.28)] px-2.5 text-[13px] font-semibold text-white`}>{PANEL_LABELS[id]} ×</button>
+                ))
+              ) : (
+                <p className="text-[13px] leading-relaxed text-white/70">Tap the damaged panels on the car.</p>
+              )}
             </div>
           </div>
         )

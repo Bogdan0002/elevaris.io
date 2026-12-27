@@ -16,6 +16,21 @@ Only with the user's OK, and with a strong model. Everything added here is reuse
 
 The tools that set the level: `SymptomExplorer` (see-through truck, dashboard), `DamageStudio` (mark the damage), `DetailStudio` (wash the truck), `PartsExplorer` (take it apart). The newer ones share `studio.tsx`.
 
+## The parts every tool is made of
+
+Reuse these before drawing anything new. All of them take the shop's colors, work with a thumb and send the picks to the form.
+
+| Part | What it does |
+| --- | --- |
+| `SystemCheck.tsx` | A whole section: vehicle tabs, symptoms, the machine that turns see-through, the answer and the button. `Checks.tsx` shows how short a new one is. |
+| `MachineStage.tsx` | Only the picture: solid to see-through, parts that light up, the camera that flies to them. |
+| `lib/previews/specialty/machines.ts` | The machines: pickup, car, semi, trailer, box truck, ATV, side-by-side, tractor, combine, excavator, engine, exhaust, drivetrain. |
+| `PanelPicker.tsx` | Car or pickup from four sides with panels and glass to tap. `compact` fits in a form. |
+| `Showroom.tsx` | Paint colors (`PaintSwatches`, `PaintLayer`), ride height and wheels (`StanceStage`), body kit, sound and lights (`CustomizeStage`). |
+| `WashStage.tsx` | Rub the dirt off any clean and dirty pair of pictures, outside or inside, with before and after. |
+
+**Adding a machine:** make two pictures of it from the same angle, 1280 x 720 on black, one normal and one see-through. Save them as `public/machine-studio/<name>.webp` and `<name>-xray.webp`. They have to line up. Trace the parts in `machines.ts` and add the wording that should pick it to `sceneFor`. Nothing else changes.
+
 ## Smallest change first
 
 1. **A photo.** Look at it at full size. Add it to `heroes` with `fx` and `fy` on the subject, or to the gallery with a short title.

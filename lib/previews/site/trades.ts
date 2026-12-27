@@ -529,7 +529,7 @@ const detailingProfile = neutral(whitesAutoShopProfile, {
 
 const detailing: TradePreset = {
   label: 'Auto detailing and car wash',
-  tool: 'A muddy truck or car the visitor washes clean with a finger, then picks what theirs needs.',
+  tool: 'A muddy truck or car the visitor washes clean with a finger, in their own color, and a dirty cabin they vacuum. Then they pick what theirs needs.',
   category: 'Car detailing service',
   search: 'car detailing',
   areaService: 'Auto detailing',
@@ -702,7 +702,7 @@ const restoration = reuse(restorationProfile, {
   facts: ['Full projects or one job', 'Send photos of the car', 'Tell us what you have so far', 'Call or send a request'],
 })
 const wheels = reuse(customWheelsProfile, {
-  label: 'Custom wheels, lift kits and accessories', tool: 'Stance builder. The visitor lifts, levels or lowers the truck.', category: 'Wheel store', search: 'custom wheels', areaService: 'Wheels and lift kits',
+  label: 'Custom wheels, lift kits and accessories', tool: 'Stance builder. The visitor lifts, levels or lowers a real truck or car, rolls on new wheels and picks the paint.', category: 'Wheel store', search: 'custom wheels', areaService: 'Wheels and lift kits',
   modules: ['stance', 'gallery'], defaultHeroCta: 'Build my stance',
   problems: [{ topic: 'lift', says: 'I want it higher.' }, { topic: 'wheels', says: 'I want new wheels.' }, { topic: 'lower', says: 'I want it lower.' }, { topic: 'tires', says: 'I need tires that fit.' }],
   facts: ['Wheels, tires and lift kits', 'See the stance first', 'Send a photo of your truck', 'Call or send a request'],
@@ -714,19 +714,19 @@ const dealer = reuse(autoDealerProfile, {
   facts: ['Cars and trucks', 'Ask about any vehicle', 'Come take a look', 'Call or send a request'],
 })
 const powersports = reuse(twoLMotorsportsProfile, {
-  label: 'ATV, UTV and motorcycle repair', tool: 'Machine check on an ATV diagram.', category: 'ATV repair shop', search: 'ATV repair', areaService: 'ATV and UTV repair',
+  label: 'ATV, UTV and motorcycle repair', tool: 'See-through ATV and side-by-side. The visitor picks what it is doing and the likely system lights up.', category: 'ATV repair shop', search: 'ATV repair', areaService: 'ATV and UTV repair',
   modules: ['atv-check', 'gallery'], defaultHeroCta: 'Check my machine',
   problems: [{ topic: 'diagnose', says: 'It sat all winter.' }, { topic: 'electrical', says: 'It won’t start.' }, { topic: 'drivetrain', says: 'It won’t pull.' }, { topic: 'maintenance', says: 'I’m getting ready to ride.' }],
   facts: ['ATVs, UTVs and dirt bikes', 'Send a video of the noise', 'Tell us how you ride', 'Call or send a request'],
 })
 const farm = reuse(agEquipmentProfile, {
-  label: 'Farm and heavy equipment repair', tool: 'Machine check on a tractor diagram.', category: 'Tractor repair shop', search: 'tractor repair', areaService: 'Farm equipment repair',
+  label: 'Farm and heavy equipment repair', tool: 'See-through tractor, combine and excavator. The visitor picks what it is doing and the likely system lights up.', category: 'Tractor repair shop', search: 'tractor repair', areaService: 'Farm equipment repair',
   modules: ['field-check', 'gallery'], defaultHeroCta: 'Check my machine',
   problems: [{ topic: 'breakdown', says: 'It quit in the field.' }, { topic: 'hydraulic', says: 'The hydraulics are weak.' }, { topic: 'diesel', says: 'It’s smoking and slow.' }, { topic: 'maintenance', says: 'Planting starts soon.' }],
   facts: ['Tractors and implements', 'Tell us the make and hours', 'Photos and videos welcome', 'Call or send a request'],
 })
 const machineShop = reuse(machineShopProfile, {
-  label: 'Automotive machine shop', tool: 'Engine check on an animated engine.', category: 'Machine shop', search: 'engine machine shop', areaService: 'Engine machine work',
+  label: 'Automotive machine shop', tool: 'A real engine. The visitor picks what it is doing and the likely part lights up.', category: 'Machine shop', search: 'engine machine shop', areaService: 'Engine machine work',
   modules: ['engine-check', 'gallery'], defaultHeroCta: 'Check my engine',
   problems: [{ topic: 'machine', says: 'My head needs work.' }, { topic: 'rebuild', says: 'I want it rebuilt.' }, { topic: 'engine', says: 'It’s burning oil.' }, { topic: 'diagnose', says: 'I don’t know what it needs.' }],
   facts: ['Heads, blocks and cranks', 'Tell us the engine', 'Photos of the part welcome', 'Call or send a request'],

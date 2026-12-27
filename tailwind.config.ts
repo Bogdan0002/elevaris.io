@@ -84,6 +84,10 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "machine-glow": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.72" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-10px)" },

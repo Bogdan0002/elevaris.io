@@ -44,6 +44,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   const fix = (where: string, text: string) => found.push({ level: 'fix', where, text })
   const warn = (where: string, text: string) => found.push({ level: 'warn', where, text })
   const preset = tradePreset(file.trade, Boolean(file.truckStudio))
+  if (file.paintStudio && (!preset.profile.damageStudio || file.truckStudio || file.edition)) fix('paintStudio', 'Choose a body shop with a damage selector and no other studio.')
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
 
@@ -156,6 +157,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       version: 1,
       edition: file.edition,
       truckStudio: file.truckStudio,
+      paintStudio: file.paintStudio,
       trade: file.trade,
       look: { base: look.base, brand: look.brand, font: look.font, wordmark: options.logoUrl ? undefined : look.wordmark },
       logoPlate: look.logoPlate,

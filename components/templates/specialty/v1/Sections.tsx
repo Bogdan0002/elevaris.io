@@ -256,7 +256,7 @@ export function Visit() {
                   {config.business.email}
                 </a>
               )}
-              {presentation.hours ? (
+              {presentation.hours && !config.site?.paintStudio ? (
                 <table className="mt-6 w-full text-sm">
                   <tbody>
                     {presentation.hours.map((row) => (

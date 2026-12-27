@@ -1,0 +1,59 @@
+{
+  "trade": "collision",
+  "paintStudio": { "emblem": "/brands/calvert-cc.svg" },
+  "business": {
+    "name": "Calvert Customz",
+    "city": "Durant",
+    "state": "OK",
+    "phone": "(580) 740-4461",
+    "address": "1012 N 6th Ave, Durant, OK 74701",
+    "placeId": "ChIJEZQfWO9fS4YRbn0t7bfnGNM",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Calvert+Customz+Durant+OK&query_place_id=ChIJEZQfWO9fS4YRbn0t7bfnGNM",
+    "hours": "Monday–Friday 8:00 AM–5:00 PM"
+  },
+  "areas": ["Durant", "Durant, OK"],
+  "look": {
+    "base": "ink",
+    "brand": "#7838D6",
+    "font": "sport",
+    "logo": "public/brands/calvert-customz.svg"
+  },
+  "hero": {
+    "photo": "public/paint-studio/amethyst.webp",
+    "lines": ["Your car.", "*Your vision.*"],
+    "text": "From everyday body damage to your next custom project, show Calvert Customz what you have in mind.",
+    "button": "Design your project"
+  },
+  "services": [
+    { "topic": "collision", "name": "Auto body repair", "text": "Tap the panels that took the hit. Include a wide shot so the shop can see how the doors, hood and bumper line up." },
+    { "topic": "bumper", "name": "Bumper damage", "text": "Is it cracked, pushed in or coming loose at one corner? Mark the front or rear bumper and add a close-up." },
+    { "topic": "dent", "name": "Dents and scratches", "text": "Mark each ding or scrape separately. A photo taken along the side of the car helps show the depth of a dent." },
+    { "topic": "rust", "name": "Body panels and rust", "text": "Show where the paint is bubbling or the metal is starting to show through. Ask about options for that panel." },
+    { "topic": "paint", "name": "Paint and refinishing inquiries", "text": "Try a color and finish on screen. Tell the shop if you have a single panel in mind or want to ask about a full color change." },
+    { "topic": "restoration", "name": "Restoration and custom inquiries", "text": "Share the year and model, a photo of the vehicle today and what you’d like to change. Ask which parts of the project the shop can take on." }
+  ],
+  "about": {
+    "title": ["Bodywork in", "Durant, Oklahoma"],
+    "text": [
+      "Calvert Customz is an auto body shop on North 6th Avenue in Durant, Oklahoma. For car body repair, a photo of the whole vehicle and a second one right up close give the shop a good starting point.",
+      "Thinking about custom paint, exterior changes or automotive restoration? Send a reference photo with your idea and ask the shop about availability and the next step."
+    ],
+    "photo": 35149611
+  },
+  "facts": ["Durant, Oklahoma", "Cars and pickups", "Photo inquiries", "Monday through Friday"],
+  "problems": [
+    { "topic": "collision", "says": "Someone backed into my car." },
+    { "topic": "dent", "says": "I've got scratches and dents I'd like fixed." },
+    { "topic": "paint", "says": "I want to change the color of my vehicle." },
+    { "topic": "restoration", "says": "I've got a project car that needs some work." }
+  ],
+  "gallery": [41465493, 40649187, 14615263, 33814680, 30767226],
+  "closing": "What’s next for your car?",
+  "slogan": "Auto body repair and custom project inquiries in Durant, OK",
+  "demo": {
+    "request": "Rear bumper damage. 2020 Camaro · 2 photos",
+    "question": "What vehicle are you looking to get some work done on?",
+    "reply": "I have a 2020 Camaro with a damaged rear bumper. Can I send you some pictures for an estimate?"
+  },
+  "approvedComponents": "Extend the collision selector with reusable paint concepts and a shared project estimate."
+}

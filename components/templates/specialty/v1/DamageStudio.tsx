@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Camera, Check } from 'lucide-react'
 import { PARTS_SCENES, type PartShape, type PartsScene, type PartsVehicle } from '@/lib/previews/specialty/parts-map'
-import type { DamageKind } from '@/lib/previews/specialty/types'
+import type { DamageKind, StudioTarget } from '@/lib/previews/specialty/types'
 import { concernsRequest, onStudio, useConcerns, type Concern } from './concerns-store'
 import { DamageDefs, DamageMark } from './DamageMark'
 import { StageFrame, StudioSection, VehicleSwitch, settle, useNear } from './studio'
@@ -23,13 +23,17 @@ interface Spot { part: string; kind: DamageKind; view: View; x: number; y: numbe
 const markId = (part: string, kind: DamageKind) => `damage:${part}:${kind}`
 
 /** Collision, body, paint and dent shops: the visitor marks the damage where it is on the vehicle. */
-export function DamageStudio() {
+export function DamageStudio({ sharedVehicle, onVehicleChange, target }: {
+  sharedVehicle?: PartsVehicle
+  onVehicleChange?: (vehicle: PartsVehicle) => void
+  target?: StudioTarget
+}) {
   const { profile } = useSpecialty()
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
   const data = profile.damageStudio
   const list = useConcerns()
-  const [vehicle, setVehicle] = useState<PartsVehicle>('truck')
+  const [vehicle, setVehicle] = useState<PartsVehicle>(sharedVehicle || 'truck')
   const [view, setView] = useState<View>('front')
   const [kind, setKind] = useState<DamageKind>(data?.kinds[0].id || 'dent')
   const [partKey, setPartKey] = useState<string | null>(null)
@@ -60,11 +64,22 @@ export function DamageStudio() {
     })
   }, [list])
 
+  useEffect(() => {
+    if (sharedVehicle && sharedVehicle !== vehicle) pickVehicle(sharedVehicle)
+  }, [sharedVehicle, vehicle])
+  useEffect(() => {
+    if (!target) return
+    if (target.view) setView(target.view)
+    if (target.pick) setKind(target.pick as DamageKind)
+    setPartKey(target.part || null)
+  }, [target])
+
   if (!data) return null
   const kindInfo = (type: DamageKind) => data.kinds.find((item) => item.id === type)!
 
   const mark = (target: PartShape, type: DamageKind, at: [number, number]) => {
     const concern: Concern = { id: markId(target.key, type), area: target.label, label: kindInfo(type).label, option: kindInfo(type).option }
+    if (sharedVehicle && !list.some(item => item.id === 'vehicle-kind')) onVehicleChange?.(sharedVehicle)
     concernsRequest.put(concern)
     setSpots((current) => [...current.filter((spot) => !(spot.part === target.key && spot.kind === type && spot.view === view)), { part: target.key, kind: type, view, x: at[0], y: at[1], seed: Math.round(at[0] * 3 + at[1] * 7) + 1 }])
   }
@@ -126,7 +141,7 @@ export function DamageStudio() {
           )}
           <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
             <p className={`${heading} pt-2 text-xl text-white [text-shadow:0_1px_8px_#000] sm:text-3xl`} aria-live="polite">{part?.label || data.tapTitle}</p>
-            <VehicleSwitch vehicle={vehicle} onPick={pickVehicle} />
+            <VehicleSwitch vehicle={vehicle} onPick={onVehicleChange || pickVehicle} />
           </div>
         </StageFrame>
       )}
@@ -157,7 +172,7 @@ export function DamageStudio() {
           )}
         </div>
       )}
-      canSend={() => concernsRequest.put({ id: 'vehicle-kind', area: 'Vehicle', label: vehicle === 'truck' ? 'Pickup' : 'Car', option: '' })}
+      canSend={() => concernsRequest.put({ id: 'vehicle-kind', area: sharedVehicle ? 'Vehicle type' : 'Vehicle', label: vehicle === 'truck' ? 'Pickup' : 'Car', option: '' })}
     />
   )
 }

@@ -39,6 +39,7 @@ export function DamageDefs({ id }: { id: string }) {
 /** One damage mark, drawn around 0,0 at roughly 90 units wide. */
 export function DamageMark({ kind, id, seed }: { kind: DamageKind; id: string; seed: number }) {
   const next = seeded(seed * 7919 + kind.length * 101)
+  if (kind === 'collision') return <><DamageMark kind="dent" id={id} seed={seed} /><DamageMark kind="scratch" id={id} seed={seed} /></>
   if (kind === 'dent') {
     return (
       <g transform={`rotate(${-14 + next() * 28})`}>

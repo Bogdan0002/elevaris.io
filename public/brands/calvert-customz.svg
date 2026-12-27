@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 92" role="img" aria-label="Calvert Customz">
+  <defs>
+    <linearGradient id="chrome" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".35" stop-color="#dadce6"/><stop offset=".49" stop-color="#fff"/><stop offset=".51" stop-color="#85889a"/><stop offset=".87" stop-color="#f8faff"/><stop offset="1" stop-color="#999eaf"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".12" y2="1">
+      <stop stop-color="#eddbff"/><stop offset=".39" stop-color="#ba84ff"/><stop offset=".55" stop-color="#7838d6"/><stop offset=".8" stop-color="#a66bff"/><stop offset="1" stop-color="#7033cf"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(22 5) skewX(-17)" stroke="#0b0b0f" stroke-width="3" paint-order="stroke fill">
+    <path fill="url(#chrome)" d="M56 0H14L0 14V54L11 65H41L53 52H16V14H56Z"/>
+    <path fill="url(#violet)" d="M73 19H31L20 30V47H34V33H73ZM20 69L31 80H62L73 66V57H57V66H46L43 69Z"/>
+    <path fill="url(#violet)" stroke="none" d="M20 44V48H34V44ZM20 67V71H42L46 66H20Z"/>
+  </g>
+  <g transform="translate(110 7) skewX(-16)" fill-rule="evenodd">
+    <g fill="url(#chrome)">
+    <path transform="translate(0 0)" d="M33 0H7L0 7V32L6 38H33V29H11V9H33Z"/>
+    <path transform="translate(35 0)" d="M0 38L7 0H30L37 38H26L25 31H12L11 38ZM13 23H24L21 8H16Z"/>
+    <path transform="translate(75 0)" d="M0 0H11V29H29V38H0Z"/>
+    <path transform="translate(99 0)" d="M0 0H12L18 28H20L26 0H38L27 38H11Z"/>
+    <path transform="translate(140 0)" d="M0 0H32V9H11V15H29V23H11V29H32V38H0Z"/>
+    <path transform="translate(175 0)" d="M0 0H29L35 6V20L30 25L37 38H24L18 26H11V38H0ZM11 9V17H24V9Z"/>
+    <path transform="translate(214 0)" d="M0 0H36V10H24V38H12V10H0Z"/>
+    </g>
+    <g transform="translate(4 43) scale(.9 .68)" fill="url(#violet)">
+    <path transform="translate(0 0)" d="M33 0H7L0 7V32L6 38H33V29H11V9H33Z"/>
+    <path transform="translate(39 0)" d="M0 0H10V29H24V0H34V32L28 38H6L0 32Z"/>
+    <path transform="translate(79 0)" d="M34 0H6L0 6V17L5 22L24 25V30H0V38H29L35 32V21L30 16L11 13V8H34Z"/>
+    <path transform="translate(119 0)" d="M0 0H36V10H24V38H12V10H0Z"/>
+    <path transform="translate(160 0)" d="M6 0H29L35 6V32L29 38H6L0 32V6ZM11 9V29H24V9Z"/>
+    <path transform="translate(201 0)" d="M0 38V0H13L21 17L29 0H42V38H32V15L24 32H18L10 15V38Z"/>
+    <path transform="translate(248 0)" d="M0 0H35V9L15 29H35V38H0V29L20 9H0Z"/>
+    </g>
+    <path fill="url(#chrome)" d="M-9 75H265L190 79H-14Z"/>
+  </g>
+</svg>

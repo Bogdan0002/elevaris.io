@@ -21,7 +21,7 @@ export interface SmartWebsiteCopy {
   light?: { id: string; label: string; detail: string }
   /** The customer in the demo washes the truck, or marks a dent on it. */
   wash?: { label: string; detail: string }
-  damage?: { label: string; detail: string }
+  damage?: { label: string; detail: string; rearCar?: boolean }
   inbox?: { request: string; ready: { title: string; text: string } }
   doneLabel?: string
   scenes: {
@@ -125,12 +125,15 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
     }
   }
   if (trade === 'collision' || trade === 'dent') {
+    const body = context.paintStudio
     return {
       ...copy, ...own,
+      searchQuery: body ? `auto body shop in ${context.city}` : copy.searchQuery,
       teasers: ['What happens when you miss a call?', 'Someone gets hit at 9 PM. Then what?', 'What if they just want an estimate?'],
       siteCta: 'Show us the damage',
-      damage: { label: tidy, detail },
-      inbox: { request: 'New damage estimate', ready: { title: 'Drop-off set', text: 'Thursday, 9:00 AM' } },
+      damage: { label: tidy, detail, rearCar: body && /rear bumper/i.test(tidy) },
+      inbox: body ? { request: 'Bodywork inquiry', ready: { title: 'Inspection scheduled', text: 'Thursday, 9:00 AM' } }
+        : { request: 'New damage estimate', ready: { title: 'Drop-off set', text: 'Thursday, 9:00 AM' } },
       scenes: {
         ...copy.scenes,
         search: { ...copy.scenes.search, title: `A driver${context.city ? ` in ${context.city}` : ''} just got hit.` },
@@ -138,6 +141,12 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
         missed: { ...copy.scenes.missed, title: 'You’re in the booth. The phone rings.' },
         inbox: { title: 'The damage and the photos, already written down.', next: 'And after the repair?' },
         review: { ...copy.scenes.review, title: 'Good as new. It asks for the review.' },
+        ...(body && {
+          site: { ...copy.scenes.site, title: 'They mark the damaged panel on your site.' },
+          missed: { ...copy.scenes.missed, title: 'The shop is busy. You miss their call.' },
+          inbox: { title: 'You get the details and photos, then book an inspection.', next: 'And after the repair?' },
+          review: { ...copy.scenes.review, title: 'You finish the repair. They get a Google review request.' },
+        }),
       },
       recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes estimates day and night' } : item.key === 'inbox' ? { ...item, text: 'Keeps every estimate in one app' } : item)),
     }

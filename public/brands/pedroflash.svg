@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 128" role="img" aria-label="PedroFlash Auto Repair and Auto Parts">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 128" role="img" aria-label="PedroFlash Auto Repair and Auto Parts">
   <defs>
     <linearGradient id="pf-metal" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FAFAFA"/>
@@ -8,18 +8,18 @@
   </defs>
   <g transform="translate(8 8) skewX(-12)" fill="url(#pf-metal)">
     <path fill-rule="evenodd" d="M0 0h32c17 0 28 9.4 28 23.6S49 47.2 32 47.2H16V72H0V0zm16 13.4v20.4h14.6c6.4 0 10.4-3.6 10.4-10.2s-4-10.2-10.4-10.2H16z"/>
-    <path d="M70 0h50v13.4H86v16h30v12.8H86V58.6h36V72H70V0z"/>
-    <path fill-rule="evenodd" d="M132 0h33c17.2 0 28 9.6 28 23.8 0 10.4-5.4 18-14.6 21.6L196 72h-18.6L162.4 47.6H148V72h-16V0zm16 13.4v20.2h15.4c6.6 0 10.6-3.6 10.6-10.1s-4-10.1-10.6-10.1H148z"/>
-    <path fill-rule="evenodd" d="M208 0h24c22.4 0 36.4 14.4 36.4 36S254.4 72 232 72h-24V0zm16 13.4v45.2h7.2c11.6 0 18.8-9 18.8-22.6s-7.2-22.6-18.8-22.6H224z"/>
-    <path fill-rule="evenodd" d="M312 0c20.6 0 33.4 14.4 33.4 36S332.6 72 312 72s-33.4-14.4-33.4-36S291.4 0 312 0zm0 13.4c-10.8 0-16.8 8.8-16.8 22.6S301.2 58.6 312 58.6s16.8-8.8 16.8-22.6S322.8 13.4 312 13.4z"/>
+    <path d="M68 0h50v13.4H84v16h30v12.8H84V58.6h36V72H68V0z"/>
+    <path fill-rule="evenodd" d="M128 0h24c22.4 0 36.4 14.4 36.4 36S174.4 72 152 72h-24V0zm16 13.4v45.2h7.2c11.6 0 18.8-9 18.8-22.6s-7.2-22.6-18.8-22.6H144z"/>
+    <path fill-rule="evenodd" d="M200 0h33c17.2 0 28 9.6 28 23.8 0 10.4-5.4 18-14.6 21.6L264 72h-18.6L230.4 47.6H216V72h-16V0zm16 13.4v20.2h15.4c6.6 0 10.6-3.6 10.6-10.1s-4-10.1-10.6-10.1H216z"/>
+    <path fill-rule="evenodd" d="M309.4 0c20.6 0 33.4 14.4 33.4 36S329.9 72 309.4 72 276 57.6 276 36 288.8 0 309.4 0zm0 13.4c-10.8 0-16.8 8.8-16.8 22.6S298.6 58.6 309.4 58.6s16.8-8.8 16.8-22.6S320.2 13.4 309.4 13.4z"/>
   </g>
-  <path d="M378 5.5l12.4 27.4h-10.2l13.2 33.2-29.6-36.6h11.4L363.6 5.5H378z" fill="#FFCE00"/>
-  <g transform="translate(420 8) skewX(-12)" fill="#FFCE00">
+  <path d="M372 5.5l12.4 27.4h-10.2l13.2 33.2-29.6-36.6h11.4L357.6 5.5H372z" fill="#FFCE00"/>
+  <g transform="translate(414 8) skewX(-12)" fill="#FFCE00">
     <path d="M0 0h52v13.4H16v16.2h30v12.8H16V72H0V0z"/>
     <path d="M62 0h16v58.6h34V72H62V0z"/>
     <path fill-rule="evenodd" d="M122 72L144 0h20l22 72h-17.2l-3.6-13.2h-22.4L139.2 72H122zm24.6-26.4h15.2L154.2 16.8 146.6 45.6z"/>
     <path d="M196 18.6C196 7.4 206.2 0 221.4 0c9.4 0 17.2 3.2 22.2 9.2l-10.4 9.2c-2.6-3.4-6.6-5.2-11.4-5.2-7.2 0-11.4 3.4-11.4 8.4 0 4.4 3.2 6.8 12.6 9.2 15.4 4 23.2 11.2 23.2 23.6 0 14.4-11.4 24.6-28.8 24.6-11.2 0-20.6-4.2-26.4-11.4l10.6-9.2c4.2 4.6 9.4 6.8 16.2 6.8 7.6 0 12.4-3.6 12.4-9 0-4.6-3.4-7.2-13-9.6C201.4 42.2 196 35.2 196 18.6z"/>
     <path d="M256 0h16v29.2h24.8V0H313v72h-16.2V42.8H272V72h-16V0z"/>
   </g>
-  <text x="396" y="118" fill="#BFC3CA" font-family="Arial Narrow, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="5.8" text-anchor="middle">AUTO REPAIR &amp; AUTO PARTS</text>
+  <text x="390" y="118" fill="#BFC3CA" font-family="Arial Narrow, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="5.8" text-anchor="middle">AUTO REPAIR &amp; AUTO PARTS</text>
 </svg>

@@ -114,7 +114,7 @@ export function Header() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={profile.favicon} alt={config.branding.logoAlt || config.business.name} className="h-11 w-11 object-contain sm:hidden" />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="hidden h-11 w-auto max-w-[220px] object-contain sm:block md:h-16 md:max-w-[340px]" />
+                    <img src={config.branding.logoUrl} alt={config.branding.logoAlt || config.business.name} className="hidden h-11 w-auto max-w-[200px] object-contain sm:block md:h-14 md:max-w-[240px] lg:h-12 lg:max-w-[220px] xl:h-14 xl:max-w-[260px]" />
                   </>
                 ) : (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -255,7 +255,7 @@ export function Hero() {
             {config.site && presentation.rating && (
               <a href="#reviews" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-bold tracking-wide text-white/85 backdrop-blur">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                {presentation.rating.toFixed(1)}{presentation.reviewCount ? ` · ${presentation.reviewCount} Google ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ' on Google'}
+                {presentation.rating.toFixed(1)}{presentation.reviewCount ? ` · ${presentation.reviewCount} ${tx(presentation.reviewCount === 1 ? 'Google review' : 'Google reviews')}` : ` ${tx('on Google')}`}
               </a>
             )}
             {emergency && presentation.open24 && (
@@ -501,14 +501,14 @@ export function QuoteForm() {
   const concernGroups = fields.some((field) => field.type === 'concerns') ? groupConcerns(concerns).map((group) => ({ area: tx(group.area), text: group.items.map((item) => (item.mode ? `${tx(item.label)} (${tx(item.mode)})` : tx(concernText(item)))).join(', ') })) : []
   const fileNoun = photos.some((photo) => photo.video) ? 'file' : 'photo'
   const summary = [
-    optionLabel,
+    tx(optionLabel),
     config.site?.truckStudio && option === 'build' && values.concept,
     ...partLabels,
     ...concernGroups.map((group) => `${group.area}: ${group.text}`),
     vehicle,
-    ...fields.filter((field) => ['chips', 'multi', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key]),
+    ...fields.filter((field) => ['chips', 'multi', 'select', 'location', 'geo'].includes(field.type) && values[field.key] && !vehicle.includes(values[field.key])).map((field) => values[field.key].split(', ').map((item) => tx(item)).join(', ')),
     panels.length ? `${panels.length} panel${panels.length === 1 ? '' : 's'}` : '',
-    photos.length ? `${photos.length} ${fileNoun}${photos.length === 1 ? '' : 's'}` : '',
+    photos.length ? `${photos.length} ${tx(photos.length === 1 ? fileNoun : `${fileNoun}s`)}` : '',
   ].filter(Boolean)
 
   const renderField = (field: FormField) => {

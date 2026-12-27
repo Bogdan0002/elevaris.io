@@ -25,11 +25,11 @@ const TEASER_ICONS = [PhoneMissed, Moon, Star]
 
 // Preview-only adjustments to the GoHighLevel demo chat: no welcome popup over the offer,
 // launcher lifted above the sticky bar, and labelled as part of the website demo.
-const CHAT_CSS = `
+const chatCss = (label: string) => `
 .lc_text-widget--prompt { display: none !important; }
 .lc_text-widget--bubble { bottom: var(--elevaris-chat-bottom, 20px) !important; transition: bottom .3s ease; overflow: visible !important; }
 .lc_text-widget--bubble::before {
-  content: 'Demo chat'; position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+  content: '${label.replace(/'/g, "\\'")}'; position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
   white-space: nowrap; pointer-events: none; padding: 5px 9px; border-radius: 999px;
   font: 600 11px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff; background: rgba(12, 10, 14, .82);
 }
@@ -205,7 +205,7 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
       if (!shadow.querySelector('style[data-elevaris-preview]')) {
         const style = document.createElement('style')
         style.setAttribute('data-elevaris-preview', '')
-        style.textContent = CHAT_CSS
+        style.textContent = chatCss(tx('Demo chat'))
         shadow.appendChild(style)
       }
       const sync = () => {
@@ -236,7 +236,12 @@ export function PreviewSalesCta({ attributionId, offer, offerVariant }: { attrib
       window.removeEventListener('pointerdown', markInteracted, { capture: true })
       window.removeEventListener('keydown', markInteracted, { capture: true })
     }
-  }, [])
+  }, [tx])
+
+  useEffect(() => {
+    const style = document.querySelector('chat-widget')?.shadowRoot?.querySelector('style[data-elevaris-preview]')
+    if (style) style.textContent = chatCss(tx('Demo chat'))
+  }, [lang, tx])
 
   const openPanel = useCallback((source: OfferSource) => {
     lastFocus.current = document.activeElement as HTMLElement | null

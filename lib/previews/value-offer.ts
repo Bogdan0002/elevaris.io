@@ -64,7 +64,7 @@ function spanishOffer(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsi
     bookedReply: 'El jueves en la mañana me queda bien.',
     reviewText: `Gracias por confiar en ${name}. ¿Nos dejas una reseña en Google? Nos ayuda mucho.`,
     siteCta: copy.siteCta === 'Show us the problem' || context.shopStudio ? 'Mostrar mi problema' : copy.siteCta,
-    light: copy.light ? { ...copy.light, label: 'Luz de check engine', detail: 'Fija, y el carro está temblando' } : copy.light,
+    light: copy.light ? { ...copy.light, label: 'Luz del motor', detail: 'Fija, y el carro está temblando' } : copy.light,
     inbox: { request: 'Nueva solicitud', ready: { title: 'Cita lista', text: 'Honda Civic 2017 · Jueves, 9:00 AM' } },
     doneLabel: 'Carro entregado',
     scenes: {

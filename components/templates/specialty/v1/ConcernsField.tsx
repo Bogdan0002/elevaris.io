@@ -34,8 +34,8 @@ export function ConcernsField({ label }: { label: string }) {
               <dd className="mt-1 flex flex-wrap gap-1.5">
                 {group.items.map((item) => (
                   <span key={item.id} className={`${radius} flex max-w-full items-center bg-[rgba(var(--brand-rgb),0.3)] text-xs font-semibold text-white`}>
-                    <span className="min-w-0 break-words py-1.5 pl-2.5">{tx(concernText(item))}</span>
-                    <button type="button" aria-label={`Remove ${item.label}`} onClick={() => concernsRequest.remove(item.id)} className="flex h-8 w-8 shrink-0 items-center justify-center text-white/70 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+                    <span className="min-w-0 break-words py-1.5 pl-2.5">{item.mode ? `${tx(item.label)} (${tx(item.mode)})` : tx(concernText(item))}</span>
+                    <button type="button" aria-label={`${tx('Remove')} ${tx(item.label)}`} onClick={() => concernsRequest.remove(item.id)} className="flex h-8 w-8 shrink-0 items-center justify-center text-white/70 hover:text-white"><X className="h-3.5 w-3.5" /></button>
                   </span>
                 ))}
               </dd>

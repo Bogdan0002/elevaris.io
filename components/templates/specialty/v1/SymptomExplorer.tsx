@@ -345,9 +345,9 @@ export function SymptomExplorer({ regions, target, embedded }: { regions?: Sympt
                       {group.items.map((item) => (
                         <motion.span key={item.id} initial={still ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className={`${radius} flex max-w-full items-center bg-[rgba(var(--brand-rgb),0.24)]`}>
                           {item.target
-                            ? <button type="button" onClick={() => edit(item)} aria-label={`Edit ${item.label}`} className="min-w-0 py-2 pl-3 text-left text-sm font-semibold text-white hover:underline">{item.mode ? `${tx(item.label)} (${tx(item.mode)})` : tx(concernText(item))}</button>
+                            ? <button type="button" onClick={() => edit(item)} aria-label={`${tx('Edit')} ${tx(item.label)}`} className="min-w-0 py-2 pl-3 text-left text-sm font-semibold text-white hover:underline">{item.mode ? `${tx(item.label)} (${tx(item.mode)})` : tx(concernText(item))}</button>
                             : <span className="min-w-0 break-words py-2 pl-3 text-sm font-semibold text-white">{item.label}</span>}
-                          <button type="button" aria-label={`Remove ${item.label}`} onClick={() => concernsRequest.remove(item.id)} className="flex h-10 w-10 shrink-0 items-center justify-center text-white/70 hover:text-white"><X className="h-4 w-4" /></button>
+                          <button type="button" aria-label={`${tx('Remove')} ${tx(item.label)}`} onClick={() => concernsRequest.remove(item.id)} className="flex h-10 w-10 shrink-0 items-center justify-center text-white/70 hover:text-white"><X className="h-4 w-4" /></button>
                         </motion.span>
                       ))}
                     </dd>

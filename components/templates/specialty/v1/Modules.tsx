@@ -1150,6 +1150,7 @@ export function TireFinder() {
 
 export function Reputation() {
   const { config, presentation, profile } = useSpecialty()
+  const { tx } = useLocale()
   const heading = useHeading()
   const data = profile.reputation
   if (!data || !presentation.rating) return null
@@ -1163,8 +1164,8 @@ export function Reputation() {
       <div className="absolute -right-40 top-0 h-[520px] w-[520px] rounded-full bg-[rgba(var(--brand-rgb),0.12)] blur-[140px]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
-          <Kicker>{data.kicker}</Kicker>
-          <Title parts={data.title} />
+          <Kicker>{tx(data.kicker)}</Kicker>
+          <Title parts={[tx(data.title[0]), tx(data.title[1])]} />
           <div className="mt-8 flex items-end gap-5">
             <span className={`${heading} text-[6.5rem] leading-none text-white md:text-[8.5rem]`}>{presentation.rating.toFixed(1)}</span>
             <div className="pb-3">
@@ -1174,27 +1175,27 @@ export function Reputation() {
                 ))}
               </div>
               <p className="mt-2 text-sm font-semibold text-white/65">
-                Google rating{presentation.reviewCount ? ` · ${presentation.reviewCount} ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ''}
+                {tx('Google rating')}{presentation.reviewCount ? ` · ${presentation.reviewCount} ${tx(presentation.reviewCount === 1 ? 'review' : 'reviews')}` : ''}
               </p>
             </div>
           </div>
           <div className="mt-7 flex flex-wrap gap-2 [&>a]:whitespace-nowrap">
             {presentation.profileUrl && (
               <a href={presentation.profileUrl} target="_blank" rel="noopener noreferrer" className={`${ghostButton} h-11 px-5 text-xs`}>
-                Read reviews on Google
+                {tx('Read reviews on Google')}
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
             {presentation.reviewUrl && (
               <a href={presentation.reviewUrl} target="_blank" rel="noopener noreferrer" className={`${brandButton} h-11 px-5 text-xs`}>
                 <Star className="h-4 w-4" strokeWidth={2.5} />
-                Leave a review
+                {tx('Leave a review')}
               </a>
             )}
           </div>
         </Reveal>
         <div>
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{data.highlightsTitle}</p>
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{tx(data.highlightsTitle)}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {highlights.map((item, index) => (
               <Reveal key={item.title} delay={index * 0.06}>
@@ -1203,8 +1204,8 @@ export function Reputation() {
                     <Icon name={item.icon || 'BadgeCheck'} className="h-5 w-5" />
                   </span>
                   <span>
-                    <span className="block font-bold text-white">{item.title}</span>
-                    {item.description && <span className="mt-1 block text-sm leading-relaxed text-white/60">{item.description}</span>}
+                    <span className="block font-bold text-white">{tx(item.title)}</span>
+                    {item.description && <span className="mt-1 block text-sm leading-relaxed text-white/60">{tx(item.description)}</span>}
                   </span>
                 </div>
               </Reveal>
@@ -1212,7 +1213,7 @@ export function Reputation() {
           </div>
           {presentation.areas.length > 0 && (
             <Reveal className="mt-8">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{data.areasTitle}</p>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/45">{tx(data.areasTitle)}</p>
               <div className="flex flex-wrap gap-2">
                 {presentation.areas.map((area) => (
                   <a key={area.slug} href={`${base}/${area.slug}`} className={`${radius} inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold text-white/75 transition hover:border-[var(--brand)] hover:text-white`}>

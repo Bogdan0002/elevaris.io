@@ -31,6 +31,13 @@ export function LocaleProvider({ slug, site, children }: { slug: string; site?: 
     else setLangState(fallback)
   }, [bilingual, fallback, slug])
 
+  useEffect(() => {
+    if (!bilingual) return
+    document.documentElement.lang = lang
+    const banner = document.querySelector('[data-preview-banner]')
+    if (banner) banner.textContent = lang === 'es' ? ES_UI['Concept preview by Elevaris · not the official website'] : 'Concept preview by Elevaris · not the official website'
+  }, [bilingual, lang])
+
   const setLang = useCallback((next: PreviewLang) => {
     setLangState(next)
     if (bilingual) window.localStorage.setItem(langKey(slug), next)

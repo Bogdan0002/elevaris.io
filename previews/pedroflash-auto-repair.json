@@ -90,7 +90,7 @@
       "Tell us what's happening, what repairs were already done and when the problem started. At PedroFlash we listen and explain things clearly.",
       "We're in Jasper, Indiana, and we help in English and Spanish. Call, stop by 150 E 30th St, or send what the car is doing from this page."
     ],
-    "photo": 17575475
+    "photo": 8985613
   },
   "facts": ["5.0 Google rating", "19 Google reviews", "Se habla español", "Open Monday–Saturday"],
   "gallery": [29149427, 17575475, 32282233, 190574, 7019600],
@@ -105,5 +105,9 @@
     "Customer brief supplies the Google profile, 5.0 rating from 19 reviews, hours, address, phone and Instagram.",
     "Public customer feedback in the brief mentions engine replacement, parts questions and Spanish-language service."
   ],
+  "brief": {
+    "show": ["5.0", "19", "Jasper", "español", "domingo"],
+    "avoid": []
+  },
   "approvedComponents": "The brief authorizes EXTEND mode for bilingual repair-and-parts preview infrastructure."
 }

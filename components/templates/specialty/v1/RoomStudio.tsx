@@ -19,6 +19,9 @@ export function RoomStudio() {
   const { profile } = useSpecialty()
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
+  // The server does not know this setting, so the first render must match its version.
+  const [moving, setMoving] = useState(true)
+  useEffect(() => setMoving(!still), [still])
   const data = profile.roomStudio
   const list = useConcerns()
   const [room, setRoom] = useState<RoomKey>(data?.rooms[0] || 'kitchen')
@@ -199,7 +202,7 @@ export function RoomStudio() {
                 </svg>
               )}
               {air?.rain && rain && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#1c2c3b]/20" />}
-              {air && !still && <Atmosphere air={air} clean={isClean ? 1 : percent / 100} on={!compare && (!air.rain || rain)} size={ROOM_SCENES[room].size} />}
+              {air && moving && <Atmosphere air={air} clean={isClean ? 1 : percent / 100} on={!compare && (!air.rain || rain)} size={ROOM_SCENES[room].size} />}
             </WashStage>
           )}
           <p className={`${heading} ${radius} pointer-events-none absolute left-3 top-4 bg-black/65 px-3.5 py-2.5 text-lg text-white backdrop-blur sm:text-2xl`} aria-live="polite">
@@ -210,7 +213,7 @@ export function RoomStudio() {
           {flash && (
             <motion.p key={flash.at} data-flash-label initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 3.6, times: [0, 0.08, 0.85, 1] }} className={`${radius} pointer-events-none absolute bottom-3 left-3 hidden items-center gap-2 bg-[var(--brand)] px-3 py-2 text-[13px] font-bold text-[var(--on-brand)] shadow-lg sm:flex`}><Check className="h-4 w-4" strokeWidth={3} /> {flash.label}</motion.p>
           )}
-          {air?.rain && !still && (
+          {air?.rain && moving && (
             <button type="button" data-tool="rain" aria-pressed={rain} onClick={() => setRain((value) => !value)} className={`${radius} absolute right-3 top-4 flex h-11 items-center gap-2 border border-white/25 bg-black/65 px-3 text-[13px] font-bold text-white backdrop-blur transition hover:border-white/70`}>
               {rain ? <CloudOff className="h-4 w-4" /> : <CloudRain className="h-4 w-4" />}<span className="hidden sm:inline">{rain ? 'Stop the rain' : data.rainLabel}</span><span className="sr-only sm:hidden">{rain ? 'Stop the rain' : data.rainLabel}</span>
             </button>

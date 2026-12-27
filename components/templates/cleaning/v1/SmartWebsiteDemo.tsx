@@ -331,7 +331,7 @@ function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
                       animate={{ scale: 1 }}
                       className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-700"
                     >
-                      <Camera className="h-3.5 w-3.5" /> 2 photos added
+                      {context.tireRescue ? <><MapPin className="h-3.5 w-3.5" /> Location added</> : <><Camera className="h-3.5 w-3.5" /> 2 photos added</>}
                     </motion.span>
                   )}
                 </div>
@@ -340,7 +340,7 @@ function SiteScene({ copy, context, site, still, onSeen }: SceneProps) {
               <div className="flex min-h-[126px] flex-col items-center justify-center text-center">
                 <Pop still={still}><Check className="h-7 w-7" strokeWidth={3} /></Pop>
                 <p className="mt-2 text-base font-bold text-slate-900">Request sent to you</p>
-                <p className="text-xs text-slate-500">While you were closed</p>
+                <p className="text-xs text-slate-500">{context.tireRescue ? 'With the driver’s location' : 'While you were closed'}</p>
               </div>
             )}
           </motion.div>

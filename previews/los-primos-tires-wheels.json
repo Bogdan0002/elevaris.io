@@ -1,0 +1,64 @@
+{
+  "trade": "tires",
+  "business": {
+    "name": "Los Primos Tires & Wheels",
+    "city": "Oklahoma City",
+    "state": "OK",
+    "phone": "(405) 902-7465",
+    "address": "4224 NW 39th Expy, Oklahoma City, OK 73112",
+    "placeId": "ChIJJddaq3QbsocRveBjg6tlvwg",
+    "hours": "Monday–Friday 8:00 AM–7:00 PM, Saturday 8:00 AM–5:00 PM, Sunday 9:30 AM–6:00 PM"
+  },
+  "areas": ["Oklahoma City", "Warr Acres", "Bethany", "The Village", "Nichols Hills", "Yukon", "Edmond", "Mustang"],
+  "look": {
+    "base": "carbon",
+    "brand": "#C8102E",
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "LP", "top": "Los Primos", "bottom": "Tires & Wheels" }
+  },
+  "hero": {
+    "photo": 4488634,
+    "lines": ["Need a tire", "on *NW 39th.*"],
+    "text": "Flat, bald, or you just need one used tire. Type the size from the sidewall, pick the job, or call the shop on the expressway.",
+    "button": "Get a tire price"
+  },
+  "services": [
+    { "topic": "tires", "name": "New Tires", "text": "Bald, cracked, or you want a fresh set. Read the size off the sidewall and tell us if it is a car, truck or SUV." },
+    { "topic": "used", "name": "Used Tires", "text": "One used tire can get you back to work. Tell us the size and how much tread you want left. Used tires come with a limited warranty." },
+    { "topic": "tires", "name": "Wheels & Rims", "text": "Want a different look on the truck or the daily driver? Tell us the year, make and model and we will talk fitment and finish." },
+    { "topic": "install", "name": "Tire & Wheel Packages", "text": "Wheels and tires together, mounted and balanced. Send the vehicle and the look you want, and we will price the package." },
+    { "topic": "flat", "name": "Flat Tire Repair", "text": "Nail, screw, or a tire that keeps going down. We look at the leak and tell you if the tire can be patched." },
+    { "topic": "rotation", "name": "Tire Installation & Balancing", "text": "Bring tires you already bought, or have us mount a set from the shop. We balance the wheel so it does not shake at speed." },
+    { "topic": "oil", "name": "Oil Changes", "text": "Due for oil? Bring the car, truck or SUV in while you are already here for tires." },
+    { "topic": "brakes", "name": "Brake Services", "text": "Squeal, grind, or a pedal that feels soft. We check the pads and tell you what we find before parts go on." },
+    { "topic": "repair", "name": "Roadside Tire Assistance", "text": "Stuck with a flat and cannot get to the shop? Call. Roadside tire help is priced by how far we have to drive." }
+  ],
+  "about": {
+    "title": ["On NW 39th,", "Oklahoma City"],
+    "text": [
+      "Los Primos Tires & Wheels is at 4224 NW 39th Expy in Oklahoma City, close to Warr Acres and Bethany. Drivers pull off the expressway in cars, pickups and SUVs for a set of tires, one used tire, a patch, or a wheel that fits.",
+      "Read the size off the sidewall on this page, or call if you need a price, a check on what is in stock, or roadside tire help. The road call is priced by how far the shop has to drive."
+    ],
+    "photo": 11198985
+  },
+  "facts": ["New and used tires", "Wheels and packages", "Open seven days", "On NW 39th Expressway"],
+  "problems": [
+    { "topic": "used", "says": "I just need one used tire." },
+    { "topic": "flat", "says": "I picked up a nail." },
+    { "topic": "tires", "says": "I want a new set of wheels." },
+    { "topic": "repair", "says": "I'm stuck and can't drive in." }
+  ],
+  "gallery": [9576099, 39375196, 19499388, 5640639, 17600886],
+  "closing": "Need a tire or a wheel?",
+  "slogan": "New, used, or a patch. Call the shop on NW 39th.",
+  "demo": {
+    "request": "Need one used tire. 235/75R15. 2012 Silverado.",
+    "question": "What size do you need?",
+    "reply": "Got a flat on my Silverado. Do you have a used one in that size?"
+  },
+  "verified": [
+    "Hours, phone, address and Google Place ID from the project brief.",
+    "Used tires offered with a limited warranty, from the project brief.",
+    "Roadside tire service available, with pricing by travel distance, from the project brief."
+  ]
+}

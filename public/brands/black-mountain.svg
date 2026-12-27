@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 359 50" role="img" aria-label="Black Mountain Edition concept wordmark">
+  <defs><linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#f6f7f8"/><stop offset=".52" stop-color="#a8adb4"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient></defs>
+  <path fill="url(#ice)" d="M1 43 23 14l5 6L46 1l17 19 5-6 23 29-24-19-4 6-17-17-7 11 7-4 10 12-10-5-8 9-9-5-3 5-4-10Z"/><path d="m8 45 14-13 3 8 6-4 7 6 8-10 9 6 5-5 5 5 3-7 15 14Z" fill="#eb2028"/>
+  <g transform="translate(103 4) scale(.8 1) skewX(-9)" fill="url(#ice)" fill-rule="evenodd">
+    <path d="M0 0H15L19 4V9L17 11L20 14V19L16 23H0ZM6 5V9H13V5ZM6 14V18H14V14Z"/>
+    <path d="M23 0H29V18H40V23H23ZM41 23L49 0H58L66 23H59L58 19H49L48 23ZM51 14H56L53 5Z"/>
+    <path d="M73 0H88V5H75L73 7V16L75 18H88V23H72L67 18V5ZM91 0H97V9H100L106 0H114L105 11L114 23H106L100 14H97V23H91Z"/>
+    <path d="M125 23V0H132L138 12L144 0H151V23H145V10L140 21H136L131 10V23ZM159 0H173L177 4V19L173 23H159L155 19V4ZM161 5V18H171V5Z"/>
+    <path d="M180 0H186V18H196V0H202V19L198 23H184L180 19ZM205 23V0H211L221 13V0H227V23H221L211 10V23ZM230 0H250V5H243V23H237V5H230Z"/>
+  </g>
+  <g transform="translate(103 4) scale(.8 1) skewX(-9)" fill="url(#ice)">
+    <path d="M250 23L258 0H267L275 23H268L267 19H258L257 23ZM260 14H265L262 5Z" fill-rule="evenodd"/>
+    <path d="M278 0H284V23H278ZM288 23V0H294L304 13V0H310V23H304L294 10V23Z"/>
+  </g>
+  <path d="M100 40H152M310 40H350" stroke="#eb2028" stroke-width="3"/>
+  <text x="166" y="46" fill="#f3f5f7" font-size="16" font-family="Arial,sans-serif" font-weight="bold" letter-spacing="10">EDITION</text>
+</svg>

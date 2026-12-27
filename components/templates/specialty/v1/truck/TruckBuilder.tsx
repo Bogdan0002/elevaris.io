@@ -1,28 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRight, ChevronsLeftRight, Columns2, RotateCcw, Check } from 'lucide-react'
+import { ArrowRight, Columns2, RotateCcw, Check } from 'lucide-react'
 import { useSpecialty } from '../shared'
 import { describe, factory, lifts, paints, quoteValues, tires, wheels, type Build } from './build'
 import { TruckRender, WheelSample } from './TruckRender'
+import { Comparison } from './Comparison'
 import s from './truck.module.css'
-
-function Comparison({ build, compare }: { build: Build; compare: boolean }) {
-  const [split, setSplit] = useState(50)
-  return (
-    <div className={s.comparison}>
-      <div className={s.scene} data-after><TruckRender build={build}/></div>
-      {compare && <>
-        <div className={s.scene} data-before style={{ position: 'absolute', inset: 0, clipPath: `inset(0 ${100-split}% 0 0)` }}>
-          <TruckRender build={factory}/>
-        </div>
-        <div className={s.compareLabels}><span>Factory</span><span>Your build</span></div>
-        <span className={s.divider} style={{ left: split + '%' }}><ChevronsLeftRight/></span>
-        <input aria-label="Compare factory and custom truck" aria-valuetext={split + '% factory'} type="range" min="0" max="100" value={split} onChange={event => setSplit(event.target.valueAsNumber)}/>
-      </>}
-    </div>
-  )
-}
 
 const groups = [
   { key: 'wheel', label: 'Wheels', options: wheels },
@@ -43,7 +27,7 @@ export default function TruckBuilder({ build, onChange }: { build: Build; onChan
           <button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)}><Columns2 size={16}/>Compare</button>
           <button type="button" onClick={() => { onChange(factory); setCompare(false); setTab(0) }}><RotateCcw size={15}/>Reset</button>
         </div>
-        <Comparison build={build} compare={compare}/>
+        <Comparison styles={s} compare={compare} before={<TruckRender build={factory}/>}><TruckRender build={build}/></Comparison>
         <div className={s.suspension}>
           <p>Suspension height <strong>{lifts[build.lift]}</strong></p>
           <input type="range" aria-label="Suspension height" aria-valuetext={lifts[build.lift]} min="0" max="4" step="1" value={build.lift}

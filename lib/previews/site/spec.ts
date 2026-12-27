@@ -21,6 +21,14 @@ const look = z.object({
 }).strict()
 const pair = (max: number) => z.tuple([text(max), text(max)])
 const truckStudio = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/) }).strict().optional()
+const edition = z.object({
+  company: text(60),
+  corporate: text(120),
+  website: z.string().url().startsWith('https://'),
+  product: z.string().url().startsWith('https://'),
+  wordmark: z.string().regex(/^\/brands\/[\w-]+\.svg$/),
+  emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/),
+}).strict().optional()
 const demo = z.object({
   truck: z.boolean().optional(),
   /** What a customer sends after hours, e.g. "Check engine light, running rough. 2017 Silverado." */
@@ -34,6 +42,7 @@ const demo = z.object({
 /** The part of the file that is stored with the preview and drives the design. */
 export const siteSchema = z.object({
   version: z.literal(1),
+  edition,
   truckStudio,
   trade: z.enum(TRADE_KEYS),
   look,
@@ -57,6 +66,7 @@ export type SiteConfig = z.infer<typeof siteSchema>
 
 /** The whole file: previews/<name>.json */
 export const previewFileSchema = z.object({
+  edition,
   truckStudio,
   trade: z.enum(TRADE_KEYS),
   business: z.object({

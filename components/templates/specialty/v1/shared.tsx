@@ -86,6 +86,17 @@ import {
   Wind,
   Wrench,
   Zap,
+  Fan,
+  Flame,
+  Footprints,
+  Leaf,
+  CloudRain,
+  Layers,
+  SprayCan,
+  Store,
+  Fence,
+  TreePine,
+  Waves,
   type LucideIcon,
 } from 'lucide-react'
 import type { PreviewConfig } from '@/lib/previews/types'
@@ -176,6 +187,17 @@ const ICONS: Record<string, LucideIcon> = {
   Wind,
   Wrench,
   Zap,
+  Fan,
+  Flame,
+  Footprints,
+  Leaf,
+  CloudRain,
+  Layers,
+  SprayCan,
+  Store,
+  Fence,
+  TreePine,
+  Waves,
 }
 
 export function Icon({ name, className, strokeWidth }: { name: string; className?: string; strokeWidth?: number }) {

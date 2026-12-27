@@ -88,7 +88,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     // A mobile business shows the area it covers, not a pin people would drive to.
     mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
     visit: site.mobile
-      ? { kicker: 'Where we work', title: preset.cleaning ? ['We clean', `around ${city}`] : ['We come', 'to you'], nav: 'Area', hideAddress: true, hideDirections: true, note: `Based in ${place}` }
+      ? { kicker: 'Where we work', title: preset.cleaning ? [preset.around || 'We clean', `around ${city}`] : ['We come', 'to you'], nav: 'Area', hideAddress: true, hideDirections: true, note: `Based in ${place}` }
       : { kicker: 'Come see us', title: ['Find us in', city], nav: 'Find us' },
     hero: {
       ...base.hero,
@@ -114,7 +114,8 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     roomStudio: base.roomStudio && {
       ...base.roomStudio,
       // The office is only on the page of somebody who cleans offices, and windows only when they do windows.
-      rooms: base.roomStudio.rooms.filter((item) => item !== 'office' || offered.has('office')),
+      rooms: base.roomStudio.rooms.filter((item) => (item !== 'office' || offered.has('office')) && (!base.roomStudio!.roomNeeds?.[item] || site.topics.some((entry) => entry.topic === base.roomStudio!.roomNeeds![item]))),
+      colors: base.roomStudio.colors && site.topics.some((item) => item.topic === base.roomStudio!.colors!.needs) ? base.roomStudio.colors : undefined,
       kinds: base.roomStudio.kinds.filter((item) => isOffered(item.id)),
       extras: base.roomStudio.extras.filter((item) => !item.needs || site.topics.some((entry) => entry.topic === item.needs)),
     },

@@ -1,3 +1,4 @@
+import type { RoomKey, WashTool } from './specialty/types'
 import type { OfferContext } from './offer-context'
 
 /** Everything the Smart Website demo needs to feel like it was made for this one business. */
@@ -20,7 +21,7 @@ export interface SmartWebsiteCopy {
   /** A warning light the customer in the demo taps on the dashboard. */
   light?: { id: string; label: string; detail: string }
   /** The customer in the demo washes the truck, or marks a dent on it. */
-  wash?: { label: string; detail: string; room?: 'kitchen' | 'office' }
+  wash?: { label: string; detail: string; room?: RoomKey; hint?: string; tool?: WashTool }
   damage?: { label: string; detail: string; rearCar?: boolean }
   inbox?: { request: string; ready: { title: string; text: string } }
   doneLabel?: string
@@ -93,6 +94,16 @@ function spanishOffer(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsi
       { key: 'review', text: 'Pide reseñas de Google por ti' },
     ],
   }
+}
+
+/** What the demo tells for every kind of cleaner that brings its own tool. */
+const CLEANING_STORIES: Record<string, { room: RoomKey; tool: WashTool; hint: string; busy: string; night: string; noun: string; who: string; needs: string; site: string; missed: string; inbox: string; review: string; booked?: string; slot?: string } | undefined> = {
+  gutters: { room: 'gutter', tool: 'scoop', hint: 'Empty it, then tell us about your house', busy: 'on a ladder', night: 'It’s pouring over somebody’s gutter', noun: 'gutter', who: 'A homeowner', needs: 'has water running over the gutters.', site: 'They empty the gutter, pick what they need, and it’s yours.', missed: 'You’re on a ladder. The phone rings.', inbox: 'The house and the problem, already written down.', review: 'It rains, and it runs. It asks for the review.' },
+  'window-cleaning': { room: 'picture', tool: 'squeegee', hint: 'Pull once, then count your windows', busy: 'on a ladder', night: 'Someone wants their windows done', noun: 'window', who: 'Somebody', needs: 'can’t see their yard anymore.', site: 'They clean the window, count theirs, and it’s yours.', missed: 'You’re two floors up. The phone rings.', inbox: 'How many windows and how high, already written down.', review: 'They see the yard again. It asks for the review.' },
+  'pressure-washing': { room: 'driveway', tool: 'jet', hint: 'Wash it, then show us yours', busy: 'holding the wand', night: 'Someone wants their driveway washed', noun: 'washing', who: 'A homeowner', needs: 'has a black driveway.', site: 'They wash the driveway, show you theirs, and it’s yours.', missed: 'The machine is running. You don’t hear the phone.', inbox: 'What it is and how big, already written down.', review: 'The neighbors come look. It asks for the review.' },
+  'carpet-cleaning': { room: 'carpet', tool: 'steam', hint: 'Clean it, then count your rooms', busy: 'running the machine', night: 'Someone just spilled wine', noun: 'carpet', who: 'Somebody', needs: 'just spilled something.', site: 'They clean the stain, count their rooms, and it’s yours.', missed: 'The machine is running. You don’t hear the phone.', inbox: 'The rooms and the stain, already written down.', review: 'The stain is gone. It asks for the review.' },
+  'air-duct': { room: 'duct', tool: 'vacuum', hint: 'Clean it, then tell us about your home', busy: 'in an attic', night: 'Someone’s dryer needs two rounds', noun: 'duct', who: 'A homeowner', needs: 'found dust on everything again.', site: 'They clean the duct, tell you about their home, and it’s yours.', missed: 'You’re in an attic. The phone rings.', inbox: 'The home and the vents, already written down.', review: 'The air is clear. It asks for the review.' },
+  'hood-cleaning': { room: 'hood', tool: 'scraper', hint: 'Scrape it, then tell us about your kitchen', busy: 'on a roof', night: 'A restaurant asks for a price', noun: 'hood', who: 'A restaurant owner', needs: 'has grease dripping on the line.', site: 'They scrape the hood, tell you about their kitchen, and it’s yours.', missed: 'You’re on a roof with a scraper. The phone rings.', inbox: 'The kitchen and the hoods, already written down.', review: 'The kitchen opens on time. It asks for the review.', booked: 'Sunday after we close works.', slot: 'Sunday, 10:30 PM' },
 }
 
 /** Sites described as data: the trade picks the scene, the shop's own file picks the words. */
@@ -169,6 +180,28 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
         review: { ...copy.scenes.review, title: 'They love it. It asks for the review.' },
       },
       recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: 'Takes detail requests day and night' } : item)),
+    }
+  }
+  const story = trade && CLEANING_STORIES[trade]
+  if (story) {
+    return {
+      ...copy, ...own,
+      customer: 'Sarah M.',
+      teasers: [`What happens when you’re ${story.busy} and the phone rings?`, `${story.night} at 9 PM. Then what?`, 'What if they just want a price?'],
+      siteCta: 'Get a price',
+      wash: { label: tidy, detail, room: story.room, hint: story.hint, tool: story.tool },
+      bookedReply: story.booked || 'Thursday morning works.',
+      inbox: { request: `New ${story.noun} request`, ready: { title: `${story.noun[0].toUpperCase()}${story.noun.slice(1)} job booked`, text: story.slot || 'Thursday, 9:00 AM' } },
+      doneLabel: 'Job done',
+      scenes: {
+        ...copy.scenes,
+        search: { ...copy.scenes.search, title: `${story.who}${context.city ? ` in ${context.city}` : ''} ${story.needs}` },
+        site: { ...copy.scenes.site, title: story.site },
+        missed: { ...copy.scenes.missed, title: story.missed },
+        inbox: { title: story.inbox, next: 'And after the job?' },
+        review: { ...copy.scenes.review, title: story.review },
+      },
+      recap: copy.recap.map((item) => (item.key === 'site' ? { ...item, text: `Takes ${story.noun} requests day and night` } : item)),
     }
   }
   if (trade === 'cleaning' || trade === 'office-cleaning') {

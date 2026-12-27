@@ -44,6 +44,11 @@ export interface WordmarkSpec {
 export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio' | '#room-studio'
 
 export type RoomKey = 'kitchen' | 'bathroom' | 'living' | 'office'
+  | 'gutter' | 'house' | 'downspout' | 'picture' | 'storefront' | 'track' | 'driveway' | 'siding' | 'deck'
+  | 'carpet' | 'couch' | 'stairs' | 'duct' | 'vent' | 'dryer' | 'hood' | 'plenum' | 'fan'
+
+/** What the visitor holds in the picture. Without one it is a sponge. */
+export type WashTool = 'scoop' | 'squeegee' | 'jet' | 'steam' | 'vacuum' | 'scraper'
 
 export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler' | 'shop'
 
@@ -381,8 +386,25 @@ export interface SpecialtyProfile {
     doneTitle: string
     planTitle: string
     kindTitle: string
-    /** Each one is also an option of the form. */
-    kinds: Array<{ id: string; label: string }>
+    /** Each one is also an option of the form. `room` turns the picture to that tab. */
+    kinds: Array<{ id: string; label: string; room?: RoomKey }>
+    /** A tool of the trade in the visitor's hand. With one, `counters` and `choices` replace the questions about bedrooms and offices. */
+    tool?: WashTool
+    /** Heading over the extras, and the words on the button that does it for them. */
+    extrasTitle?: string
+    autoLabel?: string
+    againLabel?: string
+    /** Short word on the switch for rain. */
+    rainLabel?: string
+    /** Name of the tank that fills up with what comes out. */
+    tankLabel?: string
+    /** `kinds` limits a question to those jobs. The group is also the key of the form field it answers. */
+    counters?: Array<{ group: string; one: string; many: string; max: number; icon: string; kinds?: string[] }>
+    choices?: Array<{ group: string; title: string; area: string; items: string[]; kinds?: string[] }>
+    /** Tabs that only show when the business listed that topic. */
+    roomNeeds?: Partial<Record<RoomKey, string>>
+    /** Colors to try on the clean picture. */
+    colors?: { title: string; area: string; room: RoomKey; needs: string; items: Array<{ label: string; color: string }> }
     /** Kinds that ask for bedrooms and bathrooms, and the one that asks how often. */
     homeKinds: string[]
     repeatKind: string

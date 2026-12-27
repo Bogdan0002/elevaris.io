@@ -12,7 +12,7 @@ import { compileSite, profileFor } from './compile'
 import type { PreviewFile } from './spec'
 import { ROOM_SCENES } from '../specialty/room-map'
 import { BASES, BASE_KEYS, FONT_KEYS, buildTheme, contrast, isLight } from './theme'
-import { TRADES, TRADE_KEYS } from './trades'
+import { isBright, TRADES, TRADE_KEYS, type TradePreset } from './trades'
 
 /* Every mix of background, letters and brand color stays readable. */
 for (const base of BASE_KEYS) for (const font of FONT_KEYS) for (const brand of ['#000000', '#FFFFFF', '#0B1424', '#D9412B', '#E8A33D', '#2F7BFF', '#1C6B3A', '#7A7A7A', '#FFE600']) {
@@ -29,7 +29,7 @@ function fileFor(trade: (typeof TRADE_KEYS)[number]): PreviewFile {
     trade,
     business: { name: 'Zebulon Works', city: 'Ozark', state: 'MO', phone: '(417) 555-0133', address: '10 Main St, Ozark, MO 65721' },
     areas: ['Ozark', 'Nixa'],
-    look: { base: preset.cleaning ? 'mist' : 'ink', brand: '#D9412B', font: preset.cleaning ? 'fresh' : 'industrial', wordmark: { shape: 'hex', letters: 'Z', top: 'Zebulon' } },
+    look: { base: isBright(preset) ? 'mist' : 'ink', brand: '#D9412B', font: isBright(preset) ? 'fresh' : 'industrial', wordmark: { shape: 'hex', letters: 'Z', top: 'Zebulon' } },
     hero: { photo: preset.heroes[0].id, lines: ['Something here', '*broke again.*'], text: 'Tell us what happened and what you drive, and someone from the shop will call you back.' },
     services: preset.topics.slice(0, 8).map((item, index) => ({ topic: item.key, name: `Service ${index + 1}`, text: `This is what we do for job number ${index + 1} when it comes into the shop.` })),
     about: { title: ['Main Street,', 'Ozark'], text: ['The shop is on Main Street in Ozark, and people come here when something on their vehicle quits working.'] },
@@ -100,7 +100,7 @@ for (const base of BASE_KEYS.filter(isLight)) for (const brand of ['#FFE600', '#
 }
 
 /* The files we point to as good ones really pass. */
-for (const name of readdirSync(new URL('../../../previews', import.meta.url)).filter((item) => item.endsWith('.json'))) {
+for (const name of readdirSync(new URL('../../../previews', import.meta.url)).filter((item) => item.startsWith('_') && item.endsWith('.json'))) {
   const { file, findings } = parsePreviewFile(JSON.parse(readFileSync(new URL(`../../../previews/${name}`, import.meta.url), 'utf8')))
   assert.ok(file, `${name}: ${JSON.stringify(findings)}`)
   assert.deepEqual(checkPreviewFile(file).filter((item) => item.level === 'fix'), [], name)

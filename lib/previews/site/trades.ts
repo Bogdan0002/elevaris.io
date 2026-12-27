@@ -10,6 +10,7 @@ import { roadsideProfile } from '../specialty/profiles/roadside'
 import { tireAutoProfile } from '../specialty/profiles/tire-auto'
 import { twoLMotorsportsProfile } from '../specialty/profiles/2l-motorsports'
 import { whitesAutoShopProfile } from '../specialty/profiles/whites-auto-shop'
+import { CARPET, cleaningKind, DUCTS, GUTTERS, HOODS, PRESSURE, WINDOWS } from './cleaning-kinds'
 import type { GalleryItem, ModuleKey, QuoteOption, ServiceSpec, SpecialtyProfile } from '../specialty/types'
 
 // One entry per kind of shop. A new business picks an entry and fills in its own words; nothing here
@@ -42,6 +43,14 @@ export interface TradePreset {
   facts: string[]
   /** Homes and offices instead of vehicles: light backgrounds, friendlier letters, our cleaning sales page. */
   cleaning?: boolean
+  /** A cleaner whose pages are dark, like the vehicle shops. */
+  dark?: boolean
+  /** "We clean" over the map, when another word fits better. */
+  around?: string
+  /** What the AI has to know to sound like this trade. */
+  voice?: string
+  /** Things this trade may only say when somebody has checked them. */
+  claims?: Array<[RegExp, string]>
   /** Only ask about what this shop does: form choices for services that aren't in its file stay out. */
   trimForm?: boolean
   /** Neutral profile for everything the shop doesn't write itself. */
@@ -1174,9 +1183,13 @@ export const TRADES = {
   mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
   tires, glass, roadside, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
   cleaning, 'office-cleaning': officeCleaning,
+  gutters: cleaningKind(cleaning, GUTTERS), 'window-cleaning': cleaningKind(cleaning, WINDOWS), 'pressure-washing': cleaningKind(cleaning, PRESSURE),
+  'carpet-cleaning': cleaningKind(cleaning, CARPET), 'air-duct': cleaningKind(cleaning, DUCTS), 'hood-cleaning': cleaningKind(cleaning, HOODS),
 } satisfies Record<string, TradePreset>
 
 export type TradeKey = keyof typeof TRADES
+/** Light backgrounds and friendlier letters. */
+export const isBright = (preset: TradePreset) => Boolean(preset.cleaning && !preset.dark)
 export const TRADE_KEYS = Object.keys(TRADES) as [TradeKey, ...TradeKey[]]
 // Opt in per site. Existing diesel previews retain their own topics, quote and imagery.
 const truckPreset: TradePreset = {
@@ -1330,4 +1343,4 @@ export const tradePreset = (key: TradeKey, truckStudio = false, shopStudio = fal
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
 /** The older trades run a simpler tool; these families have the full-size one. */
-export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning']
+export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage', 'tires', 'cleaning', 'office-cleaning', 'gutters', 'window-cleaning', 'pressure-washing', 'carpet-cleaning', 'air-duct', 'hood-cleaning']

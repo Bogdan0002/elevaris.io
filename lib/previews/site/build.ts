@@ -4,7 +4,7 @@ import { applyPreviewDefaults } from '../helpers'
 import type { PreviewConfig } from '../types'
 import { previewFileSchema, type PreviewFile, type SiteConfig } from './spec'
 import { basesFor, fontsFor } from './theme'
-import { tradePreset, tradeTemplateId } from './trades'
+import { isBright, tradePreset, tradeTemplateId, TRADES, type TradePreset } from './trades'
 
 // Everything between "a file about one shop" and "a preview in the database". No file system and no
 // database in here, so the script and OPS can both use it.
@@ -41,7 +41,7 @@ const CLEANING_BANNED: Array<[RegExp, string]> = [
   [/\b(see|get) (a|your|the) price (here|now|right away|on this page|in seconds)|\bsee (a|your|the) price\b|\binstant (price|quote)\b/i, 'The page shows no price. It sends the request, and the business answers with one.'],
 ]
 /** Claims in a text that somebody has to have checked. */
-export const claimsIn = (value: string): string[] => [...CLAIMS, ...CLEANING_CLAIMS].flatMap(([pattern]) => pattern.exec(value)?.[0] || [])
+export const claimsIn = (value: string): string[] => [...CLAIMS, ...CLEANING_CLAIMS, ...Object.values<TradePreset>(TRADES).flatMap((item) => item.claims || [])].flatMap(([pattern]) => pattern.exec(value)?.[0] || [])
 const GENERIC_HEADLINE = /\b(welcome to|professional|auto repair in|services? in|your trusted|affordable|reliable)\b/i
 
 /** Typed apostrophes look cheap in big letters, so they become real ones. Links and file paths stay as they are. */
@@ -71,8 +71,8 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (file.shopStudio && (file.trade !== 'mechanic' || file.truckStudio || file.paintStudio || file.edition)) fix('shopStudio', 'Use the mechanic trade with no other studio.')
   if (file.languages?.es && file.languages.es.services.length !== file.services.length) fix('languages.es.services', 'Spanish services must match the English list.')
   if (file.languages?.en && file.languages.en.services.length !== file.services.length) fix('languages.en.services', 'English services must match the shop list.')
-  if (!basesFor(Boolean(preset.cleaning)).includes(file.look.base)) fix('look.base', `Use one of: ${basesFor(Boolean(preset.cleaning)).join(', ')}`)
-  if (!fontsFor(Boolean(preset.cleaning)).includes(file.look.font)) fix('look.font', `Use one of: ${fontsFor(Boolean(preset.cleaning)).join(', ')}`)
+  if (!basesFor(isBright(preset)).includes(file.look.base)) fix('look.base', `Use one of: ${basesFor(isBright(preset)).join(', ')}`)
+  if (!fontsFor(isBright(preset)).includes(file.look.font)) fix('look.font', `Use one of: ${fontsFor(isBright(preset)).join(', ')}`)
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
 
@@ -131,9 +131,11 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   ]
   for (const [where, value] of visible) {
     // Their own name may contain one of these words ("Premier Auto").
-    const text = value.replace(new RegExp(file.business.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
+    const named = value.replace(new RegExp(file.business.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
+    // "Seamless" is a kind of gutter, not a compliment.
+    const text = file.trade === 'gutters' ? named.replace(/seamless/gi, '') : named
     for (const [pattern, why] of preset.cleaning ? [...BANNED, ...CLEANING_BANNED] : BANNED) { const hit = pattern.exec(text); if (hit) fix(where, `"${hit[0]}": ${why}`) }
-    for (const [pattern, what] of preset.cleaning ? [...CLAIMS, ...CLEANING_CLAIMS] : CLAIMS) {
+    for (const [pattern, what] of [...CLAIMS, ...(preset.cleaning ? CLEANING_CLAIMS : []), ...(preset.claims || [])]) {
       const hit = pattern.exec(text)
       if (hit && !new RegExp(hit[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(verified)) fix(where, `"${hit[0]}" claims ${what}. Take it out, or add it to "verified" with where you read it.`)
     }

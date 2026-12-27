@@ -9,7 +9,8 @@ import { useLocale } from './locale'
 export function ConcernsField({ label }: { label: string }) {
   const { tx } = useLocale()
   const groups = groupConcerns(useConcerns())
-  const tool = useSpecialty().profile.hero.primaryHref || '#symptom-explorer'
+  const { profile } = useSpecialty()
+  const tool = profile.hero.primaryHref || '#symptom-explorer'
   const empty = ({
     '#symptom-explorer': ['Show us on the truck', 'Can’t find the spot? Tell us what’s happening in your own words below.'],
     '#shop-studio': ['Show us on the car', 'Can’t find the spot? Tell us what’s happening in your own words below.'],
@@ -17,7 +18,7 @@ export function ConcernsField({ label }: { label: string }) {
     '#detail-studio': ['Pick what it needs', 'Not sure what it needs? Tell us how it looks in your own words below.'],
     '#damage-studio': ['Mark the damage', 'Tell us what happened in your own words below. Photos help a lot.'],
     '#tire-studio': ['Show us the tires', 'Tell us what you need in your own words below.'],
-    '#room-studio': ['Pick rooms and extras', 'Or just answer the questions below.'],
+    '#room-studio': [profile.roomStudio?.tool ? 'Pick on the picture' : 'Pick rooms and extras', 'Or just answer the questions below.'],
   }[tool] || ['Show us on the truck', 'Can’t find the spot? Tell us what’s happening in your own words below.']) as [string, string]
   return (
     <div data-concerns-field className={`${radius} border border-white/10 bg-black/30 p-3`}>

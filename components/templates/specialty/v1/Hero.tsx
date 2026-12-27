@@ -238,6 +238,12 @@ export function Hero() {
               <MapPin className="h-3.5 w-3.5 text-[var(--mark)]" />
               {presentation.area ? `Serving ${presentation.area.label}` : profile.hero.eyebrow || presentation.location}
             </span>
+            {config.site && presentation.rating && (
+              <a href="#reviews" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[11px] font-bold tracking-wide text-white/85 backdrop-blur">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {presentation.rating.toFixed(1)}{presentation.reviewCount ? ` · ${presentation.reviewCount} Google ${presentation.reviewCount === 1 ? 'review' : 'reviews'}` : ' on Google'}
+              </a>
+            )}
             {emergency && presentation.open24 && (
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-200 backdrop-blur">
                 <LiveDot />
@@ -385,7 +391,7 @@ export function Hero() {
             </div>
           </div>
 
-          {presentation.rating && (
+          {!config.site && presentation.rating && (
             <div className="mt-8 flex items-center gap-3">
               <div className="flex">
                 {Array.from({ length: 5 }).map((_, index) => (

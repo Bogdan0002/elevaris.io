@@ -1,0 +1,60 @@
+{
+  "trade": "tires",
+  "business": {
+    "name": "Pecan Street Tire",
+    "city": "Seguin",
+    "state": "TX",
+    "phone": "(830) 555-0164",
+    "address": "610 N Austin St, Seguin, TX 78155",
+    "rating": 4.7,
+    "reviewCount": 112,
+    "hours": "Monday–Friday 7:30 AM–6 PM, Saturday 8 AM–3 PM"
+  },
+  "areas": ["Seguin", "McQueeney", "Geronimo", "Marion", "Kingsbury", "New Braunfels"],
+  "look": {
+    "base": "espresso",
+    "brand": "#F2A91E",
+    "font": "industrial",
+    "wordmark": { "shape": "circle", "letters": "PS", "top": "Pecan Street", "bottom": "Tire" }
+  },
+  "hero": {
+    "photo": 113,
+    "lines": ["That tire won’t", "*make Houston.*"],
+    "text": "Slide the tread to match yours and see where it stands. Then send us the size, and we’ll call with what’s on the rack.",
+    "button": "Check my tread"
+  },
+  "services": [
+    { "topic": "worn", "name": "Worn Tires", "text": "Bald on the inside edge and fine on the outside? We look at all four and tell you which ones can stay." },
+    { "topic": "truck", "name": "Truck Tires", "text": "Highway, all-terrain or mud. Tell us how much of your week is caliche and we’ll steer you to the right one." },
+    { "topic": "flat", "name": "Flat Repair", "text": "A nail in the tread can often be patched from the inside. One in the sidewall can’t, and we’ll show you why." },
+    { "topic": "used", "name": "Used Tires", "text": "Measured, aired up and checked for old plugs before they go out on the rack." },
+    { "topic": "mounting", "name": "Bring Your Own", "text": "Bought them online? Have them shipped wherever you like, bring them by and we’ll put them on." },
+    { "topic": "rotation", "name": "Rotation", "text": "Front tires on a pickup wear first. Swapping them around gets you more miles from the same set." }
+  ],
+  "about": {
+    "title": ["North Austin Street,", "Seguin"],
+    "text": [
+      "Pecan Street Tire works on what Seguin drives: ranch trucks, commuter cars headed up I-10 every morning, and the trailer that only comes out for deer season.",
+      "Come by, or send the size from this page. If you can’t read it, a photo of the sidewall does the job."
+    ],
+    "photo": 105
+  },
+  "facts": ["Cars, trucks and trailers", "New ones and used ones", "A photo of the size is enough", "On North Austin Street"],
+  "problems": [
+    { "topic": "flat", "says": "I picked up a nail." },
+    { "topic": "worn", "says": "It slides when it rains." },
+    { "topic": "truck", "says": "I need something for caliche." },
+    { "topic": "mounting", "says": "I already bought the tires." }
+  ],
+  "closing": "How much tread is left?",
+  "slogan": "Good rubber for bad roads.",
+  "demo": {
+    "request": "Need two all-terrains, 265/70R17. 2016 Silverado.",
+    "question": "What size, and what do you drive?",
+    "reply": "265/70R17, a 2016 Silverado. Just the back two."
+  },
+  "brief": {
+    "show": ["4.7", "112", "used", "Saturday"],
+    "avoid": ["alignment", "brake", "oil change", "roadside"]
+  }
+}

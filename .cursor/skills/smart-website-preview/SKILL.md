@@ -9,7 +9,7 @@ You write one file, `previews/<name>.json`. A script checks it, publishes it and
 
 The design, the interactive tool, the form, the sticky card and the demo are already built. Your job is the part that makes the owner think "they made this for me": facts that are right, a headline only this shop could have, and photos and colors that fit.
 
-If no trade below fits, or the user asks for a new tool, stop and read [EXTENDING.md](EXTENDING.md). Do not build anything until the user agrees.
+If no trade fits, if the request asks for something the kit can't do, or if the user asks for a new tool, stop, say what is missing, and read [EXTENDING.md](EXTENDING.md). Do not build anything until the user agrees.
 
 ## Steps
 
@@ -20,7 +20,9 @@ If search isn't available, go on with what the user wrote and say so at the end.
 
 On Windows, use `curl.exe`, not `curl`, to download a logo.
 
-If two sources disagree, leave that detail out and tell the user at the end. What the user wrote wins over what you find.
+What the user wrote wins over anything you find: rating, review count, hours, services, what they don't do. Use it as given. If two outside sources disagree, leave that detail out and tell the user at the end.
+
+The real logo beats fallback colors. If the request says there is no logo, look on their Facebook page once before you believe it. When you find one, take `look.brand` from it and tell the user.
 
 ### 2. See what you can use
 ```
@@ -31,11 +33,17 @@ npx -y tsx scripts/preview.ts photos <trade>
 Open the photo sheet and look at it. Pick the photo for the first screen with your eyes, not from its description.
 
 ### 3. Read one reference, then write the file
-Read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json` or `previews/_collision-reference.json`. They show the level to reach. The check refuses lines copied from them.
+First copy the request into `brief`:
+- `show`: words that have to be on the page. The rating, the review count, "Sunday", whatever the request says makes them different.
+- `avoid`: work they don't do, as short words ("alignment", "engine"). The check and the walk-through refuse them everywhere on the page.
+
+Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detailing-reference.json`, `previews/_collision-reference.json` or `previews/_tires-reference.json`. They show the level to reach. The check refuses lines copied from them.
 
 | Field | What makes it good |
 | --- | --- |
 | `hero.lines` | 2 or 3 short lines, up to 26 characters each. What the customer says or feels, not what the shop is. Put `*stars*` around one part of one line. That part gets the color. |
+| `hero.photo` | The thing they work on, big, with a calm dark side for the words. Use it once. `about.photo` is a different one. |
+| `business.rating`, `reviewCount`, `hours` | Only when the request gives them or you saw them on Google. They go on the first screen. |
 | `hero.text` | What happened to them, then what to do on this page. |
 | `services` | 6 or 7, best first. The first six become big cards. Each `text` says something a mechanic would say, not an ad. |
 | `problems` | Four things customers say out loud, in their words. "It just clicks." |
@@ -57,19 +65,31 @@ Fix every `FIX` line. Read the `note` lines.
 
 ### 5. Publish it
 ```
-npx -y tsx scripts/preview.ts publish previews/<name>.json
-npx -y tsx scripts/preview.ts look <slug>
+npx -y tsx scripts/preview.ts publish previews/<name>.json --draft
+npx -y tsx scripts/preview.ts look <slug>-draft
 ```
-It is live right away. The link and its numbers stay the same when you publish again.
+The draft has its own link, so the owner never sees a half-done page. `look` opens it like a customer: it uses the tool, reads the whole page against `brief`, and saves pictures. Fix everything it reports.
 
 ### 6. Look at both pictures
-Open them and answer honestly:
+Open them at full size and answer honestly:
 1. Cover the logo. Could this still only be this shop? If not, the headline and the text are too general.
 2. Is the first photo the right trade, and can you read the headline on it?
 3. Does any word break badly or get cut off?
-4. Would the owner find something wrong?
+4. Would the owner find something wrong? Read every service, button and form choice as if it were your shop.
+5. Is any photo there twice, or from another trade?
+6. Is the thing that makes them different on the first screen?
+7. Is the logo sharp, with no box around it?
+8. Put it next to the reference for this trade. Is it as good? If not, name what is weaker and fix that.
 
-Fix the file and publish again. Two rounds are normal.
+One "no" means fix the file and publish the draft again. Two or three rounds are normal. If it is still not good after three, stop and tell the user what the kit is missing. Don't hand over a page you wouldn't show the owner.
+
+When everything is right:
+```
+npx -y tsx scripts/preview.ts publish previews/<name>.json
+npx -y tsx scripts/preview.ts look <slug>
+npx -y tsx scripts/preview.ts remove <slug>-draft --yes
+```
+The link and its numbers stay the same when you publish again.
 
 ### 7. Tell the user
 The link, the idea in one sentence, where the facts came from, and what you could not confirm. Then commit only `previews/<name>.json`.

@@ -50,5 +50,9 @@
     "request": "It just clicks when I turn the key. 2015 F-150.",
     "question": "What’s it doing?",
     "reply": "My truck won’t start, it just clicks. Can you look at it tomorrow?"
+  },
+  "brief": {
+    "show": ["Sapulpa", "video"],
+    "avoid": ["transmission", "collision", "towing"]
   }
 }

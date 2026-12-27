@@ -776,6 +776,7 @@ function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'her
       },
       copy: { ...source.copy, servicesKicker: words.services.kicker, servicesTitle: words.services.title, serviceCta: words.services.cta, whyKicker: 'About the shop', aboutFallback: (name, location) => `${name} in ${location}.` },
       areaService: own.areaService,
+      inventory: source.inventory && { ...source.inventory, intro: 'Tap one to see it bigger, then ask us about it.' },
       hero: { ...source.hero, directionsCta: 'Get directions', eyebrow: undefined },
       quickMatch: { ...source.quickMatch, layout: 'cards', kicker: 'Sound familiar?', title: ['Start with', 'your problem'], intro: 'Pick the one that sounds like yours.', items: [] },
       gallery: gallery
@@ -831,6 +832,7 @@ const roadside = reuse(roadsideProfile, {
 })
 const performance = reuse(performanceProfile, {
   label: 'Performance and custom builds', tool: 'Build planner with vehicle, goal and focus.', category: 'Auto tune up service', search: 'performance shop', areaService: 'Performance work',
+  gallery: { title: 'Power, sound and paint', items: performanceProfile.gallery!.items },
   modules: ['build', 'gallery'], defaultHeroCta: 'Plan my build',
   words: { services: { kicker: 'What we build', title: ['Power, sound', 'and stance'], cta: 'Start with this' }, quote: { title: 'Plan your build', subtitle: 'Tell us about the car and what you want out of it.', ask: 'Where do we start?', notes: 'What’s already done to it, and what you want next' }, how: { title: ['From your list', 'to the first pull'], intro: 'Good builds start with a straight talk about the car, the goal and the money.', image: 17575475, steps: [['Tell us about the car', 'What it is, what’s done to it and what you want.'], ['We plan it with you', 'Parts, order of work and what it costs.'], ['Come get it', 'We build it and go over it with you before you drive off.']] } },
   problems: [{ topic: 'tuning', says: 'I want more power.' }, { topic: 'exhaust', says: 'I want it to sound right.' }, { topic: 'suspension', says: 'I want it lower.' }, { topic: 'brakes', says: 'It’s fast, but it won’t stop.' }],

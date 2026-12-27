@@ -49,5 +49,9 @@
     "request": "Hit a deer on 141. Front fender and headlight. 2019 Ram.",
     "question": "What happened to it?",
     "reply": "Hit a deer last night. It still drives. Can I bring it by?"
+  },
+  "brief": {
+    "show": ["Granger"],
+    "avoid": ["oil change", "detailing"]
   }
 }

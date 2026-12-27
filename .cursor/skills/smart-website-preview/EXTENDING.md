@@ -14,7 +14,7 @@ Only with the user's OK, and with a strong model. Everything added here is reuse
 | Demo scenes in the sticky card | `components/templates/cleaning/v1/` and `lib/previews/value-offer.ts` |
 | Price and its last day | `lib/constants/preview-price.ts` |
 
-The tools that set the level: `SymptomExplorer` (see-through truck, dashboard), `DamageStudio` (mark the damage), `DetailStudio` (wash the truck), `PartsExplorer` (take it apart). The newer ones share `studio.tsx`.
+The tools that set the level: `SymptomExplorer` (see-through truck, dashboard), `DamageStudio` (mark the damage), `DetailStudio` (wash the truck), `PartsExplorer` (take it apart), `TireStudio` (tap the tires, wear the tread down, read the size off the sidewall). The newer ones share `studio.tsx`.
 
 ## The parts every tool is made of
 
@@ -34,7 +34,10 @@ Reuse these before drawing anything new. All of them take the shop's colors, wor
 ## Smallest change first
 
 1. **A photo.** Look at it at full size. Add it to `heroes` with `fx` and `fy` on the subject, or to the gallery with a short title.
-2. **A trade that fits an existing tool.** Copy the closest entry in `trades.ts`, change topics, photos, form options and words. No real business names in there.
+   When stock photos don't show the right thing, make our own: `public/trade-photos/<number below 1000>.webp` and `<number>-phone.webp`. Use the number like any other photo id.
+2. **A trade that fits an existing tool.** Use `reuse()` in `trades.ts`. It asks for the trade's own `words` (services, form, how it works), so no other shop's wording comes along. No real business names in there. Then publish a test page with every topic and read it from top to bottom.
+
+`trimForm` hides form choices for work the shop didn't list. Keep it on for new trades.
 3. **A new tool.** Only when customers of this trade describe their problem in a way no tool covers.
 
 ## What a tool has to do

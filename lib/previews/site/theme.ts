@@ -73,7 +73,7 @@ export function buildTheme(base: BaseKey, brand: string, font: FontKey): Theme {
   return {
     bg, surface, surface2, accent, onBrand,
     brand: button,
-    mark: brighten(button, surface, 4.6),
+    mark: brighten(brand.toUpperCase(), surface, 4.6),
     radius: FONTS[font].radius,
     heading: FONTS[font].heading,
     finish: 'brushed',

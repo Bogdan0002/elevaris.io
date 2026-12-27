@@ -112,7 +112,7 @@ export function TireStudio() {
   // New or used decides which tires they get a price on; the problems decide the rest.
   const optionOf = (picked: Concern[]) => {
     const wanted = data.kinds.find((item) => item.label === kind)?.option || data.option
-    const asked = Array.from(new Set(picked.filter((item) => item.id.startsWith(PROBLEM)).map((item) => (item.option === data.option ? wanted : item.option))))
+    const asked = Array.from(new Set(picked.filter((item) => item.id.startsWith(PROBLEM) && item.option !== 'unsure').map((item) => (item.option === data.option ? wanted : item.option))))
     return asked.length > 1 ? data.severalOption : asked[0] || wanted
   }
 
@@ -325,7 +325,7 @@ function Tread({ depth, screw, still }: { depth: number; screw: boolean; still: 
         <image href="/tire-studio/tread-bald.webp" width="1280" height="720" style={{ opacity: clamp((3 - depth) / 3), ...fade }} />
         {screw && (
           <motion.g initial={still ? false : { opacity: 0, scale: 2 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <image href="/tire-studio/screw.webp" x="700" y="285" width="124" height="124" />
+            <image href="/tire-studio/screw.webp" x="462" y="300" width="124" height="124" />
           </motion.g>
         )}
       </g>

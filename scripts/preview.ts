@@ -106,7 +106,7 @@ function changedEngine(): string[] {
 
 async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }> {
   const { file } = read(path)
-  const neighbors: Neighbor[] = (await rows()).map(({ slug, config }) => ({ slug, headline: config.hero?.headline, site: config.site }))
+  const neighbors: Neighbor[] = (await rows()).filter(({ slug }) => !slug.endsWith('-draft')).map(({ slug, config }) => ({ slug, headline: config.hero?.headline, site: config.site }))
   // The other files in the folder, so nobody hands in a reference with a new name on it.
   for (const name of readdirSync('previews').filter((item) => item.endsWith('.json') && resolve('previews', item) !== resolve(path!))) {
     const other = parsePreviewFile(JSON.parse(readFileSync(join('previews', name), 'utf8').replace(/^\uFEFF/, ''))).file

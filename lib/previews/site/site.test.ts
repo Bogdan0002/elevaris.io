@@ -84,6 +84,18 @@ for (const name of readdirSync(new URL('../../../previews', import.meta.url)).fi
   assert.deepEqual(checkPreviewFile(file).filter((item) => item.level === 'fix'), [], name)
 }
 
+/* The form only asks about what the shop does. */
+const tireShop = fileFor('tires')
+const tireServices = (topics: string[]) => ({ ...tireShop, services: topics.map((topic, index) => ({ ...tireShop.services[index], topic })), problems: tireShop.problems.map((item) => ({ ...item, topic: 'set' })) })
+const onlyTires = profileFor(buildPreviewConfig(tireServices(['new', 'set', 'used', 'mounting', 'valve'])))!
+assert.deepEqual(onlyTires.quote.options.filter((item) => !item.hidden).map((item) => item.key), ['new', 'used', 'mount', 'valve', 'unsure'])
+assert.deepEqual(onlyTires.tireStudio?.problems.map((item) => item.option), ['new', 'unsure', 'valve', 'mount', 'new', 'new'], 'a problem never leads to a service the shop left out')
+assert.ok(checkPreviewFile({ ...tireServices(['new', 'set', 'used', 'mounting']), problems: tireShop.problems.map((item) => ({ ...item, topic: 'brakes' })) }).some((item) => item.where.startsWith('problems')), 'no problem cards for work they don’t do')
+assert.ok(checkPreviewFile({ ...tireShop, closing: 'Brakes too', brief: { show: ['Sunday'], avoid: ['brake'] } }).some((item) => item.level === 'fix' && item.where === 'closing'), 'what the request rules out stays out')
+/* A dark red stays red when it is made readable. */
+const red = buildTheme('ink', '#7A1512', 'sport').mark!
+assert.ok(parseInt(red.slice(1, 3), 16) - parseInt(red.slice(5, 7), 16) > 130, `${red} is pink`)
+
 /* The check catches what owners would laugh at. */
 const base = fileFor('mechanic')
 const complains = (change: Partial<PreviewFile>, where: string) => assert.ok(checkPreviewFile({ ...base, ...change }).some((item) => item.level === 'fix' && item.where.startsWith(where)), `should complain about ${where}`)

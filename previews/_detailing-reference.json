@@ -50,5 +50,9 @@
     "request": "Full detail, and there’s a lot of dog hair. 2021 Tahoe.",
     "question": "What are you driving, and how bad is it?",
     "reply": "2021 Tahoe. Two kids and a lab. It’s bad."
+  },
+  "brief": {
+    "show": ["come to you", "dog"],
+    "avoid": ["mechanic", "body work", "tint"]
   }
 }

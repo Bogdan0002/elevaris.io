@@ -53,7 +53,8 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     if (site.gallery?.length) return site.gallery.flatMap((id) => all.filter((item) => item.image === id))
     if (!preset.trimForm) return turned.slice(0, 5)
     // Photos the page hasn't shown yet come first.
-    return [...turned.filter((item) => !usedImages.has(item.image)), ...turned.filter((item) => usedImages.has(item.image))].slice(0, 5)
+    const free = turned.filter((item) => ![photo.id, about, howImage, reviewImage].includes(item.image))
+    return [...free.filter((item) => !usedImages.has(item.image)), ...free.filter((item) => usedImages.has(item.image))].slice(0, 5)
   }
 
   /** A picture the big spots of the page don't show yet. */
@@ -67,8 +68,8 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   })
   const offered = new Set(services.map((item) => item.option))
   const isOffered = (option: string) => !preset.trimForm || offered.has(option) || !preset.topics.some((item) => item.option === option)
-  /** The closest thing this shop does do, for a problem it has no own service for. */
-  const nearest = (option: string) => [option, ...(option === 'flat' ? ['valve'] : [])].find(isOffered) || 'unsure'
+  /** A tire that loses air can still be a valve stem when the shop doesn't list flat repair. Anything else it doesn't list stays open. */
+  const nearest = (id: string, option: string) => [option, ...(id === 'leak' ? ['valve'] : [])].find(isOffered) || 'unsure'
 
   return {
     ...base,
@@ -100,7 +101,9 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       directionsCta: site.mobile ? undefined : 'Get directions',
     },
     services,
-    tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
+    // No fleet section for a shop that didn't list fleet work.
+    modules: preset.trimForm && !offered.has('fleet') ? base.modules?.filter((item) => item !== 'fleet') : base.modules,
+    tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.id, item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
     // Don't ask about machine work when the shop didn't list it.
     quote: preset.trimForm ? { ...base.quote, options: base.quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? base.quote : { ...base.quote, options: base.quote.options.map((item) => (item.key === 'machine' && base.quote.options.length > 7 ? { ...item, hidden: true } : item)) },
     quickMatch: {

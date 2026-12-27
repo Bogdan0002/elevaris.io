@@ -22,7 +22,7 @@ const seed = (value: string) => Array.from(value).reduce((sum, char) => (sum * 3
 
 export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'business' | 'slug'>): SpecialtyProfile {
   const preset = tradePreset(site.trade, Boolean(site.truckStudio))
-  const base = preset.profile
+  const base = site.paintStudio ? paintProfile(preset.profile) : preset.profile
   const { name, city, state } = config.business
   const place = [city, state].filter(Boolean).join(', ')
   const topicOf = (key: string) => preset.topics.find((item) => item.key === key)
@@ -78,7 +78,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     theme: buildTheme(site.truckStudio ? 'carbon' : site.look.base, site.look.brand, site.look.font),
     wordmark: site.look.wordmark ? { ...site.look.wordmark, slant: site.look.font === 'sport' } : undefined,
     logoPlate: site.logoPlate ? 'light' : undefined,
-    favicon: site.edition?.emblem || site.truckStudio?.emblem || faviconFor(site),
+    favicon: site.paintStudio?.emblem || site.edition?.emblem || site.truckStudio?.emblem || faviconFor(site),
     // A mobile business shows the area it covers, not a pin people would drive to.
     mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
     visit: site.mobile
@@ -141,6 +141,55 @@ const ICON_SHAPES = {
   hex: 'M32 2L58 17V47L32 62L6 47V17Z',
   circle: 'M32 3A29 29 0 1 1 31.99 3Z',
   plate: 'M8 8H56L62 14V50L56 56H8L2 50V14Z',
+}
+
+/** Keep paint requests and marked panels in the same project and photo form. */
+function paintProfile(base: SpecialtyProfile): SpecialtyProfile {
+  const damage = base.damageStudio!
+  return {
+    ...base,
+    quote: {
+      ...base.quote,
+      title: 'Project estimate',
+      subtitle: 'Add your vehicle details and a few photos for the shop.',
+      optionsTitle: 'What’s the project?',
+      options: [
+        ...base.quote.options.filter(({ key }) => !['hail', 'unsure', 'several'].includes(key)),
+        { key: 'custom', label: 'Custom paint inquiry', icon: 'Brush' },
+        { key: 'restoration', label: 'Restoration inquiry', icon: 'Sparkles' },
+        { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+        { key: 'several', label: 'Multiple project details', icon: 'ClipboardList', hidden: true },
+      ],
+      fields: base.quote.fields.filter(({ key }) => !['insurance', 'drives'].includes(key)).map(field => {
+        if (field.key === 'concerns') return { ...field, label: 'Project details' }
+        if (field.key === 'color') return { ...field, label: 'Current color', placeholder: 'Current color' }
+        if (field.key === 'notes') return { ...field, label: 'Project notes', placeholder: 'What would you like to repair or change?' }
+        return field
+      }),
+      photoLabel: 'Add damage or inspiration photos',
+      summaryNoun: 'project',
+      ticket: { heading: 'Here’s what the shop gets', title: 'New project estimate' },
+    },
+    damageStudio: {
+      ...damage,
+      kicker: 'Body repair',
+      title: ['Show us', 'the damage.'],
+      intro: 'Choose a damage type, then tap each affected panel. You can add photos with your request.',
+      tapTitle: 'Pick a panel',
+      startText: 'Turn the vehicle to find the damaged area. Select as many spots and damage types as you need.',
+      listTitle: 'Project list',
+      cta: 'Request a project estimate',
+      kinds: [
+        ...damage.kinds.filter(item => item.id !== 'hail').map(item => item.id === 'paint' ? { ...item, label: 'Paint damage' } : item),
+        { id: 'collision', label: 'Collision damage', option: 'collision', tip: 'Take a wide shot that shows where the panels meet and a close-up of the impact.' },
+      ],
+    },
+    gallery: base.gallery && {
+      ...base.gallery, kicker: 'Project inspiration', title: 'From bare panels to final finish',
+      intro: 'Stock photography for inspiration. These images come from a reference collection and do not show customer work by the shop.',
+      filters: ['All', 'Body', 'Paint', 'Finish'],
+    },
+  }
 }
 
 /** Browser tab icon drawn from the shop's emblem, so the tab isn't ours. */

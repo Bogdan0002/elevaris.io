@@ -5,7 +5,7 @@
 import type { PartsVehicle, PartsView } from './parts-map'
 import type { SymptomTarget } from './symptom-map'
 
-export type DamageKind = 'dent' | 'scratch' | 'crack' | 'rust' | 'hail' | 'paint'
+export type DamageKind = 'dent' | 'scratch' | 'crack' | 'rust' | 'hail' | 'paint' | 'collision'
 
 /** Where a vehicle studio opens: which side, what is already picked, and which panel. */
 export interface StudioTarget {

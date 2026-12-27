@@ -40,6 +40,24 @@ export function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05)
 }
 
+/** Makes the color lighter until it reads on the given background. It keeps its strength, so a dark red turns bright red and not pink. */
+function brighten(hex: string, against: string, target: number): string {
+  const [r, g, b] = toRgb(hex).map((value) => value / 255)
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), spread = max - min
+  if (spread < 0.12) return lift(hex, against, target)
+  const hue = (max === r ? ((g - b) / spread + 6) % 6 : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4) * 60
+  const middle = (max + min) / 2
+  const own = spread / (1 - Math.abs(2 * middle - 1))
+  // Quiet colors stay quiet.
+  const strength = Math.min(1, own < 0.5 ? own : Math.max(own, 0.85))
+  let color = hex
+  for (let level = middle; level < 0.95 && contrast(color, against) < target; level += 0.015) {
+    const reach = strength * Math.min(level, 1 - level)
+    color = toHex([0, 8, 4].map((step) => { const at = (step + hue / 30) % 12; return 255 * (level - reach * Math.max(-1, Math.min(at - 3, 9 - at, 1))) }))
+  }
+  return color
+}
+
 /** Mixes toward white until the color reads on the given background. */
 function lift(hex: string, against: string, target: number): string {
   let color = hex
@@ -55,7 +73,7 @@ export function buildTheme(base: BaseKey, brand: string, font: FontKey): Theme {
   return {
     bg, surface, surface2, accent, onBrand,
     brand: button,
-    mark: lift(button, surface, 5),
+    mark: brighten(button, surface, 4.6),
     radius: FONTS[font].radius,
     heading: FONTS[font].heading,
     finish: 'brushed',

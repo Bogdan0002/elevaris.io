@@ -6,7 +6,7 @@ import { ArrowRight, Phone, Plus, RotateCcw, X } from 'lucide-react'
 import { formatPhoneDisplay, formatPhoneLink } from '@/lib/previews/helpers'
 import type { PartsVehicle } from '@/lib/previews/specialty/parts-map'
 import type { StudioCopy } from '@/lib/previews/specialty/types'
-import { concernText, concernsRequest, groupConcerns, optionFor, useConcerns } from './concerns-store'
+import { concernText, concernsRequest, groupConcerns, optionFor, useConcerns, type Concern } from './concerns-store'
 import { Kicker, Reveal, Title, brandButton, radius, scrollToQuote, useHeading, useSpecialty } from './shared'
 
 /** Everything the vehicle studios share: frame, tabs, picture box and the request that ends up in the form. */
@@ -29,7 +29,7 @@ export function useNear(ref: RefObject<HTMLElement>): [boolean, () => void] {
   return [near, () => setNear(true)]
 }
 
-export function StudioSection({ id, copy, sectionRef, stage, side, canSend }: {
+export function StudioSection({ id, copy, sectionRef, stage, side, canSend, optionOf, values }: {
   id: string
   copy: StudioCopy
   sectionRef: RefObject<HTMLElement>
@@ -37,6 +37,10 @@ export function StudioSection({ id, copy, sectionRef, stage, side, canSend }: {
   side: ReactNode
   /** Extra things to add to the request right before it is sent. */
   canSend?: () => void
+  /** Which form option the list leads to. Left out, it follows from the options in the list. */
+  optionOf?: (list: Concern[]) => string
+  /** Form fields this tool already knows, for example the tire size. */
+  values?: () => Record<string, string>
 }) {
   return (
     <section ref={sectionRef} id={id} className="relative scroll-mt-[calc(var(--preview-bar,0px)+2.25rem)] overflow-hidden bg-[var(--surface)] py-14 md:py-20">
@@ -52,7 +56,7 @@ export function StudioSection({ id, copy, sectionRef, stage, side, canSend }: {
           {stage}
           <div className="grid gap-4">
             {side}
-            <StudioRequest copy={copy} beforeSend={canSend} />
+            <StudioRequest copy={copy} beforeSend={canSend} optionOf={optionOf} values={values} />
           </div>
         </div>
       </div>
@@ -115,7 +119,7 @@ export function bringBack(stage: HTMLElement | null, still: boolean) {
   }, 60)
 }
 
-function StudioRequest({ copy, beforeSend }: { copy: StudioCopy; beforeSend?: () => void }) {
+function StudioRequest({ copy, beforeSend, optionOf, values }: { copy: StudioCopy; beforeSend?: () => void; optionOf?: (list: Concern[]) => string; values?: () => Record<string, string> }) {
   const { config, requestQuote } = useSpecialty()
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
@@ -137,7 +141,7 @@ function StudioRequest({ copy, beforeSend }: { copy: StudioCopy; beforeSend?: ()
     beforeSend?.()
     setTyped('')
     const chosen = latest.current.filter((item) => item.option)
-    requestQuote(optionFor(chosen, copy.severalOption, copy.option))
+    requestQuote(optionOf ? optionOf(latest.current) : optionFor(chosen, copy.severalOption, copy.option), undefined, undefined, values?.())
     // The form grows once the list is in it, so line it up again.
     window.setTimeout(scrollToQuote, 700)
   }

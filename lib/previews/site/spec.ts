@@ -105,6 +105,13 @@ export const previewFileSchema = z.object({
   closing: text(44),
   slogan: text(70),
   demo,
+  /** What the request itself asked for. The script looks for both lists on the finished page. */
+  brief: z.object({
+    /** Words that must be readable on the page: the rating, "Sunday", what makes this shop different. */
+    show: z.array(text(40)).min(1).max(10),
+    /** Words that may not be on the page: services they don't do. Empty when the request names none. */
+    avoid: z.array(text(40)).max(16),
+  }).strict().optional(),
   /** Facts someone checked, so words like "family owned" or "certified" are allowed. Say where it came from. */
   verified: z.array(z.string()).optional(),
   /** Set only after the owner of this project agreed to a new or changed component for this preview. */

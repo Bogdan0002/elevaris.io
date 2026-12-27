@@ -37,7 +37,7 @@
       "Drake's Diesel Service LLC is on US-266 in Henryetta, near the I-40 corridor. Drivers bring diesel-powered vehicles in when the engine is acting up and the truck still has a job waiting.",
       "Show us the problem on this page. You do not need the part name. Tell us what it is doing and what you drive, and we will call you back."
     ],
-    "photo": 7541344
+    "photo": 28942186
   },
   "facts": ["Diesel-powered vehicles", "On US-266 in Henryetta", "Near the I-40 corridor", "Tap the truck, then tell us"],
   "problems": [
@@ -46,7 +46,7 @@
     { "topic": "exhaust", "says": "It's blowing black smoke." },
     { "topic": "light", "says": "A dash light came on." }
   ],
-  "gallery": [7564861, 7541344, 6720519, 7019604, 6720551],
+  "gallery": [7019604, 7541344, 6720519, 28264496, 6720551],
   "closing": "What's the diesel doing?",
   "slogan": "Tell us what the diesel is doing.",
   "demo": {

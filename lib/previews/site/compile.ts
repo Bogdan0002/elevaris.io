@@ -1,5 +1,5 @@
 import { specialtyProfileFor } from '../specialty'
-import { pexels } from '../specialty/presentation'
+import { OWN_PHOTOS, pexels } from '../specialty/presentation'
 import type { SpecialtyProfile } from '../specialty/types'
 import type { PreviewConfig } from '../types'
 import type { SiteConfig } from './spec'
@@ -12,7 +12,7 @@ export function profileFor(config: Pick<PreviewConfig, 'templateId' | 'site' | '
 }
 
 /** Same photo, cut upright around its subject for phones. */
-export const phoneCrop = (photo: HeroPhoto) =>
+export const phoneCrop = (photo: HeroPhoto) => photo.id < OWN_PHOTOS ? `/trade-photos/${photo.id}-phone.webp` :
   `https://images.pexels.com/photos/${photo.id}/pexels-photo-${photo.id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=900&h=1062&crop=focalpoint&fp-x=${photo.fx ?? 0.5}&fp-y=${photo.fy ?? 0.5}`
 
 const sameText = (name: string) => new RegExp(`^${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
@@ -39,7 +39,6 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   const rest = all.filter((item) => item !== lead)
   const turn = rest.length ? start % rest.length : 0
   const turned = lead ? [lead, ...rest.slice(turn), ...rest.slice(0, turn)] : []
-  const gallery = site.gallery?.length ? site.gallery.flatMap((id) => all.filter((item) => item.image === id)) : turned.slice(0, 5)
 
   const usedImages = new Set<number>()
   const freshImage = (images: number[]) => {
@@ -47,6 +46,29 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     usedImages.add(id)
     return id
   }
+  const about = site.about.photo || base.images.about
+  if (preset.trimForm) [photo.id, about, base.paint?.image].forEach((id) => id && usedImages.add(id))
+
+  const galleryItems = () => {
+    if (site.gallery?.length) return site.gallery.flatMap((id) => all.filter((item) => item.image === id))
+    if (!preset.trimForm) return turned.slice(0, 5)
+    // Photos the page hasn't shown yet come first.
+    return [...turned.filter((item) => !usedImages.has(item.image)), ...turned.filter((item) => usedImages.has(item.image))].slice(0, 5)
+  }
+
+  /** A picture the big spots of the page don't show yet. */
+  const other = (image: number | undefined, taken: number[]) => (!preset.trimForm || !image || !taken.includes(image) ? image : all.map((item) => item.image).find((id) => !taken.includes(id)) || image)
+  const howImage = other(base.paint?.image, [photo.id, about])
+  const reviewImage = other(base.images.process, [photo.id, about, howImage || 0])!
+
+  const services = site.topics.flatMap(({ name: service, topic: key }) => {
+    const found = topicOf(key)
+    return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)] }] : []
+  })
+  const offered = new Set(services.map((item) => item.option))
+  const isOffered = (option: string) => !preset.trimForm || offered.has(option) || !preset.topics.some((item) => item.option === option)
+  /** The closest thing this shop does do, for a problem it has no own service for. */
+  const nearest = (option: string) => [option, ...(option === 'flat' ? ['valve'] : [])].find(isOffered) || 'unsure'
 
   return {
     ...base,
@@ -77,12 +99,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       secondaryOption: undefined,
       directionsCta: site.mobile ? undefined : 'Get directions',
     },
-    services: site.topics.flatMap(({ name: service, topic: key }) => {
-      const found = topicOf(key)
-      return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)] }] : []
-    }),
+    services,
+    tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
     // Don't ask about machine work when the shop didn't list it.
-    quote: site.topics.some((item) => item.topic === 'machine') ? base.quote : { ...base.quote, options: base.quote.options.map((item) => (item.key === 'machine' && base.quote.options.length > 7 ? { ...item, hidden: true } : item)) },
+    quote: preset.trimForm ? { ...base.quote, options: base.quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? base.quote : { ...base.quote, options: base.quote.options.map((item) => (item.key === 'machine' && base.quote.options.length > 7 ? { ...item, hidden: true } : item)) },
     quickMatch: {
       ...base.quickMatch,
       items: (site.problems.length ? site.problems : preset.problems).flatMap((item, index) => {
@@ -98,8 +118,8 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
         }]
       }),
     },
-    paint: base.paint?.steps && base.hero.primaryHref ? { ...base.paint, cta: button } : base.paint,
-    gallery: base.gallery ? { ...base.gallery, items: gallery } : undefined,
+    paint: base.paint?.steps && (base.hero.primaryHref || preset.trimForm) ? { ...base.paint, image: howImage!, cta: button } : base.paint,
+    gallery: base.gallery ? { ...base.gallery, items: galleryItems() } : undefined,
     copy: {
       ...base.copy,
       whyTitle: site.about.title,
@@ -109,7 +129,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       finalTitle: site.closing,
       showUnratedStars: false,
     },
-    images: { ...base.images, about: site.about.photo || base.images.about },
+    images: { ...base.images, about, process: reviewImage },
   }
 }
 

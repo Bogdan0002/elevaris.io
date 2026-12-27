@@ -38,6 +38,8 @@ export interface TradePreset {
   problems: Array<{ topic: string; says: string }>
   defaultHeroCta: string
   facts: string[]
+  /** Only ask about what this shop does: form choices for services that aren't in its file stay out. */
+  trimForm?: boolean
   /** Neutral profile for everything the shop doesn't write itself. */
   profile: SpecialtyProfile
 }
@@ -605,16 +607,174 @@ const salvage: TradePreset = {
   profile: salvageProfile,
 }
 
+/* ---------- Tire shops: tap the tires, wear down the tread, read the size ---------- */
+
+const tireProfile = neutral(tireAutoProfile, {
+  logoIcon: 'CircleDot',
+  hero: { ...tireAutoProfile.hero, eyebrow: undefined, shopCta: undefined, directionsCta: 'Get directions', primaryHref: '#tire-studio', primaryCta: 'Get a tire price', headline: () => 'Four tires. One price.', subheadline: () => 'Tap the tires you need, add your size and we’ll tell you what we have and what it costs.' },
+  areaService: 'New and used tires',
+  quote: {
+    title: 'Get a tire price',
+    subtitle: 'Tell us what you drive. We’ll get back to you with a price.',
+    optionsTitle: 'What do you need?',
+    options: [
+      { key: 'new', label: 'New tires', icon: 'Circle' },
+      { key: 'used', label: 'Used tires', icon: 'Recycle' },
+      { key: 'flat', label: 'Flat or losing air', icon: 'LifeBuoy' },
+      { key: 'mount', label: 'Mounting or balancing', icon: 'RefreshCw' },
+      { key: 'valve', label: 'Valve stem', icon: 'Activity' },
+      { key: 'order', label: 'A certain tire', icon: 'Search' },
+      { key: 'alignment', label: 'Alignment', icon: 'Crosshair' },
+      { key: 'brakes', label: 'Brakes', icon: 'Disc' },
+      { key: 'oil', label: 'Oil change', icon: 'Droplets' },
+      { key: 'unsure', label: 'I’m not sure', icon: 'HelpCircle' },
+      { key: 'several', label: 'Tires and a few other things', icon: 'ClipboardList', hidden: true },
+    ],
+    fields: [
+      { key: 'concerns', label: 'Your tires', type: 'concerns' },
+      { key: 'size', label: 'Tire size', type: 'text', placeholder: 'Tire size, like 225/65R17', showFor: ['new', 'used', 'order', 'several', 'unsure'] },
+      { key: 'count', label: 'How many?', type: 'chips', options: ['1', '2', '3', '4'], showFor: ['new', 'used', 'order', 'flat', 'mount', 'several', 'unsure'] },
+      { key: 'year', label: 'Year', type: 'year', half: true },
+      { key: 'make', label: 'Make', type: 'make', half: true },
+      { key: 'model', label: 'Model', type: 'text', placeholder: 'Model, like Equinox or F-150' },
+      { key: 'when', label: 'When do you need them?', type: 'select', options: ['As soon as you can', 'This week', 'This weekend', 'Next week', 'Just checking the price'] },
+      { key: 'notes', label: 'Anything else', type: 'textarea', placeholder: 'A brand you like, your budget, how it drives' },
+    ],
+    photo: true,
+    photoLabel: 'Add a photo of the sidewall (optional)',
+    submit: 'Get my price',
+    summaryNoun: 'tire',
+    ticket: { heading: 'Here’s what the shop gets', title: 'New tire request' },
+  },
+  tireStudio: {
+    kicker: 'Your tires',
+    title: ['Tap the ones', 'you need'],
+    intro: 'Pick the tires, see how worn they are and add your size. The shop gets all of it at once.',
+    tapTitle: 'Tap your tires',
+    askTitle: 'What’s going on?',
+    listTitle: 'Your request',
+    emptyText: 'Everything you tap lands here.',
+    cta: 'Get my tire price',
+    option: 'new',
+    severalOption: 'several',
+    problems: [
+      { id: 'worn', label: 'Worn out', option: 'new', show: 'tread', depth: 2, text: 'Worn on just one edge? Tell us which one. It says a lot about why.' },
+      { id: 'screw', label: 'Nail or screw', option: 'flat', show: 'tread', text: 'Leave it where it is. Pulling it out lets the air go all at once.' },
+      { id: 'leak', label: 'Keeps losing air', option: 'flat', text: 'Tell us how often you top it up. The leak can be in the tread, the rim or the valve stem.' },
+      { id: 'shake', label: 'Shakes at speed', option: 'mount', text: 'Often a wheel that’s out of balance. Tell us how fast you’re going when it starts.' },
+      { id: 'bulge', label: 'Crack or bulge', option: 'new', text: 'A bulge means the tire is broken on the inside. Stay off the highway until someone looks at it.' },
+      { id: 'fresh', label: 'Just want new ones', option: 'new', text: 'Add your size on the next step and we’ll come back with a price for the set.' },
+    ],
+    kindTitle: 'New or used?',
+    kinds: [{ label: 'New', option: 'new' }, { label: 'Used', option: 'used' }, { label: 'Either', option: 'new' }],
+  },
+  quickMatch: { layout: 'cards', kicker: 'Sound familiar?', title: ['What are yours', 'doing?'], intro: 'Pick the one that sounds like yours.', items: [] },
+  modules: ['tire-studio', 'gallery', 'paint'],
+  leadModules: ['tire-studio'],
+  tireSize: undefined, paths: undefined, pathsCopy: undefined,
+  gallery: {
+    nav: 'The shop', kicker: 'In the shop', title: 'Rubber, rims and tread', intro: '', filters: [],
+    items: [
+      { image: 113, title: 'All-terrains on a black pickup', tag: 'Trucks' },
+      { image: 112, title: 'Pulling your size', tag: 'Tires' },
+      { image: 105, title: 'Going on the rim', tag: 'Service' },
+      { image: 107, title: 'Four new ones on the SUV', tag: 'Cars' },
+      { image: 106, title: 'Used, with miles left', tag: 'Tires' },
+      { image: 103, title: 'On the balancer', tag: 'Service' },
+      { image: 111, title: 'Torqued by hand', tag: 'Service' },
+      { image: 108, title: 'A full set', tag: 'Tires' },
+      { image: 104, title: 'New valve stem', tag: 'Service' },
+      { image: 39375196, title: 'All-terrain on a red pickup', tag: 'Trucks' },
+      { image: 5640639, title: 'On the rack', tag: 'Tires' },
+    ],
+  },
+  paint: {
+    kicker: 'How it works', title: ['From your phone', 'to four new tires'], intro: 'No calling around with a flashlight in your mouth, reading numbers off a tire.', image: 102, option: 'new', cta: 'Get a tire price',
+    steps: HOW([
+      ['Tap your tires', 'One, two or all four. Add the size if you have it, or a photo of the sidewall.'],
+      ['We check what we have', 'You get a call or a text with the price, new or used.'],
+      ['Pull in', 'We mount them, balance them and you drive home on them.'],
+    ]),
+  },
+  copy: {
+    ...tireAutoProfile.copy,
+    servicesKicker: 'What we do', servicesTitle: ['Tires and wheels,', 'start to finish'], whyKicker: 'About the shop', serviceCta: 'Get a price',
+    finalTitle: 'What size do you need?', aboutFallback: (name, location) => `${name} sells and mounts new and used tires in ${location}.`,
+  },
+  images: { about: 112, process: 103 },
+  ai: { ...tireAutoProfile.ai, subject: 'a tire shop', categories: ['Tire shop'], offer: 'Tap the tires you need and get a price from the shop' },
+})
+
+const tires: TradePreset = {
+  label: 'Tire shop',
+  tool: 'A see-through car or pickup with four real tires to tap, a tread the visitor wears down with a penny test, and the size on the sidewall.',
+  category: 'Tire shop',
+  search: 'tire shop',
+  areaService: 'New and used tires',
+  trimForm: true,
+  heroes: [
+    { id: 101, label: 'Big all-terrain on a black wheel in front of full tire racks, dark, room for text on the left', fx: 0.7, fy: 0.5 },
+    { id: 113, label: 'Black lifted pickup on all-terrains outside a shop, sunset', fx: 0.45, fy: 0.5 },
+    { id: 102, label: 'Gloved hands lifting a new tire onto a dark truck, warm light', fx: 0.66, fy: 0.5 },
+    { id: 112, label: 'Worker pulling a tire off a full wall of tires', fx: 0.6, fy: 0.5 },
+    { id: 106, label: 'Row of used tires outside at sunrise, bright', fx: 0.6, fy: 0.5 },
+    { id: 107, label: 'Silver SUV at the shop door in daylight, bright', fx: 0.5, fy: 0.5 },
+    { id: 4833561, label: 'Dark alloy wheel, close', fx: 0.5, fy: 0.5 },
+  ],
+  topics: [
+    topic('new', 'Circle', [108, 112], 'new', 'Pick your tires', { studio: { view: 'tires', pick: 'fresh' } }),
+    topic('set', 'CircleDot', [107, 108], 'new', 'Price a full set', { studio: { view: 'tires', part: 'all' } }),
+    topic('used', 'Recycle', [106, 5640639], 'used', 'Ask for used ones', { studio: { view: 'tires' } }),
+    topic('worn', 'Gauge', [9576099, 109], 'new', 'Check your tread', { studio: { view: 'tread', pick: 'worn' } }),
+    topic('flat', 'LifeBuoy', [19499388, 110], 'flat', 'Show us which one', { studio: { view: 'tread', pick: 'screw' } }),
+    topic('leak', 'Wind', [104, 110], 'flat', 'Show us which one', { studio: { view: 'tires', pick: 'leak' } }),
+    topic('mounting', 'Wrench', [105, 11198985], 'mount', 'Tell us the size', { studio: { view: 'size' } }),
+    topic('balance', 'RefreshCw', [103, 111], 'mount', 'Tell us where it shakes', { studio: { view: 'tires', pick: 'shake' } }),
+    topic('valve', 'Activity', [104, 110], 'valve', 'Show us which one', { studio: { view: 'tires', pick: 'leak' } }),
+    topic('order', 'Search', [112, 5640639], 'order', 'Tell us the size', { studio: { view: 'size' } }),
+    topic('truck', 'Truck', [113, 39375196], 'new', 'Pick your tires', { studio: { view: 'tires', pick: 'fresh' } }),
+    topic('rotation', 'RefreshCw', [17600886, 111], 'mount', 'Set it up', { studio: { view: 'tires' } }),
+    topic('alignment', 'Crosshair', [38324578], 'alignment', 'Tell us what it does'),
+    topic('brakes', 'Disc', [3642618], 'brakes', 'Tell us what it does'),
+    topic('oil', 'Droplets', [13065700], 'oil', 'Book it in'),
+  ],
+  problems: [
+    { topic: 'worn', says: 'Mine are about bald.' },
+    { topic: 'set', says: 'I need all four.' },
+    { topic: 'used', says: 'I just need one used tire.' },
+    { topic: 'balance', says: 'It shakes on the highway.' },
+  ],
+  defaultHeroCta: 'Get a tire price',
+  facts: ['New and used tires', 'Cars, SUVs and pickups', 'Send a photo of the sidewall', 'Call or send a request'],
+  profile: tireProfile,
+}
+
 /* ---------- Trades that reuse the older tools ---------- */
 
-function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'heroes' | 'topics'> & { heroes?: HeroPhoto[]; topics?: Topic[]; modules: ModuleKey[]; cards?: string; gallery?: { title: string; items: GalleryItem[] } }): TradePreset {
-  const { modules, cards = 'Tell us about it', heroes, topics, gallery, ...rest } = own
+/** The words around an older tool. They were written for another shop, so every trade brings its own. */
+interface TradeWords {
+  services: { kicker: string; title: [string, string]; cta: string }
+  quote: { title: string; subtitle: string; ask?: string; notes?: string }
+  how: { title: [string, string]; intro: string; image: number; steps: Array<[string, string]> }
+}
+
+function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'heroes' | 'topics'> & { heroes?: HeroPhoto[]; topics?: Topic[]; modules: ModuleKey[]; words: TradeWords; cards?: string; gallery?: { title: string; items: GalleryItem[] } }): TradePreset {
+  const { modules, words, cards = 'Tell us about it', heroes, topics, gallery, ...rest } = own
+  const { options, fields } = source.quote
   return {
     ...rest,
+    trimForm: true,
     heroes: heroes || heroesFrom(source),
     topics: topics || topicsFrom(source, cards),
     profile: neutral(source, {
-      modules,
+      modules: [...modules, 'paint'],
+      paint: { kicker: 'How it works', title: words.how.title, intro: words.how.intro, image: words.how.image, option: options[0].key, cta: own.defaultHeroCta, steps: HOW(words.how.steps) },
+      quote: {
+        ...source.quote, title: words.quote.title, subtitle: words.quote.subtitle, optionsTitle: words.quote.ask || source.quote.optionsTitle,
+        options: options.some((item) => item.key === 'unsure') ? options : [...options, { key: 'unsure', label: 'Something else', icon: 'HelpCircle' }],
+        fields: fields.map((field) => (field.key === 'notes' && words.quote.notes ? { ...field, placeholder: words.quote.notes } : field)),
+      },
+      copy: { ...source.copy, servicesKicker: words.services.kicker, servicesTitle: words.services.title, serviceCta: words.services.cta, whyKicker: 'About the shop', aboutFallback: (name, location) => `${name} in ${location}.` },
       areaService: own.areaService,
       hero: { ...source.hero, directionsCta: 'Get directions', eyebrow: undefined },
       quickMatch: { ...source.quickMatch, layout: 'cards', kicker: 'Sound familiar?', title: ['Start with', 'your problem'], intro: 'Pick the one that sounds like yours.', items: [] },
@@ -625,28 +785,6 @@ function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'her
   }
 }
 
-const tires = reuse(tireAutoProfile, {
-  label: 'Tire shop', tool: 'Tire size reader. The visitor types the numbers off the sidewall.', category: 'Tire shop', search: 'tire shop', areaService: 'Tires and tire repair',
-  heroes: [
-    { id: 4489732, label: 'Mechanic fitting a wheel on a black classic', fx: 0.4, fy: 0.5 },
-    { id: 4833561, label: 'Big tire at night', fx: 0.5, fy: 0.5 },
-    { id: 4488634, label: 'Wheel and tire up on the lift', fx: 0.5, fy: 0.5 },
-    { id: 28183941, label: 'Lifted truck with lit wheels', fx: 0.5, fy: 0.5 },
-    { id: 4489749, label: 'Mechanic working at a wheel, warm light', fx: 0.5, fy: 0.45 },
-  ],
-  gallery: { title: 'Rubber, rims and repairs', items: [
-    { image: 39375196, title: 'All-terrain on a red pickup', tag: 'Tires' },
-    { image: 17600886, title: 'Getting it back on', tag: 'Service' },
-    { image: 5640639, title: 'On the rack', tag: 'Tires' },
-    { image: 19499388, title: 'Flat, about to be fixed', tag: 'Service' },
-    { image: 38324578, title: 'On the alignment rack', tag: 'Service' },
-    { image: 9576099, title: 'Plenty of tread', tag: 'Tires' },
-    { image: 11198985, title: 'Mounted and torqued', tag: 'Service' },
-  ] },
-  modules: ['tire-size', 'gallery'], defaultHeroCta: 'Get a tire price',
-  problems: [{ topic: 'flat', says: 'I have a flat.' }, { topic: 'tires', says: 'I need four new tires.' }, { topic: 'used', says: 'I just need one used tire.' }, { topic: 'alignment', says: 'It pulls to one side.' }],
-  facts: ['New and used tires', 'Cars, trucks and trailers', 'Send a photo of the sidewall', 'Call or send a request'],
-})
 const glass = reuse(glassProfile, {
   label: 'Auto glass', tool: 'Chip-or-crack picker that says whether it can likely be repaired.', category: 'Auto glass shop', search: 'windshield repair', areaService: 'Auto glass repair',
   heroes: [
@@ -665,6 +803,7 @@ const glass = reuse(glassProfile, {
     { image: 6872159, title: 'Clear again', tag: 'Install' },
   ] },
   modules: ['damage-selector', 'gallery'], defaultHeroCta: 'Check my glass',
+  words: { services: { kicker: 'What we do', title: ['Chips, cracks', 'and broken glass'], cta: 'Send a photo' }, quote: { title: 'Get a glass price', subtitle: 'Tell us what broke. A photo helps.' }, how: { title: ['From a photo', 'to clear glass'], intro: 'A picture of the chip next to a coin tells us most of what we need.', image: 2265634, steps: [['Show us the damage', 'Pick the glass, say how big it is and add a photo.'], ['We tell you what it takes', 'Repair or new glass, and what it costs.'], ['We set the glass', 'You get a time, and the car back with a clear view.']] } },
   problems: [{ topic: 'chip', says: 'A rock chipped it.' }, { topic: 'crack', says: 'The crack is spreading.' }, { topic: 'side-rear', says: 'Someone broke my window.' }, { topic: 'calibration', says: 'My car has cameras up there.' }],
   facts: ['Windshields and side glass', 'Send a photo of the chip', 'Insurance or out of pocket', 'Call or send a request'],
 })
@@ -686,48 +825,56 @@ const roadside = reuse(roadsideProfile, {
     { image: 18468416, title: 'The whole fleet', tag: 'Road' },
   ] },
   modules: ['dispatch', 'fleet', 'gallery'], defaultHeroCta: 'Get help now',
+  words: { services: { kicker: 'What we do on the road', title: ['Help that comes', 'to you'], cta: 'Ask for this' }, quote: { title: 'Get help', subtitle: 'Tell us where you are and what happened.', notes: 'What it did before it stopped, warning lights, anything heavy on board' }, how: { title: ['From the shoulder', 'to rolling again'], intro: 'The more we know before we leave, the better we show up prepared.', image: 5180600, steps: [['Send your location', 'One tap on your phone, or a highway and exit.'], ['Tell us what it does', 'What you drive and what happened.'], ['We call you', 'You hear who is coming and what to do until then.']] } },
   problems: [{ topic: 'roadside', says: 'I’m stuck on the shoulder.' }, { topic: 'engine', says: 'The truck died on me.' }, { topic: 'electrical', says: 'It won’t crank.' }, { topic: 'air', says: 'I’m losing air.' }],
   facts: ['We come to you', 'Cars, trucks and trailers', 'Send your location in one tap', 'Call first if you’re in traffic'],
 })
 const performance = reuse(performanceProfile, {
   label: 'Performance and custom builds', tool: 'Build planner with vehicle, goal and focus.', category: 'Auto tune up service', search: 'performance shop', areaService: 'Performance work',
   modules: ['build', 'gallery'], defaultHeroCta: 'Plan my build',
+  words: { services: { kicker: 'What we build', title: ['Power, sound', 'and stance'], cta: 'Start with this' }, quote: { title: 'Plan your build', subtitle: 'Tell us about the car and what you want out of it.', ask: 'Where do we start?', notes: 'What’s already done to it, and what you want next' }, how: { title: ['From your list', 'to the first pull'], intro: 'Good builds start with a straight talk about the car, the goal and the money.', image: 17575475, steps: [['Tell us about the car', 'What it is, what’s done to it and what you want.'], ['We plan it with you', 'Parts, order of work and what it costs.'], ['Come get it', 'We build it and go over it with you before you drive off.']] } },
   problems: [{ topic: 'tuning', says: 'I want more power.' }, { topic: 'exhaust', says: 'I want it to sound right.' }, { topic: 'suspension', says: 'I want it lower.' }, { topic: 'brakes', says: 'It’s fast, but it won’t stop.' }],
   facts: ['Street and track', 'Bring us your parts list', 'Photos of the car welcome', 'Call or send a request'],
 })
 const restoration = reuse(restorationProfile, {
   label: 'Classic car restoration', tool: 'Project planner with vehicle, goal and focus.', category: 'Car restoration service', search: 'classic car restoration', areaService: 'Classic car restoration',
   modules: ['build', 'gallery'], defaultHeroCta: 'Plan my project',
+  words: { services: { kicker: 'What we do', title: ['Metal, motor', 'and the details'], cta: 'Tell us about yours' }, quote: { title: 'Tell us about the car', subtitle: 'Finished, half done or still in the barn. All fine.', notes: 'What’s there, what’s missing and what you want it to be' }, how: { title: ['From the barn', 'to the road'], intro: 'It starts with photos. Rust and all.', image: 28942186, steps: [['Send photos', 'The good sides and the bad ones, and what you know about it.'], ['We go over it', 'What it needs, what comes first and what it could cost.'], ['We work through it', 'One stage at a time, so you always know where it stands.']] } },
   problems: [{ topic: 'restoration', says: 'It’s been in the barn for years.' }, { topic: 'swap', says: 'I want a modern engine in it.' }, { topic: 'fabrication', says: 'I can’t find the metal for it.' }, { topic: 'build', says: 'I started it and got stuck.' }],
   facts: ['Full projects or one job', 'Send photos of the car', 'Tell us what you have so far', 'Call or send a request'],
 })
 const wheels = reuse(customWheelsProfile, {
   label: 'Custom wheels, lift kits and accessories', tool: 'Stance builder. The visitor lifts, levels or lowers a real truck or car, rolls on new wheels and picks the paint.', category: 'Wheel store', search: 'custom wheels', areaService: 'Wheels and lift kits',
   modules: ['stance', 'gallery'], defaultHeroCta: 'Build my stance',
+  words: { services: { kicker: 'What we do', title: ['Wheels, tires', 'and height'], cta: 'Ask about this' }, quote: { title: 'Get a price on your setup', subtitle: 'Tell us what you drive and how you want it to sit.', notes: 'Wheel brand, tire size, how much lift, or a photo of one you like' }, how: { title: ['From stock', 'to your stance'], intro: 'See it on the screen first, then on the truck.', image: 4833561, steps: [['Build it on the page', 'Pick the height, the wheels and the paint.'], ['We check the fit', 'What clears, what rubs and what it costs.'], ['Bring it in', 'We put it on and you drive it home.']] } },
   problems: [{ topic: 'lift', says: 'I want it higher.' }, { topic: 'wheels', says: 'I want new wheels.' }, { topic: 'lower', says: 'I want it lower.' }, { topic: 'tires', says: 'I need tires that fit.' }],
   facts: ['Wheels, tires and lift kits', 'See the stance first', 'Send a photo of your truck', 'Call or send a request'],
 })
 const dealer = reuse(autoDealerProfile, {
   label: 'Used cars and truck sales', tool: 'Browsable inventory with photos and details.', category: 'Used car dealer', search: 'used cars', areaService: 'Used cars and trucks',
   modules: ['inventory', 'gallery'], defaultHeroCta: 'See what’s on the lot',
+  words: { services: { kicker: 'What we do', title: ['Cars and trucks', 'you can look at today'], cta: 'Ask about this' }, quote: { title: 'Ask us about a vehicle', subtitle: 'Tell us what you’re looking for.', notes: 'What you need it for, your budget, anything you’re trading in' }, how: { title: ['From the photos', 'to the keys'], intro: 'Look at it here first, then come sit in it.', image: 7019372, steps: [['Pick one', 'Open the photos and tell us which one you like.'], ['We call you back', 'You hear if it’s still here and when you can see it.'], ['Come drive it', 'Take your time with it. Then we do the paperwork.']] } },
   problems: [{ topic: 'used', says: 'I need a car I can afford.' }, { topic: 'truck', says: 'I need a work truck.' }, { topic: 'repair', says: 'Mine needs work first.' }, { topic: 'used', says: 'My kid just got a license.' }],
   facts: ['Cars and trucks', 'Ask about any vehicle', 'Come take a look', 'Call or send a request'],
 })
 const powersports = reuse(twoLMotorsportsProfile, {
   label: 'ATV, UTV and motorcycle repair', tool: 'See-through ATV and side-by-side. The visitor picks what it is doing and the likely system lights up.', category: 'ATV repair shop', search: 'ATV repair', areaService: 'ATV and UTV repair',
   modules: ['atv-check', 'gallery'], defaultHeroCta: 'Check my machine',
+  words: { services: { kicker: 'What we fix', title: ['Back on', 'the trail'], cta: 'Ask about this' }, quote: { title: 'Tell us about your machine', subtitle: 'What is it, and what is it doing?', notes: 'What it does, when it started and how you ride it' }, how: { title: ['From the garage', 'to the trail'], intro: 'Load it up once, not three times.', image: 4706695, steps: [['Tell us what it does', 'Pick the machine and the problem, or send a video.'], ['We call you back', 'You hear what it could be and when to bring it.'], ['Bring it on the trailer', 'We go through it and call you before we order parts.']] } },
   problems: [{ topic: 'diagnose', says: 'It sat all winter.' }, { topic: 'electrical', says: 'It won’t start.' }, { topic: 'drivetrain', says: 'It won’t pull.' }, { topic: 'maintenance', says: 'I’m getting ready to ride.' }],
   facts: ['ATVs, UTVs and dirt bikes', 'Send a video of the noise', 'Tell us how you ride', 'Call or send a request'],
 })
 const farm = reuse(agEquipmentProfile, {
   label: 'Farm and heavy equipment repair', tool: 'See-through tractor, combine and excavator. The visitor picks what it is doing and the likely system lights up.', category: 'Tractor repair shop', search: 'tractor repair', areaService: 'Farm equipment repair',
   modules: ['field-check', 'gallery'], defaultHeroCta: 'Check my machine',
+  words: { services: { kicker: 'What we fix', title: ['Tractors, combines', 'and iron'], cta: 'Ask about this' }, quote: { title: 'Tell us about the machine', subtitle: 'Make, model and what it’s doing.', notes: 'Hours, codes, leaks, or what it did right before it quit' }, how: { title: ['From the field', 'to running again'], intro: 'You don’t have time for a second trip, so we ask first.', image: 7541344, steps: [['Tell us what quit', 'Pick the machine and what it’s doing.'], ['We call you', 'You hear what we think and what parts it may need.'], ['We get to work', 'And you hear from us when it’s ready to go.']] } },
   problems: [{ topic: 'breakdown', says: 'It quit in the field.' }, { topic: 'hydraulic', says: 'The hydraulics are weak.' }, { topic: 'diesel', says: 'It’s smoking and slow.' }, { topic: 'maintenance', says: 'Planting starts soon.' }],
   facts: ['Tractors and implements', 'Tell us the make and hours', 'Photos and videos welcome', 'Call or send a request'],
 })
 const machineShop = reuse(machineShopProfile, {
   label: 'Automotive machine shop', tool: 'A real engine. The visitor picks what it is doing and the likely part lights up.', category: 'Machine shop', search: 'engine machine shop', areaService: 'Engine machine work',
   modules: ['engine-check', 'gallery'], defaultHeroCta: 'Check my engine',
+  words: { services: { kicker: 'What we do', title: ['Heads, blocks', 'and rebuilds'], cta: 'Ask about this' }, quote: { title: 'Tell us about the engine', subtitle: 'What’s it out of, and what do you need done?', ask: 'What does it need?', notes: 'Casting numbers, sizes, what you measured or what it was doing' }, how: { title: ['From your bench', 'to ours'], intro: 'Bring the part, or the whole engine.', image: 33559376, steps: [['Tell us what it is', 'The engine, the part and what you want done.'], ['We measure it', 'You hear what it needs before we cut anything.'], ['Pick it up ready', 'Clean, checked and ready to go back together.']] } },
   problems: [{ topic: 'machine', says: 'My head needs work.' }, { topic: 'rebuild', says: 'I want it rebuilt.' }, { topic: 'engine', says: 'It’s burning oil.' }, { topic: 'diagnose', says: 'I don’t know what it needs.' }],
   facts: ['Heads, blocks and cranks', 'Tell us the engine', 'Photos of the part welcome', 'Call or send a request'],
 })
@@ -797,5 +944,5 @@ const truckPreset: TradePreset = {
 export const tradePreset = (key: TradeKey, truckStudio = false): TradePreset => truckStudio ? truckPreset : TRADES[key]
 export const tradeTemplateId = (key: TradeKey) => `shop-${key}-v1`
 
-/** The older trades run a simpler tool; these four families have the full-size one. */
-export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage']
+/** The older trades run a simpler tool; these families have the full-size one. */
+export const FLAGSHIP_TRADES: TradeKey[] = ['mechanic', 'transmission', 'exhaust', 'diesel', 'collision', 'dent', 'detailing', 'salvage', 'tires']

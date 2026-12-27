@@ -9,7 +9,8 @@ export type DamageKind = 'dent' | 'scratch' | 'crack' | 'rust' | 'hail' | 'paint
 
 /** Where a vehicle studio opens: which side, what is already picked, and which panel. */
 export interface StudioTarget {
-  view?: 'driver' | 'front' | 'passenger' | 'rear'
+  /** The last three are the tabs of the tire studio. */
+  view?: 'driver' | 'front' | 'passenger' | 'rear' | 'tires' | 'tread' | 'size'
   pick?: string
   part?: string
 }
@@ -38,7 +39,7 @@ export interface WordmarkSpec {
   slant?: boolean
 }
 
-export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#detail-studio' | '#damage-studio'
+export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#detail-studio' | '#damage-studio' | '#tire-studio'
 
 export type SpecialtyKey = 'general-repair' | 'auto-glass' | 'auto-body' | 'custom-wheels' | 'autosports' | 'ag-equipment' | 'auto-dealer' | 'machine-shop' | 'jr-diesel' | 'jr-tires' | 'rr-mobile-truck' | 'farside-auto' | 'parkers-garage' | 'cen-kan' | 'jims-collision' | 'east-end-muffler' | 'hawg-farm' | 'gremillion' | 'doctors-collision' | '2l-motorsports' | 'discount-auto-hub' | 'straightshooters' | 'wolfe-automotive' | 'cotton-salvage' | 'whites-auto-shop' | 'performance' | 'restoration' | 'diesel-engine' | 'transmission' | 'tire-auto' | 'tire-trailer' | 'roadside' | 'muffler' | 'shop'
 
@@ -47,6 +48,7 @@ export type ModuleKey =
   | 'symptom-explorer'
   | 'detail-studio'
   | 'damage-studio'
+  | 'tire-studio'
   | 'damage-selector'
   | 'drivetrain'
   | 'engine-check'
@@ -347,6 +349,15 @@ export interface SpecialtyProfile {
     startTitle: string
     startText: string
     kinds: Array<{ id: DamageKind; label: string; option: string; tip: string }>
+  }
+  /** Four tires to tap, a tread that wears down and the size on the sidewall. */
+  tireStudio?: StudioCopy & {
+    tapTitle: string
+    askTitle: string
+    /** `show` turns the picture to that tab, `depth` sets the tread (32nds of an inch). The id `screw` puts a screw in the tread. */
+    problems: Array<{ id: string; label: string; option: string; text: string; show?: 'tread' | 'size'; depth?: number }>
+    kindTitle: string
+    kinds: Array<{ label: string; option: string }>
   }
   gallery?: { nav?: string; kicker: string; title: string; intro: string; items: GalleryItem[]; filters?: string[] }
   /** Preview inventory. Live sites hide these example units until real stock is added. */

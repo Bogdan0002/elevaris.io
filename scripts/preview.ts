@@ -4,17 +4,18 @@
  *   npx -y tsx scripts/preview.ts options [trade]          what can be used
  *   npx -y tsx scripts/preview.ts photos <trade>           a picture of every checked photo
  *   npx -y tsx scripts/preview.ts check previews/<name>.json
- *   npx -y tsx scripts/preview.ts publish previews/<name>.json
+ *   npx -y tsx scripts/preview.ts publish previews/<name>.json [--draft]
  *   npx -y tsx scripts/preview.ts look <slug> [--local]    screenshots and a walk through the page
  *   npx -y tsx scripts/preview.ts remove <slug> --yes      only for previews made with this script
  */
 
 import { execSync } from 'child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs'
 import { basename, extname, join, resolve } from 'path'
 import { config as loadEnv } from 'dotenv'
 import type { Page } from 'playwright-core'
 import { PREVIEW_OFFER } from '@/lib/constants/offer'
+import { pexels } from '@/lib/previews/specialty/presentation'
 import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, previewSlug, sentencesOf, type Finding, type Neighbor } from '@/lib/previews/site/build'
 import type { PreviewFile } from '@/lib/previews/site/spec'
 import { BASES, FONTS } from '@/lib/previews/site/theme'
@@ -26,7 +27,7 @@ loadEnv({ path: '.env.local' })
 const SHOTS = '.preview-shots'
 const BUCKET = 'preview-assets'
 const LIVE = 'https://www.elevaris.app'
-const LOCAL = 'http://localhost:3123'
+const LOCAL = process.env.PREVIEW_LOCAL || 'http://localhost:3123'
 /** A normal preview is only data. If one of these changed, somebody built something. */
 const ENGINE = ['components', 'app', 'lib/previews/site', 'lib/previews/specialty', 'lib/templates', 'public']
 
@@ -61,11 +62,14 @@ async function browser() {
   return fail('Needs Edge or Chrome on this computer')
 }
 
+/** Our own photos are files in this folder, the rest come from the stock site. */
+const picture = (id: number) => { const url = pexels(id, 480); return url.startsWith('/') ? `data:image/webp;base64,${readFileSync(join('public', url)).toString('base64')}` : url }
+
 async function photos(trade: TradeKey) {
   const preset = TRADES[trade]
   const app = await browser()
   const page = await app.newPage({ viewport: { width: 1500, height: 900 } })
-  const card = (id: number, label: string) => `<figure><img src="https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=480"><figcaption><b>${id}</b> ${label}</figcaption></figure>`
+  const card = (id: number, label: string) => `<figure><img src="${picture(id)}"><figcaption><b>${id}</b> ${label}</figcaption></figure>`
   await page.setContent(`<style>body{margin:16px;font:15px Arial;background:#fff}div{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}figure{margin:0}img{width:100%;height:180px;object-fit:cover}h2{margin:14px 0 8px}</style>
     <h2>First screen</h2><div>${preset.heroes.map((item) => card(item.id, item.label)).join('')}</div>
     <h2>Gallery and about</h2><div>${(preset.profile.gallery?.items || []).map((item) => card(item.image, item.title)).join('')}</div>`, { waitUntil: 'networkidle' })
@@ -109,6 +113,7 @@ async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }>
     if (other && previewSlug(other) !== previewSlug(file)) neighbors.push({ slug: `previews/${name}`, lines: sentencesOf(other) })
   }
   const findings = checkPreviewFile(file, neighbors)
+  if (!file.brief) findings.push({ level: 'fix', where: 'brief', text: 'Add "brief": { "show": [...], "avoid": [...] }. show: words from the request that must be on the page (the rating, "Sunday", what makes them different). avoid: services the request says they don’t do.' })
   const { logo } = file.look
   if (logo && !/^https:\/\//.test(logo) && !existsSync(logo)) findings.push({ level: 'fix', where: 'look.logo', text: `No file at ${logo}` })
   if (typeof file.hero.photo === 'string' && !/^https:\/\//.test(file.hero.photo) && !existsSync(file.hero.photo)) findings.push({ level: 'fix', where: 'hero.photo', text: `No file at ${file.hero.photo}` })
@@ -122,9 +127,76 @@ async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }>
 
 const TYPES: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
 
+/**
+ * Logos off Facebook come as a square with a flat color around them, which shows as a box on the page.
+ * This takes that color away from the outside in and trims the rest. Anything else is left alone.
+ */
+async function cutLogo(path: string): Promise<string> {
+  if (!['.png', '.jpg', '.jpeg', '.webp'].includes(extname(path).toLowerCase())) return path
+  const app = await browser()
+  const page = await app.newPage()
+  const source = `data:${TYPES[extname(path).toLowerCase()]};base64,${readFileSync(path).toString('base64')}`
+  const result = await page.evaluate(CUT_LOGO.replace('SOURCE', JSON.stringify(source))) as { url: string; dark: number } | null
+  await app.close()
+  if (!result) return path
+  mkdirSync(SHOTS, { recursive: true })
+  const out = join(SHOTS, `${basename(path, extname(path))}-cut.png`)
+  writeFileSync(out, Buffer.from(result.url.split(',')[1], 'base64'))
+  console.log(`note  look.logo: took the flat background off and trimmed it. Check ${resolve(out)}`)
+  if (result.dark > 0.9) console.log('note  look.logo: this logo is almost all dark. Set logoPlate: true if it disappears in the header.')
+  return out
+}
+
+// Runs in the browser. A plain string, because the compiler adds helpers the page doesn't have.
+const CUT_LOGO = `(async () => {
+  const image = new Image(); image.src = SOURCE; await image.decode()
+  const w = image.naturalWidth, h = image.naturalHeight
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h
+  const draw = canvas.getContext('2d'); draw.drawImage(image, 0, 0)
+  const data = draw.getImageData(0, 0, w, h), p = data.data
+  const at = (x, y) => (y * w + x) * 4
+  const corners = [at(2, 2), at(w - 3, 2), at(2, h - 3), at(w - 3, h - 3)]
+  if (corners.some((i) => p[i + 3] < 250)) return null
+  const back = [0, 1, 2].map((c) => corners.reduce((sum, i) => sum + p[i + c], 0) / 4)
+  const far = (i) => Math.max(Math.abs(p[i] - back[0]), Math.abs(p[i + 1] - back[1]), Math.abs(p[i + 2] - back[2]))
+  if (corners.some((i) => far(i) > 14)) return null
+  const seen = new Uint8Array(w * h), todo = []
+  for (let x = 0; x < w; x++) todo.push(x, (h - 1) * w + x)
+  for (let y = 0; y < h; y++) todo.push(y * w, y * w + w - 1)
+  while (todo.length) {
+    const n = todo.pop()
+    if (seen[n]) continue
+    const away = far(n * 4)
+    if (away > 70) continue
+    seen[n] = 1
+    if (away > 26) { p[n * 4 + 3] = Math.round(255 * (away - 26) / 44); continue }
+    p[n * 4 + 3] = 0
+    const x = n % w
+    if (x) todo.push(n - 1)
+    if (x < w - 1) todo.push(n + 1)
+    if (n >= w) todo.push(n - w)
+    if (n < w * (h - 1)) todo.push(n + w)
+  }
+  let left = w, right = 0, top = h, bottom = 0, solid = 0, dark = 0
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = at(x, y)
+    if (p[i + 3] < 40) continue
+    solid++
+    if (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11 < 70) dark++
+    left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y)
+  }
+  // Nearly nothing or nearly everything left means the picture isn't a logo on a flat color.
+  if (solid < w * h * 0.02 || solid > w * h * 0.97) return null
+  draw.putImageData(data, 0, 0)
+  const small = document.createElement('canvas'); small.width = right - left + 1; small.height = bottom - top + 1
+  small.getContext('2d').drawImage(canvas, -left, -top)
+  return { url: small.toDataURL('image/png'), dark: dark / solid }
+})()`
+
 /** Puts a file from this computer where the live site can read it. Links are used as they are. */
-async function upload(path: string, slug: string, kind: 'logo' | 'hero'): Promise<string> {
-  if (/^https:\/\//.test(path)) return path
+async function upload(original: string, slug: string, kind: 'logo' | 'hero'): Promise<string> {
+  if (/^https:\/\//.test(original)) return original
+  const path = kind === 'logo' ? await cutLogo(original) : original
   const type = TYPES[extname(path).toLowerCase()]
   if (!type) return fail(`${path}: use a PNG, JPG, WEBP or SVG`)
   const body = readFileSync(path)
@@ -147,7 +219,8 @@ async function publish(path?: string) {
   if (!ok) process.exit(1)
   const { createPreview, getPreviewBySlug, updatePreview } = await import('@/lib/previews/repo')
   const { recordPreviewEvent } = await import('@/lib/previews/events')
-  const slug = previewSlug(file)
+  // A draft gets its own link, so the page the owner may be looking at stays as it is.
+  const slug = `${previewSlug(file)}${process.argv.includes('--draft') ? '-draft' : ''}`
   const existing = await getPreviewBySlug(slug)
   if (existing && !('site' in existing.config && existing.config.site) && !process.argv.includes('--replace')) fail(`${slug} already exists with a hand-made design. Add --replace only if the owner of this project wants it replaced.`)
   const attributionId = existing && 'attributionId' in existing.config ? existing.config.attributionId : undefined
@@ -172,6 +245,7 @@ async function look(slug?: string) {
   const everyone = await rows()
   const own = everyone.find((item) => item.slug === slug)?.config
   if (!own) return fail(`No preview called ${slug}`)
+  const brief = briefFor(slug)
   const strangers = everyone.filter((item) => item.slug !== slug && item.config.business?.name && item.config.business.name.length > 8 && !own.business.name.includes(item.config.business.name)).map((item) => item.config.business.name)
   const problems: string[] = []
   const app = await browser()
@@ -194,7 +268,7 @@ async function look(slug?: string) {
     if (!response?.ok()) { say(`the page answered ${response?.status()}`); continue }
     await page.waitForTimeout(3500)
     await shot('first screen')
-    await inspect(page, own, strangers, say)
+    await inspect(page, own, strangers, say, brief)
 
     // One of the four problems, which opens the tool in the right place.
     const card = page.locator('[data-problem]').first()
@@ -246,7 +320,16 @@ async function look(slug?: string) {
   else console.log('\nThe page, the tool and the demo work. Whether it reads and looks right is for you to judge from the pictures.')
 }
 
-async function inspect(page: Page, own: PreviewConfig, strangers: string[], say: (text: string) => void) {
+/** The request behind this page, from the file it was made with. */
+function briefFor(slug: string): PreviewFile['brief'] {
+  for (const name of readdirSync('previews').filter((item) => item.endsWith('.json'))) {
+    const { file } = parsePreviewFile(JSON.parse(readFileSync(join('previews', name), 'utf8').replace(/^\uFEFF/, '')))
+    if (file && slug.startsWith(previewSlug(file))) return file.brief
+  }
+  return undefined
+}
+
+async function inspect(page: Page, own: PreviewConfig, strangers: string[], say: (text: string) => void, brief: PreviewFile['brief']) {
   const found = await page.evaluate(() => ({
     title: document.querySelector('h1')?.textContent || '',
     text: document.body.innerText,
@@ -263,6 +346,12 @@ async function inspect(page: Page, own: PreviewConfig, strangers: string[], say:
   if (!called.length || called.some((number) => number !== digits)) say('a call button has the wrong number')
   if (found.links.length) say(`menu links go nowhere: ${Array.from(new Set(found.links)).join(', ')}`)
   for (const name of strangers) if (found.text.includes(name)) say(`another shop’s name is on the page: ${name}`)
+  const reads = found.text.toLowerCase()
+  for (const wanted of brief?.show || []) if (!reads.includes(wanted.toLowerCase())) say(`the request asks for "${wanted}" and the page never says it`)
+  for (const banned of brief?.avoid || []) {
+    const at = reads.indexOf(banned.toLowerCase())
+    if (at >= 0) say(`the request says to leave out "${banned}", but the page says "${found.text.slice(Math.max(0, at - 30), at + 40).replace(/\s+/g, ' ')}"`)
+  }
   const word = /\b(example|placeholder|lorem)\b/i.exec(found.text)
   if (word) say(`the page says "${word[0]}"`)
 }
@@ -271,6 +360,12 @@ async function inspect(page: Page, own: PreviewConfig, strangers: string[], say:
 async function tryTool(page: Page) {
   const wash = page.locator('[data-wash-all]:visible').first()
   if (await wash.count()) { await wash.click(); await page.waitForTimeout(2400); await page.locator('[data-choice][aria-pressed="false"]:visible').first().click(); return }
+  if (await page.locator('[data-tire]').count() || await page.locator('#tire-studio').count()) {
+    await page.locator('#tire-studio [data-view="tires"]').click(); await page.waitForTimeout(600)
+    await page.locator('[data-tire="fd"]').click(); await page.locator('[data-tire="rd"]').click()
+    await page.locator('#tire-studio [data-symptom="shake"]').click()
+    return
+  }
   const symptom = page.locator('[data-symptom]:visible').first()
   if (await symptom.count()) { await symptom.click(); return }
   const part = page.locator('[data-studio-stage] [data-part="front-bumper"], [data-studio-stage] [data-part="hood"]').first()

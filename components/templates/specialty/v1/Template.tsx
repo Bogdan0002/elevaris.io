@@ -28,6 +28,7 @@ import { SpecialtyContext, radius, scrollToQuote, type QuoteRequest } from './sh
 const PartsExplorer = dynamic(() => import('./PartsExplorer').then((module) => module.PartsExplorer))
 const DetailStudio = dynamic(() => import('./DetailStudio').then((module) => module.DetailStudio))
 const DamageStudio = dynamic(() => import('./DamageStudio').then((module) => module.DamageStudio))
+const TireStudio = dynamic(() => import('./TireStudio').then((module) => module.TireStudio))
 const SymptomExplorer = dynamic(() => import('./SymptomExplorer').then((module) => module.SymptomExplorer))
 const TruckPage = dynamic(() => import('./truck/TruckPage'))
 const EditionPage = dynamic(() => import('./truck/edition/EditionPage'))
@@ -37,6 +38,7 @@ const MODULES: Record<ModuleKey, ComponentType> = {
   'symptom-explorer': SymptomExplorer,
   'detail-studio': DetailStudio,
   'damage-studio': DamageStudio,
+  'tire-studio': TireStudio,
   'damage-selector': DamageSelector,
   drivetrain: Drivetrain,
   'engine-check': EngineCheck,
@@ -72,10 +74,10 @@ const MODULES: Record<ModuleKey, ComponentType> = {
 }
 
 // Modules that sell the niche go above the service list; supporting ones follow it.
-const LEAD_MODULES = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
+const LEAD_MODULES = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
-const HERO_TOOLS = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio'])
-const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us' }
+const HERO_TOOLS = new Set<ModuleKey>(['parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio'])
+const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price' }
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {

@@ -13,6 +13,7 @@ export function ConcernsField({ label }: { label: string }) {
     '#parts-finder': ['Show us on the truck', 'Tell us what you need in your own words below.'],
     '#detail-studio': ['Pick what it needs', 'Not sure what it needs? Tell us how it looks in your own words below.'],
     '#damage-studio': ['Mark the damage', 'Tell us what happened in your own words below. Photos help a lot.'],
+    '#tire-studio': ['Show us the tires', 'Tell us what you need in your own words below.'],
   }[tool]
   return (
     <div data-concerns-field className={`${radius} border border-white/10 bg-black/30 p-3`}>

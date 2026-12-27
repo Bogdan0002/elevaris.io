@@ -49,10 +49,18 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
 
   file.services.forEach((service, index) => { if (!topics.includes(service.topic)) fix(`services.${index}.topic`, `"${service.topic}" isn’t a topic for ${file.trade}. Use one of: ${topics.join(', ')}`) })
   file.problems.forEach((item, index) => { if (!topics.includes(item.topic)) fix(`problems.${index}.topic`, `"${item.topic}" isn’t a topic for ${file.trade}. Use one of: ${topics.join(', ')}`) })
+  if (preset.trimForm) {
+    const optionOf = (key: string) => preset.topics.find((item) => item.key === key)?.option
+    const offered = file.services.map((item) => optionOf(item.topic))
+    file.problems.forEach((item, index) => { if (optionOf(item.topic) && !offered.includes(optionOf(item.topic))) fix(`problems.${index}.topic`, `"${item.says}" asks for ${item.topic}, and that isn’t in services. Use a problem this shop really takes.`) })
+  }
   if (typeof file.hero.photo === 'number' && !preset.heroes.some((item) => item.id === file.hero.photo)) fix('hero.photo', `Pick one of the checked photos: ${preset.heroes.map((item) => item.id).join(', ')}`)
   file.gallery?.forEach((id) => { if (!photos.includes(id)) fix('gallery', `${id} isn’t in the checked gallery for ${file.trade}: ${photos.join(', ')}`) })
   if (file.about.photo && !photos.includes(file.about.photo) && !preset.heroes.some((item) => item.id === file.about.photo)) fix('about.photo', 'Pick a photo from the checked list')
   if (file.about.photo && file.about.photo === file.hero.photo) fix('about.photo', 'Same photo as the first screen')
+
+  if (file.about.photo && file.gallery?.includes(file.about.photo)) fix('about.photo', 'The same photo is in the gallery. Take it out of one of them.')
+  if (typeof file.hero.photo === 'number' && file.gallery?.includes(file.hero.photo)) fix('gallery', 'The first screen already shows one of these photos')
 
   if (new Set(file.services.map((item) => words(item.name))).size !== file.services.length) fix('services', 'Two services have the same name')
   if (new Set(file.services.map((item) => words(item.text))).size !== file.services.length) fix('services', 'Two services have the same text')
@@ -65,6 +73,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (file.hero.lines.some((line) => (line.match(/\*/g) || []).length % 2)) fix('hero.lines', 'A *highlight* has to start and end on the same line')
   if (accents.length !== 1) fix('hero.lines', `Put stars around one part of one line, like "Then *wash it.*" (found ${accents.length})`)
   if (GENERIC_HEADLINE.test(headline)) fix('hero.lines', 'This headline fits any shop. Say what their customer would say or feel.')
+  if (/^(need|looking for|get|call|we|our|your)\b/i.test(headline.replace(/\*/g, ''))) warn('hero.lines', 'This starts like an ad. The best ones sound like the customer ("It was fine yesterday.") or say the one thing only this shop can say.')
   if (words(headline).includes(words(file.business.name))) warn('hero.lines', 'The name is already in the logo. Use the headline for the idea.')
 
   if (!file.look.logo && !file.look.wordmark) fix('look', 'Add the real logo, or a wordmark when there is no logo online')
@@ -73,6 +82,9 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (!file.business.placeId) warn('business.placeId', 'No Google Place ID, so the map and review links are a search instead of their profile')
   if (!file.areas.some((area) => words(area) === words(file.business.city))) fix('areas', 'Put the shop’s own city in the list')
   if (/^(\d)\1+$/.test(digits(file.business.phone))) fix('business.phone', 'That isn’t a real number')
+
+  if (!file.business.rating || !file.business.reviewCount) warn('business.rating', 'No rating on the page. If the request gives stars and number of reviews, put them in as they are. The request wins over directories.')
+  if (!file.business.hours) warn('business.hours', 'No hours. If the request gives them, put them in.')
 
   const verified = (file.verified || []).join(' ')
   const visible: Array<[string, string]> = [
@@ -91,6 +103,8 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
       if (hit && !new RegExp(hit[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(verified)) fix(where, `"${hit[0]}" claims ${what}. Take it out, or add it to "verified" with where you read it.`)
     }
   }
+
+  for (const word of file.brief?.avoid || []) for (const [where, value] of visible) if (value.toLowerCase().includes(word.toLowerCase())) fix(where, `The request says to leave out "${word}"`)
 
   const slug = previewSlug(file)
   for (const other of neighbors) {

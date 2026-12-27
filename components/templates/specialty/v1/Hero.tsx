@@ -25,6 +25,7 @@ const MODULE_LINKS: Record<string, { href: string; label: string }> = {
   'symptom-explorer': { href: '#symptom-explorer', label: 'Show the problem' },
   'detail-studio': { href: '#detail-studio', label: 'Build your detail' },
   'damage-studio': { href: '#damage-studio', label: 'Show the damage' },
+  'tire-studio': { href: '#tire-studio', label: 'Pick your tires' },
   'damage-selector': { href: '#damage', label: 'Damage check' },
   drivetrain: { href: '#drivetrain', label: 'Symptom check' },
   'engine-check': { href: '#engine-check', label: 'Engine check' },

@@ -8,54 +8,60 @@
     "address": "9244 NE 10th St, Suite A, Midwest City, OK 73130",
     "email": "rctireshopp@gmail.com",
     "placeId": "ChIJFc1eW4M9socR6WYaNakW-iM",
+    "rating": 4.8,
+    "reviewCount": 45,
     "hours": "Monday–Saturday 8:30 AM–6:30 PM, Sunday 9 AM–5 PM"
   },
   "areas": ["Midwest City", "Del City", "Nicoma Park", "Choctaw", "Spencer", "Oklahoma City", "Harrah"],
   "look": {
     "base": "ink",
-    "brand": "#BA251F",
-    "font": "industrial",
+    "brand": "#D8261C",
+    "font": "sport",
     "logo": ".preview-shots/rc-tire-logo.jpg"
   },
   "hero": {
-    "photo": 4833561,
-    "lines": ["Need a full set", "and a *price.*"],
-    "text": "Worn out, leaking, or you just need tires. Type the size off the sidewall, tell us how many you need, and ask if we have them.",
+    "photo": 101,
+    "lines": ["Got my size", "*on a Sunday?*"],
+    "text": "We’re open all seven days. Tap the tires you need, add the size off the sidewall, and we’ll tell you what we have and what it costs.",
     "button": "Get a tire price"
   },
   "services": [
-    { "topic": "tires", "name": "New Tire Sets", "text": "Need one tire or a full set. Send the size from the sidewall and we will check what we can get for that car, SUV or pickup." },
-    { "topic": "used", "name": "Used Tires", "text": "Sometimes one used tire is all you need. Tell us the size and how much tread you want left on it." },
-    { "topic": "install", "name": "Mounting", "text": "We mount the tires, seat the beads and torque the wheels. Bring the vehicle, or bring the tires if you already bought them." },
-    { "topic": "rotation", "name": "Balancing", "text": "A shake at highway speed often means a wheel is out of balance. We balance the tire and wheel together." },
-    { "topic": "tpms", "name": "Valve Stems", "text": "A slow leak at the valve is often the stem, not the tire. We replace the stem and cap when that is the leak." },
-    { "topic": "flat", "name": "Tire Repair", "text": "Nail, screw or a tire that keeps going down. We look at the leak first and tell you if the tire can be saved." }
+    { "topic": "new", "name": "New Tires", "text": "For cars, SUVs and pickups. Tell us how you drive and what you want to spend, and we’ll go through what fits." },
+    { "topic": "used", "name": "Used Tires", "text": "One to match the other three, or a set to get you by. Ask how much tread is left and we’ll tell you." },
+    { "topic": "set", "name": "Full Sets", "text": "Send the size once and get one price for all four, so you know the number before you drive over." },
+    { "topic": "mounting", "name": "Mounting", "text": "Old tire off, rim cleaned up, new one seated and aired to the number on your door jamb." },
+    { "topic": "balance", "name": "Balancing", "text": "Steering wheel shakes at 65? We spin the wheel, find the heavy spot and put the weight where it belongs." },
+    { "topic": "order", "name": "Special Orders", "text": "Want a certain brand, or an odd size nobody has on the rack? Give us the numbers and we’ll look for it." },
+    { "topic": "valve", "name": "Valve Stems", "text": "Low again every Monday, and no nail in it? A dried-out valve stem will do that. It’s a small part to swap." }
   ],
   "about": {
-    "title": ["NE 10th Street,", "Midwest City"],
+    "title": ["Seven days a week", "on NE 10th"],
     "text": [
-      "R&C Tire Shop is in Suite A at 9244 NE 10th St in Midwest City. People come in from Del City, Nicoma Park and the east side of Oklahoma City for new tires, used tires and a price on a full set.",
-      "Type the size from the sidewall on this page. Tell us if you drive a car, SUV or pickup, and whether you need one tire or four. We will call you back about availability."
+      "Tires and wheels are all we do. You’ll find R&C Tire Shop at 9244 NE 10th St, Suite A, and the door is open every day of the week, Sunday from 9 to 5. No need to burn a day off work over a bald tire.",
+      "Not sure what fits? Tell us what you drive. We’ll walk you through what works, new or used, with a straight price on each, and you pick."
     ],
-    "photo": 9576099
+    "photo": 112
   },
-  "facts": ["New and used tires", "Cars, SUVs and pickups", "On NE 10th, Suite A", "Type the size for a quote"],
+  "facts": ["Open seven days, Sundays too", "Tires and wheels are all we do", "New or used, your call", "A straight price up front"],
   "problems": [
-    { "topic": "tires", "says": "I need a full set." },
-    { "topic": "used", "says": "Got one used tire?" },
-    { "topic": "tpms", "says": "The valve stem is leaking." },
-    { "topic": "flat", "says": "This tire keeps losing air." }
+    { "topic": "worn", "says": "These are about bald." },
+    { "topic": "set", "says": "What do four cost me?" },
+    { "topic": "used", "says": "I just need one. Used is fine." },
+    { "topic": "balance", "says": "The wheel shakes at 65." }
   ],
-  "gallery": [9576099, 39375196, 17600886, 5640639, 19499388],
-  "closing": "Need a price on tires?",
-  "slogan": "Send the size. We will check what we have.",
+  "closing": "So, what size are you?",
+  "slogan": "New tires, used tires, seven days a week.",
   "demo": {
-    "request": "Need four tires. 225/65R17. 2018 Equinox.",
-    "question": "What size tires do you need?",
-    "reply": "Need a set for my Equinox. Do you have them?"
+    "request": "Got four 225/65R17 for a 2018 Equinox?",
+    "question": "What size are you looking for, and how many?",
+    "reply": "225/65R17, all four. Can I come by Sunday?"
+  },
+  "brief": {
+    "show": ["4.8", "45", "Sunday", "seven days", "new", "used", "valve stem"],
+    "avoid": ["engine", "alignment", "roadside", "oil change", "brake", "suspension", "auto repair", "commercial"]
   },
   "verified": [
-    "Hours Monday-Saturday 8:30 AM-6:30 PM and Sunday 9 AM-5 PM from the project brief.",
+    "Hours, 4.8 stars from 45 Google reviews, open seven days and services from the project brief.",
     "Logo from the shop Facebook page facebook.com/61578362347444."
   ]
 }

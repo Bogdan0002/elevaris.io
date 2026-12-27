@@ -48,7 +48,7 @@ export function DamageStudio() {
   }, [near, vehicle])
   useEffect(() => onStudio((target) => {
     wake()
-    if (target.view) setView(target.view)
+    if (target.view) setView(target.view as View)
     if (target.pick) setKind(target.pick as DamageKind)
     setPartKey(target.part || null)
   }), [wake])

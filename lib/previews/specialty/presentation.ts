@@ -2,7 +2,9 @@ import { parseHours, type HoursRow } from '../tire-presentation'
 import type { PreviewConfig, ReviewItem, ServiceItem } from '../types'
 import type { ModuleKey, QuoteOption, ServiceSpec, SpecialtyProfile } from './types'
 
-export const pexels = (id: number, width = 1200) =>
+/** Our own pictures have a number below 1000 and live in /public/trade-photos; everything else is a stock photo. */
+export const OWN_PHOTOS = 1000
+export const pexels = (id: number, width = 1200) => id < OWN_PHOTOS ? `/trade-photos/${id}.webp` :
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`
 
 export interface SpecialtyServiceView {

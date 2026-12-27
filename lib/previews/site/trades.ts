@@ -34,6 +34,8 @@ export interface TradePreset {
   areaService: string
   heroes: HeroPhoto[]
   topics: Topic[]
+  /** Topic names from before a trade was rebuilt, so pages that are already out keep every service. */
+  renamed?: (key: string, words: string) => string | undefined
   /** Starting points used when the shop's file has none. */
   problems: Array<{ topic: string; says: string }>
   defaultHeroCta: string
@@ -624,6 +626,8 @@ const tireProfile = neutral(tireAutoProfile, {
       { key: 'mount', label: 'Mounting or balancing', icon: 'RefreshCw' },
       { key: 'valve', label: 'Valve stem', icon: 'Activity' },
       { key: 'order', label: 'A certain tire', icon: 'Search' },
+      { key: 'wheels', label: 'Wheels or rims', icon: 'CircleDot' },
+      { key: 'roadside', label: 'Stuck with a flat', icon: 'MapPin' },
       { key: 'alignment', label: 'Alignment', icon: 'Crosshair' },
       { key: 'brakes', label: 'Brakes', icon: 'Disc' },
       { key: 'oil', label: 'Oil change', icon: 'Droplets' },
@@ -632,8 +636,8 @@ const tireProfile = neutral(tireAutoProfile, {
     ],
     fields: [
       { key: 'concerns', label: 'Your tires', type: 'concerns' },
-      { key: 'size', label: 'Tire size', type: 'text', placeholder: 'Tire size, like 225/65R17', showFor: ['new', 'used', 'order', 'several', 'unsure'] },
-      { key: 'count', label: 'How many?', type: 'chips', options: ['1', '2', '3', '4'], showFor: ['new', 'used', 'order', 'flat', 'mount', 'several', 'unsure'] },
+      { key: 'size', label: 'Tire size', type: 'text', placeholder: 'Tire size, like 225/65R17', showFor: ['new', 'used', 'order', 'wheels', 'several', 'unsure'] },
+      { key: 'count', label: 'How many?', type: 'chips', options: ['1', '2', '3', '4'], showFor: ['new', 'used', 'order', 'wheels', 'flat', 'mount', 'several', 'unsure'] },
       { key: 'year', label: 'Year', type: 'year', half: true },
       { key: 'make', label: 'Make', type: 'make', half: true },
       { key: 'model', label: 'Model', type: 'text', placeholder: 'Model, like Equinox or F-150' },
@@ -733,11 +737,14 @@ const tires: TradePreset = {
     topic('valve', 'Activity', [104, 110], 'valve', 'Show us which one', { studio: { view: 'tires', pick: 'leak' } }),
     topic('order', 'Search', [112, 5640639], 'order', 'Tell us the size', { studio: { view: 'size' } }),
     topic('truck', 'Truck', [113, 39375196], 'new', 'Pick your tires', { studio: { view: 'tires', pick: 'fresh' } }),
+    topic('wheels', 'CircleDot', [4833561, 107], 'wheels', 'Tell us what you drive'),
+    topic('roadside', 'MapPin', [110, 19499388], 'roadside', 'Tell us where you are'),
     topic('rotation', 'RefreshCw', [17600886, 111], 'mount', 'Set it up', { studio: { view: 'tires' } }),
     topic('alignment', 'Crosshair', [38324578], 'alignment', 'Tell us what it does'),
     topic('brakes', 'Disc', [3642618], 'brakes', 'Tell us what it does'),
     topic('oil', 'Droplets', [13065700], 'oil', 'Book it in'),
   ],
+  renamed: (key, words) => ({ tires: /wheel|rim/i.test(words) && !/tire/i.test(words) ? 'wheels' : 'new', install: 'mounting', tpms: 'valve', repair: 'roadside' })[key],
   problems: [
     { topic: 'worn', says: 'Mine are about bald.' },
     { topic: 'set', says: 'I need all four.' },

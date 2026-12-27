@@ -25,7 +25,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   const base = site.paintStudio ? paintProfile(preset.profile) : preset.profile
   const { name, city, state } = config.business
   const place = [city, state].filter(Boolean).join(', ')
-  const topicOf = (key: string) => preset.topics.find((item) => item.key === key)
+  const topicOf = (key: string, words: string) => preset.topics.find((item) => item.key === key) || preset.topics.find((item) => item.key === preset.renamed?.(key, words))
   const upload = typeof site.hero.photo === 'string' ? site.hero.photo : undefined
   const photo: HeroPhoto = preset.heroes.find((item) => item.id === site.hero.photo) || { id: typeof site.hero.photo === 'number' ? site.hero.photo : preset.heroes[0].id, label: '' }
   const headline = site.hero.lines.join(' ').replace(/\*/g, '')
@@ -50,11 +50,12 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   if (preset.trimForm) [photo.id, about, base.paint?.image].forEach((id) => id && usedImages.add(id))
 
   const galleryItems = () => {
-    if (site.gallery?.length) return site.gallery.flatMap((id) => all.filter((item) => item.image === id))
-    if (!preset.trimForm) return turned.slice(0, 5)
+    const chosen = (site.gallery || []).flatMap((id) => all.filter((item) => item.image === id))
+    if (chosen.length >= 4 || (chosen.length && chosen.length === site.gallery?.length)) return chosen
+    if (!preset.trimForm) return chosen.length ? chosen : turned.slice(0, 5)
     // Photos the page hasn't shown yet come first.
-    const free = turned.filter((item) => ![photo.id, about, howImage, reviewImage].includes(item.image))
-    return [...free.filter((item) => !usedImages.has(item.image)), ...free.filter((item) => usedImages.has(item.image))].slice(0, 5)
+    const free = turned.filter((item) => ![photo.id, about, howImage, reviewImage].includes(item.image) && !chosen.includes(item))
+    return [...chosen, ...free.filter((item) => !usedImages.has(item.image)), ...free.filter((item) => usedImages.has(item.image))].slice(0, 5)
   }
 
   /** A picture the big spots of the page don't show yet. */
@@ -63,7 +64,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   const reviewImage = other(base.images.process, [photo.id, about, howImage || 0])!
 
   const services = site.topics.flatMap(({ name: service, topic: key }) => {
-    const found = topicOf(key)
+    const found = topicOf(key, service)
     return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)] }] : []
   })
   const offered = new Set(services.map((item) => item.option))
@@ -109,7 +110,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     quickMatch: {
       ...base.quickMatch,
       items: (site.problems.length ? site.problems : preset.problems).flatMap((item, index) => {
-        const found = topicOf(item.topic)
+        const found = topicOf(item.topic, item.says)
         if (!found) return []
         // The next free photo, so a problem card doesn't repeat the picture on the service card below it.
         const image = [...found.images].reverse().find((id) => !usedImages.has(id)) ?? found.images[found.images.length - 1]

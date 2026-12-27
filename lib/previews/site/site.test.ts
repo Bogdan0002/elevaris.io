@@ -94,6 +94,15 @@ assert.ok(checkPreviewFile({ ...tireServices(['new', 'set', 'used', 'mounting'])
 assert.ok(checkPreviewFile({ ...tireShop, closing: 'Brakes too', brief: { show: ['Sunday'], avoid: ['brake'] } }).some((item) => item.level === 'fix' && item.where === 'closing'), 'what the request rules out stays out')
 for (const said of ['Friendly service and a low price.', 'Help finding a suitable tire.', 'The counter is slammed, so tap here.']) assert.ok(checkPreviewFile({ ...tireShop, slogan: said }).some((item) => item.level === 'fix' && item.where === 'slogan'), said)
 assert.equal(parsePreviewFile({ ...tireShop, closing: "What's it doing?" }).file?.closing, 'What’s it doing?')
+/* A tire page from before the rebuild keeps every service, problem and photo. */
+const oldTires = buildPreviewConfig(tireShop)
+oldTires.site!.topics = [{ name: 'New Tires', topic: 'tires' }, { name: 'Wheels & Rims', topic: 'tires' }, { name: 'Tire Installation', topic: 'install' }, { name: 'Roadside Tire Assistance', topic: 'repair' }]
+oldTires.site!.problems = [{ says: 'I want a new set of wheels.', topic: 'tires' }, { says: 'I’m stuck.', topic: 'repair' }]
+oldTires.site!.gallery = [9576099, 39375196]
+const kept = profileFor(oldTires)!
+assert.deepEqual(kept.services.map((item) => item.key), ['new', 'wheels', 'mounting', 'roadside'])
+assert.deepEqual(kept.quickMatch.items.map((item) => item.option), ['wheels', 'roadside'])
+assert.equal(kept.gallery!.items.length, 5)
 /* A dark red stays red when it is made readable. */
 const red = buildTheme('ink', '#7A1512', 'sport').mark!
 assert.ok(parseInt(red.slice(1, 3), 16) - parseInt(red.slice(5, 7), 16) > 130, `${red} is pink`)

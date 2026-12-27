@@ -11,6 +11,7 @@ export interface OfferContext {
   services: string[]
   hours?: string
   trade?: SiteConfig['trade']
+  edition?: boolean
   /** The customer in the demo, in this shop's own words. */
   demo?: SiteConfig['demo']
 }
@@ -32,6 +33,7 @@ export function offerContextFromConfig(config: PreviewConfig): OfferContext {
     services,
     hours: config.hours?.trim() || undefined,
     trade: config.site?.trade,
+    edition: Boolean(config.site?.edition),
     demo: config.site?.demo,
   }
 }

@@ -1,0 +1,107 @@
+{
+  "trade": "wheels",
+  "edition": {
+    "company": "Tecstar Automotive",
+    "corporate": "350 South Village Blvd, Florence, SC 29505",
+    "website": "https://www.tecstarauto.com/",
+    "product": "https://www.tecstarauto.com/ram-black-mountain",
+    "wordmark": "/brands/black-mountain.svg",
+    "emblem": "/brands/black-mountain-peaks.svg"
+  },
+  "business": {
+    "name": "RAM Black Mountain Edition",
+    "city": "Elkhart",
+    "state": "IN",
+    "address": "2935 Thorne Dr, Elkhart, IN 46514",
+    "phone": "(404) 219-8043",
+    "email": "info@tecstarautomotive.com",
+    "placeId": "ChIJHXlED4bcFogR5FOSXwog7uY",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Ram+Black+Mountain+Edition+Elkhart+Indiana&query_place_id=ChIJHXlED4bcFogR5FOSXwog7uY"
+  },
+  "areas": [
+    "Elkhart",
+    "Elkhart, IN"
+  ],
+  "look": {
+    "base": "ink",
+    "brand": "#CC1018",
+    "font": "industrial",
+    "logo": "logos/tecstar automotive logo.png",
+    "logoPlate": true
+  },
+  "hero": {
+    "photo": "public/truck-studio/ram/peak.webp",
+    "lines": [
+      "Black Mountain",
+      "*Edition*"
+    ],
+    "text": "A commanding stance. A distinctive presence. Explore a different side of RAM.",
+    "button": "Configure your truck"
+  },
+  "services": [
+    {
+      "topic": "suspension",
+      "name": "Commanding stance",
+      "text": "Heavy-duty suspension sets the stance. Move the slider to see how the space above each tire changes the profile of the truck."
+    },
+    {
+      "topic": "wheels",
+      "name": "Built with character",
+      "text": "Bronze spokes against black paint. A clean edge around each wheel arch. Small decisions bring the whole silhouette into focus."
+    },
+    {
+      "topic": "tires",
+      "name": "Beyond the pavement",
+      "text": "The look takes its cues from mountain roads. Compare a milder tread with the deep shoulder blocks of a mud-terrain tire."
+    },
+    {
+      "topic": "accessories",
+      "name": "Your truck. Your vision.",
+      "text": "Start with a factory look, then choose a finish, stance and accessories. Bring your concept to a participating dealership."
+    }
+  ],
+  "problems": [
+    {
+      "topic": "suspension",
+      "says": "Adjust stance"
+    },
+    {
+      "topic": "wheels",
+      "says": "Explore wheels"
+    },
+    {
+      "topic": "tires",
+      "says": "Compare tires"
+    },
+    {
+      "topic": "accessories",
+      "says": "Configure your truck"
+    }
+  ],
+  "about": {
+    "title": [
+      "Bring Black Mountain",
+      "to your showroom."
+    ],
+    "text": [
+      "Give your customers another way to experience RAM. Connect with Tecstar Automotive to discuss specialty vehicle opportunities for your dealership."
+    ]
+  },
+  "closing": "Your Black Mountain",
+  "facts": [
+    "Custom styling",
+    "Heavy-duty suspension",
+    "Off-road inspiration",
+    "Through new car dealerships"
+  ],
+  "slogan": "Specialty vehicle conversions by Tecstar Automotive.",
+  "demo": {
+    "request": "RAM 1500 · Black · Elevated · Bronze wheels · Flares",
+    "question": "Are you interested in a particular truck or configuration?",
+    "reply": "I'm looking for a black RAM 1500 with a lift and bronze wheels. Is there a dealer near me?"
+  },
+  "verified": [
+    "Contact and corporate details provided by the project owner. Elkhart is the Google listing only. Distribution through new car dealerships."
+  ],
+  "approvedComponents": "EXTEND mode requested for the manufacturer showcase, interactive transformation and dealership inquiries."
+}

@@ -221,7 +221,8 @@ async function look(slug?: string) {
     }
 
     // The offer: closed at first, no price until the end.
-    const open = page.locator('button:visible', { hasText: 'See how it works' }).last()
+    // At the footer the sticky controls move offscreen and the inline offer takes over.
+    const open = page.locator('button:visible:not([tabindex="-1"])', { hasText: 'See how it works' }).last()
     if (!(await open.count())) say('the sticky card is missing')
     else {
       await open.click(); await page.waitForTimeout(5200)

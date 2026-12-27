@@ -28,6 +28,7 @@ const DetailStudio = dynamic(() => import('./DetailStudio').then((module) => mod
 const DamageStudio = dynamic(() => import('./DamageStudio').then((module) => module.DamageStudio))
 const SymptomExplorer = dynamic(() => import('./SymptomExplorer').then((module) => module.SymptomExplorer))
 const TruckPage = dynamic(() => import('./truck/TruckPage'))
+const EditionPage = dynamic(() => import('./truck/edition/EditionPage'))
 
 const MODULES: Record<ModuleKey, ComponentType> = {
   'parts-explorer': PartsExplorer,
@@ -122,14 +123,14 @@ export default function SpecialtyTemplate({ config, embedded = false, area }: { 
           ['--radius' as string]: theme.radius,
         }}
       >
-        {theme.finish === 'brushed' && !config.site?.truckStudio && (
+        {theme.finish === 'brushed' && !config.site?.truckStudio && !config.site?.edition && (
           <div
             aria-hidden
             className="pointer-events-none fixed inset-0 z-[1] opacity-[0.045]"
             style={{ backgroundImage: 'repeating-linear-gradient(105deg, #fff 0 1px, transparent 1px 3px)' }}
           />
         )}
-        {config.site?.truckStudio ? <TruckPage /> : <>
+        {config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
         <Header />
         <Hero />
         <ProofStrip />

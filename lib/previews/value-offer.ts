@@ -13,6 +13,7 @@ export interface SmartWebsiteCopy {
   reviewText: string
   /** Wording that only fits some businesses. The demo has neutral defaults for each. */
   siteCta?: string
+  edition?: boolean
   truck?: boolean
   /** A part the customer in the demo taps on the vehicle instead of typing a message. */
   pick?: { view: 'driver'; part: string; label: string; vehicle: string }
@@ -59,6 +60,27 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
   const [label, ...more] = (demo?.request || copy.request).split(/(?<=[.!?])\s+/)
   const detail = more.join(' ') || context.businessName
   const tidy = label.replace(/\.$/, '')
+  if (context.edition && demo) {
+    return {
+      ...copy, ...own, edition: true, truck: true,
+      searchQuery: 'custom RAM trucks near me',
+      teasers: ['What if a buyer calls after hours?', 'Who follows up on a build?', 'How do you reach the dealer?'],
+      siteCta: 'Configure your truck',
+      missedText: `Thanks for contacting us about the Black Mountain Edition! ${demo.question}`,
+      bookedReply: 'Yes, please introduce me to the dealer.',
+      inbox: { request: 'Dealer request', ready: { title: 'Dealer intro sent', text: 'Follow up with Mike on Friday' } },
+      doneLabel: 'Buyer connected',
+      reviewText: 'How was your experience with Tecstar? Would you share it in a Google review?',
+      scenes: {
+        search: { ...copy.scenes.search, title: 'A buyer searches for custom RAM trucks.' },
+        site: { title: 'They lift a black RAM and pick bronze wheels.', next: 'What if they call?' },
+        missed: { ...copy.scenes.missed, title: 'The sales team misses their call.' },
+        inbox: { title: 'Your team follows up and introduces a dealer.', next: 'After the introduction?' },
+        review: { ...copy.scenes.review, title: 'The buyer gets a Google review request.' },
+      },
+      recap: copy.recap.map(item => item.key === 'site' ? { ...item, text: 'Captures buyer and dealer inquiries' } : item),
+    }
+  }
   if (demo?.truck) {
     return {
       ...copy, ...own, truck: true,

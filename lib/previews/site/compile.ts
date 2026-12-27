@@ -55,7 +55,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     theme: buildTheme(site.truckStudio ? 'carbon' : site.look.base, site.look.brand, site.look.font),
     wordmark: site.look.wordmark ? { ...site.look.wordmark, slant: site.look.font === 'sport' } : undefined,
     logoPlate: site.logoPlate ? 'light' : undefined,
-    favicon: site.truckStudio?.emblem || faviconFor(site),
+    favicon: site.edition?.emblem || site.truckStudio?.emblem || faviconFor(site),
     // A mobile business shows the area it covers, not a pin people would drive to.
     mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
     visit: site.mobile

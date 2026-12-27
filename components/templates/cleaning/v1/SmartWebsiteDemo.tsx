@@ -21,6 +21,7 @@ const LightPick = dynamic(() => import('./LightPick').then((module) => module.Li
 const WashPick = dynamic(() => import('./StudioPick').then((module) => module.WashPick), { ssr: false })
 const DamagePick = dynamic(() => import('./StudioPick').then((module) => module.DamagePick), { ssr: false })
 const BuildPick = dynamic(() => import('../../specialty/v1/truck/TruckRender').then((module) => module.BuildPick), { ssr: false })
+const EditionPick = dynamic(() => import('../../specialty/v1/truck/edition/RamRender').then(m => m.EditionPick), { ssr: false })
 
 const ENGAGE_MS = 15000
 const RING_MS = 4500
@@ -263,9 +264,9 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
           : <div className="absolute inset-0 bg-slate-800" style={{ background: site.brand }} />}
         <div className={`absolute inset-0 bg-gradient-to-t ${site.image ? 'from-black/85 via-black/45 to-black/50' : 'from-black/60 via-black/30 to-black/35'}`} />
         <div className="relative flex items-center justify-between gap-2 p-3">
-          <p className="truncate text-xs font-bold text-white">{context.businessName}</p>
+          <p className="truncate text-xs font-bold text-white">{copy.edition ? 'Tecstar Automotive' : context.businessName}</p>
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-semibold text-white">
-            <Moon className="h-3 w-3" /> 9:42 PM · Closed
+            <Moon className="h-3 w-3" /> 9:42 PM · {copy.edition ? 'Away' : 'Closed'}
           </span>
         </div>
         <div className="relative px-4 pt-3">
@@ -283,7 +284,9 @@ function SiteScene({ copy, context, site, still }: SceneProps) {
             transition={{ type: 'spring', stiffness: 220, damping: 26 }}
             className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-4 shadow-2xl"
           >
-            {beat < 4 && copy.truck ? (
+            {beat < 4 && copy.edition ? (
+              <EditionPick tapped={beat >= 3} />
+            ) : beat < 4 && copy.truck ? (
               <BuildPick tapped={beat >= 3} />
             ) : beat < 4 && copy.pick ? (
               <PartPick pick={copy.pick} tapped={beat >= 3} />
@@ -545,6 +548,7 @@ function Recap({ copy, context, still, checkoutHref, onCheckout, onContact, onRe
     <div className="pt-3">
       <h2 id="elevaris-offer-title" className="text-balance text-center text-[28px] font-bold leading-tight tracking-tight">{copy.recapTitle}</h2>
       <p className="mt-1.5 text-center text-[15px] text-white/65">Your Smart Website for {context.businessName}</p>
+      {copy.edition && <p className="mt-3 text-center text-xs leading-relaxed text-white/75">A production configurator, dealer integrations and inventory sync are outside the standard offer.</p>}
 
       <ul className="mt-5 space-y-2">
         {copy.recap.map((item, position) => {

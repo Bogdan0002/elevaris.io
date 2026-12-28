@@ -1,12 +1,12 @@
 'use client'
 
-import { Check, Minus, Phone, Plus, Share2 } from 'lucide-react'
+import { BookOpen, Globe, SlidersHorizontal, ArrowRight, Check, Minus, Phone, Plus, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Job } from '@/lib/ai-chat/knowledge'
 import { REASONS, type BrowserEvent, type Click, type From, type Reason, type Section } from '@/lib/ai-chat/track-list'
 import css from './chat.module.css'
 
-export const START = 'Start my 30 free days'
+export const START = 'Start my 30-day free trial'
 export const PRICE = 59
 export type Track = (event: BrowserEvent, details?: Record<string, string | number>) => void
 
@@ -18,7 +18,7 @@ const QUESTIONS: Array<[Click, string, string]> = [
   ['after', 'What happens after 30 days?', `Around day 28 we ask if you want to keep it. If yes, it’s $${PRICE} a month and you can cancel anytime. If no, we switch it off and you owe nothing.`],
   ['myself', 'Can I answer customers myself?', 'Yes. Every chat shows up in the app on your phone, and you can step in and reply yourself.'],
   ['booking', 'Does it book jobs on its own?', 'It finds out what the customer needs and which day they want, then hands that to you. You confirm the job.'],
-  ['nobody', 'What if nobody writes?', 'Then your reports will show that, and you switch it off on day 28 without paying a cent.'],
+  ['nobody', 'What if nobody writes?', 'Then your reports will show that, and you can let the trial end without paying a cent.'],
 ]
 
 /** Reports a part of the page once it has been on screen. */
@@ -40,43 +40,40 @@ function useSeen(track: Track) {
 
 export function Sell({ business, domain, job, read, accepted, onStart, track }: Props) {
   const root = useSeen(track)
-  const button = (from: From) => (accepted ? <p className={css.yes}><Check size={20} strokeWidth={3} />You’re in. We’ll text you to get started.</p> : <button type="button" className={css.primary} onClick={() => onStart(from)}>{START}</button>)
-  const included = [
-    ['Knows your shop', `Your website${read.services > 1 ? `, ${read.services} services` : ''}${read.prices > 1 ? `, ${read.prices} prices` : ''}, plus how this trade works, plus anything you tell us that you don’t want on the website`],
-    ['Answers day and night', 'Also while you work, drive or sleep'],
-    ['Put on your website', 'By us, by your website person, or by you'],
-    ['App on your phone', 'Every chat and lead. Reply yourself whenever you want'],
-    ['Customer list', 'Each new contact is saved with what they asked for'],
-    ['Report every 7 days', 'Who wrote, what they wanted, what came of it'],
+  const button = (from: From) => (accepted ? <p className={css.yes}><Check size={20} strokeWidth={3} />Request received. We’ll text you to get started.</p> : <button type="button" className={css.primary} onClick={() => onStart(from)}>{START} <ArrowRight size={17}/></button>)
+  const sources = [
+    { Icon: Globe, title: 'Your website', copy: `We start with ${domain}, including ${read.services > 1 ? read.services + ' listed services' : 'your services'} and ${read.prices > 1 ? read.prices + ' listed prices' : 'any prices you publish'}.` },
+    { Icon: BookOpen, title: 'Industry knowledge', copy: 'We add trade-specific questions and reference material to the knowledge base so it knows which details to ask for.' },
+    { Icon: SlidersHorizontal, title: 'Your instructions', copy: 'Give us policies, service limits or answers to common questions. You choose what it can share without adding a page to your site.' },
   ]
   return (
     <div ref={root}>
-      {job ? <section className={`${css.inner} ${css.math}`} data-section="math"><Money job={job} track={track} /></section> : null}
-
+      <section className={css.inner}>
+        <p className={css.kicker}>Behind the answers</p>
+        <h2>How your assistant knows what to say</h2>
+        <div className={css.sources}>{sources.map(({ Icon, title, copy }) => <article key={title}><Icon size={24}/><h3>{title}</h3><p>{copy}</p></article>)}</div>
+      </section>
+      <section className={`${css.inner} ${css.math}`} data-section="math"><Money job={job} track={track} /></section>
       <section className={`${css.inner} ${css.offer}`} data-section="offer" data-has-start>
-        <div className={css.paper}>
-          <header><h2>Everything you get</h2><p>For {business}</p></header>
-          <ul>{included.map(([title, more]) => <li key={title}><span><b>{title}</b><small>{more}</small></span><em>included</em></li>)}</ul>
-          <div className={css.total}>
-            <dl>
-              <div><dt>Setup and installation</dt><dd>$0</dd></div>
-              <div><dt>Card needed</dt><dd>No</dd></div>
-              <div data-big><dt>First 30 days</dt><dd>$0</dd></div>
-              <div><dt>After that, only if you keep it</dt><dd>${PRICE} a month</dd></div>
-            </dl>
-            {button('offer')}
-            <p>Who installs it, then your name, email and phone. That’s it.</p>
-          </div>
+        <div>
+          <p className={css.kicker}>For {business}</p>
+          <h2>Try it on your own website.</h2>
+          <ul>{['Setup and installation included', '24/7 chat in English and Spanish', 'Lead details and conversations on your phone', 'Take over a conversation anytime', 'Weekly reports on questions and leads'].map(item => <li key={item}><Check size={17}/>{item}</li>)}</ul>
+        </div>
+        <div className={css.total}>
+          <h3><strong>$0</strong> for 30 days</h3>
+          <p>Then ${PRICE}/month only if you choose to continue.</p>
+          {button('offer')}
+          <small>No credit card required. Cancel anytime.</small>
         </div>
       </section>
-
       <section className={css.days} data-section="days">
         <div className={css.inner}>
-          <h2>You decide on day 28, with the numbers in front of you.</h2>
+          <h2>What happens after you sign up?</h2>
           <ol>
-            <li><b>Day 1</b><span>We set it up and it goes on {domain}. You check it first.</span></li>
-            <li><b>Days 7, 14, 21, 28</b><span>You get a report: who wrote, what they wanted, which leads came in.</span></li>
-            <li><b>Day 28</b><span>One question: keep it, or shut it down? Shutting it down costs nothing.</span></li>
+            <li><b>Before launch</b><span>We text you to arrange setup. You check the assistant before it goes live on {domain}.</span></li>
+            <li><b>Every 7 days</b><span>See who wrote, what they wanted and which leads came in. Your 30 days start at launch.</span></li>
+            <li><b>Day 28</b><span>We ask if you want to keep it. If you don’t opt in, your trial ends at no charge.</span></li>
           </ol>
         </div>
       </section>
@@ -104,25 +101,26 @@ export function Sell({ business, domain, job, read, accepted, onStart, track }: 
 }
 
 function Money({ job, track }: { job?: Job; track: Track }) {
-  const [price, setPrice] = useState(String(job?.amount || ''))
+  const [price, setPrice] = useState(String(job?.amount ?? 150))
   const [jobs, setJobs] = useState(1)
   const told = useRef(false)
   const tell = () => { if (!told.current) { told.current = true; track('chat_clicked', { what: 'math' }) } }
   const step = (by: number) => { tell(); setJobs((now) => Math.min(30, Math.max(1, now + by))) }
-  const monthJobs = jobs * 4, extra = (Number(price) || 0) * monthJobs, left = extra - PRICE
+  const monthJobs = jobs * 52 / 12
+  const extra = Math.round(Number(price) * monthJobs), left = extra - PRICE
   const usd = (value: number) => `${value < 0 ? '−' : ''}$${Math.abs(value).toLocaleString('en-US')}`
   return (
     <>
       <div className={css.words}>
-        <h2>One extra job pays for it.</h2>
-        <p>{job ? <>We started with {job.from ? 'the starting price' : 'your price'} for “{job.name}”{job.size ? ` (${job.size})` : ''}. </> : null}Put in your own numbers. Nobody can promise how many customers will write, so the first 30 days are on us.</p>
+        <p className={css.kicker}>Revenue calculator</p><h2>What could an extra job be worth?</h2>
+        <p>{job ? <>We used {job.from ? 'the starting price' : 'your price'} for “{job.name}”{job.size ? ` (${job.size})` : ''}. </> : 'We used $150 as an example. '}Adjust both numbers to see a monthly estimate based on 52 weeks a year. Actual bookings and costs vary.</p>
       </div>
       <div className={css.sum}>
-        <div className={css.line}><span id="jobs">Extra jobs a week</span><span className={css.step} role="group" aria-labelledby="jobs"><button type="button" aria-label="One less" disabled={jobs <= 1} onClick={() => step(-1)}><Minus size={18} /></button><output aria-live="polite">{jobs}</output><button type="button" aria-label="One more" onClick={() => step(1)}><Plus size={18} /></button></span></div>
-        <label className={css.line}><span>What a job brings in</span><span className={css.money}>$<input inputMode="numeric" value={price} maxLength={5} onChange={(event) => { tell(); setPrice(event.target.value.replace(/\D/g, '')) }} /></span></label>
-        <div className={css.line}><span>That is about {monthJobs} jobs a month</span><span>{usd(extra)}</span></div>
-        <div className={css.line}><span>The assistant</span><span>−${PRICE}</span></div>
-        <div className={css.left}><span>{left >= 0 ? 'Left for you each month' : 'Short each month'}</span><strong key={left}>{usd(left)}</strong></div>
+        <div className={css.line}><span id="jobs">Extra jobs a week</span><span className={css.step} role="group" aria-labelledby="jobs"><button type="button" aria-label="One less" disabled={jobs <= 1} onClick={() => step(-1)}><Minus size={18} /></button><output aria-live="polite">{jobs}</output><button type="button" aria-label="One more" disabled={jobs >= 30} onClick={() => step(1)}><Plus size={18} /></button></span></div>
+        <label className={css.line}><span>Average job value</span><span className={css.money}>$<input inputMode="numeric" value={price} maxLength={5} onChange={(event) => { tell(); setPrice(event.target.value.replace(/\D/g, '')) }} /></span></label>
+        <div className={css.line}><span>≈ {Number(monthJobs.toFixed(1))} jobs/month</span><span>{usd(extra)}</span></div>
+        <div className={css.line}><span>Monthly fee after trial</span><span>−${PRICE}</span></div>
+        <div className={css.left}><span>Monthly revenue after the fee<br/><small>Before other costs</small></span><strong aria-live="polite">{price ? usd(left) : '—'}</strong></div>
       </div>
     </>
   )

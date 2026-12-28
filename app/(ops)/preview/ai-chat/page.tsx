@@ -5,6 +5,7 @@ import { INDUSTRIES, INDUSTRY_KEYS } from '@/lib/ai-chat/industries'
 import { aiChatReport, type Report } from '@/lib/ai-chat/report'
 import { DAY_BUDGET, demoPath } from '@/lib/ai-chat/store'
 import { assertOpsAccess } from '@/lib/ops/guard'
+import { CopyText } from './[id]/activity/CopyText'
 import { Generator, InstallButton, RequestDone } from './Generator'
 import { box, Locked, Section, soft } from './ui'
 
@@ -85,7 +86,7 @@ export default async function AiChatPage({ searchParams }: { searchParams: { day
                   <thead className="text-[#B4B1BB]"><tr>{['Business', 'Status', 'Visitors', 'Engaged', 'Messages', 'AI cost', ''].map((item) => <th key={item} className="py-2 pr-4 font-medium">{item}</th>)}</tr></thead>
                   <tbody>{report.demos.map((demo) => (
                     <tr key={demo.id} className="border-t border-white/10">
-                      <td className="py-3 pr-4"><Link href={`/preview/ai-chat/${demo.id}`} className="font-medium underline-offset-4 hover:underline">{demo.name}</Link><span className="block text-xs text-[#B4B1BB]">{demo.domain}{demo.test ? ', test' : ''}</span>{demo.status === 'approved' ? <span className="mt-1 block break-all text-xs text-[#B4B1BB]">elevaris.app{demoPath(demo)}</span> : null}</td>
+                      <td className="py-3 pr-4"><Link href={`/preview/ai-chat/${demo.id}`} className="font-medium underline-offset-4 hover:underline">{demo.name}</Link><span className="block text-xs text-[#B4B1BB]">{demo.domain}{demo.test ? ', test' : ''}</span>{demo.status === 'approved' ? <CopyText label="Copy demo link" text={`https://www.elevaris.app${demoPath(demo)}`} /> : null}</td>
                       <td className={`py-3 pr-4 ${STATUS[demo.status][1]}`}>{STATUS[demo.status][0]}</td>
                       <td className="py-3 pr-4 tabular-nums">{demo.visitors}</td><td className="py-3 pr-4 tabular-nums">{demo.engaged}</td><td className="py-3 pr-4 tabular-nums">{demo.messagesUsed} / {demo.maxMessages}</td><td className="py-3 pr-4 tabular-nums">{usd(demo.readingCost + demo.chatCost)}</td>
                       <td className="py-3 text-right">{demo.status === 'approved' ? <><Link href={`/preview/ai-chat/${demo.id}/activity`} className="underline underline-offset-4">What happened</Link><a href={demoPath(demo)} target="_blank" rel="noreferrer" className="ml-3 underline underline-offset-4">Open demo</a></> : <Link href={`/preview/ai-chat/${demo.id}`} className="underline underline-offset-4">Review</Link>}</td>

@@ -72,24 +72,24 @@ export function Start({ open, demo, domain, owner, visit, track, onClose, onDone
         {state === 'sent' && installer ? (
           <div role="status">
             <span className={css.done}><Check size={30} strokeWidth={3} /></span>
-            <h2 id="start-title" ref={title} tabIndex={-1}>You’re in.</h2>
+            <h2 id="start-title" ref={title} tabIndex={-1}>Request received.</h2>
             <ol className={css.next}>
               <li>{NEXT[installer]}</li>
               <li>We set up the assistant and show it to you before customers see it.</li>
-              <li>Your 30 days start when it’s live on {domain}, not before.</li>
+              <li>Your 30 days start when it’s live on {domain}.</li>
             </ol>
             <button type="button" className={css.primary} onClick={() => dialog.current?.close()}>Done</button>
           </div>
         ) : !installer ? (
           <>
-            <h2 id="start-title" ref={title} tabIndex={-1}>Who puts it on your website?</h2>
-            <p>It’s one line of code. Pick what’s easiest for you.</p>
+            <h2 id="start-title" ref={title} tabIndex={-1}>Who should set it up?</h2>
+            <p>Step 1 of 2 · Choose how to install your free trial.</p>
             <div className={css.choices}>{CHOICES.map(([key, name, more]) => <button key={key} type="button" onClick={() => choose(key)}><span><b>{name}</b><small>{more}</small></span><ChevronRight size={20} /></button>)}</div>
           </>
         ) : (
           <form onSubmit={submit}>
             <h2 id="start-title" ref={title} tabIndex={-1}>Where should we reach you?</h2>
-            <p>No card, nothing to pay. We use this only to set up your 30 days.</p>
+            <p>Step 2 of 2 · We’ll text you about setup. No card required.</p>
             <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={80} defaultValue={owner.name} /></label>
             <label>Email<input name="email" type="email" autoComplete="email" required maxLength={120} aria-invalid={state === 'email' || undefined} onChange={() => state === 'email' && setState('open')} />{state === 'email' ? <small role="alert" data-bad>Please enter a full email address.</small> : null}</label>
             <label>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} aria-invalid={state === 'phone' || undefined} onChange={() => state === 'phone' && setState('open')} />{state === 'phone' ? <small role="alert" data-bad>Please enter the full number with area code.</small> : owner.ending ? <small>The number we already have ends in {owner.ending}.</small> : null}</label>

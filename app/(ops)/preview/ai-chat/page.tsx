@@ -49,7 +49,7 @@ export default async function AiChatPage({ searchParams }: { searchParams: { day
               </Section>
             ) : null}
 
-            <Section title="Numbers" hint="Only outside visitors. Your own browser, test demos and bots are left out." action={
+            <Section title="Numbers" hint="Only outside visitors. Your own browser, test demos and bots are left out. Engaged means a visitor wrote at least one message." action={
               <nav className="flex gap-1 rounded-lg border border-white/10 p-1" aria-label="Period">{RANGES.map((item) => <Link key={item} href={`/preview/ai-chat?days=${item}`} aria-current={item === days ? 'page' : undefined} className={`rounded-md px-3 py-1.5 text-sm ${item === days ? 'bg-white/10 text-white' : 'text-[#B4B1BB] hover:text-white'}`}>{item} days</Link>)}</nav>
             }>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
@@ -60,6 +60,7 @@ export default async function AiChatPage({ searchParams }: { searchParams: { day
                   ['AI cost per demo', usd(report.costPerDemo), 'reading plus all chats, your tests included'],
                 ] as Array<[string, number | string, string]>).map(([label, value, hint]) => <div key={label}><dt className={soft}>{label}</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{value}</dd>{hint ? <dd className="mt-1 text-xs text-[#B4B1BB]">{hint}</dd> : null}</div>)}
               </dl>
+              {report.ownVisits || report.ownMessages ? <p className={`mt-5 ${soft}`}>Your own browser: {report.ownVisits} {report.ownVisits === 1 ? 'visit' : 'visits'}, {report.ownMessages} messages. Open a demo below and choose “What happened” to see them. They are not in the numbers above.</p> : null}
               <p className={`mt-6 border-t border-white/10 pt-4 ${soft}`}>
                 AI spending in {days} days: {usd(report.readingCost)} for reading websites, {usd(report.chatCost)} for chats ({usd(report.costPerMessage)} per message). Daily limit: ${DAY_BUDGET.toFixed(2)}.{' '}{report.latency ? `Answers start after ${(report.firstText / 1000).toFixed(1)} s and are complete after ${(report.latency / 1000).toFixed(1)} s. ` : ''}
                 {report.blocked ? `${report.blocked} ${report.blocked === 1 ? 'sentence was' : 'sentences were'} held back because the approved knowledge didn’t back ${report.blocked === 1 ? 'it' : 'them'} up. ` : ''}Visitors wrote {report.messages} messages, {report.messagesPerChat.toFixed(1)} per chat, and stayed active for {Math.floor(report.medianActive / 60)}:{String(report.medianActive % 60).padStart(2, '0')} (median).
@@ -87,7 +88,7 @@ export default async function AiChatPage({ searchParams }: { searchParams: { day
                       <td className="py-3 pr-4"><Link href={`/preview/ai-chat/${demo.id}`} className="font-medium underline-offset-4 hover:underline">{demo.name}</Link><span className="block text-xs text-[#B4B1BB]">{demo.domain}{demo.test ? ', test' : ''}</span></td>
                       <td className={`py-3 pr-4 ${STATUS[demo.status][1]}`}>{STATUS[demo.status][0]}</td>
                       <td className="py-3 pr-4 tabular-nums">{demo.visitors}</td><td className="py-3 pr-4 tabular-nums">{demo.engaged}</td><td className="py-3 pr-4 tabular-nums">{demo.messagesUsed} / {demo.maxMessages}</td><td className="py-3 pr-4 tabular-nums">{usd(demo.readingCost + demo.chatCost)}</td>
-                      <td className="py-3 text-right">{demo.status === 'approved' ? <a href={demoPath(demo)} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open demo</a> : <Link href={`/preview/ai-chat/${demo.id}`} className="underline underline-offset-4">Review</Link>}</td>
+                      <td className="py-3 text-right">{demo.status === 'approved' ? <><Link href={`/preview/ai-chat/${demo.id}/activity`} className="underline underline-offset-4">What happened</Link><a href={demoPath(demo)} target="_blank" rel="noreferrer" className="ml-3 underline underline-offset-4">Open demo</a></> : <Link href={`/preview/ai-chat/${demo.id}`} className="underline underline-offset-4">Review</Link>}</td>
                     </tr>
                   ))}</tbody>
                 </table></div>

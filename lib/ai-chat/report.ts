@@ -1,4 +1,5 @@
 import { supabaseServer } from '@/lib/db/supabaseServer'
+import { deleteOldChats } from './events'
 import type { DemoStatus } from './store'
 
 export interface DemoRow { id: string; slug: string; token: string; name: string; domain: string; status: DemoStatus; test: boolean; created: string; messagesUsed: number; maxMessages: number; readingCost: number; visitors: number; engaged: number; chatCost: number; approvedOnce: boolean }
@@ -32,6 +33,9 @@ export interface Report {
   demos: DemoRow[]
   openRequests: RequestRow[]
   subscriptions: SubscriptionRow[]
+  /** Visits from the operator's own browser. Left out of the numbers above, shown so a quiet dashboard can be checked. */
+  ownVisits: number
+  ownMessages: number
 }
 
 interface EventRow { demo_id: string; event: string; visitor_id: string | null; session_id: string | null; internal: boolean; metadata: Record<string, unknown> }
@@ -64,6 +68,7 @@ const median = (list: number[]) => { const sorted = list.slice().sort((a, b) => 
 const sum = (list: number[]) => list.reduce((total, item) => total + item, 0)
 
 export async function aiChatReport(days: number): Promise<Report> {
+  await deleteOldChats()
   const since = new Date(Date.now() - days * 86_400_000).toISOString()
   const start = '2026-01-01T00:00:00Z'
   type RawDemo = { id: string; slug: string; token: string; domain: string; status: DemoStatus; is_test: boolean; created_at: string; messages_used: number; max_messages: number; generation_cost_usd: number; approved_at: string | null; name: string | null }
@@ -123,5 +128,7 @@ export async function aiChatReport(days: number): Promise<Report> {
     })),
     openRequests: requests.filter((row) => row.status === 'new').reverse().map((row) => ({ id: row.id, demoId: row.demo_id, demo: nameOf(row.demo_id), kind: row.kind, name: row.name, contact: row.contact, note: row.note, status: row.status, created: row.created_at, internal: row.internal || tests.has(row.demo_id) })),
     subscriptions: subscriptions.map((row) => ({ id: row.id, demo: nameOf(row.demo_id), status: row.status, domain: row.install_domain, installed: Boolean(row.installed_at) })),
+    ownVisits: new Set(log.filter((row) => row.internal && row.event === 'chat_demo_opened').map((row) => row.session_id || row.visitor_id || row.demo_id)).size,
+    ownMessages: sessions.filter((row) => row.internal).reduce((total, row) => total + row.messages, 0),
   }
 }

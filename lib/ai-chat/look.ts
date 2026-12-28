@@ -10,12 +10,12 @@ function until(color: string, toward: string, against: string, target: number): 
   return now
 }
 
-export interface Look { brand: string; onBrand: string; accent: string; soft: string; line: string }
+export interface Look { brand: string; onBrand: string; accent: string; soft: string; line: string; glow: string; deep: string }
 
 /** Everything the chat needs, grown out of one color. Text stays readable whatever the shop picked. */
 export function lookOf(color: string): Look {
   const brand = /^#[0-9a-f]{6}$/i.test(color) ? color : '#2563eb'
   const onBrand = contrast(brand, '#ffffff') >= 4.5 || contrast(brand, '#ffffff') >= contrast(brand, '#10151c') ? '#ffffff' : '#10151c'
   const solid = onBrand === '#ffffff' ? until(brand, '#000000', '#ffffff', 4.5) : until(brand, '#ffffff', '#10151c', 4.5)
-  return { brand: solid, onBrand, accent: until(brand, '#000000', '#ffffff', 4.6), soft: mix('#ffffff', brand, 0.1), line: mix('#ffffff', brand, 0.3) }
+  return { brand: solid, onBrand, accent: until(brand, '#000000', '#ffffff', 4.6), soft: mix('#ffffff', brand, 0.1), line: mix('#ffffff', brand, 0.3), glow: until(brand, '#ffffff', '#10151c', 5), deep: mix(solid, onBrand === '#ffffff' ? '#000000' : '#ffffff', 0.3) }
 }

@@ -39,6 +39,10 @@ export const brandSchema = z.object({
   logo: z.string().max(260_000).regex(/^(https:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml);base64,)/).optional(),
   /** What the logo sits on, so a white or a dark logo stays visible. */
   plate: z.enum(['light', 'dark']).default('light'),
+  /** Who gets the link. The page greets them and offers to text this number; it never shows more than the last four digits. */
+  owner: z.object({ name: line(40), phone: line(30) }).optional(),
+  /** Who else the shop wants to show the demo to. Only a name, for the greeting. */
+  partner: line(40).optional(),
 })
 export type Brand = z.infer<typeof brandSchema>
 
@@ -121,6 +125,17 @@ export function checkKnowledge(raw: Knowledge, pages: SitePage[], contacts: Site
   if (!knowledge.offers.some((offer) => offer.use && offer.prices.length)) notes.push('No prices were found. The assistant will offer a quote from the team instead.')
   if (!knowledge.policies.some((item) => item.use)) notes.push('No cancellation or deposit rules were found.')
   return { knowledge, notes }
+}
+
+export interface Job { name: string; size: string; amount: number; from: boolean }
+/** A normal job at the shop's own published price, for the money part of the sale page. Nothing when there is none. */
+export function typicalJob(knowledge: Knowledge): Job | undefined {
+  const jobs = knowledge.offers.filter((offer) => offer.use && offer.kind !== 'add-on').flatMap((offer) => offer.prices.slice(0, 1).flatMap((price): Job[] => {
+    const amount = Number(amounts(price.price)[0])
+    if (!(amount >= 60 && amount <= 2500) || /\b(foot|feet|ft|hour|hr|each|per|month)\b/i.test(`${price.for} ${price.price}`)) return []
+    return [{ name: offer.name, size: price.for, amount, from: /from|start|\+|-|–/i.test(price.price) }]
+  }))
+  return jobs.find((job) => /\b(full|complete)\b/i.test(job.name) && job.name.length < 60) || jobs.find((job) => /detail|wrap|tint|coating|ppf|film/i.test(job.name) && job.name.length < 60) || jobs.sort((a, b) => a.amount - b.amount)[Math.floor(jobs.length / 2)]
 }
 
 /** The approved part, written out for the assistant. */

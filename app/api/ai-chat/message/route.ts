@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { answerChat, CHAT_MODEL, mostItCosts, type ChatChunk, type ChatResult } from '@/lib/ai-chat/chat'
-import { isInternal } from '@/lib/ai-chat/events'
+import { isInternal, recordServerEvent } from '@/lib/ai-chat/events'
 import { demoByPath, reserveMessage, settleMessage } from '@/lib/ai-chat/store'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 import { isLikelyBot } from '@/lib/previews/events'
@@ -11,7 +11,7 @@ export const maxDuration = 45
 
 const id = z.string().regex(/^[A-Za-z0-9-]{8,64}$/)
 const body = z.object({
-  demo: z.string().max(90), session: id, visitor: id.optional(), language: z.enum(['en', 'es']), automated: z.boolean().optional(),
+  demo: z.string().max(90), session: id, visit: id.optional(), visitor: id.optional(), language: z.enum(['en', 'es']), automated: z.boolean().optional(),
   turns: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().trim().min(1).max(1200) })).min(1).max(60),
   lead: z.object({ fields: z.record(z.string().max(30), z.string().max(200)), summary: z.string().max(300), question: z.string().max(300), person: z.boolean() }),
 })
@@ -52,7 +52,8 @@ export async function POST(request: Request) {
     async start(controller) {
       const started = Date.now()
       // The visitor may be gone already. The answer is still counted.
-      const send = (chunk: ChatChunk) => { try { controller.enqueue(encoder.encode(`${JSON.stringify(chunk)}\n`)) } catch { /* closed */ } }
+      let said = ''
+      const send = (chunk: ChatChunk) => { if (chunk.type === 'text') said += chunk.text; try { controller.enqueue(encoder.encode(`${JSON.stringify(chunk)}\n`)) } catch { /* closed */ } }
       let result: ChatResult | undefined
       try {
         result = await answerChat({ demoId: demo.id, knowledge, industry: demo.industry, turns, lead: input.lead, language: input.language }, send)
@@ -62,6 +63,10 @@ export async function POST(request: Request) {
       }
       await settleMessage({
         demoId: demo.id, session: input.session, internal, most, model: CHAT_MODEL, usage: result?.usage, latency: result?.latency ?? Date.now() - started, firstText: result?.firstText, blocked: result?.blocked.length || 0,
+      }).catch(() => undefined)
+      // Kept so that we can see what a shop asked. Browsers that ask not to be followed send no visitor and are left out.
+      if (input.visitor) await recordServerEvent(demo.id, 'chat_said', crypto.randomUUID(), internal, {
+        visitor: input.visitor, session: input.visit || input.session, metadata: { index: input.turns.filter((turn) => turn.role === 'user').length, asked: last.text, answered: said.trim().slice(0, 1200) },
       }).catch(() => undefined)
       try { controller.close() } catch { /* closed */ }
     },

@@ -2,9 +2,12 @@
 
 import { ArrowRight, ArrowUp, Check, HelpCircle, PhoneCall, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import type { Job } from '@/lib/ai-chat/knowledge'
 import { leadStatus, type Lead } from '@/lib/ai-chat/lead'
 import type { Look } from '@/lib/ai-chat/look'
-import { Offer } from './Offer'
+import type { From } from '@/lib/ai-chat/track-list'
+import { Sell, START } from './Sell'
+import { Start } from './Start'
 import { useChat, type Language, type Message } from './use-chat'
 import css from './chat.module.css'
 
@@ -12,7 +15,7 @@ interface Field { key: string; label: string; needed: boolean }
 interface Props {
   demo: string; business: string; domain: string; logo?: string; plate: 'light' | 'dark'; look: Look
   greeting: Record<Language, string>; questions: Array<Record<Language, string>>; fields: Field[]
-  read: { services: number; prices: number; answers: number }
+  read: { services: number; prices: number }; job?: Job; owner: { name: string; ending: string }; partner?: string
 }
 
 const TEXT = {
@@ -23,19 +26,21 @@ const TEXT = {
 }
 
 const count = (number: number, one: string, many: string) => (number ? [`${number} ${number === 1 ? one : many}`] : [])
+const first = (name: string) => name.trim().split(/\s+/)[0] || ''
 
-export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, questions, fields, read }: Props) {
+export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, questions, fields, read, job, owner, partner }: Props) {
   const [view, setView] = useState<'customer' | 'owner'>('customer')
   const [fresh, setFresh] = useState<string[]>([])
   const [unseen, setUnseen] = useState<string[]>([])
   const [draft, setDraft] = useState('')
+  const [start, setStart] = useState(false)
+  const [accepted, setAccepted] = useState(false)
+  const [dock, setDock] = useState(false)
   const viewNow = useRef(view)
   viewNow.current = view
   const stage = useRef<HTMLDivElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
-  const offer = useRef<HTMLElement>(null)
-  const [request, setRequest] = useState<'activate' | 'assistance' | null>(null)
   const beside = () => window.matchMedia('(min-width: 1024px)').matches
 
   const onLead = useCallback((next: Lead, before: Lead) => {
@@ -46,20 +51,31 @@ export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, 
     if (!changed.length) return
     if (!beside() && viewNow.current === 'customer') setUnseen((list) => Array.from(new Set([...list, ...changed])))
   }, [fields])
-  const { messages, lead, replies, language, setLanguage, busy, full, send, restart, track } = useChat(demo, onLead)
+  const { messages, lead, replies, language, setLanguage, busy, full, send, restart, track, visit } = useChat(demo, onLead)
   const { status, known } = leadStatus(lead, { fields: fields.map((field) => ({ ...field, hint: '' })) })
   const text = TEXT[language]
   const answers = messages.filter((message) => message.role === 'assistant' && !message.state).length
+  const hello = first(owner.name)
 
   useEffect(() => {
     if (!known) return
     track('chat_lead_populated', { known, status })
     if (beside()) track('chat_business_view_opened', { how: 'beside' })
-    // The server keeps the first of each per visit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [known > 0])
   useEffect(() => { if (!fresh.length) return; const timer = window.setTimeout(() => setFresh([]), 4000); return () => window.clearTimeout(timer) }, [fresh])
   useEffect(() => { const box = log.current; if (box && messages.length) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }) }, [messages, replies, unseen, view])
+  useEffect(() => {
+    const onScreen = () => {
+      const starts = Array.from(document.querySelectorAll('[data-has-start]'))
+      const covered = starts.some((item) => { const box = item.getBoundingClientRect(); return box.top < window.innerHeight - 80 && box.bottom > 80 })
+      setDock(answers >= 1 && !covered && !accepted)
+    }
+    onScreen()
+    window.addEventListener('scroll', onScreen, { passive: true })
+    window.addEventListener('resize', onScreen)
+    return () => { window.removeEventListener('scroll', onScreen); window.removeEventListener('resize', onScreen) }
+  }, [answers, accepted])
 
   const ask = (value: string, details?: { index: number; from: string }) => {
     if (!value.trim() || busy || full) return
@@ -71,33 +87,36 @@ export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, 
     setView(next)
     if (next === 'owner') { setUnseen([]); track('chat_business_view_opened', { how }) }
   }
-  const openRequest = (kind: 'activate' | 'assistance', from: 'bar' | 'offer' | 'limit') => {
-    track(kind === 'activate' ? 'chat_activation_clicked' : 'chat_assistance_clicked', { from })
-    setRequest(kind)
-    offer.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const openStart = (from: From) => {
+    track('chat_activation_clicked', { from })
+    setStart(true)
   }
-  /** The newest three, with the loose note only when there is nothing better to name. */
   const news = (unseen.some((key) => key !== 'extras') ? unseen.filter((key) => key !== 'extras') : unseen).slice(-3)
   const label = (key: string) => (key === 'question' ? 'a question for you' : key === 'person' ? 'wants a call' : fields.find((field) => field.key === key)?.label.toLowerCase() || '')
-  const facts = [...count(read.services, 'service', 'services'), ...count(read.prices, 'price', 'prices'), ...count(read.answers, 'answer', 'answers')]
+  const facts = [...count(read.services, 'service', 'services'), ...count(read.prices, 'price', 'prices')]
   const chips = !messages.length ? questions.map((item) => item[language]) : busy || full ? [] : replies
 
   return (
-    <div className={css.page} style={{ '--brand': look.brand, '--on-brand': look.onBrand, '--accent': look.accent, '--soft': look.soft, '--line': look.line } as CSSProperties}>
+    <div className={`${css.page} ${dock ? css.docked : ''}`} style={{ '--brand': look.brand, '--on-brand': look.onBrand, '--accent': look.accent, '--soft': look.soft, '--line': look.line, '--deep': look.deep } as CSSProperties}>
       <header className={css.top}>
-        <span className={css.wordmark}>Elevaris <b>AI Chat</b></span>
-        <span className={css.private}>Independent demo by Elevaris<i>. Nothing here reaches {business}.</i></span>
+        <span className={css.brandline}>
+          {logo ? <span className={css.mark} data-plate={plate}><img src={logo} alt="" /></span> : null}
+          <span><b>{business}</b><small>Private demo</small></span>
+        </span>
+        <span className={css.private}>Prepared by Elevaris</span>
       </header>
 
-      <div className={css.intro}>
-        <h1>Meet your new AI assistant.</h1>
-        <p>See how your website could turn more visitors into customers, even while you’re busy.</p>
-        <p className={css.read}>It has read <b>{domain}</b>{facts.length ? <> and knows {facts.length > 1 ? `${facts.slice(0, -1).join(', ')} and ${facts[facts.length - 1]}` : facts[0]}</> : null}.</p>
+      <div className={css.hero}>
+        <p className={css.kicker}>{hello ? `Hi ${hello}` : partner ? `For ${first(partner)}` : 'Made for your shop'}</p>
+        <h1>See the jobs your website is missing.</h1>
+        <p>Ask it what a customer would ask. Then look at what you would receive, even while you’re under a car.</p>
+        <ul className={css.pills}><li>30 days free</li><li>No card</li><li>We set it up</li></ul>
+        <p className={css.read}>It has read <b>{domain}</b>{facts.length ? <> and knows {facts.join(' and ')}</> : null}.</p>
       </div>
 
       <div className={css.stage} ref={stage}>
         <div className={css.switch} role="tablist" aria-label="Whose view">
-          <button type="button" role="tab" id="tab-customer" aria-controls="view-customer" aria-selected={view === 'customer'} onClick={() => show('customer', 'tab')}>Your customer sees</button>
+          <button type="button" role="tab" id="tab-customer" aria-controls="view-customer" aria-selected={view === 'customer'} onClick={() => show('customer', 'tab')}>Customer</button>
           <button type="button" role="tab" id="tab-owner" aria-controls="view-owner" aria-selected={view === 'owner'} onClick={() => show('owner', 'tab')}>
             You receive{unseen.length ? <span key={unseen.length} className={css.badge} aria-label={`${unseen.length} new`}>{unseen.length}</span> : null}
           </button>
@@ -108,15 +127,15 @@ export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, 
             {logo ? <span className={css.plate} data-plate={plate}><img src={logo} alt={`${business} logo`} /></span> : null}
             <span className={css.who}><strong>{business}</strong><small>{text.role}</small></span>
             <span className={css.languages} role="group" aria-label="Language">
-              {(['en', 'es'] as const).map((item) => <button key={item} type="button" aria-pressed={language === item} aria-label={item === 'en' ? 'English' : 'Español'} onClick={() => setLanguage(item)}>{item.toUpperCase()}</button>)}
+              {(['en', 'es'] as const).map((item) => <button key={item} type="button" aria-pressed={language === item} aria-label={item === 'en' ? 'English' : 'Español'} onClick={() => { setLanguage(item); if (item === 'es') track('chat_clicked', { what: 'spanish' }) }}>{item.toUpperCase()}</button>)}
             </span>
-            {messages.length ? <button type="button" className={css.icon} onClick={() => { restart(); setUnseen([]); setFresh([]) }} aria-label={text.again} title={text.again}><RotateCcw size={17} /></button> : null}
+            {messages.length ? <button type="button" className={css.icon} onClick={() => { restart(); setUnseen([]); setFresh([]); track('chat_clicked', { what: 'restart' }) }} aria-label={text.again} title={text.again}><RotateCcw size={17} /></button> : null}
           </div>
 
           <div className={css.log} ref={log} role="log" aria-live="polite" lang={language}>
             <Bubble message={{ id: 0, role: 'assistant', text: greeting[language] }} text={text} />
             {messages.map((message) => <Bubble key={message.id} message={message} text={text} />)}
-            {full ? <button type="button" className={css.inline} onClick={() => openRequest('activate', 'limit')}>Activate my AI assistant</button> : null}
+            {full && !accepted ? <button type="button" className={css.inline} onClick={() => openStart('limit')}>{START}</button> : null}
             {chips.length ? (
               <div className={css.chips} data-start={!messages.length || undefined}>
                 {chips.map((chip, index) => <button key={chip} type="button" onClick={() => ask(chip, { index, from: messages.length ? 'followup' : 'start' })}>{chip}</button>)}
@@ -146,18 +165,22 @@ export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, 
         </section>
       </div>
 
-      {answers >= 2 ? (
-        <div className={css.bridge}>
-          <p><b>Put this on {domain}.</b> 30 days free, then $59/month.</p>
-          <button type="button" onClick={() => openRequest('activate', 'bar')}>Activate my AI assistant</button>
+      {answers >= 1 && !accepted ? (
+        <div className={css.bridge} data-has-start>
+          <p><b>This can answer on {domain}.</b> 30 days free. No card.</p>
+          <button type="button" onClick={() => openStart('bar')}>{START}</button>
         </div>
       ) : null}
+      {accepted ? <p className={css.yes}><Check size={20} strokeWidth={3} />You’re in. We’ll text you to get started.</p> : null}
 
-      <Offer ref={offer} demo={demo} domain={domain} request={request} onRequest={(kind) => openRequest(kind, 'offer')} onClose={() => setRequest(null)} onSeen={() => track('chat_pricing_viewed')} />
+      <Sell business={business} domain={domain} job={job} read={read} accepted={accepted} onStart={openStart} track={track} />
 
       <footer className={css.legal}>
-        <p>This is an independent demonstration by Elevaris, made from public information on {domain}. {business} did not order or approve it. The contact on the lead is a sample, and no booking or message leaves this page. What you type goes to an AI service that writes the answers. We don’t save the conversation.</p>
+        <p>This is an independent demonstration by Elevaris, made from public information on {domain}. {business} did not order or approve it. The contact on the lead is a sample. What you type is saved for 90 days so we can see how the demo was used, then deleted. Nothing is booked and no message is sent to the shop.</p>
       </footer>
+
+      {dock ? <div className={css.dock}><button type="button" onClick={() => openStart('sticky')}>{START}</button><small>No card. You decide on day 28.</small></div> : null}
+      <Start open={start} demo={demo} domain={domain} owner={owner} visit={visit} track={track} onClose={() => setStart(false)} onDone={() => setAccepted(true)} />
     </div>
   )
 }

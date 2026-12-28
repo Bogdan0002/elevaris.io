@@ -1,28 +1,29 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BrowserEvent } from '@/lib/ai-chat/events'
 import { EMPTY_LEAD, type Lead } from '@/lib/ai-chat/lead'
+import type { BrowserEvent } from '@/lib/ai-chat/track-list'
 import { getVisitorId } from '@/lib/previews/track'
 
 export type Language = 'en' | 'es'
 export interface Message { id: number; role: 'user' | 'assistant'; text: string; state?: 'writing' | 'failed' | 'limit' }
 type Details = Record<string, string | number>
 
-const automated = () => Boolean(navigator.webdriver)
+export const automated = () => Boolean(navigator.webdriver)
 /** Browsers that ask not to be followed aren't. The limits on the server work without this. */
-const silent = () => Boolean((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl)
+export const silent = () => Boolean((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl)
 
 export function useTracking(demo: string) {
-  const session = useRef('')
-  if (!session.current && typeof window !== 'undefined') session.current = crypto.randomUUID()
+  /** One look at the page. Starting the chat over stays the same visit. */
+  const visit = useRef('')
+  if (!visit.current && typeof window !== 'undefined') visit.current = crypto.randomUUID()
 
   const track = useCallback((event: BrowserEvent, details: Details = {}) => {
     if (silent()) return
     const device = window.matchMedia('(min-width: 1024px)').matches ? 'desktop' : 'mobile'
     void fetch('/api/ai-chat/events', {
       method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ demo, id: crypto.randomUUID(), event, session: session.current, visitor: getVisitorId(), automated: automated(), details: { ...details, device } }),
+      body: JSON.stringify({ demo, id: crypto.randomUUID(), event, session: visit.current, visitor: getVisitorId(), automated: automated(), details: { ...details, device } }),
     }).catch(() => undefined)
   }, [demo])
 
@@ -45,11 +46,13 @@ export function useTracking(demo: string) {
       window.removeEventListener('pagehide', flush)
     }
   }, [track])
-  return { session, track }
+  return { visit, track }
 }
 
 export function useChat(demo: string, onLead: (lead: Lead, before: Lead) => void) {
-  const { session, track } = useTracking(demo)
+  const { visit, track } = useTracking(demo)
+  const session = useRef('')
+  if (!session.current && typeof window !== 'undefined') session.current = crypto.randomUUID()
   const [messages, setMessages] = useState<Message[]>([])
   const [lead, setLead] = useState<Lead>(EMPTY_LEAD)
   const [replies, setReplies] = useState<string[]>([])
@@ -78,7 +81,7 @@ export function useChat(demo: string, onLead: (lead: Lead, before: Lead) => void
       const response = await fetch('/api/ai-chat/message', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          demo, session: session.current, visitor: silent() ? undefined : getVisitorId(), language, automated: automated(), lead,
+          demo, session: session.current, visit: visit.current, visitor: silent() ? undefined : getVisitorId(), language, automated: automated(), lead,
           turns: [...history, user].slice(-40).map(({ role, text: said }) => ({ role, text: said })),
         }),
       })
@@ -111,8 +114,8 @@ export function useChat(demo: string, onLead: (lead: Lead, before: Lead) => void
         setBusy(false)
       }
     }
-  }, [busy, demo, full, language, lead, messages, onLead, session, track])
+  }, [busy, demo, full, language, lead, messages, onLead, session, track, visit])
 
   const restart = useCallback(() => { run.current += 1; session.current = crypto.randomUUID(); setMessages([]); setLead(EMPTY_LEAD); setReplies([]); setBusy(false); setFull(false) }, [session])
-  return { messages, lead, replies, language, setLanguage, busy, full, send, restart, track }
+  return { messages, lead, replies, language, setLanguage, busy, full, send, restart, track, visit }
 }

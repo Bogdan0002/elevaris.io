@@ -161,6 +161,9 @@ function Form({ id, status, domain, source, pages, knowledge: given, brand: give
           <div>
             <label className="grid gap-1.5 text-sm">Main color<span className="flex gap-2"><input type="color" className="h-10 w-14 rounded-lg border border-white/15 bg-transparent" value={brand.color} onChange={(event) => look({ color: event.target.value })} /><input className={field} value={brand.color} onChange={(event) => look({ color: event.target.value })} aria-label="Color code" /></span></label>
             {brand.colors.length ? <div className="mt-3"><p className={soft}>Found on the website</p><div className="mt-2 flex flex-wrap gap-2">{brand.colors.map((color) => <button key={color} type="button" aria-label={`Use ${color}`} aria-pressed={brand.color === color} onClick={() => look({ color })} className="h-10 w-10 rounded-lg border-2 aria-pressed:border-white" style={{ background: color, borderColor: brand.color === color ? undefined : 'transparent' }} />)}</div></div> : null}
+            <label className="mt-4 grid gap-1.5 text-sm">Owner’s first name<input className={field} value={brand.owner?.name || ''} maxLength={40} onChange={(event) => look({ owner: { name: event.target.value, phone: brand.owner?.phone || '' } })} /></label>
+            <label className="mt-3 grid gap-1.5 text-sm">Mobile we texted<input className={field} value={brand.owner?.phone || ''} maxLength={30} inputMode="tel" onChange={(event) => look({ owner: { name: brand.owner?.name || '', phone: event.target.value } })} /><span className={soft}>The page only shows the last four digits, and offers to text that number.</span></label>
+            <label className="mt-3 grid gap-1.5 text-sm">Also for<input className={field} value={brand.partner || ''} maxLength={40} placeholder="A partner, if you send it to two people" onChange={(event) => look({ partner: event.target.value || undefined })} /></label>
           </div>
         </div>
       </Section>
@@ -258,7 +261,7 @@ function Form({ id, status, domain, source, pages, knowledge: given, brand: give
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[#141216] px-4 py-3">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
           <p className={`min-w-0 flex-1 text-sm ${message?.bad ? 'text-[#FF8F7E]' : 'text-[#CFCBD8]'}`} role="status">{message?.text || (dirty ? 'Not saved yet' : live ? 'This demo is live' : status === 'archived' ? 'This demo is switched off' : 'Check the entries, then approve')}</p>
-          {live ? <><button type="button" className={quiet} onClick={link}><Copy size={16} />Copy link</button><a className={quiet} href={path} target="_blank" rel="noreferrer"><ExternalLink size={16} />Open demo</a></> : null}
+          {live ? <><button type="button" className={quiet} onClick={link}><Copy size={16} />Copy link</button><a className={quiet} href={path} target="_blank" rel="noreferrer"><ExternalLink size={16} />Open demo</a><Link className={quiet} href={`/preview/ai-chat/${id}/activity`}>What happened</Link></> : null}
           <button type="button" className={live ? strong : quiet} disabled={busy || !dirty} onClick={() => void save(false)}>Save</button>
           {!live ? <button type="button" className={strong} disabled={busy} onClick={() => void save(true)}>Approve and create the link</button> : null}
         </div>

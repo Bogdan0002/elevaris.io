@@ -217,7 +217,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     sampleReviews: [],
     about: { story: file.about.text.join('\n\n') },
     content: { footerTagline: file.slogan },
-    features: { mobileService: Boolean(business.mobile), insuranceHelp: false, showReviews: !file.edition, enableChat: true },
+    features: { mobileService: Boolean(business.mobile), insuranceHelp: false, showReviews: !file.edition && !file.launch, enableChat: true },
     site: {
       version: 1,
       edition: file.edition,
@@ -236,6 +236,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       gallery: file.gallery,
       closing: file.closing,
       mobile: business.mobile,
+      launch: file.launch,
       demo: file.demo,
     },
   } satisfies Partial<PreviewConfig>)

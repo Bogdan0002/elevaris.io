@@ -1,0 +1,65 @@
+{
+  "trade": "mechanic",
+  "slug": "the-chassis-shop-tulsa-ok",
+  "launch": true,
+  "business": {
+    "name": "The Chassis Shop",
+    "city": "Tulsa",
+    "state": "OK",
+    "phone": "(539) 292-6535"
+  },
+  "areas": ["Tulsa", "Broken Arrow", "Jenks", "Bixby"],
+  "look": {
+    "base": "carbon",
+    "brand": "#E10600",
+    "palette": { "paper": "#14171B", "block": "#E10600", "pop": "#C8D0D8" },
+    "font": "sport",
+    "wordmark": { "shape": "plate", "letters": "CS", "top": "The Chassis", "bottom": "Shop" }
+  },
+  "hero": {
+    "photo": 7019600,
+    "lines": ["The front end", "feels *loose.*"],
+    "text": "A pull, a clunk or a car that will not sit straight. Tell us the vehicle, what it is doing and the upgrade you have in mind. The workshop is still being set up.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "steering", "name": "Steering and Suspension", "text": "A clunk, a pull or uneven ride height. Tell us what the car does over bumps and on the highway. Suspension repairs and upgrades are part of the plan." },
+    { "topic": "brakes", "name": "Brakes and Upgrades", "text": "A grind, a soft pedal or a car that will not stop straight. Say whether you want a repair looked at or a brake upgrade discussed." },
+    { "topic": "inspection", "name": "Chassis Inspections", "text": "Something feels wrong underneath and you want it checked. Describe the noise, the lean or the part that looks bent." },
+    { "topic": "engine", "name": "Mechanical Troubleshooting", "text": "A miss, a vibration or a car that does not drive the way it used to. Tell us when it started and what you have already noticed." },
+    { "topic": "noise", "name": "Undercarriage Concerns", "text": "A scrape, a rattle or a knock from below. Say where you hear it and whether it changes with speed, bumps or turns." },
+    { "topic": "maintenance", "name": "General Repair Inquiries", "text": "Other mechanical work can be described here too. Send the vehicle and the concern so the planned shop can see what you need." }
+  ],
+  "about": {
+    "title": ["Tulsa area,", "workshop next"],
+    "text": [
+      "The Chassis Shop is preparing a workshop for Tulsa, Broken Arrow, Jenks and Bixby. The planned work is chassis, steering, suspension, brakes and mechanical troubleshooting.",
+      "Send the year, the model, what the car is doing and any upgrade you want. This page is for those inquiries while the shop is being set up."
+    ],
+    "photo": 30470930
+  },
+  "facts": ["Chassis and suspension", "Brakes and handling", "Tulsa and nearby towns", "Workshop not open yet"],
+  "problems": [
+    { "topic": "steering", "says": "The front end clunks over bumps." },
+    { "topic": "brakes", "says": "It pulls when I stop." },
+    { "topic": "inspection", "says": "I want the underside checked." },
+    { "topic": "noise", "says": "Something knocks underneath." }
+  ],
+  "gallery": [4489749, 34277923, 8985613, 190574, 29149427],
+  "closing": "What is the car doing?",
+  "slogan": "Chassis and suspension plans for the Tulsa area.",
+  "demo": {
+    "request": "Front end clunks over bumps. 2016 Civic.",
+    "question": "What do you drive, and what is it doing?",
+    "reply": "My Civic clunks over bumps. I want the suspension checked."
+  },
+  "verified": [
+    "Phone (539) 292-6535: public listings for The Chassis Shop in Tulsa. The customer request did not include a phone.",
+    "The listed street address is a residence, so it is left off the page. The customer request says not to present it as a workshop."
+  ],
+  "brief": {
+    "show": ["Tulsa", "Broken Arrow", "Jenks", "Bixby", "chassis", "not open"],
+    "avoid": ["years of experience", "certified", "testimonial"]
+  },
+  "approvedComponents": "The owner agreed to launch wording, no workshop pin, and no come-see-us block for this page."
+}

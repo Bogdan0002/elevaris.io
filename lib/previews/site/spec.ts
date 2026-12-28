@@ -89,6 +89,8 @@ export const siteSchema = z.object({
   gallery: z.array(z.number().int()).max(9).optional(),
   closing: text(44),
   mobile: z.boolean().optional(),
+  /** A shop that is not open yet: planned services, no workshop pin, no visit block. */
+  launch: z.boolean().optional(),
   demo: demo.optional(),
 })
 export type SiteConfig = z.infer<typeof siteSchema>
@@ -139,6 +141,8 @@ export const previewFileSchema = z.object({
   gallery: z.array(z.number().int()).length(5).optional(),
   closing: text(44),
   slogan: text(70),
+  /** A shop that is not open yet: planned services, no workshop pin, no visit block. */
+  launch: z.boolean().optional(),
   demo,
   /** What the request itself asked for. The script looks for both lists on the finished page. */
   brief: z.object({

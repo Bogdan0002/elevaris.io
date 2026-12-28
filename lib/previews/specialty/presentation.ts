@@ -175,7 +175,7 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
     ? `${profile.areaService} in ${area.label}`
     : config.hero?.headline?.trim() || profile.hero.headline(business.city || 'Your Area')
   const subheadline = area
-    ? `Serving ${area.label} from ${business.name} in ${location || 'the area'}. ${profile.ai.offer}.`
+    ? `Serving ${area.label} from ${business.name} in ${location || 'the area'}. ${config.site?.launch ? 'The workshop is still being set up. Send the vehicle, what it is doing and any upgrade you have in mind.' : `${profile.ai.offer}.`}`
     : config.hero?.subheadline?.trim() || profile.hero.subheadline(location || 'your area')
 
   const hours = parseHours(config.hours)

@@ -289,6 +289,7 @@ export interface SpecialtyProfile {
     nav?: string
     hideAddress?: boolean
     hideDirections?: boolean
+    hideMap?: boolean
     note?: string
   }
   services: ServiceSpec[]

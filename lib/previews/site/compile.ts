@@ -66,7 +66,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
 
   const services = site.topics.flatMap(({ name: service, topic: key }) => {
     const found = topicOf(key, service)
-    return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)] }] : []
+    return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)], ...(site.launch ? { cta: 'Ask about this' } : {}) }] : []
   })
   const offered = new Set(services.map((item) => item.option))
   // Whoever cleans homes also comes once.
@@ -81,12 +81,20 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
 
   // The form can't offer what the tool above it leaves out.
   const left = base.truckCheck?.tires ? new Set([...base.truckCheck.vehicles, ...base.truckCheck.symptoms].filter((item) => !does(item)).map((item) => item.label)) : undefined
-  const quote = left ? { ...base.quote, fields: base.quote.fields.map((field) => (field.options ? { ...field, options: field.options.filter((item) => !left.has(item)) } : field)) } : base.quote
+  const rawQuote = left ? { ...base.quote, fields: base.quote.fields.map((field) => (field.options ? { ...field, options: field.options.filter((item) => !left.has(item)) } : field)) } : base.quote
+  const quote = site.launch ? {
+    ...rawQuote,
+    title: 'Service inquiry',
+    subtitle: 'Year, make, model, what the car is doing, and any upgrade you have in mind.',
+    submit: 'Send inquiry',
+    summaryNoun: 'inquiry',
+    fields: rawQuote.fields.map((field) => field.key === 'notes' ? { ...field, placeholder: 'What happens, and any upgrade you want' } : field),
+  } : rawQuote
 
   return {
     ...base,
     name: `${name} site`,
-    industry: `${preset.label.split(/ [(/]/)[0]} in ${city}`,
+    industry: site.launch ? `Plans in ${city}` : `${preset.label.split(/ [(/]/)[0]} in ${city}`,
     theme: site.shopStudio
       ? { ...buildTheme('ink', site.look.brand, site.look.font), bg: '#0B0B0D', surface: '#1C1D21', surface2: '#26272C', accent: '#BFC3CA' }
       : preset.cleaning ? buildDayTheme(site.look.base, site.look.brand, site.look.font, site.look.layout || LAYOUT_KEYS[start % LAYOUT_KEYS.length], site.look.palette)
@@ -96,8 +104,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     logoPlate: site.logoPlate ? 'light' : undefined,
     favicon: site.shopStudio?.emblem || site.paintStudio?.emblem || site.edition?.emblem || site.truckStudio?.emblem || faviconFor(site),
     // A mobile business shows the area it covers, not a pin people would drive to.
-    mapEmbed: site.mobile ? 'area' : config.business.address ? 'address' : 'place',
-    visit: site.mobile
+    mapEmbed: site.launch || site.mobile ? 'area' : config.business.address ? 'address' : 'place',
+    visit: site.launch
+      ? { kicker: 'Where this is headed', title: [`${city} and`, 'nearby towns'], nav: 'Area', hideAddress: true, hideDirections: true, hideMap: true, note: `Based in ${place}. The workshop is not open yet.` }
+      : site.mobile
       ? { kicker: 'Where we work', title: preset.cleaning ? [preset.around || 'We clean', `around ${city}`] : ['We come', 'to you'], nav: 'Area', hideAddress: true, hideDirections: true, note: `Based in ${place}` }
       : { kicker: 'Come see us', title: ['Find us in', city], nav: 'Find us' },
     hero: {
@@ -115,9 +125,10 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       secondaryHref: site.shopStudio ? '#parts-finder' : 'call',
       secondaryOption: undefined,
       tertiaryCta: site.shopStudio ? 'Call now' : undefined,
-      directionsCta: site.mobile ? undefined : 'Get directions',
+      directionsCta: site.mobile || site.launch ? undefined : 'Get directions',
     },
     services,
+    areaService: site.launch ? 'Planned chassis work' : base.areaService,
     // No fleet section for a shop that didn't list fleet work.
     modules: preset.trimForm && !offered.has('fleet') ? base.modules?.filter((item) => item !== 'fleet') : base.modules,
     tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.id, item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
@@ -132,6 +143,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     },
     // Don't ask about machine work when the shop didn't list it.
     quote: preset.trimForm ? { ...quote, options: quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? quote : { ...quote, options: quote.options.map((item) => (item.key === 'machine' && quote.options.length > 7 ? { ...item, hidden: true } : item)) },
+    symptomExplorer: site.launch && base.symptomExplorer ? { ...base.symptomExplorer, cta: 'Send inquiry' } : base.symptomExplorer,
     quickMatch: {
       ...base.quickMatch,
       items: (site.problems.length ? site.problems : preset.problems).flatMap((item, index) => {
@@ -147,10 +159,11 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
         }]
       }),
     },
-    paint: base.paint?.steps && (base.hero.primaryHref || preset.trimForm) ? { ...base.paint, image: howImage!, cta: button } : base.paint,
-    gallery: base.gallery ? { ...base.gallery, items: galleryItems() } : undefined,
+    paint: base.paint?.steps && (base.hero.primaryHref || preset.trimForm) ? { ...base.paint, image: howImage!, cta: button, ...(site.launch ? { kicker: 'How it works', title: ['Tell us', 'the vehicle'] as [string, string], intro: 'The workshop is still being set up. Send the car, the concern and the upgrade you have in mind.', steps: [{ title: 'Show us where', text: 'Tap the spot on the truck, or find the light on the dashboard.' }, { title: 'Tell us what you drive', text: 'Year, make and model. A photo or a short video helps too.' }, { title: 'We call you back', text: 'You hear whether this is work the shop plans to take on.' }] } : {}) } : base.paint,
+    gallery: base.gallery ? { ...base.gallery, items: site.launch ? galleryItems().map((item) => ({ ...item, title: item.title.replace(/ work$/i, '').replace(/ job$/i, '') })) : galleryItems(), ...(site.launch ? { nav: 'Photos', kicker: 'Reference photos', title: 'Chassis, brakes and suspension', intro: 'Reference photos of the kind of work this page is about. They are not jobs from this shop.' } : {}) } : undefined,
     copy: {
       ...base.copy,
+      ...(site.launch ? { servicesKicker: 'Planned services', servicesTitle: ['Chassis and', 'suspension'] as [string, string], serviceCta: 'Ask about this', whyKicker: 'About the plans' } : {}),
       whyTitle: site.about.title,
       facts: site.facts,
       reviewsTitle: ['See what people say', 'on Google'],

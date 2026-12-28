@@ -228,7 +228,7 @@ export function Visit() {
             </p>
           )}
         </Reveal>
-        <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className={`grid gap-4 ${profile.visit?.hideMap ? '' : 'lg:grid-cols-[0.85fr_1.15fr]'}`}>
           <Reveal>
             <div className={`${radius} h-full border border-white/10 bg-[var(--bg)] p-6 md:p-8`}>
               {config.business.address && !profile.visit?.hideAddress && (
@@ -326,6 +326,7 @@ export function Visit() {
               )}
             </div>
           </Reveal>
+          {!profile.visit?.hideMap && (
           <Reveal delay={0.1}>
             <div className={`${radius} h-full min-h-[380px] overflow-hidden border border-white/10`}>
               <iframe
@@ -336,6 +337,7 @@ export function Visit() {
               />
             </div>
           </Reveal>
+          )}
         </div>
       </div>
     </section>

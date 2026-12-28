@@ -274,3 +274,44 @@
 @keyframes arrive { 70% { opacity: 1; } to { opacity: 0; } }
 @keyframes wait { 0%, 60%, 100% { transform: none; opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before { animation-duration: 0.01ms !important; transition: none !important; } }
+
+/* Elevaris look: dark page, the shop's chat sits on top of it. */
+.page { background: #0b0b0b; color: #fff; }
+.page h1, .page h2, .page h3, .hero h1, .page .math h2, .page .offer h2, .page .questions h2, .paper header h2 { color: #fff; }
+.top { min-height: 72px; }
+.elevaris { height: 40px; width: auto; }
+.private { color: #9a9a9a; }
+.hero { position: relative; padding: 28px 0 26px; }
+.hero::before { content: ''; position: absolute; z-index: 0; top: -40px; left: -8%; width: 70%; height: 220px; background: radial-gradient(circle, rgb(255 106 85 / 0.28), transparent 68%); pointer-events: none; }
+.hero > * { position: relative; }
+.kicker { color: #ff6a55; }
+.hero > p, .words p, .hero .read { color: #cfcfcf; }
+.read b { color: #fff; }
+.pills li { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); color: #fff; }
+.switch { background: rgb(255 255 255 / 0.08); }
+.switch button { color: #cfcfcf; }
+.switch button[aria-selected='true'] { background: #fff; color: #10151c; }
+.card { box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.8); }
+.math, .paper, .questions { background: #141414; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.math { border-radius: 24px; }
+.words p, .paper header p, .paper li small, .questions p, .total dt, .total p { color: #b4b1bb; }
+.paper li, .questions details, .line, .left { border-color: rgb(255 255 255 / 0.08); }
+.paper li b, .questions summary, .line, .left, .total dd { color: #fff; }
+.step button, .money input { background: #0b0b0b; border-color: rgb(255 255 255 / 0.14); color: #fff; }
+.paper em { color: #6fdc9c; }
+.primary { background: linear-gradient(90deg, #ff6a55, #7b63ff); color: #fff; }
+.primary:hover { filter: brightness(1.08); background: linear-gradient(90deg, #ff6a55, #7b63ff); }
+.days { background: linear-gradient(160deg, #1a1214, #121018); border-radius: 24px; }
+.end { background: linear-gradient(135deg, #1a1214, #16122a); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.legal p { color: #8d8a93; }
+.dock { background: #171717; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); }
+.dock button { background: linear-gradient(90deg, #ff6a55, #7b63ff); }
+.dock small { color: #b4b1bb; }
+.bridge { background: #171717; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.bridge button { background: linear-gradient(90deg, #ff6a55, #7b63ff); color: #fff; }
+.sheet { background: #141414; color: #fff; }
+.sheet > p, .sheet form > p, .choices small, .consent { color: #b4b1bb; }
+.choices button { background: #0f0f0f; border-color: rgb(255 255 255 / 0.12); color: #fff; }
+.sheet input:not(.trap) { background: #0b0b0b; border-color: rgb(255 255 255 / 0.16); color: #fff; }
+.tools button { color: #fff; }
+.yes { color: #fff; }

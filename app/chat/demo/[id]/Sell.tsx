@@ -13,7 +13,7 @@ export type Track = (event: BrowserEvent, details?: Record<string, string | numb
 interface Props { business: string; domain: string; job?: Job; read: { services: number; prices: number }; accepted: boolean; onStart: (from: From) => void; track: Track }
 
 const QUESTIONS: Array<[Click, string, string]> = [
-  ['wrong', 'What if it says something wrong?', 'It only uses what you approve. If it doesn’t know a price or an answer, it says so and passes the question to you.'],
+  ['wrong', 'What if it says something wrong?', 'It uses your website, what we add for this trade, and anything you give us. If it doesn’t know a price or an answer, it says so and passes the question to you.'],
   ['change', 'Do I have to change my website?', 'No. It’s one line of code on the website you already have. We can add it, your website person can, or you can.'],
   ['after', 'What happens after 30 days?', `Around day 28 we ask if you want to keep it. If yes, it’s $${PRICE} a month and you can cancel anytime. If no, we switch it off and you owe nothing.`],
   ['myself', 'Can I answer customers myself?', 'Yes. Every chat shows up in the app on your phone, and you can step in and reply yourself.'],
@@ -42,7 +42,7 @@ export function Sell({ business, domain, job, read, accepted, onStart, track }: 
   const root = useSeen(track)
   const button = (from: From) => (accepted ? <p className={css.yes}><Check size={20} strokeWidth={3} />You’re in. We’ll text you to get started.</p> : <button type="button" className={css.primary} onClick={() => onStart(from)}>{START}</button>)
   const included = [
-    ['Assistant trained on your website', read.services > 1 ? `${read.services} services${read.prices > 1 ? `, ${read.prices} prices` : ''}, English and Spanish` : 'English and Spanish'],
+    ['Knows your shop', `Your website${read.services > 1 ? `, ${read.services} services` : ''}${read.prices > 1 ? `, ${read.prices} prices` : ''}, plus how this trade works, plus anything you tell us that you don’t want on the website`],
     ['Answers day and night', 'Also while you work, drive or sleep'],
     ['Put on your website', 'By us, by your website person, or by you'],
     ['App on your phone', 'Every chat and lead. Reply yourself whenever you want'],
@@ -65,7 +65,7 @@ export function Sell({ business, domain, job, read, accepted, onStart, track }: 
               <div><dt>After that, only if you keep it</dt><dd>${PRICE} a month</dd></div>
             </dl>
             {button('offer')}
-            <p>Two short questions. That’s it.</p>
+            <p>Who installs it, then your name, email and phone. That’s it.</p>
           </div>
         </div>
       </section>
@@ -109,7 +109,7 @@ function Money({ job, track }: { job?: Job; track: Track }) {
   const told = useRef(false)
   const tell = () => { if (!told.current) { told.current = true; track('chat_clicked', { what: 'math' }) } }
   const step = (by: number) => { tell(); setJobs((now) => Math.min(30, Math.max(1, now + by))) }
-  const extra = (Number(price) || 0) * jobs, left = extra - PRICE
+  const monthJobs = jobs * 4, extra = (Number(price) || 0) * monthJobs, left = extra - PRICE
   const usd = (value: number) => `${value < 0 ? '−' : ''}$${Math.abs(value).toLocaleString('en-US')}`
   return (
     <>
@@ -118,8 +118,9 @@ function Money({ job, track }: { job?: Job; track: Track }) {
         <p>{job ? <>We started with {job.from ? 'the starting price' : 'your price'} for “{job.name}”{job.size ? ` (${job.size})` : ''}. </> : null}Put in your own numbers. Nobody can promise how many customers will write, so the first 30 days are on us.</p>
       </div>
       <div className={css.sum}>
-        <div className={css.line}><span id="jobs">Extra jobs a month</span><span className={css.step} role="group" aria-labelledby="jobs"><button type="button" aria-label="One less" disabled={jobs <= 1} onClick={() => step(-1)}><Minus size={18} /></button><output aria-live="polite">{jobs}</output><button type="button" aria-label="One more" onClick={() => step(1)}><Plus size={18} /></button></span></div>
+        <div className={css.line}><span id="jobs">Extra jobs a week</span><span className={css.step} role="group" aria-labelledby="jobs"><button type="button" aria-label="One less" disabled={jobs <= 1} onClick={() => step(-1)}><Minus size={18} /></button><output aria-live="polite">{jobs}</output><button type="button" aria-label="One more" onClick={() => step(1)}><Plus size={18} /></button></span></div>
         <label className={css.line}><span>What a job brings in</span><span className={css.money}>$<input inputMode="numeric" value={price} maxLength={5} onChange={(event) => { tell(); setPrice(event.target.value.replace(/\D/g, '')) }} /></span></label>
+        <div className={css.line}><span>That is about {monthJobs} jobs a month</span><span>{usd(extra)}</span></div>
         <div className={css.line}><span>The assistant</span><span>−${PRICE}</span></div>
         <div className={css.left}><span>{left >= 0 ? 'Left for you each month' : 'Short each month'}</span><strong key={left}>{usd(left)}</strong></div>
       </div>

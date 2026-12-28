@@ -23,4 +23,4 @@ WHAT YOU FIND OUT, one thing at a time: ${industry.asks}.
 Then ask for their name and mobile number so the team can confirm. If they want a person, ask for the number right away and hand over to the team.`
 }
 
-export const ghlKnowledge = (knowledge: Knowledge) => knowledgeText(knowledge)
+export const ghlKnowledge = (knowledge: Knowledge, extra = '') => `${knowledgeText(knowledge)}${extra.trim() ? `\n\nWHAT THE OWNER ADDED\n${extra.trim()}` : ''}`

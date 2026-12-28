@@ -43,7 +43,8 @@ export async function POST(request: Request) {
   const { knowledge } = demo
 
   const internal = demo.is_test || await isInternal(request, input.automated)
-  const most = mostItCosts(knowledge, demo.industry, turns)
+  const extra = demo.brand.extra || ''
+  const most = mostItCosts(knowledge, demo.industry, turns, extra)
   const reserved = await reserveMessage({ demoId: demo.id, session: input.session, visitor: input.visitor, internal, most })
   if (reserved !== 'ok') return no(reserved, reserved === 'error' ? 503 : 429)
 
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
       const send = (chunk: ChatChunk) => { if (chunk.type === 'text') said += chunk.text; try { controller.enqueue(encoder.encode(`${JSON.stringify(chunk)}\n`)) } catch { /* closed */ } }
       let result: ChatResult | undefined
       try {
-        result = await answerChat({ demoId: demo.id, knowledge, industry: demo.industry, turns, lead: input.lead, language: input.language }, send)
+        result = await answerChat({ demoId: demo.id, knowledge, industry: demo.industry, turns, lead: input.lead, language: input.language, extra }, send)
       } catch (error) {
         console.error('[ai-chat] answer failed', error instanceof Error ? error.message : 'unknown')
         send({ type: 'failed' })

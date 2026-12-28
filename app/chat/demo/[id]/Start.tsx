@@ -27,8 +27,7 @@ const NEXT: Record<Installer, string> = {
 export function Start({ open, demo, domain, owner, visit, track, onClose, onDone }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [installer, setInstaller] = useState<Installer>()
-  const [other, setOther] = useState(!owner.ending)
-  const [state, setState] = useState<'open' | 'sending' | 'sent' | 'failed' | 'phone'>('open')
+  const [state, setState] = useState<'open' | 'sending' | 'sent' | 'failed' | 'phone' | 'email'>('open')
   const title = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -47,13 +46,14 @@ export function Start({ open, demo, domain, owner, visit, track, onClose, onDone
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget), read = (name: string) => String(form.get(name) || '').trim()
-    const phone = other ? read('phone') : ''
-    if (other && phone.replace(/\D/g, '').length < 10) { setState('phone'); return }
+    const phone = read('phone'), email = read('email')
+    if (phone.replace(/\D/g, '').length < 10) { setState('phone'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setState('email'); return }
     setState('sending')
     try {
       const response = await fetch('/api/ai-chat/activate', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ demo, installer, name: read('name'), phone: phone || undefined, helper: read('helper') || undefined, website: read('website') || undefined, visit: visit.current, visitor: silent() ? undefined : getVisitorId(), automated: automated() }),
+        body: JSON.stringify({ demo, installer, name: read('name'), phone, email, helper: read('helper') || undefined, website: read('website') || undefined, visit: visit.current, visitor: silent() ? undefined : getVisitorId(), automated: automated() }),
       })
       if (!response.ok) throw new Error('not saved')
       setState('sent')
@@ -88,12 +88,11 @@ export function Start({ open, demo, domain, owner, visit, track, onClose, onDone
           </>
         ) : (
           <form onSubmit={submit}>
-            <h2 id="start-title" ref={title} tabIndex={-1}>Where should we text you?</h2>
-            <p>No card, nothing to pay. We text you to set it up.</p>
+            <h2 id="start-title" ref={title} tabIndex={-1}>Where should we reach you?</h2>
+            <p>No card, nothing to pay. We use this only to set up your 30 days.</p>
             <label>Your name<input name="name" autoComplete="name" required minLength={2} maxLength={80} defaultValue={owner.name} /></label>
-            {other ? (
-              <label>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} aria-invalid={state === 'phone' || undefined} aria-describedby={state === 'phone' ? 'phone-help' : undefined} onChange={() => state === 'phone' && setState('open')} />{state === 'phone' ? <small id="phone-help" role="alert" data-bad>Please enter the full number with area code.</small> : null}</label>
-            ) : <p className={css.number}><span>The number ending in <b>{owner.ending}</b></span><button type="button" onClick={() => setOther(true)}>Use another</button></p>}
+            <label>Email<input name="email" type="email" autoComplete="email" required maxLength={120} aria-invalid={state === 'email' || undefined} onChange={() => state === 'email' && setState('open')} />{state === 'email' ? <small role="alert" data-bad>Please enter a full email address.</small> : null}</label>
+            <label>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} aria-invalid={state === 'phone' || undefined} onChange={() => state === 'phone' && setState('open')} />{state === 'phone' ? <small role="alert" data-bad>Please enter the full number with area code.</small> : owner.ending ? <small>The number we already have ends in {owner.ending}.</small> : null}</label>
             {installer === 'helper' ? <label>Your website person <i>(optional)</i><input name="helper" maxLength={200} placeholder="Name and phone or email" /></label> : null}
             <input className={css.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             {state === 'failed' ? <p role="alert" data-bad>That didn’t go through. Please try again, or call (855) 532-7511.</p> : null}

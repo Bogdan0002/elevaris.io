@@ -99,11 +99,8 @@ export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, 
   return (
     <div className={`${css.page} ${dock ? css.docked : ''}`} style={{ '--brand': look.brand, '--on-brand': look.onBrand, '--accent': look.accent, '--soft': look.soft, '--line': look.line, '--deep': look.deep } as CSSProperties}>
       <header className={css.top}>
-        <span className={css.brandline}>
-          {logo ? <span className={css.mark} data-plate={plate}><img src={logo} alt="" /></span> : null}
-          <span><b>{business}</b><small>Private demo</small></span>
-        </span>
-        <span className={css.private}>Prepared by Elevaris</span>
+        <img className={css.elevaris} src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/vcgPZLa7MnNoipCvFFDA/media/48482e69-0d38-4a97-97f8-10e512f222a3.png" alt="Elevaris" />
+        <span className={css.private}>Private demo</span>
       </header>
 
       <div className={css.hero}>
@@ -111,7 +108,7 @@ export function ChatDemo({ demo, business, domain, logo, plate, look, greeting, 
         <h1>See the jobs your website is missing.</h1>
         <p>Ask it what a customer would ask. Then look at what you would receive, even while you’re under a car.</p>
         <ul className={css.pills}><li>30 days free</li><li>No card</li><li>We set it up</li></ul>
-        <p className={css.read}>It has read <b>{domain}</b>{facts.length ? <> and knows {facts.join(' and ')}</> : null}.</p>
+        <p className={css.read}>It knows <b>{domain}</b>{facts.length ? <>, {facts.join(' and ')}</> : null}, how this trade works, and anything you add that isn’t on the website.</p>
       </div>
 
       <div className={css.stage} ref={stage}>

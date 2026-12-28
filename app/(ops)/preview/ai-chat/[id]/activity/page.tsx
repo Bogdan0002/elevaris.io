@@ -68,7 +68,7 @@ export default async function ActivityPage({ params }: { params: { id: string } 
             <h2 className="text-lg font-semibold">For GoHighLevel</h2>
             <p className={`mt-1 ${soft}`}>Paste these into the assistant when you set up their account. The live chat should ask for a name and phone number. This demo does not.</p>
             <CopyText label="Copy the instructions" text={ghlInstructions(demo.knowledge, demo.industry)} />
-            <CopyText label="Copy what it knows" text={ghlKnowledge(demo.knowledge)} />
+            <CopyText label="Copy what it knows" text={ghlKnowledge(demo.knowledge, demo.brand.extra)} />
           </section>
         ) : null}
       </div>

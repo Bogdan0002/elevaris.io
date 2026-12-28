@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Archivo } from 'next/font/google'
+import { Sora } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { industryOf } from '@/lib/ai-chat/industries'
 import { typicalJob } from '@/lib/ai-chat/knowledge'
@@ -9,7 +9,7 @@ import { load } from './load'
 
 export const dynamic = 'force-dynamic'
 
-const font = Archivo({ subsets: ['latin'], display: 'swap', axes: ['wdth'] })
+const font = Sora({ subsets: ['latin'], display: 'swap' })
 
 const PRIVATE: Metadata = { robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } }, referrer: 'no-referrer' }
 

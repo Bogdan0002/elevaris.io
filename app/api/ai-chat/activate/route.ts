@@ -12,7 +12,8 @@ const id = z.string().regex(/^[A-Za-z0-9-]{8,64}$/)
 const body = z.object({
   demo: z.string().max(90), installer: z.enum(Object.keys(INSTALLERS) as [Installer, ...Installer[]]), name: z.string().trim().min(2).max(80),
   /** Left out when they agreed to the number we already have. */
-  phone: z.string().trim().max(40).refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 10 && digits.length <= 15 }).optional(),
+  phone: z.string().trim().max(40).refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 10 && digits.length <= 15 }),
+  email: z.string().trim().email().max(120),
   helper: z.string().trim().max(200).optional(), visit: id.optional(), visitor: id.optional(), automated: z.boolean().optional(),
   /** Hidden from people. Only programs fill it in. */
   website: z.string().max(200).optional(),
@@ -34,14 +35,12 @@ export async function POST(request: Request) {
   if (!(await consumeRateLimit(`ai-chat-activate:${ip}`, 5, 3_600_000))) return Response.json({ error: 'busy' }, { status: 429 })
   const demo = await demoByPath(input.demo).catch(() => undefined)
   if (!demo || demo.status !== 'approved') return Response.json({ error: 'gone' }, { status: 404 })
-  const contact = input.phone || demo.brand.owner?.phone
-  if (!contact) return Response.json({ error: 'invalid' }, { status: 400 })
-
+  const contact = input.phone
   const internal = demo.is_test || await isInternal(request, input.automated)
-  const note = `${INSTALLERS[input.installer]}${input.helper ? `: ${input.helper}` : ''}`
+  const note = `${input.email} · ${INSTALLERS[input.installer]}${input.helper ? `: ${input.helper}` : ''}`
   const { error } = await supabaseServer.from('ai_chat_activations').insert({ demo_id: demo.id, kind: 'activate', name: input.name, contact, note, visitor_id: input.visitor || null, internal })
   if (error) { console.error('[ai-chat] request not saved', error.message); return Response.json({ error: 'error' }, { status: 503 }) }
   await recordServerEvent(demo.id, 'chat_request_sent', input.visit || crypto.randomUUID(), internal, { visitor: input.visitor, session: input.visit, metadata: { installer: input.installer } })
-  await notify({ business: demo.knowledge?.business.name || demo.domain, website: demo.domain, name: input.name, phone: contact, installation: note, demo: `https://www.elevaris.app${demoPath(demo)}`, test: internal ? 'yes' : 'no' })
+  await notify({ business: demo.knowledge?.business.name || demo.domain, website: demo.domain, name: input.name, phone: contact, email: input.email, installation: INSTALLERS[input.installer], demo: `https://www.elevaris.app${demoPath(demo)}`, test: internal ? 'yes' : 'no' })
   return Response.json({ ok: true })
 }

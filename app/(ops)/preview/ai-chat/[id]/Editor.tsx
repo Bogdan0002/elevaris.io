@@ -164,6 +164,7 @@ function Form({ id, status, domain, source, pages, knowledge: given, brand: give
             <label className="mt-4 grid gap-1.5 text-sm">Owner’s first name<input className={field} value={brand.owner?.name || ''} maxLength={40} onChange={(event) => look({ owner: { name: event.target.value, phone: brand.owner?.phone || '' } })} /></label>
             <label className="mt-3 grid gap-1.5 text-sm">Mobile we texted<input className={field} value={brand.owner?.phone || ''} maxLength={30} inputMode="tel" onChange={(event) => look({ owner: { name: brand.owner?.name || '', phone: event.target.value } })} /><span className={soft}>The page only shows the last four digits, and offers to text that number.</span></label>
             <label className="mt-3 grid gap-1.5 text-sm">Also for<input className={field} value={brand.partner || ''} maxLength={40} placeholder="A partner, if you send it to two people" onChange={(event) => look({ partner: event.target.value || undefined })} /></label>
+            <label className="mt-3 grid gap-1.5 text-sm">Not on the website<textarea className={`${field} min-h-[90px]`} value={brand.extra || ''} maxLength={2000} placeholder="Prices, rules or answers the owner told you, that are not on the website" onChange={(event) => look({ extra: event.target.value || undefined })} /></label>
           </div>
         </div>
       </Section>

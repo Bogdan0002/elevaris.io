@@ -43,6 +43,8 @@ export const brandSchema = z.object({
   owner: z.object({ name: line(40), phone: line(30) }).optional(),
   /** Who else the shop wants to show the demo to. Only a name, for the greeting. */
   partner: line(40).optional(),
+  /** What the owner wants the assistant to know that is not on the website. */
+  extra: line(2000).optional(),
 })
 export type Brand = z.infer<typeof brandSchema>
 

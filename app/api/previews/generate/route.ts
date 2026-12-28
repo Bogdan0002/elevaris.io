@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { finishLookup, finishWriting, reviewFile, startChange, startLookup, startWriting } from '@/lib/ai/site/generate'
 import type { ShopFacts } from '@/lib/ai/site/facts'
 import { supabaseServer } from '@/lib/db/supabaseServer'
-import { assertOpsRequest, OpsAuthError } from '@/lib/ops/guard'
+import { assertOpsAccess, OpsAuthError } from '@/lib/ops/guard'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 import { recordPreviewEvent } from '@/lib/previews/events'
 import { createPreview, deletePreview, getPreviewBySlug, updatePreview } from '@/lib/previews/repo'
@@ -107,14 +107,14 @@ async function run(input: z.infer<typeof body>): Promise<object> {
 
 export async function POST(request: Request) {
   try {
-    await assertOpsRequest(request)
+    await assertOpsAccess()
     const parsed = body.safeParse(await request.json())
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.map((item) => `${item.path.join('.')}: ${item.message}`).slice(0, 4).join('. ') }, { status: 400 })
     const { step } = parsed.data
     if ((step === 'lookup' || step === 'write' || step === 'change') && !(await consumeRateLimit(`site-${step}`, 60, 60 * 60 * 1000))) return NextResponse.json({ error: 'Too many in one hour. Try again later.' }, { status: 429 })
     return NextResponse.json(await run(parsed.data))
   } catch (error) {
-    if (error instanceof OpsAuthError) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (error instanceof OpsAuthError) return NextResponse.json({ error: 'Please log in again' }, { status: 401 })
     console.error('[generate]', error)
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Something went wrong' }, { status: 500 })
   }

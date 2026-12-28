@@ -1,13 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import {
-  INTERNAL_MARKER_COOKIE,
-  opsKeyMatches,
-  signInternalMarker,
-  signOpsSession,
-  verifyInternalMarker,
-  verifyOpsSession,
-} from '@/lib/ops/session'
+import { INTERNAL_MARKER_COOKIE, MARKER_DAYS, OPS_COOKIE, opsCookie, opsUnlocked, signInternalMarker, verifyInternalMarker, verifyOpsSession } from '@/lib/ops/session'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -29,55 +22,31 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const opsRoute = pathname.startsWith('/preview') || hostname.startsWith('ops.') || hostname.includes('ops.elevaris.app')
-  if (opsRoute) {
-    const key = request.nextUrl.searchParams.get('key')
-    const cookie = request.cookies.get('elevaris_ops')?.value
-    const validCookie = await verifyOpsSession(cookie)
-    const keyMatches = opsKeyMatches(key)
+  // The ops pages need a login. Their data is checked again on the server, this only shows the login page in time.
+  if (pathname === '/preview' || pathname.startsWith('/preview/')) {
+    const signedIn = opsUnlocked() || await verifyOpsSession(request.cookies.get(OPS_COOKIE)?.value)
+    if (!signedIn && pathname !== '/preview/login' && ['GET', 'HEAD'].includes(request.method)) {
+      const next = request.nextUrl.clone()
+      next.searchParams.delete('key')
+      const login = request.nextUrl.clone()
+      login.pathname = '/preview/login'
+      login.search = pathname === '/preview' ? '' : `?next=${encodeURIComponent(pathname + next.search)}`
+      return NextResponse.redirect(login)
+    }
     const response = NextResponse.next()
-    if ((validCookie || keyMatches) && !(await verifyInternalMarker(request.cookies.get(INTERNAL_MARKER_COOKIE)?.value))) {
-      response.cookies.set(INTERNAL_MARKER_COOKIE, await signInternalMarker(), {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 180,
-        // Shared with elevaris.app so previews and /api/checkout can recognise the operator's browser.
-        domain: hostname.split(':')[0].endsWith('elevaris.app') ? '.elevaris.app' : undefined,
-      })
+    // Keeps our own visits out of the preview numbers.
+    if (signedIn && !(await verifyInternalMarker(request.cookies.get(INTERNAL_MARKER_COOKIE)?.value))) {
+      response.cookies.set(INTERNAL_MARKER_COOKIE, await signInternalMarker(), opsCookie(hostname, MARKER_DAYS))
     }
-    if (!validCookie && keyMatches) {
-      // Scope to /preview so ops auth is not sent to /api/preview-events or /p/*
-      // (same-site ops cookie was silently dropping prospect funnel counts).
-      const token = await signOpsSession()
-      // Clear any legacy path=/ ops cookie that would still be sent to /api/*
-      response.cookies.set('elevaris_ops', '', {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/',
-        maxAge: 0,
-      })
-      response.cookies.set('elevaris_ops', token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/preview',
-        maxAge: 60 * 60 * 24 * 14,
-      })
-    }
-    const opsRootRedirect = pathname === '/' && (hostname.startsWith('ops.') || hostname.includes('ops.elevaris.app'))
-    if (response.cookies.getAll().length && !opsRootRedirect) return response
+    return response
   }
 
   // Handle ops. subdomain - ensure routes work correctly
   if (hostname.startsWith('ops.') || hostname.includes('ops.elevaris.app')) {
-    // If visiting root of ops subdomain, redirect to /preview (preserve query params)
+    // If visiting root of ops subdomain, redirect to /preview
     if (pathname === '/') {
       const url = request.nextUrl.clone()
       url.pathname = '/preview'
-      // Preserve query parameters (like ?key=...)
       return NextResponse.redirect(url)
     }
     // For other paths, pass through - the (ops) route group will handle it

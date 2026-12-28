@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
 import { deletePreview, deletePreviewById } from '@/lib/previews/repo'
-import { assertOpsRequest, OpsAuthError } from '@/lib/ops/guard'
+import { assertOpsAccess, OpsAuthError } from '@/lib/ops/guard'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 export async function DELETE(request: Request) {
   try {
-    await assertOpsRequest(request)
+    await assertOpsAccess()
 
     const body = await request.json()
     const { slug, id } = body
@@ -32,7 +32,7 @@ export async function DELETE(request: Request) {
     })
   } catch (error) {
     if (error instanceof OpsAuthError) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ success: false, error: 'Please log in again' }, { status: 401 })
     }
     console.error('Error deleting preview:', error)
     return NextResponse.json(

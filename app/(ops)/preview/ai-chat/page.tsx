@@ -5,7 +5,6 @@ import { INDUSTRIES, INDUSTRY_KEYS } from '@/lib/ai-chat/industries'
 import { aiChatReport, type Report } from '@/lib/ai-chat/report'
 import { DAY_BUDGET, demoPath } from '@/lib/ai-chat/store'
 import { assertOpsAccess } from '@/lib/ops/guard'
-import { opsKeyMatches } from '@/lib/ops/session'
 import { Generator, InstallButton, RequestDone } from './Generator'
 import { box, Locked, Section, soft } from './ui'
 
@@ -18,8 +17,8 @@ const usd = (value: number) => (value >= 1 ? `$${value.toFixed(2)}` : `$${value.
 const share = (part: number, whole: number, what = '') => (whole ? `${Math.round((part / whole) * 100)}% of visitors${what}` : 'no visitors yet')
 const STATUS: Record<string, [string, string]> = { extracting: ['Reading', 'text-[#F5C26B]'], review: ['Needs your OK', 'text-[#F5C26B]'], approved: ['Live', 'text-[#6FDC9C]'], failed: ['Failed', 'text-[#FF8F7E]'], archived: ['Switched off', 'text-[#B4B1BB]'] }
 
-export default async function AiChatPage({ searchParams }: { searchParams: { key?: string; days?: string } }) {
-  if (!opsKeyMatches(searchParams.key)) { try { await assertOpsAccess() } catch { return <Locked /> } }
+export default async function AiChatPage({ searchParams }: { searchParams: { days?: string } }) {
+  try { await assertOpsAccess() } catch { return <Locked /> }
   const days = RANGES.find((item) => String(item) === searchParams.days) || 30
   let report: Report | undefined, problem = ''
   try { report = await aiChatReport(days) } catch (error) { problem = error instanceof Error ? error.message : 'The numbers could not be loaded' }

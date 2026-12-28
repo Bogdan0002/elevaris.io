@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useMemo, useRef, Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -88,21 +87,6 @@ const confirmMismatch = (fit: TemplateFit | null | undefined, action: string) =>
 }
 
 function OpsConsoleContent() {
-  const searchParams = useSearchParams()
-  const key = searchParams.get('key')
-  const [hostname, setHostname] = useState<string>('')
-
-  useEffect(() => {
-    // Get hostname on client side
-    setHostname(window.location.hostname)
-  }, [])
-
-  // Access gate - check against server-side env var
-  // Note: In production, this should be server-side validated
-  const OPS_KEY = process.env.NEXT_PUBLIC_OPS_KEY || ''
-  const isAuthorized = key && key === OPS_KEY
-  const isOpsSubdomain = hostname.startsWith('ops.')
-
   const [older, setOlder] = useState(false)
   const [companyDescription, setCompanyDescription] = useState('')
   const [nicheChoice, setNicheChoice] = useState<OpsNiche | 'auto'>('auto')
@@ -183,12 +167,11 @@ function OpsConsoleContent() {
   }
 
   const fetchPreviewHistory = async (opts?: { silent?: boolean }) => {
-    if (!key) return
     if (!opts?.silent) setLoadingRecent(true)
     try {
       // Full history, newest → oldest so recent previews stay at the top
       const response = await fetch(
-        `/api/previews/list?order=desc&key=${encodeURIComponent(key)}&_=${Date.now()}`,
+        `/api/previews/list?order=desc&_=${Date.now()}`,
         { cache: 'no-store' },
       )
       const data = await response.json()
@@ -205,10 +188,7 @@ function OpsConsoleContent() {
     }
   }
 
-  useEffect(() => {
-    if (!isAuthorized || !key) return
-    fetchPreviewHistory()
-  }, [isAuthorized, key])
+  useEffect(() => { fetchPreviewHistory() }, [])
 
   const descriptionFit = useMemo(
     () => companyDescription.trim().length > 40 && !nicheUndecided
@@ -428,42 +408,6 @@ function OpsConsoleContent() {
     setTimeout(() => setCopied(null), 2000)
   }
 
-  if (!isAuthorized) {
-    const opsKey = OPS_KEY || 'your-ops-key'
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : ''
-    const separator = currentUrl.includes('?') ? '&' : '?'
-    const urlWithKey = `${currentUrl.split('?')[0]}${separator}key=${opsKey}`
-    
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-50 p-4">
-        <div className="text-center space-y-6 max-w-md">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100">
-            <AlertCircle className="h-8 w-8 text-red-600" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 mb-2">Unauthorized</h1>
-            <p className="text-slate-600">
-              Access denied. Please provide a valid key.
-            </p>
-          </div>
-          {isOpsSubdomain && (
-            <div className="mt-6 p-5 bg-white rounded-xl border border-slate-200 shadow-sm text-left">
-              <p className="text-sm font-medium text-slate-700 mb-3">
-                Access this page with:
-              </p>
-              <code className="block text-xs text-blue-600 break-all bg-blue-50 p-3 rounded-lg border border-blue-100 mb-3 font-mono">
-                {urlWithKey}
-              </code>
-              <p className="text-xs text-slate-500">
-                Or add <code className="text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded">?key={opsKey}</code> to your URL
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0B0B0B] via-[#111111] to-[#0B0B0B] p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -481,14 +425,14 @@ function OpsConsoleContent() {
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                onClick={() => router.push(`/preview/stats?key=${key}`)}
+                onClick={() => router.push('/preview/stats')}
                 className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
               >
                 Statistics
               </Button>
               <Button
                 variant="outline"
-                onClick={() => router.push(`/preview/list?key=${key}`)}
+                onClick={() => router.push('/preview/list')}
                 className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
               >
                 <List className="h-4 w-4 mr-2" />
@@ -502,7 +446,7 @@ function OpsConsoleContent() {
           <button type="button" aria-pressed={!older} onClick={() => setOlder(false)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'text-[#A8A5AE] hover:text-white' : 'bg-white/10 text-white'}`}>Vehicles and cleaning</button>
           <button type="button" aria-pressed={older} onClick={() => setOlder(true)} className={`rounded-lg px-4 py-2 text-sm font-semibold ${older ? 'bg-white/10 text-white' : 'text-[#A8A5AE] hover:text-white'}`}>Other businesses and older designs</button>
         </div>
-        <div className={older ? 'hidden' : ''}><SiteGenerator opsKey={key || ''} onPublished={() => fetchPreviewHistory({ silent: true })} onOther={() => setOlder(true)} /></div>
+        <div className={older ? 'hidden' : ''}><SiteGenerator onPublished={() => fetchPreviewHistory({ silent: true })} onOther={() => setOlder(true)} /></div>
 
         <div className={older ? 'grid grid-cols-1 lg:grid-cols-2 gap-8' : 'hidden'}>
           {/* Left: Form */}
@@ -1238,7 +1182,7 @@ function OpsConsoleContent() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => router.push(`/preview/list?key=${key}`)}
+                  onClick={() => router.push('/preview/list')}
                   className="border-[#FF6A55]/30 hover:bg-[#FF6A55]/10 text-[#FF6A55]"
                 >
                   <List className="h-4 w-4 mr-1" />

@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useEffect, Suspense } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Copy, ExternalLink, CheckCircle2, AlertCircle, Search, Trash2, X } from 'lucide-react'
+import { Copy, ExternalLink, CheckCircle2, Search, Trash2, X } from 'lucide-react'
 import { getGoogleReviewUrl } from '@/lib/previews/helpers'
 import type { PreviewFunnel } from '@/lib/previews/funnel'
 import { checkPreviewFit } from '@/lib/previews/template-fit'
@@ -67,13 +67,7 @@ function FunnelCell({ funnel }: { funnel: PreviewFunnel | null }) {
 }
 
 function ListPreviewsContent() {
-  const searchParams = useSearchParams()
   const router = useRouter()
-  const key = searchParams.get('key')
-
-  // Access gate - check against server-side env var
-  const OPS_KEY = process.env.NEXT_PUBLIC_OPS_KEY || ''
-  const isAuthorized = key && key === OPS_KEY
 
   const [previews, setPreviews] = useState<PreviewRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -84,15 +78,12 @@ function ListPreviewsContent() {
   const [impressionsReady, setImpressionsReady] = useState(true)
 
   useEffect(() => {
-    if (!isAuthorized || !key) return
-    
     const fetchPreviews = async () => {
       setLoading(true)
       try {
         const params = new URLSearchParams()
         if (search) params.set('search', search)
         params.set('order', 'desc')
-        params.set('key', key)
         params.set('_', String(Date.now()))
 
         const response = await fetch(`/api/previews/list?${params.toString()}`, {
@@ -113,15 +104,14 @@ function ListPreviewsContent() {
     }
 
     fetchPreviews()
-  }, [search, isAuthorized, key])
+  }, [search])
 
   useEffect(() => {
-    if (!isAuthorized || !key) return
-    fetch(`/api/previews/stats?probe=1&key=${encodeURIComponent(key)}`, { cache: 'no-store' })
+    fetch(`/api/previews/stats?probe=1`, { cache: 'no-store' })
       .then((response) => response.json())
       .then((data) => setImpressionsReady(data.impressionsReady !== false))
       .catch(() => undefined)
-  }, [isAuthorized, key])
+  }, [])
 
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text)
@@ -140,7 +130,7 @@ function ListPreviewsContent() {
 
     setDeleting(preview.id)
     try {
-      const response = await fetch(`/api/previews/delete?key=${key}`, {
+      const response = await fetch('/api/previews/delete', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: preview.slug }),
@@ -163,20 +153,6 @@ function ListPreviewsContent() {
     }
   }
 
-  if (!isAuthorized) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0B0B] p-4">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
-          <h1 className="text-2xl font-bold text-foreground">Unauthorized</h1>
-          <p className="text-foreground-secondary">
-            Access denied. Please provide a valid key.
-          </p>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen bg-[#0B0B0B] p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -194,13 +170,13 @@ function ListPreviewsContent() {
             <div className="flex gap-2">
               <Button
                 variant="outline"
-                onClick={() => router.push(`/preview/stats?key=${key}`)}
+                onClick={() => router.push('/preview/stats')}
               >
                 Statistics
               </Button>
               <Button
                 variant="outline"
-                onClick={() => router.push(`/preview?key=${key}`)}
+                onClick={() => router.push('/preview')}
               >
                 Create New
               </Button>

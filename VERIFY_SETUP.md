@@ -6,7 +6,7 @@ Check that `.env.local` exists and has:
 - ✅ `SUPABASE_SERVICE_ROLE_KEY`
 - ✅ `NEXT_PUBLIC_SUPABASE_URL`
 - ✅ `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- ✅ `NEXT_PUBLIC_OPS_KEY`
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 
 ## ✅ Step 2: Database Migration
 1. Go to: https://supabase.com/dashboard/project/wsadfvwiqrrowxmhbbij/sql
@@ -21,7 +21,7 @@ npm run dev
 ```
 
 ### Test Ops Console:
-Visit: `http://localhost:3000/preview?key=elevaris-ops-2025-secure-key`
+Visit: `http://localhost:3000/preview`
 
 You should see the preview generator form.
 
@@ -32,7 +32,7 @@ You should see the preview generator form.
 4. Visit the preview URL (should be like `http://localhost:3000/p/your-slug`)
 
 ### Test List View:
-Visit: `http://localhost:3000/preview/list?key=elevaris-ops-2025-secure-key`
+Visit: `http://localhost:3000/preview/list`
 
 You should see a list of all generated previews.
 
@@ -51,7 +51,6 @@ You should see a list of all generated previews.
 - Verify the slug exists in the database
 
 ### Ops console shows "Unauthorized"
-- Make sure the `?key=` parameter matches `NEXT_PUBLIC_OPS_KEY` in `.env.local`
-- Current key: `elevaris-ops-2025-secure-key`
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 
 

@@ -6,7 +6,7 @@ import {
 import { predefinedId, sanitizeSmartEvent, type SmartEnvelope, type SmartEvent } from '@/lib/previews/smart-events'
 import { OFFER_SOURCES, type OfferSource } from '@/lib/constants/offer'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
-import { INTERNAL_MARKER_COOKIE, verifyInternalMarker, verifyOpsSession } from '@/lib/ops/session'
+import { INTERNAL_MARKER_COOKIE, verifyInternalMarker } from '@/lib/ops/session'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -25,11 +25,9 @@ const PUBLIC_EVENTS = new Set<PreviewEventName>([
   'sales_inquiry',
 ])
 
-/** Our own team, recognised by the ops cookies, and automated tests. */
-async function isInternalVisit(request: Request, path: string): Promise<boolean> {
-  const jar = cookies()
-  if (request.headers.get('x-elevaris-test') === '1' || await verifyInternalMarker(jar.get(INTERNAL_MARKER_COOKIE)?.value)) return true
-  return !path.startsWith('/p/') && await verifyOpsSession(jar.get('elevaris_ops')?.value)
+/** Our own team, recognised by the marker every ops login leaves, and automated tests. */
+async function isInternalVisit(request: Request): Promise<boolean> {
+  return request.headers.get('x-elevaris-test') === '1' || verifyInternalMarker(cookies().get(INTERNAL_MARKER_COOKIE)?.value)
 }
 
 const MAX_BATCH = 60
@@ -41,7 +39,7 @@ async function recordBatch(request: Request, body: SmartEnvelope) {
   if (!valid) return NextResponse.json({ ok: false }, { status: 400 })
 
   const path = typeof body.path === 'string' ? body.path.slice(0, 300) : ''
-  const skipped = body.test === true || isLikelyBot(request.headers.get('user-agent')) || await isInternalVisit(request, path)
+  const skipped = body.test === true || isLikelyBot(request.headers.get('user-agent')) || await isInternalVisit(request)
   const events = body.batch.map(sanitizeSmartEvent).filter((event): event is SmartEvent => event !== null)
   if (skipped || !events.length) return NextResponse.json({ ok: true, recorded: false })
 
@@ -89,7 +87,7 @@ export async function POST(request: Request) {
   }
 
   const path = typeof body.path === 'string' ? body.path : ''
-  const internal = await isInternalVisit(request, path)
+  const internal = await isInternalVisit(request)
 
   const source = OFFER_SOURCES.includes(body.source as OfferSource) ? body.source : undefined
   const uiVersion = isValidUiVersion(body.uiVersion) ? body.uiVersion : undefined

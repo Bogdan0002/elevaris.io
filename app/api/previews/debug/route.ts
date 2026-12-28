@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
 import { getPreviewBySlug, listPreviews } from '@/lib/previews/repo'
-import { assertOpsRequest, OpsAuthError } from '@/lib/ops/guard'
+import { assertOpsAccess, OpsAuthError } from '@/lib/ops/guard'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   try {
-    await assertOpsRequest(request)
+    await assertOpsAccess()
     const { searchParams } = new URL(request.url)
     const slug = searchParams.get('slug')
 
@@ -15,7 +15,6 @@ export async function GET(request: Request) {
     const envCheck = {
       SUPABASE_URL: !!process.env.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
-      OPS_ACCESS_KEY: !!process.env.OPS_ACCESS_KEY,
     }
 
     // If slug provided, check specific preview
@@ -69,7 +68,7 @@ export async function GET(request: Request) {
     }
   } catch (error) {
     if (error instanceof OpsAuthError) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ success: false, error: 'Please log in again' }, { status: 401 })
     }
     console.error('Debug error:', error)
     return NextResponse.json(

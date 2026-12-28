@@ -4,7 +4,7 @@
 
 Your `.env.local` file has been created with:
 - ✅ Supabase credentials configured
-- ✅ Ops console access key set
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 - ✅ All environment variables ready
 
 ## 🎯 Next Steps
@@ -32,7 +32,7 @@ npm run dev
 
 ### 3. Access Ops Console
 
-Visit: `http://localhost:3000/preview?key=elevaris-ops-2025-secure-key`
+Visit: `http://localhost:3000/preview`
 
 ### 4. Generate Your First Preview
 
@@ -50,13 +50,13 @@ Visit: `http://localhost:3000/preview?key=elevaris-ops-2025-secure-key`
 
 ## 📍 Important URLs
 
-- **Ops Console:** `/preview?key=elevaris-ops-2025-secure-key`
-- **List Previews:** `/preview/list?key=elevaris-ops-2025-secure-key`
+- **Ops Console:** `/preview`
+- **List Previews:** `/preview/list`
 - **Preview:** `/p/{slug}` (generated automatically)
 
 ## 🔐 Security Note
 
-The ops key `elevaris-ops-2025-secure-key` is set for development. 
+Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 **Change it to something more secure before production!**
 
 ## 🗺️ Optional: Mapbox Setup

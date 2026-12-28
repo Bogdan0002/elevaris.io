@@ -36,14 +36,14 @@ No price on the sticky bar, desktop card or end section. "See how it works" play
 
 Previews opened on `localhost` send no browser events.
 
-Opening the ops console (with a valid session or `?key=`) sets a signed, HttpOnly `elevaris_internal` cookie on `.elevaris.app` for 180 days. Preview events and `/api/checkout` from that browser are not recorded, including on `/p/...`. The marker grants no ops access. To exclude a phone, open the ops console on it once.
+Opening the ops console (after logging in) sets a signed, HttpOnly `elevaris_internal` cookie on `.elevaris.app` for 180 days. Preview events and `/api/checkout` from that browser are not recorded, including on `/p/...`. The marker grants no ops access. To exclude a phone, open the ops console on it once.
 
-The ops session cookie itself is scoped to `/preview` only (not `/`), so it is not sent to `/api/preview-events`.
+The login cookie itself (`elevaris_session`) plays no part in the counting; only the marker does.
 
 ## Environment
 
-- `OPS_ACCESS_KEY` or `NEXT_PUBLIC_OPS_KEY`: shared ops login. Visiting `/preview?key=...` sets an HttpOnly `elevaris_ops` cookie.
-- `OPS_SESSION_SECRET`: optional separate signing secret. Falls back to the ops key.
+- Ops login: `/preview/login`, one password kept (hashed) by Supabase Auth. No environment variable needed. To set or reset it, run `node scripts/ops-login-link.mjs` and open the link it prints. `NEXT_PUBLIC_OPS_KEY` is no longer used to log in and can be removed.
+- `OPS_SESSION_SECRET`: optional separate secret for signing the login cookie. Falls back to the Supabase service key. Changing it logs everyone out.
 - `STRIPE_WEBHOOK_SECRET`: Stripe endpoint signing secret.
 - `ONBOARDING_CALLBACK_SECRET`: shared secret for the onboarding app.
 

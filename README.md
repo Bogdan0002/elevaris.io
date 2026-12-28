@@ -242,12 +242,11 @@ Each preview stores a JSON configuration (`CleaningPreviewConfig`) with:
 
 ### Overview
 
-The ops console is an internal tool for generating and managing client previews. Accessible at `ops.elevaris.app/preview` (or `www.elevaris.app/preview?key=...`).
+The ops console is an internal tool for generating and managing client previews. Accessible at `ops.elevaris.app/preview` (or `www.elevaris.app/preview`).
 
 ### Access Control
 
-- **Query Parameter**: `?key=[OPS_KEY]` required
-- **Environment Variable**: `NEXT_PUBLIC_OPS_KEY` (set in Vercel)
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 - **Unauthorized Access**: Shows friendly error page with instructions
 
 ### Features
@@ -642,7 +641,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=[anon_key]
 OPENAI_API_KEY=sk-[key]
 
 # Ops Console Access
-NEXT_PUBLIC_OPS_KEY=[secure-key]
 ```
 
 ### Domain Configuration
@@ -701,7 +699,6 @@ NEXT_PUBLIC_OPS_KEY=[secure-key]
    NEXT_PUBLIC_SUPABASE_URL=...
    NEXT_PUBLIC_SUPABASE_ANON_KEY=...
    OPENAI_API_KEY=...
-   NEXT_PUBLIC_OPS_KEY=...
    ```
 
 4. **Run Database Migration**
@@ -715,7 +712,7 @@ NEXT_PUBLIC_OPS_KEY=[secure-key]
 
 6. **Access Application**
    - Main site: `http://localhost:3000`
-   - Ops console: `http://localhost:3000/preview?key=[OPS_KEY]`
+   - Ops console: `http://localhost:3000/preview`
    - Preview: `http://localhost:3000/p/[slug]`
 
 ### Local Development Tools
@@ -821,7 +818,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=[key]
 OPENAI_API_KEY=sk-[key]
 
 # Ops Console
-NEXT_PUBLIC_OPS_KEY=[secure-key]
 ```
 
 ### Optional
@@ -852,7 +848,7 @@ NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=[token]
 **Query Parameters**:
 - `search` - Search term (optional)
 - `limit` - Limit results (optional)
-- `key` - Ops key for authorization
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 
 **Response**: Array of preview objects
 
@@ -862,8 +858,7 @@ NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=[token]
 
 ### Ops Console Access
 
-- **Query Parameter**: `?key=[OPS_KEY]` required
-- **Environment Variable**: `NEXT_PUBLIC_OPS_KEY` (client-side check)
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 - **Note**: For production, consider server-side validation
 
 ### Preview Pages
@@ -907,8 +902,7 @@ NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=[token]
 - Check Supabase connection
 
 **Ops Console Unauthorized:**
-- Verify `NEXT_PUBLIC_OPS_KEY` is set
-- Check query parameter: `?key=[key]`
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 - Ensure key matches environment variable
 
 **AI Generation Fails:**

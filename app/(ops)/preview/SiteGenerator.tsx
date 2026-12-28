@@ -70,7 +70,7 @@ const picture = (file: File) => new Promise<string>((done, fail) => {
   reader.readAsDataURL(file)
 })
 
-export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string; onPublished: () => void; onOther: () => void }) {
+export function SiteGenerator({ onPublished, onOther }: { onPublished: () => void; onOther: () => void }) {
   const [work, setWork] = useState<Work>(EMPTY)
   const [search, setSearch] = useState(true)
   const [trade, setTrade] = useState<TradeKey | ''>('')
@@ -97,7 +97,7 @@ export function SiteGenerator({ opsKey, onPublished, onOther }: { opsKey: string
   const keep = (next: Work) => { setWork(next); try { localStorage.setItem(SAVED, JSON.stringify(next)) } catch { /* only this tab */ } }
 
   async function ask<T>(body: object): Promise<T> {
-    const response = await fetch('/api/previews/generate', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ops-key': opsKey }, body: JSON.stringify(body) })
+    const response = await fetch('/api/previews/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     const answer = await response.json().catch(() => ({ error: `The server answered ${response.status}` }))
     if (!response.ok) throw new Error(answer.error || `The server answered ${response.status}`)
     return answer

@@ -206,7 +206,7 @@ export async function createPreviewAction(input: CreatePreviewInput) {
       attributionId: configWithDefaults.attributionId,
     }
   } catch (error) {
-    if (error instanceof OpsAuthError) return { success: false, error: 'Unauthorized' }
+    if (error instanceof OpsAuthError) return { success: false, error: 'Please log in again' }
     if (error instanceof Error) {
       return {
         success: false,

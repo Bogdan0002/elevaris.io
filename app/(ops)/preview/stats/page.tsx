@@ -1,8 +1,8 @@
 'use client'
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { AlertCircle, BarChart3, ExternalLink, Footprints } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { BarChart3, ExternalLink, Footprints } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { PreviewStats } from '@/lib/previews/stats'
@@ -45,11 +45,7 @@ function rate(part: number, whole: number) {
 }
 
 function StatsContent() {
-  const searchParams = useSearchParams()
   const router = useRouter()
-  const key = searchParams.get('key')
-  const OPS_KEY = process.env.NEXT_PUBLIC_OPS_KEY || ''
-  const isAuthorized = key && key === OPS_KEY
 
   const [preset, setPreset] = useState('all')
   const [from, setFrom] = useState('')
@@ -75,13 +71,12 @@ function StatsContent() {
   }, [preset])
 
   useEffect(() => {
-    if (!isAuthorized || !key) return
     const controller = new AbortController()
     const timer = window.setTimeout(async () => {
       setLoading(true)
       setError('')
       try {
-        const params = new URLSearchParams({ key, _: String(Date.now()) })
+        const params = new URLSearchParams({ _: String(Date.now()) })
         if (from) params.set('from', from)
         if (to) params.set('to', to)
         if (niche) params.set('niche', niche)
@@ -104,7 +99,7 @@ function StatsContent() {
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [isAuthorized, key, from, to, niche, template, status, stage, search])
+  }, [from, to, niche, template, status, stage, search])
 
   const cards = useMemo(() => {
     const totals = stats?.totals
@@ -120,18 +115,6 @@ function StatsContent() {
       { label: 'Sent', value: totals.sent, detail: 'Marked sent from ops' },
     ]
   }, [stats])
-
-  if (!isAuthorized) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0B0B] p-4">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
-          <h1 className="text-2xl font-bold text-foreground">Unauthorized</h1>
-          <p className="text-foreground-secondary">Access denied. Please provide a valid key.</p>
-        </div>
-      </div>
-    )
-  }
 
   const selectClass = 'h-10 rounded-lg border border-white/10 bg-[#111111] px-3 text-sm text-white'
 
@@ -150,8 +133,8 @@ function StatsContent() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => router.push(`/preview/list?key=${key}`)}>Preview list</Button>
-            <Button variant="outline" onClick={() => router.push(`/preview?key=${key}`)}>Generator</Button>
+            <Button variant="outline" onClick={() => router.push('/preview/list')}>Preview list</Button>
+            <Button variant="outline" onClick={() => router.push('/preview')}>Generator</Button>
           </div>
         </div>
 
@@ -225,7 +208,7 @@ function StatsContent() {
           ))}
         </div>
 
-        <SmartAnalytics opsKey={key || ''} />
+        <SmartAnalytics />
 
         <div className="mb-6 grid gap-4 lg:grid-cols-2">
           <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -316,7 +299,7 @@ function StatsContent() {
                     <td className="p-3">{row.funnel.checkouts}</td>
                     <td className="p-3">{row.funnel.subscriptions}</td>
                     <td className="whitespace-nowrap p-3">
-                      <button type="button" onClick={() => router.push(`/preview/stats?key=${key}&preview=${row.slug}`)} className="mr-3 inline-flex text-white/60 hover:text-white" title="What its visitors did">
+                      <button type="button" onClick={() => router.push(`/preview/stats?preview=${row.slug}`)} className="mr-3 inline-flex text-white/60 hover:text-white" title="What its visitors did">
                         <Footprints className="h-4 w-4" />
                       </button>
                       <a href={`https://elevaris.app/p/${row.slug}`} target="_blank" rel="noreferrer" className="inline-flex text-[#FF6A55]" title="Open preview">

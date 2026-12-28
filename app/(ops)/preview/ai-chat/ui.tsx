@@ -9,7 +9,7 @@ export const soft = 'text-sm text-[#B4B1BB]'
 
 export const Locked = () => (
   <main className="grid min-h-screen place-items-center bg-[#0C0B0E] p-6 text-white">
-    <p className={box}>Open this page with your ops link first, then come back.</p>
+    <a href="/preview/login?next=/preview/ai-chat" className={strong}>Log in to open this page</a>
   </main>
 )
 

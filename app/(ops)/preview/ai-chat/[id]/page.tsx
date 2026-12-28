@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { demoById, demoPath } from '@/lib/ai-chat/store'
 import { assertOpsAccess } from '@/lib/ops/guard'
-import { opsKeyMatches } from '@/lib/ops/session'
 import { Locked } from '../ui'
 import { Editor } from './Editor'
 
@@ -10,8 +9,8 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 export const metadata: Metadata = { title: { absolute: 'AI Chat demo' }, robots: { index: false, follow: false } }
 
-export default async function EditDemoPage({ params, searchParams }: { params: { id: string }; searchParams: { key?: string } }) {
-  if (!opsKeyMatches(searchParams.key)) { try { await assertOpsAccess() } catch { return <Locked /> } }
+export default async function EditDemoPage({ params }: { params: { id: string } }) {
+  try { await assertOpsAccess() } catch { return <Locked /> }
   const demo = await demoById(params.id)
   if (!demo) notFound()
   return (

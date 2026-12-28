@@ -3,7 +3,7 @@
 ## ✅ COMPLETED:
 - ✅ `.env.local` file created with all credentials
 - ✅ Environment variables configured
-- ✅ Ops key set: `elevaris-ops-2025-secure-key`
+- Ops login: password at `/preview/login` (see `docs/preview-funnel.md`)
 
 ## ⚠️ ACTION REQUIRED:
 
@@ -24,8 +24,8 @@ npm run dev
 ```
 
 Then visit:
-- **Ops Console:** `http://localhost:3000/preview?key=elevaris-ops-2025-secure-key`
-- **List View:** `http://localhost:3000/preview/list?key=elevaris-ops-2025-secure-key`
+- **Ops Console:** `http://localhost:3000/preview`
+- **List View:** `http://localhost:3000/preview/list`
 
 ### 3. Generate Your First Preview
 1. Fill out the form in ops console

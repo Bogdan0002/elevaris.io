@@ -38,7 +38,7 @@ export async function generateFromDescriptionAction(
     }
   } catch (error) {
     console.error('Error in generateFromDescriptionAction:', error)
-    if (error instanceof OpsAuthError) return { success: false, error: 'Unauthorized' }
+    if (error instanceof OpsAuthError) return { success: false, error: 'Please log in again' }
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error',

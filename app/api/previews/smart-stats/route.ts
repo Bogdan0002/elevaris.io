@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { assertOpsRequest, OpsAuthError } from '@/lib/ops/guard'
+import { assertOpsAccess, OpsAuthError } from '@/lib/ops/guard'
 import { getSmartReport } from '@/lib/previews/smart-report'
 
 export const dynamic = 'force-dynamic'
@@ -11,7 +11,7 @@ const pick = <T extends string>(value: string | null, allowed: readonly T[]): T 
 
 export async function GET(request: NextRequest) {
   try {
-    await assertOpsRequest(request)
+    await assertOpsAccess()
     const params = request.nextUrl.searchParams
     const day = (name: string) => { const value = params.get(name) || ''; return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined }
     const report = await getSmartReport({
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     })
     return NextResponse.json(report, { headers: { 'Cache-Control': 'no-store, no-cache, max-age=0, must-revalidate' } })
   } catch (error) {
-    if (error instanceof OpsAuthError) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (error instanceof OpsAuthError) return NextResponse.json({ error: 'Please log in again' }, { status: 401 })
     console.error('Error loading Smart Website analytics:', error)
     return NextResponse.json({ error: 'Failed to load the Smart Website analytics' }, { status: 500 })
   }

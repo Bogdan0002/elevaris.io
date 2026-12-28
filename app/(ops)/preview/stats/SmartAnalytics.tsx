@@ -35,7 +35,7 @@ function clock(ms: number) {
   return (parts[0] ? parts : parts.slice(1)).map((part) => String(part).padStart(2, '0')).join(':')
 }
 
-export function SmartAnalytics({ opsKey }: { opsKey: string }) {
+export function SmartAnalytics() {
   const searchParams = useSearchParams()
   const linked = searchParams.get('preview') || ''
   const [days, setDays] = useState('30')
@@ -53,7 +53,7 @@ export function SmartAnalytics({ opsKey }: { opsKey: string }) {
 
   useEffect(() => {
     const controller = new AbortController()
-    const params = new URLSearchParams({ key: opsKey })
+    const params = new URLSearchParams()
     if (days === 'custom') {
       if (custom.from) params.set('from', custom.from)
       if (custom.to) params.set('to', custom.to)
@@ -74,7 +74,7 @@ export function SmartAnalytics({ opsKey }: { opsKey: string }) {
         setLoading(false)
       })
     return () => controller.abort()
-  }, [opsKey, days, custom, filters])
+  }, [days, custom, filters])
 
   const data = report?.data
   return (

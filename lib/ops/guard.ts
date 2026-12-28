@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { opsKeyMatches, verifyOpsSession } from './session'
+import { OPS_COOKIE, opsUnlocked, verifyOpsSession } from './session'
 
 export class OpsAuthError extends Error {
   constructor() {
@@ -7,18 +7,8 @@ export class OpsAuthError extends Error {
   }
 }
 
+/** For pages, server actions and API routes: only someone who logged in at /preview/login gets past this. */
 export async function assertOpsAccess(): Promise<void> {
-  const token = cookies().get('elevaris_ops')?.value
-  if (await verifyOpsSession(token)) return
-  if (process.env.NODE_ENV !== 'production' && !process.env.OPS_ACCESS_KEY && !process.env.NEXT_PUBLIC_OPS_KEY && !process.env.OPS_SESSION_SECRET) return
-  throw new OpsAuthError()
-}
-
-export async function assertOpsRequest(request: Request): Promise<void> {
-  const headerToken = request.headers.get('cookie')?.split(';').map((part) => part.trim()).find((part) => part.startsWith('elevaris_ops='))?.slice('elevaris_ops='.length)
-  if (await verifyOpsSession(headerToken ? decodeURIComponent(headerToken) : null)) return
-  const url = new URL(request.url)
-  if (opsKeyMatches(url.searchParams.get('key') || request.headers.get('x-ops-key'))) return
-  if (process.env.NODE_ENV !== 'production' && !process.env.OPS_ACCESS_KEY && !process.env.NEXT_PUBLIC_OPS_KEY && !process.env.OPS_SESSION_SECRET) return
+  if (opsUnlocked() || await verifyOpsSession(cookies().get(OPS_COOKIE)?.value)) return
   throw new OpsAuthError()
 }

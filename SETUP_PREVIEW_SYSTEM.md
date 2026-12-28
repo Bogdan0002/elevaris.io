@@ -27,8 +27,6 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
 NEXT_PUBLIC_SUPABASE_URL=https://wsadfvwiqrrowxmhbbij.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_c-ltzrlt5LVISMEsM4X4wg_cODtXi2l
 
-# Ops Console Access Key (create a secure random string)
-NEXT_PUBLIC_OPS_KEY=your_secure_random_key_here
 
 # Mapbox (optional - for service area maps)
 NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=your_mapbox_token_here
@@ -57,7 +55,7 @@ This will create:
 
 ### Test Ops Console:
 1. Start dev server: `npm run dev`
-2. Visit: `http://localhost:3000/preview?key=YOUR_OPS_KEY`
+2. Visit: `http://localhost:3000/preview`
 3. Fill out the form and generate a preview
 
 ### Test Preview:
@@ -66,7 +64,7 @@ This will create:
 3. Verify the preview renders correctly
 
 ### Test List:
-1. Visit: `http://localhost:3000/preview/list?key=YOUR_OPS_KEY`
+1. Visit: `http://localhost:3000/preview/list`
 2. Verify you can see generated previews
 
 ## Troubleshooting

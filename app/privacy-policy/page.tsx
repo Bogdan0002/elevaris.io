@@ -22,7 +22,7 @@ const footerData = {
   ],
   contactTitle: "Contact US",
   email: "info@elevaris.app",
-  phone: "+1 855-532-7511",
+  phone: "+1 888-789-9621",
   copyright: "Copyright, Elevaris Web Solutions, 2025. All rights reserved.",
   credit: "Developed by ELEVARIS",
 }
@@ -199,7 +199,7 @@ export default function PrivacyPolicyPage() {
                   <div className="p-4 rounded-xl bg-white/5 border border-white/10">
                     <p className="text-foreground-secondary">
                       <strong className="text-foreground">Email:</strong> <a href="mailto:info@elevaris.app" className="text-primary hover:underline">info@elevaris.app</a><br />
-                      <strong className="text-foreground">Phone:</strong> <a href="tel:+18555327511" className="text-primary hover:underline">+1 855-532-7511</a>
+                      <strong className="text-foreground">Phone:</strong> <a href="tel:+18887899621" className="text-primary hover:underline">+1 888-789-9621</a>
                     </p>
                   </div>
                   <p className="text-foreground-secondary leading-relaxed mt-4">

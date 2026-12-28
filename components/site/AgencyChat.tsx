@@ -23,8 +23,8 @@ export function AgencyChat() {
     <Script
       src="https://widgets.leadconnectorhq.com/loader.js"
       data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-      data-widget-id="6b062198e6cd500e96f6c78e"
-      strategy="afterInteractive"
+      data-widget-id="6968f420d66fc3d0a314aa9e"
+      strategy="lazyOnload"
     />
   )
 }

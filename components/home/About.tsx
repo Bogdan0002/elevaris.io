@@ -271,7 +271,7 @@ export function About({ title, highlight, text, email, phone }: AboutProps) {
                     <div>
                       <p className="text-xs text-foreground-muted">Call Us</p>
                       <a
-                        href={`tel:${phone.replace(/\s/g, "")}`}
+                        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
                         className="text-sm font-semibold text-foreground hover:text-primary transition-colors"
                       >
                         {phone}

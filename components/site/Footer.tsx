@@ -96,7 +96,7 @@ export function Footer({
                 {email}
               </a>
               <a
-                href={`tel:${phone.replace(/\s/g, "")}`}
+                href={`tel:${phone.replace(/[^\d+]/g, "")}`}
                 className="hover:bg-gradient-to-r hover:from-[#ff6a55] hover:to-[#7b63ff] hover:bg-clip-text hover:text-transparent transition-all"
               >
                 {phone}

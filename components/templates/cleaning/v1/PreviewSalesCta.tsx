@@ -313,7 +313,7 @@ export function PreviewSalesCta({ attributionId, offer }: { attributionId?: stri
           <p className="mt-5 text-sm text-white/50">
             {lang === 'es' ? '¿Tienes una pregunta?' : 'Have a question?'}{' '}
             <a href={PREVIEW_OFFER.contact.phoneHref} onClick={trackContactClick} className="font-semibold text-white/80 underline-offset-4 hover:underline">
-              {lang === 'es' ? `Habla con ${PREVIEW_OFFER.contact.name} de Elevaris` : `Talk to ${PREVIEW_OFFER.contact.name} from Elevaris`}
+              {lang === 'es' ? `Habla con ${PREVIEW_OFFER.contact.name}` : `Talk to ${PREVIEW_OFFER.contact.name}`}
             </a>
           </p>
         </div>

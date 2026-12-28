@@ -95,7 +95,7 @@ export function Start({ open, demo, domain, owner, visit, track, onClose, onDone
             <label>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} aria-invalid={state === 'phone' || undefined} onChange={() => state === 'phone' && setState('open')} />{state === 'phone' ? <small role="alert" data-bad>Please enter the full number with area code.</small> : owner.ending ? <small>The number we already have ends in {owner.ending}.</small> : null}</label>
             {installer === 'helper' ? <label>Your website person <i>(optional)</i><input name="helper" maxLength={200} placeholder="Name and phone or email" /></label> : null}
             <input className={css.trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-            {state === 'failed' ? <p role="alert" data-bad>That didn’t go through. Please try again, or call (855) 532-7511.</p> : null}
+            {state === 'failed' ? <p role="alert" data-bad>That didn’t go through. Please try again, or call +1 888-789-9621.</p> : null}
             <button type="submit" className={css.primary} disabled={state === 'sending'}>{state === 'sending' ? 'One moment…' : START}</button>
             <p className={css.consent}>By tapping, you agree that Elevaris texts and calls you about this setup. Message and data rates may apply. Reply STOP to end.</p>
           </form>

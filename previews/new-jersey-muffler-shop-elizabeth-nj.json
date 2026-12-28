@@ -1,0 +1,117 @@
+{
+  "trade": "exhaust",
+  "slug": "new-jersey-muffler-shop-elizabeth-nj",
+  "languages": {
+    "default": "en",
+    "es": {
+      "hero": {
+        "lines": ["Se puso ruidoso", "en Rahway *Ave.*"],
+        "text": "Una fuga, un muffler colgando o una luz después de que faltó el catalítico. Toca el escape, dinos qué manejas y pide cotización. Atendemos en inglés y español.",
+        "button": "Muestra el escape",
+        "call": "Llamar ahora"
+      },
+      "services": [
+        { "name": "Reparación de muffler", "text": "Si el muffler está roto, oxidado o cuelga, lo revisamos y te decimos si se repara o se cambia." },
+        { "name": "Fugas de escape", "text": "Un soplo, un tictac o el olor a escape en la cabina. Buscamos la fuga en el tubo, la junta o el flex." },
+        { "name": "Convertidor catalítico", "text": "Si el catalítico falta, está tapado o ya te lo cotizaron, dinos el año, la marca y lo que hace el carro." },
+        { "name": "Escape de rendimiento", "text": "Un sistema aftermarket se cotiza con el carro que manejas. Dinos el sonido o el problema que buscas." },
+        { "name": "Sistemas cat-back", "text": "El cat-back tiene que quedar bien en tu carro. Trae el kit o dinos qué quieres instalar." },
+        { "name": "Diagnóstico de escape", "text": "Ruido, olor o una luz ligada al escape. Revisamos el sistema antes de cambiar piezas." },
+        { "name": "Frenos", "text": "Chirrido, roce o un pedal blando. Revisamos pastillas, discos y calipers antes de cambiar nada." },
+        { "name": "Diagnóstico de motor", "text": "Una falla, un tirón o una luz en el tablero. Buscamos qué hace el motor antes de poner piezas." }
+      ],
+      "about": {
+        "title": ["Rahway Ave,", "en Elizabeth"],
+        "text": [
+          "New Jersey Muffler Shop trabaja en 130 Rahway Ave, en Elizabeth. Llegan carros y pickups de Linden, Rahway, Union y Roselle cuando el muffler hace ruido, el tubo tiene fuga o el catalítico es el problema.",
+          "Toca el escape, manda el año y el modelo, o llama. Inglés y español. El taller también es U-Haul Neighborhood Dealer. El alquiler de camiones y trailers es un mostrador aparte del trabajo de escape."
+        ]
+      },
+      "facts": ["5.0 de 81 reseñas", "Inglés y español", "U-Haul en Rahway Ave", "Sábado hasta las 4"],
+      "problems": [
+        "El muffler va colgando.",
+        "Huelo a escape en el carro.",
+        "Se prendió una luz por la fuga.",
+        "Quiero un sistema cat-back."
+      ],
+      "closing": "¿Qué está haciendo?",
+      "slogan": "Escape y muffler en Rahway Ave, Elizabeth.",
+      "demo": {
+        "request": "Fuga de escape y huele en la cabina. RAV4 2012.",
+        "question": "¿Qué está haciendo tu carro?",
+        "reply": "Tengo una fuga de escape en un RAV4 2012. ¿Pueden verlo hoy?"
+      }
+    }
+  },
+  "business": {
+    "name": "New Jersey Muffler Shop LLC",
+    "city": "Elizabeth",
+    "state": "NJ",
+    "phone": "(908) 313-9499",
+    "address": "130 Rahway Ave, Elizabeth, NJ 07202",
+    "placeId": "ChIJ211g8iuzw4kRzgWaoMg6XK4",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=New+Jersey+muffler+shop+Elizabeth&query_place_id=ChIJ211g8iuzw4kRzgWaoMg6XK4",
+    "rating": 5,
+    "reviewCount": 81,
+    "hours": "Monday to Friday: 8 AM to 7 PM, Saturday: 8 AM to 4 PM, Sunday: Closed"
+  },
+  "areas": ["Elizabeth", "Linden", "Rahway", "Union", "Roselle"],
+  "look": {
+    "base": "ink",
+    "brand": "#C41A2B",
+    "palette": { "paper": "#101214", "block": "#C41A2B", "pop": "#C5CDD4" },
+    "font": "sport",
+    "wordmark": { "shape": "plate", "letters": "NJ", "top": "New Jersey", "bottom": "Muffler Shop" }
+  },
+  "hero": {
+    "photo": 10827691,
+    "lines": ["It got loud", "on Rahway *Ave.*"],
+    "text": "A leak, a dragging muffler or a light after the cat went missing. Tap the exhaust, tell us what you drive, and ask for a quote. We help in English and Spanish.",
+    "button": "Show us the exhaust"
+  },
+  "services": [
+    { "topic": "exhaust", "name": "Muffler Repair", "text": "A rusted, rattling or hanging muffler. We look at the can and the hangers and tell you if it can be patched or needs a new one." },
+    { "topic": "noise", "name": "Exhaust Leak Repair", "text": "A tick, a blow or exhaust smell in the cabin. We find the leak at the pipe, the gasket or the flex before parts go on." },
+    { "topic": "exhaust", "name": "Catalytic Converters", "text": "Missing, clogged or already quoted somewhere else. Tell us the year, the model and what the car is doing." },
+    { "topic": "exhaust", "name": "Performance Exhaust", "text": "An aftermarket system is quoted from the car you drive. Tell us the sound you want, or the problem you want gone." },
+    { "topic": "exhaust", "name": "Cat-Back Systems", "text": "A cat-back has to fit the car in front of us. Bring the kit, or tell us what you want installed and we check the fit." },
+    { "topic": "engine", "name": "Exhaust Diagnostics", "text": "Noise, smell or a warning light tied to the exhaust. We check the system before anything is replaced." },
+    { "topic": "brakes", "name": "Brake Repair", "text": "Squeal, grind or a soft pedal. Pads, rotors and calipers get checked before anything is replaced." },
+    { "topic": "engine", "name": "Engine Diagnostics", "text": "A miss, a stumble or a light on the dash. We find what the engine is doing before parts go on." }
+  ],
+  "about": {
+    "title": ["Rahway Ave,", "in Elizabeth"],
+    "text": [
+      "New Jersey Muffler Shop works out of 130 Rahway Ave in Elizabeth. Cars and pickups come in from Linden, Rahway, Union and Roselle when the muffler is loud, a pipe is leaking or the catalytic converter is the problem.",
+      "Tap the exhaust, send the year and model, or call. English and Spanish. The shop is also a U-Haul Neighborhood Dealer. Truck and trailer rental is a separate counter from the exhaust work."
+    ],
+    "photo": 4489708
+  },
+  "facts": ["5.0 from 81 reviews", "English and Spanish", "U-Haul on Rahway Ave", "Saturday until 4 PM"],
+  "problems": [
+    { "topic": "exhaust", "says": "The muffler is dragging." },
+    { "topic": "noise", "says": "I smell exhaust in the cabin." },
+    { "topic": "light", "says": "A light came on after the leak." },
+    { "topic": "exhaust", "says": "I want a cat-back system." }
+  ],
+  "gallery": [8985514, 30090368, 5846247, 40206134, 27258913],
+  "closing": "How loud is it now?",
+  "slogan": "Exhaust and muffler work on Rahway Ave.",
+  "demo": {
+    "request": "Exhaust leak, smell in the cabin. 2012 RAV4.",
+    "question": "What is your car doing?",
+    "reply": "I have an exhaust leak on a 2012 RAV4. Can you look at it today?"
+  },
+  "verified": [
+    "5.0 from 81 Google reviews: live Google Maps listing for New Jersey muffler shop at 130 Rahway Ave, Elizabeth, NJ, Place ID ChIJ211g8iuzw4kRzgWaoMg6XK4, checked December 28, 2026.",
+    "Phone (908) 313-9499, address 130 Rahway Ave, Elizabeth, NJ 07202, and hours Monday to Friday 8 AM to 7 PM, Saturday 8 AM to 4 PM, Sunday closed: the same Google listing and the customer request.",
+    "English and Spanish customer service: the customer request, the bilingual Yahoo listing for 130 Rahway Ave, and the U-Haul Elizabeth listing that says habla español.",
+    "U-Haul Neighborhood Dealer at 130 Rahway Ave, Elizabeth: the U-Haul location page for New Jersey Muffler Shop and the customer request.",
+    "Owned by Francisco Santos: the customer request. A CARFAX review for this Elizabeth address also names Francisco."
+  ],
+  "approvedComponents": "The project owner asked to switch the exhaust trade from the regular car diagram to the existing muffler diagram.",
+  "brief": {
+    "show": ["5.0", "81", "Sunday", "Spanish", "English", "Rahway", "Elizabeth", "U-Haul", "Saturday"],
+    "avoid": ["North Arlington", "Ridge Rd", "Plainfield"]
+  }
+}

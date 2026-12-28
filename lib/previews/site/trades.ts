@@ -4,6 +4,7 @@ import { cottonSalvageProfile } from '../specialty/profiles/cotton-salvage'
 import { customWheelsProfile } from '../specialty/profiles/custom-wheels'
 import { glassProfile } from '../specialty/profiles/glass'
 import { machineShopProfile } from '../specialty/profiles/machine-shop'
+import { mufflerProfile } from '../specialty/profiles/muffler'
 import { performanceProfile } from '../specialty/profiles/performance'
 import { restorationProfile } from '../specialty/profiles/restoration'
 import { roadsideProfile } from '../specialty/profiles/roadside'
@@ -215,38 +216,6 @@ const transmission = mechanicVariant({
     { image: 28721763, title: 'Rebuild on the bench', tag: 'Rebuild' },
     { image: 41610816, title: 'Clutch work', tag: 'Gears' },
     { image: 37175105, title: 'Driveline and axles', tag: 'Driveline' },
-  ],
-})
-
-const exhaust = mechanicVariant({
-  label: 'Muffler and exhaust shop',
-  category: 'Muffler shop',
-  search: 'muffler repair',
-  areaService: 'Exhaust and muffler repair',
-  first: ['exhaust', 'engine', 'light', 'maintenance'],
-  heroes: [
-    { id: 10827691, label: 'Twin polished tips on a dark car', fx: 0.4, fy: 0.5 },
-    { id: 27258913, label: 'Chrome tip, close and dark', fx: 0.5, fy: 0.5 },
-    { id: 30090368, label: 'Rear of a red classic muscle car', fx: 0.6, fy: 0.5 },
-    { id: 20706251, label: 'Black muscle car, front three-quarter', fx: 0.45, fy: 0.5 },
-    ...MECHANIC_HEROES.filter((item) => [4489708, 8985613].includes(item.id)),
-  ],
-  problems: [
-    { topic: 'exhaust', says: 'It got really loud.' },
-    { topic: 'exhaust', says: 'Something rattles underneath.' },
-    { topic: 'exhaust', says: 'I smell exhaust.' },
-    { topic: 'light', says: 'The check engine light is on.' },
-  ],
-  facts: ['Cars, trucks and SUVs', 'Send us the sound on video', 'Repairs and custom pipes', 'Call or send a request'],
-  galleryTitle: 'Pipes, tips and welds',
-  how: 8985514,
-  gallery: [
-    { image: 10827691, title: 'Polished twin tips', tag: 'Tips' },
-    { image: 8985514, title: 'Full system from below', tag: 'Repair' },
-    { image: 30090368, title: 'Classic rear end', tag: 'Custom' },
-    { image: 5846247, title: 'Welding in the shop', tag: 'Repair' },
-    { image: 40206134, title: 'Built-in tips', tag: 'Tips' },
-    { image: 27258913, title: 'Straight and clean', tag: 'Tips' },
   ],
 })
 
@@ -777,7 +746,7 @@ interface TradeWords {
 }
 
 const TOOL_LINKS: Partial<Record<ModuleKey, CheckHref>> = {
-  'truck-check': '#truck-check', 'atv-check': '#atv-check', 'field-check': '#field-check', 'engine-check': '#engine-check',
+  'truck-check': '#truck-check', 'atv-check': '#atv-check', 'field-check': '#field-check', 'engine-check': '#engine-check', 'exhaust-check': '#exhaust-check',
   stance: '#stance', build: '#build', inventory: '#inventory', 'damage-selector': '#damage',
 }
 
@@ -811,6 +780,77 @@ function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'her
   }
 }
 
+const exhaustBase = reuse(mufflerProfile, {
+  label: 'Muffler and exhaust shop',
+  tool: 'A see-through pickup with the full exhaust. The visitor taps the muffler, converter, pipe, hangers or tips, or picks what the exhaust is doing.',
+  category: 'Muffler shop',
+  search: 'muffler repair',
+  areaService: 'Exhaust and muffler repair',
+  modules: ['exhaust-check', 'gallery'],
+  defaultHeroCta: 'Show us the exhaust',
+  heroes: [
+    { id: 10827691, label: 'Twin polished tips on a dark car', fx: 0.4, fy: 0.5 },
+    { id: 27258913, label: 'Chrome tip, close and dark', fx: 0.5, fy: 0.5 },
+    { id: 30090368, label: 'Rear of a red classic muscle car', fx: 0.6, fy: 0.5 },
+    { id: 20706251, label: 'Black muscle car, front three-quarter', fx: 0.45, fy: 0.5 },
+    { id: 4489708, label: 'Mechanic facing a black car on the lift', fx: 0.68, fy: 0.45 },
+    { id: 8985613, label: 'Mechanic in blue under a lifted car, bright', fx: 0.6, fy: 0.4 },
+  ],
+  topics: [
+    topic('exhaust', 'Wind', [10827691, 27258913], 'estimate', 'Show us the muffler', { check: 'muffler' }),
+    topic('noise', 'Volume2', [8985514, 27258913], 'estimate', 'Show us the leak', { check: 'smell' }),
+    topic('light', 'Lightbulb', [10827691, 8985514], 'estimate', 'Show us the converter', { check: 'light' }),
+    topic('engine', 'Gauge', [190574, 29149427], 'engine', 'Tell us what it does'),
+    topic('brakes', 'Disc', [30470930, 34277923], 'brakes', 'Tell us about the brakes'),
+    topic('performance', 'Zap', [20706251, 30090368], 'performance', 'Show us the tips', { check: 'tip' }),
+    topic('converter', 'ShieldCheck', [8985514, 10827691], 'estimate', 'Show us the converter', { check: 'converter' }),
+  ],
+  gallery: {
+    title: 'Pipes, tips and welds',
+    items: [
+      { image: 10827691, title: 'Polished twin tips', tag: 'Tips' },
+      { image: 8985514, title: 'Full system from below', tag: 'Repair' },
+      { image: 30090368, title: 'Classic rear end', tag: 'Custom' },
+      { image: 5846247, title: 'Welding in the shop', tag: 'Repair' },
+      { image: 40206134, title: 'Built-in tips', tag: 'Tips' },
+      { image: 27258913, title: 'Straight and clean', tag: 'Tips' },
+    ],
+  },
+  words: {
+    services: { kicker: 'What we fix', title: ['Mufflers, leaks', 'and converters'], cta: 'Ask about this' },
+    quote: { title: 'Tell us about the exhaust', subtitle: 'The vehicle, and what it is doing.', ask: 'What do you need?', notes: 'The sound, where you hear it, or the exhaust you want fitted' },
+    how: { title: ['From the noise', 'to the shop'], intro: 'Show us where it starts, then tell us what you drive.', image: 8985514, steps: [['Show us the exhaust', 'Tap the muffler, the pipe, the converter or the tips.'], ['Tell us what you drive', 'Year, make and model. A photo of the leak helps too.'], ['We call you back', 'You hear what we will check and when to bring it in.']] },
+  },
+  problems: [
+    { topic: 'exhaust', says: 'It got really loud.' },
+    { topic: 'exhaust', says: 'Something rattles underneath.' },
+    { topic: 'noise', says: 'I smell exhaust.' },
+    { topic: 'light', says: 'The check engine light is on.' },
+  ],
+  facts: ['Cars, trucks and SUVs', 'Send us the sound on video', 'Repairs and custom pipes', 'Call or send a request'],
+})
+const exhaust: TradePreset = {
+  ...exhaustBase,
+  profile: {
+    ...exhaustBase.profile,
+    leadModules: ['exhaust-check'],
+    quote: {
+      ...exhaustBase.profile.quote,
+      options: [
+        { key: 'estimate', label: 'Exhaust estimate', icon: 'Wind' },
+        { key: 'performance', label: 'Performance exhaust', icon: 'Zap' },
+        { key: 'engine', label: 'Engine diagnostics', icon: 'Gauge' },
+        { key: 'brakes', label: 'Brakes', icon: 'Disc' },
+        { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+      ],
+    },
+    copy: {
+      ...exhaustBase.profile.copy,
+      aboutFallback: (name, location) => `${name} repairs mufflers and exhaust systems in ${location}.`,
+      facts: ['Muffler and exhaust work', 'Leak checks before parts go on', 'Cars, pickups and trucks', 'Call or send a request'],
+    },
+  },
+}
 const glass = reuse(glassProfile, {
   label: 'Auto glass', tool: 'Chip-or-crack picker that says whether it can likely be repaired.', category: 'Auto glass shop', search: 'windshield repair', areaService: 'Auto glass repair',
   heroes: [

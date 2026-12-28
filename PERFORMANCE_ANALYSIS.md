@@ -183,7 +183,7 @@ const organizationSchema = {
   "logo": "https://elevaris.app/logo.png",
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+1-855-532-7511",
+    "telephone": "+1-888-789-9621",
     "contactType": "customer service",
     "email": "info@elevaris.app"
   },

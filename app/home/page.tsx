@@ -192,7 +192,7 @@ const aboutData = {
   highlight: "Digital Allies",
   text: "We don't just deliver websites — we build meaningful, results-driven experiences tailored to your business. With a collaborative approach and a deep understanding of design and technology, we work as an extension of your team to bring your vision to life.",
   email: "info@elevaris.app",
-  phone: "+1 855-532-7511",
+  phone: "+1 888-789-9621",
 }
 
 const testimonialsData = [
@@ -301,7 +301,7 @@ const footerData = {
   ],
   contactTitle: "Contact US",
   email: "info@elevaris.app",
-  phone: "+1 855-532-7511",
+  phone: "+1 888-789-9621",
   copyright: "Copyright, Elevaris Web Solutions, 2025. All rights reserved.",
   credit: "Developed by ELEVARIS",
 }

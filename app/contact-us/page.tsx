@@ -28,8 +28,8 @@ const contactInfo = [
   {
     icon: Phone,
     title: "Call Us",
-    value: "+1 855-532-7511",
-    href: "tel:+18555327511",
+    value: "+1 888-789-9621",
+    href: "tel:+18887899621",
     description: "Mon-Fri, 9am-6pm EST"
   },
   {
@@ -58,7 +58,7 @@ const footerData = {
   ],
   contactTitle: "Contact US",
   email: "info@elevaris.app",
-  phone: "+1 855-532-7511",
+  phone: "+1 888-789-9621",
   copyright: "Copyright, Elevaris Web Solutions, 2025. All rights reserved.",
   credit: "Developed by ELEVARIS",
 }

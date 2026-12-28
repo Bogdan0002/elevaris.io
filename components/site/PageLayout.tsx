@@ -24,7 +24,7 @@ const footerData = {
   ],
   contactTitle: "Contact US",
   email: "info@elevaris.app",
-  phone: "+1 855-532-7511",
+  phone: "+1 888-789-9621",
   copyright: "Copyright, Elevaris Web Solutions, 2025. All rights reserved.",
   credit: "Developed by ELEVARIS",
 }

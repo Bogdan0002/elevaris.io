@@ -87,8 +87,8 @@ const MODULES: Record<ModuleKey, ComponentType> = {
 // Modules that sell the niche go above the service list; supporting ones follow it.
 const LEAD_MODULES = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio', 'damage-selector', 'dispatch', 'drivetrain', 'engine-check', 'diesel-check', 'engine-request', 'exhaust-check', 'exhaust-request', 'repair-vs-replace', 'panel-selector', 'body-map', 'paths', 'build', 'stance', 'customize', 'field-check', 'atv-check', 'mobile-check', 'truck-check', 'inventory', 'tire-finder', 'tire-size', 'industries'])
 
-const HERO_TOOLS = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio'])
-const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price', '#room-studio': 'Get a price', '#truck-check': 'Show us', '#atv-check': 'Show us', '#field-check': 'Show us', '#engine-check': 'Show us', '#stance': 'Build it', '#build': 'Plan it', '#inventory': 'See them', '#damage': 'Show us' }
+const HERO_TOOLS = new Set<ModuleKey>(['shop-studio', 'parts-explorer', 'symptom-explorer', 'detail-studio', 'damage-studio', 'tire-studio', 'room-studio', 'exhaust-check'])
+const TOOL_LABELS: Record<ToolHref, string> = { '#parts-finder': 'Find a part', '#symptom-explorer': 'Show us', '#shop-studio': 'Show us', '#detail-studio': 'Start', '#damage-studio': 'Show us', '#tire-studio': 'Tire price', '#room-studio': 'Get a price', '#truck-check': 'Show us', '#atv-check': 'Show us', '#field-check': 'Show us', '#engine-check': 'Show us', '#exhaust-check': 'Show us', '#stance': 'Build it', '#build': 'Plan it', '#inventory': 'See them', '#damage': 'Show us' }
 
 // `embedded` renders inside the sales-page demo frame: no offer overlay, chat, or prospect analytics.
 export default function SpecialtyTemplate({ config, embedded = false, area }: { config: PreviewConfig; embedded?: boolean; area?: string }) {

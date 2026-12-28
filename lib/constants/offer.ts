@@ -35,8 +35,8 @@ export const PREVIEW_OFFER = {
   trust: ['Secure checkout by Stripe', 'Hosting & management included'],
   contact: {
     name: 'Dan',
-    phoneLabel: '(855) 532-7511',
-    phoneHref: 'tel:+18555327511',
+    phoneLabel: '+1 888-789-9621',
+    phoneHref: 'tel:+18887899621',
     path: '/contact-us',
   },
 } as const

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { calendar, datesFit, todayIn, withoutWrongDate } from './dates'
+import { calendar, datesFit, todayIn, wantsSoon, withoutWrongDate } from './dates'
 import { INDUSTRIES } from './industries'
 import { makeGuard, partialReply, SentenceGate, soundsSpanish } from './guard'
 import { checkKnowledge, knowledgeText, withoutInstructions, type Knowledge } from './knowledge'
@@ -50,7 +50,11 @@ assert.equal(guard.problem("We can't do $75."), 'price')
 // Weekday and date have to belong together
 const today = todayIn('America/New_York', new Date('2026-12-28T03:00:00Z'))
 assert.deepEqual(today, { year: 2026, month: 11, day: 27 })
-assert.ok(calendar(today).startsWith('Sunday, Dec 27 2026 (today); Monday, Dec 28;') && calendar(today).includes('Saturday, Jan 2'))
+assert.ok(calendar(today).startsWith('Today is Sunday, Dec 27 2026. The coming days: Monday, Dec 28;') && calendar(today).includes('Saturday, Jan 2'))
+for (const plainDay of ['Saturday morning would be great', '2021 Tahoe, el viernes por favor']) assert.ok(wantsSoon(plainDay), plainDay)
+for (const later of ['next Saturday', 'Saturday Jan 9', 'the 9th', 'la próxima semana', 'in two weeks', '1/9']) assert.ok(!wantsSoon(later), later)
+assert.ok(!datesFit('Saturday morning, Jan 9', { ...today, soon: true }) && datesFit('Saturday, Jan 2', { ...today, soon: true }) && datesFit('Saturday, Jan 9', today))
+assert.equal(withoutWrongDate('Saturday morning, Jan 9', { ...today, soon: true }), 'Saturday morning')
 for (const right of ['Saturday, Jan 2', 'Saturday morning, January 2', 'el viernes 1 de enero', 'sábado, 2 de enero', 'Saturday at 10', 'May 2']) assert.ok(datesFit(right, today), right)
 for (const wrong of ['Saturday, Dec 31', 'el viernes 2 de enero']) assert.ok(!datesFit(wrong, today), wrong)
 assert.equal(withoutWrongDate('Saturday, Dec 31, 10 AM', today), 'Saturday, 10 AM')

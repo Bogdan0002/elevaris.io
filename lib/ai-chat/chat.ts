@@ -1,4 +1,4 @@
-import { calendar, todayIn } from './dates'
+import { calendar, todayIn, wantsSoon } from './dates'
 import { makeGuard, partialReply, SentenceGate, soundsSpanish, type Language } from './guard'
 import { industryOf } from './industries'
 import { knowledgeText, type Knowledge } from './knowledge'
@@ -79,7 +79,7 @@ export async function answerChat(input: { demoId: string; knowledge: Knowledge; 
   const started = Date.now()
   const visitorSaid = turns.filter((turn) => turn.role === 'user').map((turn) => turn.text).join('\n')
   let language = input.language
-  const today = todayIn(industry.timeZone)
+  const today = { ...todayIn(industry.timeZone), soon: wantsSoon(visitorSaid) }
   const guard = makeGuard(knowledge, visitorSaid, today)
   const gate = new SentenceGate(guard, () => language)
   const result: ChatResult = { latency: 0, blocked: gate.blocked }

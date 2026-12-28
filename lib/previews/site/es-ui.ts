@@ -38,6 +38,7 @@ export const ES_UI: Record<string, string> = {
   'Leave a review': 'Dejar una reseña',
   'See what local customers say about us on Google, or share your own experience.': 'Mira lo que dicen los clientes en Google, o comparte tu experiencia.',
   'Real reviews from local customers, on Google.': 'Reseñas reales de clientes locales, en Google.',
+  'See the Google listing, or leave a review.': 'Mira la ficha de Google, o deja una reseña.',
   'Visit the shop': 'Visita el taller',
   'Find us in': 'Estamos en',
   'Areas we serve': 'Zonas que atendemos',

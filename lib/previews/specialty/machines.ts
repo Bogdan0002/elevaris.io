@@ -29,7 +29,7 @@ export interface MachineScene {
   parts: Record<string, MachinePart>
 }
 
-export type CheckTool = 'mobile' | 'truck' | 'atv' | 'field' | 'engine' | 'diesel' | 'exhaust' | 'drivetrain'
+export type CheckTool = 'mobile' | 'truck' | 'atv' | 'field' | 'engine' | 'small-engine' | 'diesel' | 'exhaust' | 'drivetrain'
 
 export const MACHINE_SIZE = [1280, 720] as const
 const UNIT = MACHINE_SIZE[0] / 1024
@@ -241,6 +241,19 @@ const engine: MachineScene = {
   },
 }
 
+/** Small gasoline engine on a generator frame. Coordinates are the 1024-wide view of the 1280 picture. */
+const smallEngine: MachineScene = {
+  id: 'small-engine', name: 'Small engine', ...asset('small-engine', false), frame: [170, 24, 880, 580],
+  parts: {
+    air: part([trace([348, 116], [500, 112], [548, 150], [556, 198], [500, 228], [430, 214], [360, 188], [340, 150])], 1.45),
+    fuel: part([trace([502, 66], [560, 58], [668, 62], [686, 96], [682, 292], [650, 310], [520, 304], [500, 250], [498, 110])], 1.3),
+    cooling: part([trace([330, 150], [400, 142], [492, 148], [500, 200], [492, 268], [430, 280], [340, 270], [324, 210])], 1.4),
+    starting: part([trace([338, 268], [400, 258], [500, 262], [516, 300], [508, 360], [450, 372], [360, 364], [332, 320])], 1.45),
+    lubrication: part([trace([348, 368], [430, 360], [516, 366], [524, 420], [500, 448], [400, 452], [346, 430], [340, 392])], 1.5),
+    exhaust: part([trace([206, 200], [250, 192], [322, 198], [334, 240], [328, 330], [290, 350], [220, 342], [202, 280], [200, 230])], 1.4),
+  },
+}
+
 const exhaustPipe = [
   trace([256, 334], [276, 344], [302, 350], [324, 367], [400, 367], [446, 360], [472, 362], [472, 376], [448, 374], [404, 382], [320, 382], [290, 371], [262, 352]),
   trace([586, 363], [640, 360], [690, 350], [738, 350], [738, 363], [698, 364], [640, 375], [588, 377]),
@@ -277,6 +290,7 @@ const isPickup = (label: string) => /pickup|truck|diesel/i.test(label)
 export function sceneFor(tool: CheckTool, label = ''): MachineScene {
   switch (tool) {
     case 'engine': return engine
+    case 'small-engine': return smallEngine
     case 'exhaust': return exhaust
     case 'drivetrain': return drivetrain
     case 'diesel': return pickup
@@ -292,4 +306,4 @@ export function sceneFor(tool: CheckTool, label = ''): MachineScene {
   }
 }
 
-export const MACHINE_SCENES: MachineScene[] = [pickup, car, semi, trailer, boxTruck, atv, utv, tractor, combine, excavator, engine, exhaust, drivetrain]
+export const MACHINE_SCENES: MachineScene[] = [pickup, car, semi, trailer, boxTruck, atv, utv, tractor, combine, excavator, engine, smallEngine, exhaust, drivetrain]

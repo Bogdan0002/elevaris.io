@@ -1209,6 +1209,114 @@ const machineShop = reuse(machineShopProfile, {
   facts: ['Heads, blocks and cranks', 'Tell us the engine', 'Photos of the part welcome', 'Call or send a request'],
 })
 
+const smallEngineBase = reuse(machineShopProfile, {
+  label: 'Small engine and outdoor power equipment', tool: 'A small engine. The visitor picks what the machine is doing and the likely system lights up.', category: 'Small engine repair shop', search: 'small engine repair', areaService: 'Small engine repair',
+  modules: ['engine-check', 'gallery'], defaultHeroCta: 'Check the engine',
+  heroes: [
+    { id: 32208764, label: 'Push mower on the shop floor, person working the engine', fx: 0.62, fy: 0.72 },
+    { id: 5163431, label: 'Push mower engine being worked on in the grass', fx: 0.72, fy: 0.55 },
+    { id: 4162009, label: 'Red push mower close on the deck and engine cover', fx: 0.5, fy: 0.55 },
+    { id: 9229815, label: 'Riding mower parked under trees', fx: 0.5, fy: 0.58 },
+    { id: 40645014, label: 'Hands working a chainsaw on a bench', fx: 0.42, fy: 0.55 },
+    { id: 18816918, label: 'Portable generator being checked outdoors', fx: 0.55, fy: 0.55 },
+  ],
+  topics: [
+    topic('mower', 'Wrench', [4162009, 32208764, 5163431], 'mower', 'Tell us about the mower'),
+    topic('rider', 'Wrench', [9229815, 13326340], 'rider', 'Tell us about the rider'),
+    topic('handheld', 'Wrench', [6014520, 19828695, 40645014], 'handheld', 'Tell us about it'),
+    topic('generator', 'Zap', [40736532, 18816918], 'generator', 'Tell us about the generator'),
+    topic('washer', 'Droplets', [5652626, 20296972], 'washer', 'Tell us about the washer'),
+    topic('diagnose', 'Search', [30199751, 40645014], 'diagnose', 'Tell us what it does'),
+    topic('fuel', 'Droplet', [40645014, 32208764], 'diagnose', 'Tell us what it does'),
+    topic('starting', 'Zap', [32208764, 5163431], 'diagnose', 'Tell us what it does'),
+    topic('maintenance', 'ClipboardCheck', [5163431, 9395032], 'mower', 'Tell us about the service'),
+  ],
+  gallery: {
+    title: 'Mowers, saws and small engines',
+    items: [
+      { image: 4162009, title: 'Push mower, deck and engine', tag: 'Mowers' },
+      { image: 9229815, title: 'Riding mower', tag: 'Mowers' },
+      { image: 13326340, title: 'Garden tractor', tag: 'Mowers' },
+      { image: 6014520, title: 'String trimmer', tag: 'Handheld' },
+      { image: 19828695, title: 'Leaf blower', tag: 'Handheld' },
+      { image: 40645014, title: 'Chainsaw on the bench', tag: 'Handheld' },
+      { image: 30199751, title: 'Chainsaw opened up', tag: 'Handheld' },
+      { image: 40736532, title: 'Portable generator', tag: 'Power' },
+      { image: 18816918, title: 'Generator being checked', tag: 'Power' },
+      { image: 5652626, title: 'Pressure washer at a house', tag: 'Power' },
+      { image: 9395032, title: 'Saws on the shop shelf', tag: 'Shop' },
+      { image: 5163431, title: 'Mower engine in the yard', tag: 'Mowers' },
+    ],
+  },
+  words: {
+    services: { kicker: 'What we fix', title: ['Mowers, saws', 'and small engines'], cta: 'Ask about this' },
+    quote: { title: 'Equipment repair request', subtitle: 'The machine, the model and what it is doing.', ask: 'What needs work?', notes: 'What it does, the fuel, and whether it sat over the winter' },
+    how: { title: ['From the shed', 'to running again'], intro: 'Bring the machine in. We look at it before any parts get ordered.', image: 40645014, steps: [['Tell us what it is', 'The kind of machine, the brand and the model if you know it.'], ['Tell us what it does', 'Won’t start, dies, leaks, or will not cut.'], ['Bring it in', 'We check it and call you before the work goes further.']] },
+  },
+  problems: [
+    { topic: 'starting', says: 'The mower won’t start.' },
+    { topic: 'fuel', says: 'It dies after a few minutes.' },
+    { topic: 'mower', says: 'It runs but will not cut.' },
+    { topic: 'generator', says: 'The generator quit.' },
+  ],
+  facts: ['Mowers and outdoor equipment', 'Bring the machine in', 'Tell us the brand and model', 'Call or send a request'],
+})
+
+const smallEngine: TradePreset = {
+  ...smallEngineBase,
+  profile: {
+    ...smallEngineBase.profile,
+    logoIcon: 'Wrench',
+    leadModules: ['engine-check'],
+    images: { about: 30199751, process: 9395032 },
+    quote: {
+      ...smallEngineBase.profile.quote,
+      options: [
+        { key: 'mower', label: 'Push mower', icon: 'Wrench' },
+        { key: 'rider', label: 'Riding or zero-turn', icon: 'Wrench' },
+        { key: 'handheld', label: 'Trimmer, saw or blower', icon: 'Wrench' },
+        { key: 'generator', label: 'Generator', icon: 'Zap' },
+        { key: 'washer', label: 'Pressure washer', icon: 'Droplets' },
+        { key: 'diagnose', label: 'Not sure what it needs', icon: 'Search' },
+        { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+      ],
+      fields: [
+        { key: 'equipment', label: 'What machine is it?', type: 'chips', options: ['Push mower', 'Riding mower', 'Zero-turn', 'String trimmer', 'Chainsaw', 'Leaf blower', 'Generator', 'Pressure washer', 'Something else'] },
+        { key: 'manufacturer', label: 'Brand', type: 'text', placeholder: 'Brand on the machine', half: true },
+        { key: 'model', label: 'Model', type: 'text', placeholder: 'Model, if you know it', half: true },
+        { key: 'symptom', label: 'What is it doing?', type: 'chips', options: ['Won’t start or hard start', 'Runs rough or dies', 'Won’t pull or cuts weak', 'Leaks fuel or oil', 'Makes a new noise', 'Won’t crank'] },
+        { key: 'notes', label: 'What it is doing', type: 'textarea', placeholder: 'What it does, the fuel, and whether it sat over the winter' },
+      ],
+      photoLabel: 'Add a photo of the machine or the problem (optional)',
+      submit: 'Send the request',
+      summaryNoun: 'equipment',
+    },
+    engineCheck: {
+      picture: 'small-engine',
+      kicker: 'Engine check',
+      title: ['Where does it', 'usually start?'],
+      intro: 'Pick what the machine is doing. The picture lights the systems those symptoms usually point to. It is a starting point, not a diagnosis.',
+      systems: [
+        { id: 'air', label: 'Air and fuel', text: 'A dirty filter or stale fuel often shows up as a hard start, a rough run, or an engine that dies.', option: 'diagnose' },
+        { id: 'fuel', label: 'Carburetor', text: 'The carburetor mixes fuel and air. Surging, dying under load, or a machine that only runs on choke often starts here.', option: 'diagnose' },
+        { id: 'cooling', label: 'Cooling fins', text: 'Small engines shed heat through the fins and shroud. Packed grass or a blocked shroud can make it run hot and quit.', option: 'diagnose' },
+        { id: 'starting', label: 'Starting and ignition', text: 'The cord, starter, spark plug and coil. No spark, a hard pull, or a machine that will not crank usually begins here.', option: 'diagnose' },
+        { id: 'lubrication', label: 'Oil', text: 'Low oil, dirty oil, or a leak. A knock or an engine that shuts itself off should be checked before it is run again.', option: 'diagnose' },
+        { id: 'exhaust', label: 'Exhaust and muffler', text: 'A packed muffler or a loose exhaust can make it lose power, smoke, or run louder than it should.', option: 'diagnose' },
+      ],
+      symptoms: [
+        { id: 'start', label: 'Won’t start or hard start', systems: ['starting', 'fuel', 'air'] },
+        { id: 'rough', label: 'Runs rough or dies', systems: ['fuel', 'air', 'exhaust'] },
+        { id: 'cut', label: 'Won’t pull or cuts weak', systems: ['fuel', 'air', 'exhaust'] },
+        { id: 'leak', label: 'Leaks fuel or oil', systems: ['fuel', 'lubrication'] },
+        { id: 'noise', label: 'Makes a new noise', systems: ['lubrication', 'exhaust', 'starting'] },
+        { id: 'crank', label: 'Won’t crank', systems: ['starting', 'lubrication'] },
+      ],
+      note: 'Common starting points only. The brand, the model and a look at the machine confirm the cause before any repair. Engine photo: Alan Levine, cropped, CC BY 2.0.',
+    },
+  },
+}
+
 /* ---------- Cleaners: wipe a dirty room, then put your own cleaning together ---------- */
 
 const CLEANING_KINDS = [
@@ -1441,7 +1549,7 @@ const officeCleaning: TradePreset = {
 
 export const TRADES = {
   mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
-  tires, glass, 'truck-road': truckRoad, roadside, 'tire-rescue': tireRescue, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop,
+  tires, glass, 'truck-road': truckRoad, roadside, 'tire-rescue': tireRescue, performance, restoration, wheels, dealer, powersports, farm, 'machine-shop': machineShop, 'small-engine': smallEngine,
   cleaning, 'office-cleaning': officeCleaning,
   gutters: cleaningKind(cleaning, GUTTERS), 'window-cleaning': cleaningKind(cleaning, WINDOWS), 'pressure-washing': cleaningKind(cleaning, PRESSURE),
   'carpet-cleaning': cleaningKind(cleaning, CARPET), 'air-duct': cleaningKind(cleaning, DUCTS), 'hood-cleaning': cleaningKind(cleaning, HOODS),

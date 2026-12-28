@@ -197,7 +197,7 @@ export function Reviews() {
                 <img src={pexels(profile.images.process, 1200)} alt="" loading="lazy" className="h-[320px] w-full object-cover opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
                 <p className={`${heading} absolute inset-x-0 bottom-0 p-6 text-2xl text-white md:text-3xl`}>
-                  {tx('Real reviews from local customers, on Google.')}
+                  {tx('See the Google listing, or leave a review.')}
                 </p>
               </div>
             </Reveal>

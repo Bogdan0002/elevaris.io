@@ -1,0 +1,69 @@
+{
+  "trade": "small-engine",
+  "slug": "rivers-small-engine-repair-okmulgee-ok",
+  "business": {
+    "name": "River's Small Engine Repair LLC",
+    "city": "Okmulgee",
+    "state": "OK",
+    "phone": "(918) 990-2743",
+    "address": "605 E 6th St, Okmulgee, OK 74447",
+    "placeId": "ChIJDXKDUuUltIcRxccVlNuqqiM",
+    "hours": "Monday to Wednesday, 9 AM to 3 PM. Saturday, 9 AM to 2 PM."
+  },
+  "areas": ["Okmulgee", "Henryetta", "Morris", "Beggs", "Preston"],
+  "look": {
+    "base": "forest",
+    "brand": "#E2B23A",
+    "palette": { "paper": "#141A17", "block": "#1F6A43", "pop": "#E2B23A" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "RS", "icon": "Wrench", "top": "River's", "bottom": "Small Engine Repair" }
+  },
+  "hero": {
+    "photo": 32208764,
+    "lines": ["The mower quit", "*mid-cut.*"],
+    "text": "The push mower, the trimmer or the generator died with the work half done. Call, or check the engine on this page. Tell us the machine, the brand, the model and what it is doing.",
+    "button": "Check the engine"
+  },
+  "services": [
+    { "topic": "mower", "name": "Push Mower Repairs", "text": "Won’t start, dies in the grass, or leaves strips. We look at the engine, the blade and the deck before anything gets replaced." },
+    { "topic": "rider", "name": "Riding and Zero-Turn", "text": "A rider or zero-turn that won’t start, won’t pull, or cuts uneven. Bring the model if it is on the hood or under the seat." },
+    { "topic": "handheld", "name": "Trimmers, Saws, Blowers", "text": "A string trimmer, brush cutter, chainsaw or leaf blower that bogs, leaks, or will not fire. Tell us which one and what it does." },
+    { "topic": "generator", "name": "Generator Repairs", "text": "A portable generator that won’t start or won’t hold a load. Say whether it sat with fuel in it." },
+    { "topic": "washer", "name": "Pressure Washer Repairs", "text": "Low pressure, a hard start, or a pump that surges. Tell us the brand and what changed." },
+    { "topic": "diagnose", "name": "Diagnostics and Tune-Ups", "text": "Hard starts, stale fuel, a dirty carburetor, or a plug and oil change before the season. We find the fault before parts go on." },
+    { "topic": "fuel", "name": "Carburetor and Fuel", "text": "It starts on choke, then dies. Old fuel and a gummed carburetor are common. We clean and check the fuel path." }
+  ],
+  "about": {
+    "title": ["On East 6th,", "in Okmulgee"],
+    "text": [
+      "River's Small Engine Repair works on the machines people around Okmulgee County actually use: push mowers, riders, trimmers, saws, generators and pressure washers. The shop is at 605 E 6th St.",
+      "Bring the machine in from Henryetta, Morris, Beggs, Preston or a place nearby. Tell us the brand, the model and what it did when it quit. Repairing it is often simpler than buying another one."
+    ],
+    "photo": 30199751
+  },
+  "facts": ["Mowers and outdoor equipment", "Shop on East 6th Street", "Okmulgee and nearby towns", "Monday to Wednesday, Saturday"],
+  "problems": [
+    { "topic": "starting", "says": "The mower won’t start this morning." },
+    { "topic": "fuel", "says": "It fires, then dies in the grass." },
+    { "topic": "mower", "says": "It runs, but the cut is ragged." },
+    { "topic": "generator", "says": "The generator won’t stay running." }
+  ],
+  "gallery": [4162009, 9229815, 6014520, 40645014, 18816918],
+  "closing": "What machine quit on you?",
+  "slogan": "Bring the mower, the saw or the generator in.",
+  "demo": {
+    "request": "Push mower won’t start. Craftsman, sat all winter in Okmulgee.",
+    "question": "What machine is it, and what is it doing?",
+    "reply": "Craftsman push mower. It won’t start. It sat all winter."
+  },
+  "brief": {
+    "show": ["Okmulgee", "Saturday", "Monday", "Henryetta"],
+    "avoid": ["warranty", "authorized", "dealership"]
+  },
+  "approvedComponents": "User asked to build this small-engine preview even though the kit had no small-engine trade, with its own photos and form.",
+  "verified": [
+    "Google listing and directories: River's Small Engine Repair LLC, 605 E 6th St, Okmulgee, OK 74447, phone (918) 990-2743, Place ID ChIJDXKDUuUltIcRxccVlNuqqiM",
+    "Request: Monday to Wednesday 9 AM to 3 PM, Saturday 9 AM to 2 PM. Other days left off.",
+    "Service list is the proposed list from the request, not confirmed by the shop."
+  ]
+}

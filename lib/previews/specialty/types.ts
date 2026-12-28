@@ -479,6 +479,8 @@ export interface SpecialtyProfile {
     systems: Array<{ id: EngineSystem; label: string; text: string; option: string }>
     symptoms: Array<{ id: string; label: string; systems: EngineSystem[] }>
     note: string
+    /** Which picture the check lights up. Left out, it stays the large engine. */
+    picture?: 'engine' | 'small-engine'
   }
   /** Diesel truck symptom picker. Highlights systems to inspect, not a diagnosis. Symptom labels must match the form chips. */
   dieselCheck?: {

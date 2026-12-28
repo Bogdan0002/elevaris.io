@@ -113,9 +113,9 @@ export function EngineCheck() {
   if (!data) return null
   return (
     <SystemCheck
-      id="engine-check" tool="engine" copy={data} systems={data.systems} symptoms={data.symptoms} ask="What is the engine doing?"
+      id="engine-check" tool={data.picture || 'engine'} copy={data} systems={data.systems} symptoms={data.symptoms} ask="What is the engine doing?"
       cta={(picked) => (picked ? 'Send this with my request' : 'Submit an engine request')}
-      onSend={(result) => requestQuote(result.shown?.option || 'repair', summary(result), undefined, result.latest ? { symptom: result.latest.label } : undefined)}
+      onSend={(result) => requestQuote(result.shown?.option || profile.quote.options.find((item) => !item.hidden)?.key || profile.quote.options[0].key, summary(result), undefined, result.latest ? { symptom: result.latest.label } : undefined)}
     />
   )
 }

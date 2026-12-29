@@ -1,4 +1,5 @@
 import { specialtyProfileFor } from '../specialty'
+import { ALPHA_ENGINES_SLUG, alphaEnginesProfile } from '../specialty/profiles/engine'
 import { OWN_PHOTOS, pexels } from '../specialty/presentation'
 import type { SpecialtyProfile } from '../specialty/types'
 import type { PreviewConfig } from '../types'
@@ -8,7 +9,9 @@ import { tradePreset, type HeroPhoto } from './trades'
 
 /** The profile that draws a preview: compiled from its own data, or one of the hand-written ones. */
 export function profileFor(config: Pick<PreviewConfig, 'templateId' | 'site' | 'business' | 'slug'>): SpecialtyProfile | undefined {
-  return config.site ? compileSite(config.site, config) : specialtyProfileFor(config.templateId)
+  if (config.site) return compileSite(config.site, config)
+  if (config.templateId === 'diesel-engine-v1' && config.slug === ALPHA_ENGINES_SLUG) return alphaEnginesProfile
+  return specialtyProfileFor(config.templateId)
 }
 
 /** Same photo, cut upright around its subject for phones. */

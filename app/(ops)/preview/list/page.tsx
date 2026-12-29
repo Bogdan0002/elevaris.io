@@ -18,12 +18,45 @@ interface PreviewRow {
   created_at: string
   config: {
     templateId?: string
-    business: { name: string; city: string; state: string }
+    business: { name: string; city: string; state: string; phone?: string }
     placeId: string
     googleBusinessProfile?: { primaryCategory?: string }
     services?: Array<string | { name?: string; description?: string }>
   }
   funnel: PreviewFunnel | null
+  lastVisitAt?: string
+  lookedAt?: string
+}
+
+const STAGES = [
+  { value: '', label: 'Any stage' },
+  { value: 'visited', label: 'Looked at it' },
+  { value: 'seen', label: 'Saw the card' },
+  { value: 'unseen', label: 'Looked, card not seen' },
+  { value: 'offer', label: 'Opened the offer' },
+  { value: 'cta', label: 'Clicked the button' },
+  { value: 'paid', label: 'Paid' },
+]
+
+const VISITOR_CUTS = [
+  { value: '0', label: 'Any number of visitors' },
+  { value: '2', label: '2 or more visitors' },
+  { value: '3', label: '3 or more visitors' },
+  { value: '5', label: '5 or more visitors' },
+]
+
+function localDay(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function dayWindow(day: string) {
+  const start = new Date(`${day}T00:00:00`)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 1)
+  return { seenFrom: start.toISOString(), seenTo: end.toISOString() }
 }
 
 const FUNNEL_STEPS: { key: keyof Omit<PreviewFunnel, 'lastSeenAt'>; label: string; title: string }[] = [
@@ -72,6 +105,9 @@ function ListPreviewsContent() {
   const [previews, setPreviews] = useState<PreviewRow[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [lookedOn, setLookedOn] = useState('')
+  const [stage, setStage] = useState('')
+  const [minVisitors, setMinVisitors] = useState('0')
   const [copied, setCopied] = useState<string | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -83,6 +119,13 @@ function ListPreviewsContent() {
       try {
         const params = new URLSearchParams()
         if (search) params.set('search', search)
+        if (lookedOn) {
+          const window = dayWindow(lookedOn)
+          params.set('seenFrom', window.seenFrom)
+          params.set('seenTo', window.seenTo)
+        }
+        if (stage) params.set('stage', stage)
+        if (minVisitors !== '0') params.set('minVisitors', minVisitors)
         params.set('order', 'desc')
         params.set('_', String(Date.now()))
 
@@ -104,7 +147,7 @@ function ListPreviewsContent() {
     }
 
     fetchPreviews()
-  }, [search])
+  }, [search, lookedOn, stage, minVisitors])
 
   useEffect(() => {
     fetch(`/api/previews/stats?probe=1`, { cache: 'no-store' })
@@ -163,8 +206,8 @@ function ListPreviewsContent() {
                 Preview History
               </h1>
               <p className="text-foreground-secondary">
-                Full history · newest first
-                {!loading && previews.length > 0 ? ` · ${previews.length} total` : ''}
+                {lookedOn ? `Looked on ${lookedOn} · latest look first` : 'Full history · newest first'}
+                {!loading ? ` · ${previews.length} shown` : ''}
               </p>
             </div>
             <div className="flex gap-2">
@@ -192,6 +235,52 @@ function ListPreviewsContent() {
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10 bg-[linear-gradient(160deg,#181116_0%,#0f0b0e_100%)] border-[#FF6A55]/30 text-white placeholder:text-[#9A9A9A] focus:border-[#FF6A55] focus:ring-[#FF6A55]/50 focus-visible:ring-[#FF6A55]/50"
             />
+          </div>
+
+          <div className="mt-4 grid gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:grid-cols-4">
+            <label className="text-xs text-[#9A9A9A]">
+              Looked on
+              <Input
+                type="date"
+                value={lookedOn}
+                onChange={(event) => setLookedOn(event.target.value)}
+                className="mt-1 border-white/10 bg-[#111111] text-white"
+              />
+            </label>
+            <div className="flex items-end gap-2">
+              <Button type="button" variant={lookedOn === localDay(new Date()) ? 'default' : 'outline'} onClick={() => setLookedOn(localDay(new Date()))}>
+                Today
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  const yesterday = new Date()
+                  yesterday.setDate(yesterday.getDate() - 1)
+                  setLookedOn(localDay(yesterday))
+                }}
+              >
+                Yesterday
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setLookedOn('')} disabled={!lookedOn}>
+                Any day
+              </Button>
+            </div>
+            <label className="text-xs text-[#9A9A9A]">
+              Stage
+              <select value={stage} onChange={(event) => setStage(event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-[#111111] px-3 text-sm text-white">
+                {STAGES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+            </label>
+            <label className="text-xs text-[#9A9A9A]">
+              Visitors
+              <select value={minVisitors} onChange={(event) => setMinVisitors(event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/10 bg-[#111111] px-3 text-sm text-white">
+                {VISITOR_CUTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+            </label>
+            <p className="text-xs text-foreground-muted md:col-span-4">
+              Looked on uses the day the page was opened, including a later return visit. Stage and visitors use the whole history of that preview.
+            </p>
           </div>
 
           <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -273,7 +362,12 @@ function ListPreviewsContent() {
                           </div>
                         </td>
                         <td className="p-4 text-foreground-secondary">
-                          {preview.config.business.city}, {preview.config.business.state}
+                          <div>{preview.config.business.city}, {preview.config.business.state}</div>
+                          {preview.config.business.phone && (
+                            <a href={`tel:${preview.config.business.phone}`} className="mt-1 block text-xs text-cyan-300 hover:underline">
+                              {preview.config.business.phone}
+                            </a>
+                          )}
                         </td>
                         <td className="p-4 text-foreground-secondary text-sm whitespace-nowrap">
                           {new Date(preview.created_at).toLocaleString()}
@@ -291,6 +385,11 @@ function ListPreviewsContent() {
                         </td>
                         <td className="p-4 min-w-[260px]">
                           <FunnelCell funnel={preview.funnel} />
+                          {(preview.lookedAt || preview.lastVisitAt) && (
+                            <div className="mt-1 text-[11px] text-foreground-muted">
+                              {lookedOn ? 'Looked' : 'Last look'} {new Date(preview.lookedAt || preview.lastVisitAt || '').toLocaleString()}
+                            </div>
+                          )}
                         </td>
                         <td className="p-4">
                           <div className="flex items-center justify-end gap-2">

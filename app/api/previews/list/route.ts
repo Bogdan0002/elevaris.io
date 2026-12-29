@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { listPreviews } from '@/lib/previews/repo'
 import { getFunnels } from '@/lib/previews/funnel'
+import { loadVisitTimes, looksInWindow, reachedStage } from '@/lib/previews/visits'
 import { assertOpsAccess, OpsAuthError } from '@/lib/ops/guard'
 
 export const dynamic = 'force-dynamic'
@@ -17,6 +18,10 @@ export async function GET(request: NextRequest) {
     const limit = limitParam ? parseInt(limitParam, 10) : undefined
     const orderParam = searchParams.get('order')
     const order = orderParam === 'asc' ? 'asc' : 'desc'
+    const seenFrom = searchParams.get('seenFrom') || undefined
+    const seenTo = searchParams.get('seenTo') || undefined
+    const stage = searchParams.get('stage') || ''
+    const minVisitors = Number(searchParams.get('minVisitors') || 0)
 
     const previews = await listPreviews({
       search,
@@ -24,8 +29,23 @@ export async function GET(request: NextRequest) {
       order,
     })
     const attributionOf = (config: unknown) => (config as { attributionId?: string } | null)?.attributionId || ''
-    const funnels = await getFunnels(previews.map((preview) => attributionOf(preview.config)))
-    const withFunnels = previews.map((preview) => ({ ...preview, funnel: funnels[attributionOf(preview.config)] || null }))
+    const attributionIds = previews.map((preview) => attributionOf(preview.config))
+    const [funnels, visits] = await Promise.all([getFunnels(attributionIds), loadVisitTimes(attributionIds)])
+    const withFunnels = previews.flatMap((preview) => {
+      const attributionId = attributionOf(preview.config)
+      const funnel = funnels[attributionId] || null
+      const times = visits[attributionId] || []
+      const windowLooks = seenFrom || seenTo ? looksInWindow(times, seenFrom, seenTo) : times
+      if ((seenFrom || seenTo) && !windowLooks.length) return []
+      if (!reachedStage(funnel, stage)) return []
+      if (minVisitors > 0 && (funnel?.visitors || 0) < minVisitors) return []
+      const lastVisitAt = times[times.length - 1]
+      const lookedAt = windowLooks[windowLooks.length - 1]
+      return [{ ...preview, funnel, lastVisitAt, lookedAt }]
+    })
+    if (seenFrom || seenTo) {
+      withFunnels.sort((left, right) => (right.lookedAt || '').localeCompare(left.lookedAt || ''))
+    }
 
     return NextResponse.json(withFunnels, {
       headers: {

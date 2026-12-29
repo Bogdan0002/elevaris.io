@@ -188,3 +188,66 @@ export const engineProfile: SpecialtyProfile = {
     exclude: /equipment|heavy[- ]?duty|truck/i,
   },
 }
+
+export const ALPHA_ENGINES_SLUG = 'alpha-engines-llc-mcgehee-ar'
+
+const alphaEquipment = ['18-wheelers', 'Hopper bottoms', 'Flatbeds', 'Van trailers', 'Irrigation power units'] as const
+
+/** Alpha Engines works on 18-wheelers, those trailers, and irrigation power units. The shared diesel-engine template stays as it is. */
+export const alphaEnginesProfile: SpecialtyProfile = {
+  ...engineProfile,
+  hero: {
+    ...engineProfile.hero,
+    subheadline: (location) => `Diesel engine repair, diagnostics and parts for 18-wheelers, hopper bottoms, flatbeds, van trailers and irrigation power units in ${location}.`,
+  },
+  services: engineProfile.services
+    .filter((spec) => spec.key !== 'agricultural' && spec.key !== 'heavy')
+    .map((spec) => {
+      if (spec.key === 'fpt') return { ...spec, blurb: 'FPT engines sold, serviced and supported as a full-service FPT Powertrain dealer.' }
+      if (spec.key === 'powertrain') return { ...spec, blurb: 'Powertrain support matched to the engine model and serial.' }
+      if (spec.key === 'maintenance') return { ...spec, blurb: 'Scheduled maintenance that keeps engines running.' }
+      if (spec.key === 'commercial') return { ...spec, blurb: 'Diesel engine support for 18-wheelers and the trailers they pull.' }
+      if (spec.key === 'power-unit') return { ...spec, images: [12259051, 13528014], blurb: 'Engine work for irrigation power units.' }
+      return spec
+    }),
+  quote: {
+    ...engineProfile.quote,
+    fields: engineProfile.quote.fields.map((field) => field.key === 'equipment' ? { ...field, options: [...alphaEquipment] } : field),
+  },
+  quickMatch: {
+    ...engineProfile.quickMatch,
+    items: engineProfile.quickMatch.items.map((item) => item.id === 'season'
+      ? { ...item, problem: 'Maintenance before the next haul', detail: 'Oil, filters and a check before it goes out', answer: 'Maintenance before a long week on the road is cheaper than a breakdown in the middle of it.', image: 40115475 }
+      : item),
+  },
+  engineRequest: engineProfile.engineRequest && {
+    ...engineProfile.engineRequest,
+    equipment: [
+      { label: '18-wheelers', icon: 'Truck', image: 40115475 },
+      { label: 'Hopper bottoms', icon: 'Container', image: 14283065 },
+      { label: 'Flatbeds', icon: 'Truck', image: 30484147 },
+      { label: 'Van trailers', icon: 'Container', image: 1267325 },
+      { label: 'Irrigation power units', icon: 'Zap', image: 12259051 },
+    ],
+  },
+  coverage: engineProfile.coverage && {
+    ...engineProfile.coverage,
+    intro: '18-wheelers, hopper bottoms, flatbeds, van trailers and irrigation power units from the surrounding towns. Pick yours, or call and tell us where it is.',
+  },
+  industries: {
+    kicker: 'What comes in',
+    title: ['18-wheelers,', 'trailers and power units'],
+    items: [
+      { label: '18-wheelers', icon: 'Truck', image: 40115475, option: 'repair' },
+      { label: 'Hopper bottoms', icon: 'Container', image: 14283065, option: 'repair' },
+      { label: 'Flatbeds', icon: 'Truck', image: 30484147, option: 'repair' },
+      { label: 'Van trailers', icon: 'Container', image: 1267325, option: 'repair' },
+      { label: 'Irrigation power units', icon: 'Zap', image: 12259051, option: 'powertrain' },
+    ],
+  },
+  copy: {
+    ...engineProfile.copy,
+    aboutFallback: (name, location) => `${name} is a diesel engine shop in ${location}, working on 18-wheelers, hopper bottoms, flatbeds, van trailers and irrigation power units.`,
+    facts: ['18-wheelers, trailers and irrigation power units', 'Parts matched by model and serial number', 'Repair, rebuild or replacement options', 'Technical support from specialists'],
+  },
+}

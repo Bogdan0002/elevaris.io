@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { checkTemplateFit, detectFamily } from '../template-fit'
 import type { PreviewConfig } from '../types'
 import { SPECIALTY_PROFILES, specialtyProfileFor } from '.'
+import { alphaEnginesProfile } from './profiles/engine'
+import { profileFor } from '../site/compile'
 import { areaView, findArea, resolveSpecialtyPresentation } from './presentation'
 import { PARTS_SCENES } from './parts-map'
 import { SYMPTOM_REGIONS, WARNING_LIGHTS, regionById } from './symptom-map'
@@ -494,19 +496,22 @@ const alpha = resolveSpecialtyPresentation(
     services: [
       { name: 'Diesel Engine Repair', description: '' },
       { name: 'Engine Diagnostics', description: '' },
-      { name: 'FPT Industrial Engines', description: '' },
+      { name: 'FPT Engines', description: '' },
       { name: 'Engine Maintenance & Service', description: '' },
       { name: 'Engine Parts & Components', description: '' },
       { name: 'Engine Replacement & Rebuilds', description: '' },
-      { name: 'Industrial Powertrain Solutions', description: '' },
-      { name: 'Agricultural Engines', description: '' },
-      { name: 'Heavy Equipment Engines', description: '' },
-      { name: 'Industrial Power Units', description: '' },
+      { name: 'Powertrain Solutions', description: '' },
+      { name: 'Irrigation Power Units', description: '' },
     ],
     areasServed: ['McGehee', 'Dumas', 'Monticello', 'Lake Village', 'Dermott', 'Pine Bluff', 'Arkansas Delta'],
   }),
-  specialtyProfileFor('diesel-engine-v1')!,
+  alphaEnginesProfile,
 )
+assert.equal(profileFor({ slug: 'alpha-engines-llc-mcgehee-ar', templateId: 'diesel-engine-v1', business: { name: 'Alpha Engines, LLC', city: 'McGehee', state: 'AR', phone: '+18708660750' } }), alphaEnginesProfile)
+assert.equal(specialtyProfileFor('diesel-engine-v1')?.engineRequest?.equipment[0]?.label, 'Tractor')
+assert.deepEqual(alphaEnginesProfile.engineRequest?.equipment.map((item) => item.label), ['18-wheelers', 'Hopper bottoms', 'Flatbeds', 'Van trailers', 'Irrigation power units'])
+assert.deepEqual(alphaEnginesProfile.quote.fields.find((field) => field.key === 'equipment')?.options, ['18-wheelers', 'Hopper bottoms', 'Flatbeds', 'Van trailers', 'Irrigation power units'])
+assert.equal(/tractor|combine|farm|construction|generator|agricultur|heavy equipment/i.test(JSON.stringify({ hero: alphaEnginesProfile.hero.subheadline('McGehee, AR'), equipment: alphaEnginesProfile.engineRequest?.equipment, industries: alphaEnginesProfile.industries, coverage: alphaEnginesProfile.coverage, season: alphaEnginesProfile.quickMatch.items, services: alphaEnginesProfile.services, about: alphaEnginesProfile.copy.aboutFallback('Alpha Engines, LLC', 'McGehee, AR'), facts: alphaEnginesProfile.copy.facts })), false)
 assert.deepEqual(alpha.modules, ['engine-check', 'engine-request', 'industries', 'parts', 'gallery', 'coverage'])
 assert.equal(alpha.rating, undefined)
 assert.deepEqual(alpha.hours?.map((row) => row.hours), ['7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 5 PM', '7 AM – 12 PM', 'Closed'])

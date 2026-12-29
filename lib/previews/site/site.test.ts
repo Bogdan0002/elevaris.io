@@ -107,6 +107,7 @@ assert.ok(asked(bigTires, 'problem').includes('Needs a tow') && !asked(bigTires,
 assert.deepEqual(bigTires.truckCheck!.vehicles.map((item) => item.label), ['Car or SUV', 'Pickup', 'Semi', 'Trailer'])
 
 for (const trade of TRADE_KEYS) assert.ok((TRADES[trade] as TradePreset).profile.hero.primaryHref, `${trade}: the main button opens no tool`)
+assert.deepEqual(TRADES['auto-electric'].profile.engineCheck?.systems.map((item) => item.id), ['battery', 'cables', 'starter', 'alternator'], 'auto-electric lights the starting and charging parts')
 
 /* Cleaners: light pages for homes, dark ones for shops, and nothing on the page they didn't list. */
 const maid = fileFor('cleaning')

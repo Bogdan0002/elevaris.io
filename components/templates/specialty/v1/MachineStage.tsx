@@ -65,7 +65,7 @@ export function MachineStage({ scene, systems, levels, main, zoomed, open, still
     <div ref={boxRef} data-machine={scene.id} className="absolute inset-0 select-none overflow-hidden">
       {fit > 0 && (
         <>
-          <div aria-hidden className="absolute left-0 top-0 [mix-blend-mode:screen]" style={{ ...world, maskImage: fade, WebkitMaskImage: fade }}>
+          <div aria-hidden className={`absolute left-0 top-0 ${scene.photo ? '' : '[mix-blend-mode:screen]'}`} style={{ ...world, maskImage: fade, WebkitMaskImage: fade }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={scene.image} alt="" draggable={false} width={WIDTH} height={HEIGHT} className="absolute inset-0 max-w-none" />
             {scene.xray && (

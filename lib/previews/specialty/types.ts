@@ -205,7 +205,7 @@ export interface BeforeAfterPair {
 
 export type DrivetrainPart = 'coupling' | 'transmission' | 'transfer-case' | 'driveshaft' | 'differential' | 'axles'
 
-export type EngineSystem = 'air' | 'fuel' | 'cooling' | 'starting' | 'lubrication' | 'exhaust'
+export type EngineSystem = 'air' | 'fuel' | 'cooling' | 'starting' | 'lubrication' | 'exhaust' | 'battery' | 'cables' | 'starter' | 'alternator'
 
 export type DieselSystem = 'engine' | 'turbo' | 'fuel' | 'cooling' | 'transmission' | 'drivetrain' | 'electrical'
 
@@ -481,7 +481,7 @@ export interface SpecialtyProfile {
     symptoms: Array<{ id: string; label: string; systems: EngineSystem[] }>
     note: string
     /** Which picture the check lights up. Left out, it stays the large engine. */
-    picture?: 'engine' | 'small-engine'
+    picture?: 'engine' | 'small-engine' | 'charging'
     /** Menu label. Left out, the menu says Engine check. */
     nav?: string
     /** Line over the symptom buttons. Left out, it asks what the engine is doing. */

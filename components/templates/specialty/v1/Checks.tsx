@@ -114,6 +114,9 @@ export function EngineCheck() {
   return (
     <SystemCheck
       id="engine-check" tool={data.picture || 'engine'} copy={data} systems={data.systems} symptoms={data.symptoms} ask={data.ask || 'What is the engine doing?'}
+      machines={data.picture === 'charging' ? [{ label: 'Under the hood' }, { label: 'The starter' }] : []}
+      machineFor={data.picture === 'charging' ? (item) => (item.systems[0] === 'starter' ? 1 : 0) : undefined}
+      keepSymptoms={data.picture === 'charging'}
       cta={(picked) => (picked ? (data.cta || 'Send this with my request') : (data.emptyCta || 'Submit an engine request'))}
       onSend={(result) => requestQuote(result.shown?.option || profile.quote.options.find((item) => !item.hidden)?.key || profile.quote.options[0].key, summary(result), undefined, result.latest ? { symptom: result.latest.label } : undefined)}
     />

@@ -26,10 +26,12 @@ export interface MachineScene {
   frame: readonly [number, number, number, number]
   /** Hides everything left of this point, for a trailer without its truck. */
   from?: number
+  /** A photograph, drawn as it is. Left out, the picture sits on black and the stage screens it. */
+  photo?: boolean
   parts: Record<string, MachinePart>
 }
 
-export type CheckTool = 'mobile' | 'truck' | 'atv' | 'field' | 'engine' | 'small-engine' | 'diesel' | 'exhaust' | 'drivetrain'
+export type CheckTool = 'mobile' | 'truck' | 'atv' | 'field' | 'engine' | 'small-engine' | 'charging' | 'diesel' | 'exhaust' | 'drivetrain'
 
 export const MACHINE_SIZE = [1280, 720] as const
 const UNIT = MACHINE_SIZE[0] / 1024
@@ -270,6 +272,24 @@ const exhaust: MachineScene = {
   },
 }
 
+/** Open engine bay. Battery, cables and alternator are the parts this picture can light. Coordinates are the 1024-wide view of the 1280 picture. Engine bay photo: Colin Venable, CC0. */
+const charging: MachineScene = {
+  id: 'charging', name: 'Engine bay', ...asset('charging', false), photo: true, frame: [0, 0, 1280, 720],
+  parts: {
+    battery: part([trace([804, 284], [868, 278], [948, 292], [998, 328], [1004, 400], [968, 428], [880, 432], [820, 412], [796, 376], [792, 328])], 1.55),
+    cables: part([trace([800, 320], [768, 344], [704, 364], [624, 376], [560, 388], [512, 400], [560, 414], [640, 400], [720, 384], [792, 356], [864, 320], [928, 312], [960, 344], [896, 364], [816, 376])], 1.4),
+    alternator: part([trace([364, 356], [392, 342], [436, 341], [468, 356], [472, 392], [444, 412], [392, 414], [364, 392])], 1.7),
+  },
+}
+
+/** Starter bolted to the engine, seen from below. Starter photo: Christopher Ziemnowicz, public domain. */
+const chargingStarter: MachineScene = {
+  id: 'charging-starter', name: 'Starter', ...asset('charging-starter', false), photo: true, frame: [180, 0, 920, 720],
+  parts: {
+    starter: part([trace([344, 200], [416, 144], [560, 128], [688, 176], [784, 256], [800, 384], [720, 480], [560, 512], [416, 480], [320, 400], [304, 288])], 1.35),
+  },
+}
+
 const drivetrain: MachineScene = {
   id: 'drivetrain', name: '4x4 drivetrain', ...asset('drivetrain', false), frame: [170, 66, 970, 562],
   parts: {
@@ -291,6 +311,7 @@ export function sceneFor(tool: CheckTool, label = ''): MachineScene {
   switch (tool) {
     case 'engine': return engine
     case 'small-engine': return smallEngine
+    case 'charging': return /starter/i.test(label) ? chargingStarter : charging
     case 'exhaust': return exhaust
     case 'drivetrain': return drivetrain
     case 'diesel': return pickup
@@ -306,4 +327,4 @@ export function sceneFor(tool: CheckTool, label = ''): MachineScene {
   }
 }
 
-export const MACHINE_SCENES: MachineScene[] = [pickup, car, semi, trailer, boxTruck, atv, utv, tractor, combine, excavator, engine, smallEngine, exhaust, drivetrain]
+export const MACHINE_SCENES: MachineScene[] = [pickup, car, semi, trailer, boxTruck, atv, utv, tractor, combine, excavator, engine, smallEngine, charging, chargingStarter, exhaust, drivetrain]

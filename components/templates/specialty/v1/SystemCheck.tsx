@@ -37,6 +37,8 @@ interface SystemCheckProps {
   onSend: (result: CheckResult) => void
   /** A symptom that only fits one of the machines switches to it. */
   machineFor?: (symptom: CheckSymptom) => number | undefined
+  /** Keep every symptom on screen when the pictures split one circuit, like the bay and the starter. */
+  keepSymptoms?: boolean
   before?: ReactNode
   /** Extra questions under the symptoms. As a function it can follow what is picked. */
   after?: ReactNode | ((result: CheckResult) => ReactNode)
@@ -57,14 +59,18 @@ const shorten = (label: string) => label.split(/ \/ | or |, /)[0].replace(/^Week
  * The one symptom tool behind every trade: the visitor says what it is doing, the machine opens up and the systems
  * worth checking light up. It points to a starting place and never names a cause.
  */
-export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, ask, cta, onSend, machineFor, before, after, hint = 'Tap a system', phone, tone = 'surface' }: SystemCheckProps) {
+export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, ask, cta, onSend, machineFor, keepSymptoms, before, after, hint = 'Tap a system', phone, tone = 'surface' }: SystemCheckProps) {
   const { config } = useSpecialty()
   const heading = useHeading()
   const still = Boolean(useReducedMotion())
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [near] = useNear(sectionRef)
-  const [machineIndex, setMachineIndex] = useState(0)
+  const [machineIndex, setMachineIndex] = useState(() => {
+    const first = symptoms[0]
+    const index = first ? machineFor?.(first) : undefined
+    return index ?? 0
+  })
   // Start with one symptom picked so the picture shows what it does before anyone touches it.
   const [selected, setSelected] = useState<string[]>(() => (symptoms[0] ? [symptoms[0].id] : []))
   // That first one is ours. The visitor's own first pick takes its place, so nothing they never said gets sent along.
@@ -91,7 +97,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
   const all = typeof systems === 'function' ? systems(machine) : systems
   const available = all.filter((item) => scene.parts[item.id])
   const system = (key: string) => available.find((item) => item.id === key) || null
-  const fitting = symptoms.filter((item) => !item.systems.length || item.systems.some(system))
+  const fitting = keepSymptoms ? symptoms : symptoms.filter((item) => !item.systems.length || item.systems.some(system))
   const chosen = fitting.filter((item) => selected.includes(item.id))
   const scores: Record<string, number> = {}
   const pointing = chosen.filter((item) => item.tap)
@@ -113,6 +119,7 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     setFocus(null)
     setZoomed(false)
     const next = sceneFor(tool, machines[index]?.label)
+    if (keepSymptoms) return
     setSelected((current) => {
       const fits = (item: CheckSymptom) => !item.systems.length || item.systems.some((key) => next.parts[key])
       const kept = current.filter((key) => symptoms.some((item) => item.id === key && fits(item)))
@@ -151,8 +158,10 @@ export function SystemCheck({ id, tool, copy, machines = [], systems, symptoms, 
     const part = item ? undefined : all.find((entry) => entry.id === target)
     if (!item && !part) return
     const keys = item ? item.systems : [part!.id]
+    const preferred = item ? machineFor?.(item) : undefined
+    if (preferred !== undefined) setMachineIndex(preferred)
     // The vehicle that is showing may not have the part, like a trailer without an engine.
-    if (keys.length && !keys.some((key) => now.parts[key])) setMachineIndex(Math.max(0, machines.findIndex(({ label }) => keys.some((key) => sceneFor(tool, label).parts[key]))))
+    else if (keys.length && !keys.some((key) => now.parts[key])) setMachineIndex(Math.max(0, machines.findIndex(({ label }) => keys.some((key) => sceneFor(tool, label).parts[key]))))
     if (item) { setSelected([item.id]); setOwn(true) }
     setFocus(part?.id || null)
     setZoomed(keys.length > 0 && !item?.tap)

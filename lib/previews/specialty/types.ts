@@ -482,6 +482,14 @@ export interface SpecialtyProfile {
     note: string
     /** Which picture the check lights up. Left out, it stays the large engine. */
     picture?: 'engine' | 'small-engine'
+    /** Menu label. Left out, the menu says Engine check. */
+    nav?: string
+    /** Line over the symptom buttons. Left out, it asks what the engine is doing. */
+    ask?: string
+    /** Button after a symptom is picked. */
+    cta?: string
+    /** Button before anything is picked. */
+    emptyCta?: string
   }
   /** Diesel truck symptom picker. Highlights systems to inspect, not a diagnosis. Symptom labels must match the form chips. */
   dieselCheck?: {

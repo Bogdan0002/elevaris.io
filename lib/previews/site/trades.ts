@@ -1458,6 +1458,118 @@ const smallEngineBase = reuse(machineShopProfile, {
   facts: ['Mowers and outdoor equipment', 'Bring the machine in', 'Tell us the brand and model', 'Call or send a request'],
 })
 
+const autoElectricBase = reuse(machineShopProfile, {
+  label: 'Starter, alternator and automotive electrical rebuilding',
+  tool: 'A real engine. The visitor picks what the starting or charging is doing, and the starter and alternator light up.',
+  category: 'Auto electrical service',
+  search: 'alternator repair',
+  areaService: 'Alternator and starter repair',
+  modules: ['engine-check', 'gallery'],
+  defaultHeroCta: 'Check the starting',
+  heroes: [
+    { id: 190574, label: 'Alternator and belt on the front of an engine, black and white', fx: 0.62, fy: 0.58 },
+    { id: 191738, label: 'Alternator and pulleys on the front of an engine, workshop behind', fx: 0.78, fy: 0.42 },
+    { id: 13177819, label: 'Open engine bay with the alternator in the middle', fx: 0.48, fy: 0.55 },
+    { id: 32282233, label: 'Battery with jumper leads clipped on', fx: 0.62, fy: 0.55 },
+    { id: 13065689, label: 'Gloved hand testing a battery in the engine bay', fx: 0.7, fy: 0.62 },
+    { id: 6473244, label: 'Jumper clamps on a battery under the hood', fx: 0.55, fy: 0.55 },
+    { id: 3807277, label: 'Mechanic leaning into an engine bay with a work light', fx: 0.55, fy: 0.45 },
+    { id: 5532985, label: 'Motor opened on a wooden bench, brushes and end cover beside it', fx: 0.55, fy: 0.5 },
+  ],
+  topics: [
+    topic('starter', 'Zap', [5532985, 190574], 'starter', 'Tell us about the starter'),
+    topic('alternator', 'Zap', [190574, 191738, 13177819], 'alternator', 'Tell us about the alternator'),
+    topic('generator', 'Zap', [16048266, 5532985], 'generator', 'Tell us about the generator'),
+    topic('charging', 'BatteryWarning', [32282233, 6473244], 'charging', 'Tell us what it does'),
+    topic('diagnose', 'Search', [8478264, 13065689], 'diagnose', 'Tell us what it does'),
+    topic('rebuild', 'RefreshCw', [5532985, 16048266], 'rebuild', 'Ask about a rebuild'),
+    topic('repair', 'Wrench', [3807277, 13177819], 'repair', 'Tell us what it does'),
+  ],
+  gallery: {
+    title: 'Starters, alternators and charging',
+    items: [
+      { image: 190574, title: 'Alternator and drive belt', tag: 'Charging' },
+      { image: 191738, title: 'Alternator on the front of the engine', tag: 'Charging' },
+      { image: 13177819, title: 'Alternator in the engine bay', tag: 'Charging' },
+      { image: 32282233, title: 'Battery and jumper leads', tag: 'Starting' },
+      { image: 6473244, title: 'Clamps on the battery', tag: 'Starting' },
+      { image: 13065689, title: 'Battery check in the engine bay', tag: 'Testing' },
+      { image: 8478264, title: 'Hands on a wiring connector', tag: 'Testing' },
+      { image: 5532985, title: 'Motor opened on the bench', tag: 'Rebuild' },
+      { image: 16048266, title: 'Windings on the workshop bench', tag: 'Rebuild' },
+      { image: 3807277, title: 'Looking into the engine bay', tag: 'Starting' },
+      { image: 5572275, title: 'Jump leads on the battery', tag: 'Starting' },
+    ],
+  },
+  words: {
+    services: { kicker: 'What we work on', title: ['Starters, alternators', 'and charging'], cta: 'Ask about this' },
+    quote: { title: 'Starting and charging request', subtitle: 'Year, make, model and what it does when you turn the key.', ask: 'What does it need?', notes: 'Clicks, a slow crank, a battery light, or a part you want looked at' },
+    how: { title: ['From the click', 'to the part'], intro: 'Tell us what it did. We check the starter and the charging before a part comes off.', image: 5532985, steps: [['Tell us what it does', 'Clicks, slow crank, battery light, or it dies after a jump.'], ['We check the circuit', 'Battery, cables, starter and alternator, in that order.'], ['You hear what it needs', 'Repair, rebuild, or a part that is done.']] },
+  },
+  problems: [
+    { topic: 'starter', says: 'It just clicks.' },
+    { topic: 'alternator', says: 'The battery light stays on.' },
+    { topic: 'charging', says: 'It will not hold a charge.' },
+    { topic: 'diagnose', says: 'It died right after a jump.' },
+  ],
+  facts: ['Starters and alternators', 'Bring the vehicle or the part', 'Tell us what it did', 'Call or send a request'],
+})
+
+const autoElectric: TradePreset = {
+  ...autoElectricBase,
+  profile: {
+    ...autoElectricBase.profile,
+    logoIcon: 'Zap',
+    leadModules: ['engine-check'],
+    images: { about: 13065689, process: 5532985 },
+    quote: {
+      ...autoElectricBase.profile.quote,
+      options: [
+        { key: 'starter', label: 'Starter', icon: 'Zap' },
+        { key: 'alternator', label: 'Alternator', icon: 'Zap' },
+        { key: 'generator', label: 'Generator', icon: 'Zap' },
+        { key: 'charging', label: 'Starting or charging', icon: 'BatteryWarning' },
+        { key: 'diagnose', label: 'Electrical diagnosis', icon: 'Search' },
+        { key: 'rebuild', label: 'Component rebuild', icon: 'RefreshCw' },
+        { key: 'repair', label: 'Something else on the vehicle', icon: 'Wrench' },
+        { key: 'unsure', label: 'Not sure', icon: 'HelpCircle' },
+      ],
+      fields: [
+        { key: 'year', label: 'Year', type: 'year', half: true },
+        { key: 'make', label: 'Make', type: 'make', half: true },
+        { key: 'model', label: 'Model', type: 'text', placeholder: 'Model' },
+        { key: 'symptom', label: 'What is it doing?', type: 'chips', options: ['It just clicks', 'Slow crank', 'Battery light is on', 'Won’t hold a charge', 'Grinds when it starts', 'Died after a jump'] },
+        { key: 'urgency', label: 'Is the vehicle down?', type: 'chips', options: ['Down now', 'Running, needs attention', 'Planning ahead'] },
+        { key: 'notes', label: 'What it is doing', type: 'textarea', placeholder: 'Clicks, a slow crank, a battery light, or a part you want looked at' },
+      ],
+      photoLabel: 'Add a photo of the vehicle or the part (optional)',
+      submit: 'Send the request',
+      summaryNoun: 'request',
+    },
+    engineCheck: {
+      nav: 'Starting check',
+      kicker: 'Starting check',
+      title: ['Where does it', 'usually start?'],
+      intro: 'Pick what it does when you turn the key, or while it is running. The picture lights the starter and the alternator those symptoms usually point to. It is a starting point, not a diagnosis.',
+      ask: 'What is it doing?',
+      cta: 'Send this with my request',
+      emptyCta: 'Send a starting request',
+      systems: [
+        { id: 'starting', label: 'Starter and alternator', text: 'The starter turns the engine. The alternator charges the battery while it runs. A click, a slow crank, or a battery light usually begins with one of these, or with the cables between them.', option: 'charging' },
+      ],
+      symptoms: [
+        { id: 'click', label: 'It just clicks', systems: ['starting'] },
+        { id: 'slow', label: 'Slow crank', systems: ['starting'] },
+        { id: 'light', label: 'Battery light is on', systems: ['starting'] },
+        { id: 'charge', label: 'Won’t hold a charge', systems: ['starting'] },
+        { id: 'grind', label: 'Grinds when it starts', systems: ['starting'] },
+        { id: 'jump', label: 'Died after a jump', systems: ['starting'] },
+      ],
+      note: 'Common starting points only. The year, make, model and a check of the battery, cables, starter and alternator confirm the cause before any repair.',
+    },
+  },
+}
+
 const smallEngine: TradePreset = {
   ...smallEngineBase,
   profile: {
@@ -1745,7 +1857,7 @@ const officeCleaning: TradePreset = {
 
 export const TRADES = {
   mechanic, transmission, exhaust, diesel, collision, dent, detailing, salvage,
-  tires, glass, 'truck-road': truckRoad, roadside, 'tire-rescue': tireRescue, performance, restoration, upholstery, wheels, dealer, powersports, farm, 'machine-shop': machineShop, 'small-engine': smallEngine,
+  tires, glass, 'truck-road': truckRoad, roadside, 'tire-rescue': tireRescue, performance, restoration, upholstery, wheels, dealer, powersports, farm, 'machine-shop': machineShop, 'small-engine': smallEngine, 'auto-electric': autoElectric,
   cleaning, 'office-cleaning': officeCleaning,
   gutters: cleaningKind(cleaning, GUTTERS), 'window-cleaning': cleaningKind(cleaning, WINDOWS), 'pressure-washing': cleaningKind(cleaning, PRESSURE),
   'carpet-cleaning': cleaningKind(cleaning, CARPET), 'air-duct': cleaningKind(cleaning, DUCTS), 'hood-cleaning': cleaningKind(cleaning, HOODS),

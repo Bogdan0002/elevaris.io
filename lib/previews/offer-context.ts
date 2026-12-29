@@ -66,7 +66,7 @@ export function searchPhraseFor(templateId?: string, niche?: string): string {
 export const TRADE_SEARCH: Record<SiteConfig['trade'], string> = {
   mechanic: 'mechanic', transmission: 'transmission repair', exhaust: 'muffler repair', diesel: 'diesel mechanic', collision: 'body shop', dent: 'dent repair',
   detailing: 'car detailing', salvage: 'salvage yard', tires: 'tire shop', glass: 'windshield repair', 'truck-road': 'mobile diesel mechanic', roadside: 'roadside assistance', 'tire-rescue': 'mobile tire repair', performance: 'performance shop',
-  restoration: 'classic car restoration', upholstery: 'auto upholstery', wheels: 'custom wheels', dealer: 'used cars', powersports: 'ATV repair', farm: 'tractor repair', 'machine-shop': 'engine machine shop', 'small-engine': 'small engine repair',
+  restoration: 'classic car restoration', upholstery: 'auto upholstery', wheels: 'custom wheels', dealer: 'used cars', powersports: 'ATV repair', farm: 'tractor repair', 'machine-shop': 'engine machine shop', 'small-engine': 'small engine repair', 'auto-electric': 'alternator repair',
   cleaning: 'house cleaning', 'office-cleaning': 'office cleaning',
   gutters: 'gutter cleaning', 'window-cleaning': 'window cleaning', 'pressure-washing': 'pressure washing', 'carpet-cleaning': 'carpet cleaning', 'air-duct': 'air duct cleaning', 'hood-cleaning': 'restaurant hood cleaning',
 }

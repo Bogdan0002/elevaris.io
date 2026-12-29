@@ -2,7 +2,7 @@
 
 import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { checkInstallation, finishRequest, readWebsite } from './actions'
 import { field, quiet, Section, soft, strong } from './ui'
 
@@ -15,6 +15,10 @@ export function Generator({ industries }: { industries: Array<{ key: string; lab
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [exists, setExists] = useState('')
+  useEffect(() => {
+    const preset = new URLSearchParams(window.location.search).get('url')
+    if (preset) setUrl(preset)
+  }, [])
 
   const start = async (again = false) => {
     setBusy(true); setError(''); setExists('')

@@ -91,6 +91,11 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
   // A closed tab must not lose a page that was paid for.
   useEffect(() => {
     try { const saved = localStorage.getItem(SAVED); if (saved) setWork({ ...EMPTY, ...JSON.parse(saved) }) } catch { /* start empty */ }
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('prospect') || params.get('name')) {
+      const lines = [params.get('name'), [params.get('address'), params.get('city'), params.get('state')].filter(Boolean).join(', '), params.get('phone'), params.get('website'), params.get('placeId') ? `Google Place ID ${params.get('placeId')}` : '', params.get('industry'), params.get('description')].filter(Boolean)
+      if (lines.length) setWork((current) => ({ ...current, text: lines.join('\n') }))
+    }
     const runs = run
     return () => { runs.current++ }
   }, [])

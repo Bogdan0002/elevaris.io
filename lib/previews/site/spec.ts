@@ -139,6 +139,12 @@ export const previewFileSchema = z.object({
   problems: z.array(z.object({ topic: z.string(), says: text(52) }).strict()).length(4),
   /** Five photos fill the grid. The first one is shown big. */
   gallery: z.array(z.number().int()).length(5).optional(),
+  /** This shop's own job photos. Three or more replace the trade gallery. */
+  shopPhotos: z.array(z.object({
+    photo: z.string().min(3).max(500),
+    title: text(40),
+    tag: text(24).optional(),
+  }).strict()).min(3).max(8).optional(),
   closing: text(44),
   slogan: text(70),
   /** A shop that is not open yet: planned services, no workshop pin, no visit block. */

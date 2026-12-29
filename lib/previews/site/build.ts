@@ -186,6 +186,7 @@ export interface BuildOptions {
   attributionId?: string
   logoUrl?: string
   heroUrl?: string
+  galleryImages?: Array<{ url: string; alt: string; caption?: string; category?: string }>
 }
 
 export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}): PreviewConfig {
@@ -214,6 +215,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     hero: { headline, subheadline: file.hero.text },
     services: file.services.map(({ name, text }) => ({ name, description: text })),
     areasServed: file.areas,
+    gallery: options.galleryImages?.length ? { images: options.galleryImages, showBeforeAfter: false } : undefined,
     sampleReviews: [],
     about: { story: file.about.text.join('\n\n') },
     content: { footerTagline: file.slogan },

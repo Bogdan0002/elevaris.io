@@ -1,0 +1,78 @@
+{
+  "trade": "upholstery",
+  "slug": "oam-auto-upholstery-norman-ok",
+  "business": {
+    "name": "O.A.M. AUTO UPHOLSTERY and more!",
+    "city": "Norman",
+    "state": "OK",
+    "phone": "(405) 477-1086",
+    "address": "3564 Macdonnell Dr, Norman, OK 73069",
+    "placeId": "ChIJgxL2qdNrsocRWXKU5m88EaQ",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=O.A.M.+AUTO+UPHOLSTERY+Norman&query_place_id=ChIJgxL2qdNrsocRWXKU5m88EaQ",
+    "rating": 4.7,
+    "reviewCount": 50,
+    "hours": "Monday, Tuesday and Thursday: 9 AM to 4:30 PM, Friday: 9 AM to 5 PM, Wednesday: Closed, Saturday: Closed, Sunday: Closed"
+  },
+  "areas": ["Norman", "Moore", "Oklahoma City", "Midwest City", "Noble", "Blanchard"],
+  "look": {
+    "base": "ink",
+    "brand": "#0878F8",
+    "palette": { "paper": "#141210", "block": "#0A6FE8", "pop": "#C4A574" },
+    "font": "heritage",
+    "logo": "previews/assets/oam-facebook-logo.jpg"
+  },
+  "hero": {
+    "photo": "previews/assets/oam/hero-cognac.jpg",
+    "lines": ["The seat is torn.", "Every stitch *matters.*"],
+    "text": "A split seam, a headliner hanging down, or foam that went flat. Send the year, make and model, and a photo of the inside.",
+    "button": "Plan the interior"
+  },
+  "services": [
+    { "topic": "seats", "name": "Seat upholstery repair", "text": "A tear in the cushion, a split seam or leather that cracked where you sit. We look at the seat and tell you if it can be repaired." },
+    { "topic": "leather", "name": "Leather and fabric", "text": "Worn leather and faded cloth. We match the material as close as we can, so the repair sits with the rest of the seat." },
+    { "topic": "custom", "name": "Custom interiors", "text": "A different color, stitch or material. Tell us the car and what you want the inside to look like when it is done." },
+    { "topic": "headliner", "name": "Headliner replacement", "text": "Fabric hanging down, stained, or coming loose at the edges. We take it down and put a new headliner in." },
+    { "topic": "foam", "name": "Seat foam replacement", "text": "When the cushion is flat or broken down, new foam goes back under the cover so the seat holds you again." },
+    { "topic": "doors", "name": "Door panel reupholstery", "text": "Door panels, armrests and inserts that are torn or pulled away. We recover them to match the seats." },
+    { "topic": "console", "name": "Center console repair", "text": "A console lid, armrest or side panel that is cracked, torn or worn through. Bring it in or send a photo." },
+    { "topic": "trim", "name": "Interior trim restoration", "text": "Trim pieces around the seats and doors that are scuffed, loose or worn. We look at the piece before anything is recovered." }
+  ],
+  "about": {
+    "title": ["Macdonnell Drive,", "in Norman"],
+    "text": [
+      "O.A.M. AUTO UPHOLSTERY and more! works at 3564 Macdonnell Dr in Norman. Seats, headliners, door panels and consoles come through the shop from Norman and nearby towns, on classics, trucks and everyday cars.",
+      "Jobs have included a 1968 Volkswagen Beetle, a 1971 Ford Mustang, a 1970 Chevrolet Nova, a Lexus, a MINI and a GMC Terrain. Send the year, make and model, and photos of the inside."
+    ],
+    "photo": 11790230
+  },
+  "facts": ["4.7 from 50 reviews", "On Macdonnell Drive", "Closed Wednesday", "Photos of the inside"],
+  "problems": [
+    { "topic": "seats", "says": "The seat is torn where I sit." },
+    { "topic": "headliner", "says": "The headliner is hanging down." },
+    { "topic": "foam", "says": "The cushion is flat on one side." },
+    { "topic": "custom", "says": "I want the inside done differently." }
+  ],
+  "shopPhotos": [
+    { "photo": "previews/assets/oam/g2.jpg", "title": "Bench seat, black and green", "tag": "Seats" },
+    { "photo": "previews/assets/oam/g8.jpg", "title": "Front seat and console", "tag": "Interior" },
+    { "photo": "previews/assets/oam/g6.jpg", "title": "Motorcycle seat, recovered", "tag": "Seats" },
+    { "photo": "previews/assets/oam/g7.jpg", "title": "The shop window in Norman", "tag": "Shop" }
+  ],
+  "closing": "What does the inside need?",
+  "slogan": "Auto upholstery on Macdonnell Drive in Norman.",
+  "demo": {
+    "request": "Driver seat torn on the cushion. 2005 Lexus.",
+    "question": "What does the inside need?",
+    "reply": "The driver seat is torn on my 2005 Lexus."
+  },
+  "verified": [
+    "4.7 from 50 Google reviews: live Google Maps listing for O.A.M. AUTO UPHOLSTERY and more! at 3564 Macdonnell Dr, Norman, OK, Place ID ChIJgxL2qdNrsocRWXKU5m88EaQ, checked December 29, 2026.",
+    "Phone (405) 477-1086, address 3564 Macdonnell Dr, Norman, OK 73069, and hours Monday, Tuesday and Thursday 9 AM to 4:30 PM, Friday 9 AM to 5 PM, closed Wednesday, Saturday and Sunday: the customer request and the same Google listing.",
+    "Documented projects named in the customer request: 1968 Volkswagen Beetle, 1971 Ford Mustang, 1970 Chevrolet Nova, Lexus, MINI and GMC Terrain."
+  ],
+  "approvedComponents": "The project owner agreed to add an automotive upholstery trade, and to let this shop show its own job photos in the gallery.",
+  "brief": {
+    "show": ["4.7", "50", "Sunday", "Wednesday", "Macdonnell", "Norman", "headliner"],
+    "avoid": ["oil change", "brake job", "windshield"]
+  }
+}

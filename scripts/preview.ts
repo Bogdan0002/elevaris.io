@@ -119,6 +119,7 @@ async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }>
   const { logo } = file.look
   if (logo && !/^https:\/\//.test(logo) && !existsSync(logo)) findings.push({ level: 'fix', where: 'look.logo', text: `No file at ${logo}` })
   if (typeof file.hero.photo === 'string' && !/^https:\/\//.test(file.hero.photo) && !existsSync(file.hero.photo)) findings.push({ level: 'fix', where: 'hero.photo', text: `No file at ${file.hero.photo}` })
+  file.shopPhotos?.forEach((item, index) => { if (!/^https:\/\//.test(item.photo) && !existsSync(item.photo)) findings.push({ level: 'fix', where: `shopPhotos.${index}`, text: `No file at ${item.photo}` }) })
   const changed = changedEngine()
   if (changed.length && !file.approvedComponents) findings.push({ level: 'fix', where: 'reuse', text: `A normal preview changes no code, but these changed:\n        ${changed.slice(0, 12).join('\n        ')}\n      Undo them. If the owner of this project asked for a new component, commit it first.` })
   report(findings)
@@ -150,7 +151,7 @@ async function cutLogo(path: string): Promise<string> {
 }
 
 /** Puts a file from this computer where the live site can read it. Links are used as they are. */
-async function upload(original: string, slug: string, kind: 'logo' | 'hero'): Promise<string> {
+async function upload(original: string, slug: string, kind: string): Promise<string> {
   if (/^https:\/\//.test(original)) return original
   const path = kind === 'logo' ? await cutLogo(original) : original
   const type = TYPES[extname(path).toLowerCase()]
@@ -164,7 +165,7 @@ async function upload(original: string, slug: string, kind: 'logo' | 'hero'): Pr
     if (error) throw new Error(error.message)
   }
   // A new name every time, so nobody keeps seeing the old logo.
-  const key = `${slug}/${kind}-${Date.now().toString(36)}${extname(path).toLowerCase()}`
+  const key = `${slug}/${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}${extname(path).toLowerCase()}`
   const { error } = await supabaseServer.storage.from(BUCKET).upload(key, body, { contentType: type, cacheControl: '31536000' })
   if (error) throw new Error(error.message)
   return supabaseServer.storage.from(BUCKET).getPublicUrl(key).data.publicUrl
@@ -185,6 +186,7 @@ async function publish(path?: string) {
     attributionId,
     logoUrl: file.look.logo ? await upload(file.look.logo, slug, 'logo') : undefined,
     heroUrl: typeof file.hero.photo === 'string' ? await upload(file.hero.photo, slug, 'hero') : undefined,
+    galleryImages: file.shopPhotos ? await Promise.all(file.shopPhotos.map(async (item, index) => ({ url: await upload(item.photo, slug, `shop-${index}`), alt: item.title, caption: item.title, category: item.tag }))) : undefined,
   })
   if (existing) await updatePreview(slug, config, { allowTemplateChange: true })
   else {

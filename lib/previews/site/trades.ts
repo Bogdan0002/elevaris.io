@@ -9,6 +9,7 @@ import { performanceProfile } from '../specialty/profiles/performance'
 import { restorationProfile } from '../specialty/profiles/restoration'
 import { roadsideProfile } from '../specialty/profiles/roadside'
 import { tireAutoProfile } from '../specialty/profiles/tire-auto'
+import { transmissionProfile } from '../specialty/profiles/transmission'
 import { twoLMotorsportsProfile } from '../specialty/profiles/2l-motorsports'
 import { whitesAutoShopProfile } from '../specialty/profiles/whites-auto-shop'
 import { CARPET, cleaningKind, DUCTS, GUTTERS, HOODS, PRESSURE, WINDOWS } from './cleaning-kinds'
@@ -188,36 +189,6 @@ function mechanicVariant(own: Partial<Omit<TradePreset, 'profile'>> & { gallery:
     },
   }
 }
-
-const transmission = mechanicVariant({
-  label: 'Transmission shop',
-  category: 'Transmission shop',
-  search: 'transmission repair',
-  areaService: 'Transmission repair',
-  first: ['transmission', 'engine', 'light', 'maintenance'],
-  heroes: [
-    { id: 7568428, label: 'Transmission gears, dark and close', fx: 0.6, fy: 0.5 },
-    { id: 29181492, label: 'Technician working on a transmission on a stand', fx: 0.4, fy: 0.5 },
-    ...MECHANIC_HEROES.filter((item) => [4489749, 8985613, 7019600].includes(item.id)),
-  ],
-  problems: [
-    { topic: 'transmission', says: 'It slips between gears.' },
-    { topic: 'transmission', says: 'It won’t go into gear.' },
-    { topic: 'noise', says: 'It whines or clunks.' },
-    { topic: 'light', says: 'A warning light came on.' },
-  ],
-  facts: ['Automatic and manual', 'Cars, trucks and SUVs', 'Videos of the noise welcome', 'Call or send a request'],
-  galleryTitle: 'Gears, clutches and rebuilds',
-  how: 29181493,
-  gallery: [
-    { image: 7568427, title: 'Gear set, up close', tag: 'Gears' },
-    { image: 29181492, title: 'On the stand', tag: 'Rebuild' },
-    { image: 32152042, title: 'Unit coming out', tag: 'Rebuild' },
-    { image: 28721763, title: 'Rebuild on the bench', tag: 'Rebuild' },
-    { image: 41610816, title: 'Clutch work', tag: 'Gears' },
-    { image: 37175105, title: 'Driveline and axles', tag: 'Driveline' },
-  ],
-})
 
 const diesel = mechanicVariant({
   label: 'Diesel and truck repair',
@@ -746,7 +717,7 @@ interface TradeWords {
 }
 
 const TOOL_LINKS: Partial<Record<ModuleKey, CheckHref>> = {
-  'truck-check': '#truck-check', 'atv-check': '#atv-check', 'field-check': '#field-check', 'engine-check': '#engine-check', 'exhaust-check': '#exhaust-check',
+  'truck-check': '#truck-check', 'atv-check': '#atv-check', 'field-check': '#field-check', 'engine-check': '#engine-check', 'exhaust-check': '#exhaust-check', drivetrain: '#drivetrain',
   stance: '#stance', build: '#build', inventory: '#inventory', 'damage-selector': '#damage',
 }
 
@@ -778,6 +749,69 @@ function reuse(source: SpecialtyProfile, own: Omit<TradePreset, 'profile' | 'her
         : source.gallery && { ...source.gallery, intro: '', filters: [] },
     }),
   }
+}
+
+const transmissionBase = reuse(transmissionProfile, {
+  label: 'Transmission shop',
+  tool: 'Gearbox symptom check. The visitor picks slipping, a late shift, a leak, a noise or a warning light, and the drivetrain shows where that usually starts.',
+  category: 'Transmission shop',
+  search: 'transmission repair',
+  areaService: 'Transmission repair',
+  modules: ['drivetrain', 'gallery'],
+  defaultHeroCta: 'Show the symptoms',
+  heroes: [
+    { id: 7568428, label: 'Transmission gears, dark and close', fx: 0.6, fy: 0.5 },
+    { id: 32152042, label: 'Transmission open under the vehicle', fx: 0.55, fy: 0.45 },
+    { id: 29181493, label: 'Transmission apart on the bench', fx: 0.4, fy: 0.55 },
+    { id: 28721763, label: 'Cutaway transmission, gears and clutches', fx: 0.5, fy: 0.5 },
+  ],
+  topics: [
+    topic('diagnostics', 'ScanLine', [32152042, 7568428], 'diagnostics', 'Tell us the symptoms'),
+    topic('repair', 'Cog', [32152042, 29181493, 7568427, 41610816, 29181492, 5680755], 'transmission', 'Tell us about the shift'),
+    topic('rebuild', 'RefreshCw', [29181493, 28721763], 'rebuild', 'Ask about a rebuild'),
+    topic('replacement', 'RefreshCw', [28721763, 32152042], 'rebuild', 'Ask about a replacement'),
+    topic('fluid', 'Droplet', [32152042, 29181493], 'transmission', 'Tell us about the fluid'),
+    topic('drivetrain', 'Activity', [37175105, 7568427], 'drivetrain', 'Tell us about the noise'),
+  ],
+  gallery: {
+    title: 'Gears and the drivetrain',
+    items: [
+      { image: 7568427, title: 'Gear set, up close', tag: 'Gears' },
+      { image: 32152042, title: 'Open under the vehicle', tag: 'Repair' },
+      { image: 29181493, title: 'Apart on the bench', tag: 'Rebuild' },
+      { image: 28721763, title: 'Gears and clutches', tag: 'Rebuild' },
+      { image: 37175105, title: 'Axle and driveline', tag: 'Driveline' },
+      { image: 7568428, title: 'Gear teeth, close', tag: 'Gears' },
+    ],
+  },
+  words: {
+    services: { kicker: 'What we work on', title: ['Transmissions', 'and shifting'], cta: 'Ask about this' },
+    quote: { title: 'Request a quote', subtitle: 'Year, make, model, and what it is doing.', ask: 'What do you need?', notes: 'Slipping, a late shift, a noise, a leak, or a warning light' },
+    how: { title: ['From the symptom', 'to the shop'], intro: 'Pick what the vehicle is doing, then tell us the year, make and model.', image: 29181493, steps: [['Show the symptoms', 'Pick slipping, a late shift, a leak, a noise or a warning light.'], ['Tell us what you drive', 'Year, make and model. A photo of the leak or the dash helps.'], ['We call you back', 'You hear what we will check and when to bring it in.']] },
+  },
+  problems: [
+    { topic: 'repair', says: 'It slips between gears.' },
+    { topic: 'repair', says: 'It takes a second to shift.' },
+    { topic: 'drivetrain', says: 'It whines or clunks.' },
+    { topic: 'diagnostics', says: 'A warning light came on.' },
+  ],
+  facts: ['Cars, trucks and SUVs', 'Year, make and model', 'Symptoms help us start', 'Call or ask for a quote'],
+})
+const transmission: TradePreset = {
+  ...transmissionBase,
+  profile: {
+    ...transmissionBase.profile,
+    quote: {
+      ...transmissionBase.profile.quote,
+      options: [
+        { key: 'transmission', label: 'Transmission repair', icon: 'Cog' },
+        { key: 'diagnostics', label: 'Diagnostics', icon: 'ScanLine' },
+        { key: 'rebuild', label: 'Rebuild or replacement', icon: 'RefreshCw' },
+        { key: 'drivetrain', label: 'Drivetrain noise', icon: 'Activity' },
+        { key: 'unsure', label: 'Something else', icon: 'HelpCircle' },
+      ],
+    },
+  },
 }
 
 const exhaustBase = reuse(mufflerProfile, {

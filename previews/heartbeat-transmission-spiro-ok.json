@@ -1,0 +1,66 @@
+{
+  "trade": "transmission",
+  "slug": "heartbeat-transmission-spiro-ok",
+  "business": {
+    "name": "Heartbeat Transmission LLC",
+    "city": "Spiro",
+    "state": "OK",
+    "phone": "(918) 413-9154",
+    "address": "17945 US-271, Spiro, OK 74959",
+    "placeId": "ChIJlSC803layocRN5k3tOIaKYg",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Heartbeat+Transmission+LLC&query_place_id=ChIJlSC803layocRN5k3tOIaKYg"
+  },
+  "areas": ["Spiro", "Pocola", "Poteau", "Panama", "Bokoshe", "Fort Smith, AR"],
+  "look": {
+    "base": "graphite",
+    "brand": "#C8102E",
+    "palette": { "paper": "#14161A", "block": "#C8102E", "pop": "#C5C9D1" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "HT", "top": "Heartbeat", "bottom": "Transmission" }
+  },
+  "hero": {
+    "photo": 7568428,
+    "lines": ["The shift skips.", "Then it *slips.*"],
+    "text": "Slipping, a late shift, a rough change or a warning light. Show the symptoms, send the year, make and model, and request a quote.",
+    "button": "Show the symptoms"
+  },
+  "services": [
+    { "topic": "diagnostics", "name": "Transmission diagnostics", "text": "Slipping, a late shift or a light on the dash. Send the symptoms and the year, make and model." },
+    { "topic": "repair", "name": "Transmission repair", "text": "A gear that slips, hangs or bangs into place. Tell us what the shift does and we start from there." },
+    { "topic": "rebuild", "name": "Transmission rebuilds", "text": "When the inside is worn, the unit comes apart and the worn pieces are replaced." },
+    { "topic": "replacement", "name": "Transmission replacement", "text": "If a rebuild is not the right call, ask about a replacement and what it takes to get the vehicle shifting again." },
+    { "topic": "fluid", "name": "Transmission fluid", "text": "Dark fluid, a burnt smell or a leak under the vehicle. Tell us what you see and when it started." },
+    { "topic": "drivetrain", "name": "Drivetrain troubleshooting", "text": "A whine, a clunk or a shake that grows with speed. We trace it along the drivetrain so the wrong part is not blamed." }
+  ],
+  "about": {
+    "title": ["US-271,", "in Spiro"],
+    "text": [
+      "Heartbeat Transmission LLC is at 17945 US-271 in Spiro. Cars, pickups and SUVs come in when the transmission slips, shifts late, shifts rough or sets off a warning light.",
+      "Tell us the year, make and model, and what it does on the road. Call the shop, or send the symptoms and request a quote."
+    ],
+    "photo": 28721763
+  },
+  "facts": ["On US-271 in Spiro", "Cars, trucks and SUVs", "Year, make and model", "Call or ask for a quote"],
+  "problems": [
+    { "topic": "repair", "says": "It slips between gears." },
+    { "topic": "repair", "says": "It takes a second to shift." },
+    { "topic": "repair", "says": "It jerks when it changes." },
+    { "topic": "diagnostics", "says": "The transmission light is on." }
+  ],
+  "closing": "How is it shifting?",
+  "slogan": "Transmission repair on US-271 in Spiro.",
+  "demo": {
+    "request": "It slips between gears. 2014 Silverado.",
+    "question": "What is the truck doing?",
+    "reply": "My Silverado slips when it shifts. Can you look at it?"
+  },
+  "verified": [
+    "Google Maps listing for Heartbeat Transmission LLC, Place ID ChIJlSC803layocRN5k3tOIaKYg, checked December 29, 2026: category transmission shop, address 17945 US-271, Spiro, OK 74959, phone +1 918-413-9154. The listing showed no rating, review count, hours, website or photos.",
+    "Service categories on this preview are the proposed list from the request: transmission diagnostics, transmission repair, rebuilding, replacement, fluid services and drivetrain troubleshooting. The shop has not confirmed them."
+  ],
+  "approvedComponents": "The project owner agreed to switch the transmission trade to the specialist layout and rebuild this page.",
+  "brief": {
+    "show": ["Spiro", "US-271", "transmission"],
+    "avoid": ["mechanic", "brakes", "oil change"]
+  }
+}

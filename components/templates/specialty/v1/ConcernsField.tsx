@@ -19,6 +19,7 @@ export function ConcernsField({ label }: { label: string }) {
     '#damage-studio': ['Mark the damage', 'Tell us what happened in your own words below. Photos help a lot.'],
     '#tire-studio': ['Show us the tires', 'Tell us what you need in your own words below.'],
     '#exhaust-check': ['Show us the exhaust', 'Can’t find the spot? Tell us what’s happening in your own words below.'],
+    '#drivetrain': ['Show the symptoms', 'Can’t find it? Tell us what the vehicle is doing in your own words below.'],
     '#room-studio': [profile.roomStudio?.tool ? 'Pick on the picture' : 'Pick rooms and extras', 'Or just answer the questions below.'],
   } as Record<string, string[] | undefined>)[tool] || ['Show us on the truck', 'Can’t find the spot? Tell us what’s happening in your own words below.']
   return (

@@ -168,7 +168,20 @@ function tradeCopy(copy: SmartWebsiteCopy, context: OfferContext): SmartWebsiteC
     const light = /light/i.test(demo?.request || 'light')
     return { ...copy, ...symptomCopy(copy, context), ...own, light: light ? { id: 'check-engine', label: tidy, detail } : undefined, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
   }
-  if (trade === 'transmission' || trade === 'exhaust') return { ...copy, ...symptomCopy(copy, context), ...own, searchQuery: copy.searchQuery, light: undefined, teasers: copy.teasers, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
+  if (trade === 'transmission') {
+    return {
+      ...copy, ...own,
+      searchQuery: `transmission repair in ${context.city || 'my town'}`,
+      siteCta: 'Show the symptoms',
+      inbox: { request: 'New transmission request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } },
+      scenes: {
+        ...copy.scenes,
+        search: { ...copy.scenes.search, title: `A driver${context.city ? ` in ${context.city}` : ''} needs a transmission shop.` },
+        site: { ...copy.scenes.site, title: 'They show the shift problem, even when you’re closed.' },
+      },
+    }
+  }
+  if (trade === 'exhaust') return { ...copy, ...symptomCopy(copy, context), ...own, searchQuery: copy.searchQuery, light: undefined, teasers: copy.teasers, inbox: { request: 'New repair request', ready: { title: 'Appointment set', text: 'Thursday, 9:00 AM' } } }
   if (trade === 'truck-road' || trade === 'roadside' || trade === 'tire-rescue') {
     const truck = trade === 'truck-road', tire = trade === 'tire-rescue'
     const open = tire && alwaysOpen(context.hours)

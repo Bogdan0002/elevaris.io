@@ -43,7 +43,7 @@ export interface WordmarkSpec {
 
 export type ToolHref = '#parts-finder' | '#symptom-explorer' | '#shop-studio' | '#detail-studio' | '#damage-studio' | '#tire-studio' | '#room-studio' | CheckHref
 /** Tools that stay in one piece: the button scrolls to them and, for the see-through vehicles, picks what is wrong. */
-export type CheckHref = '#truck-check' | '#atv-check' | '#field-check' | '#engine-check' | '#exhaust-check' | '#stance' | '#build' | '#inventory' | '#damage'
+export type CheckHref = '#truck-check' | '#atv-check' | '#field-check' | '#engine-check' | '#exhaust-check' | '#drivetrain' | '#stance' | '#build' | '#inventory' | '#damage'
 
 export type RoomKey = 'kitchen' | 'bathroom' | 'living' | 'office'
   | 'gutter' | 'house' | 'downspout' | 'picture' | 'storefront' | 'track' | 'driveway' | 'siding' | 'deck'

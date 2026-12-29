@@ -112,7 +112,7 @@ export function onStudio(handler: (target: StudioTarget) => void) {
 }
 
 const CHECK_EVENT = 'elevaris:check'
-const CHECKS = ['#truck-check', '#atv-check', '#field-check', '#engine-check', '#exhaust-check', '#stance', '#build', '#inventory', '#damage']
+const CHECKS = ['#truck-check', '#atv-check', '#field-check', '#engine-check', '#exhaust-check', '#drivetrain', '#stance', '#build', '#inventory', '#damage']
 
 /** Scrolls to the see-through vehicle and picks a symptom or a system on it. */
 export function openCheck(target: string) {

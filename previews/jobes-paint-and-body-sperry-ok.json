@@ -12,9 +12,9 @@
   },
   "areas": ["Sperry", "North Tulsa", "Skiatook", "Owasso", "Collinsville"],
   "look": {
-    "base": "forest",
-    "brand": "#E86A28",
-    "palette": { "paper": "#141A16", "block": "#2F9A38", "pop": "#E86A28" },
+    "base": "navy",
+    "brand": "#E07A3A",
+    "palette": { "paper": "#18242E", "block": "#1E6E94", "pop": "#D4568A" },
     "font": "sport",
     "logo": "previews/assets/jobes-paint-and-body-logo.png"
   },
@@ -61,7 +61,7 @@
   },
   "verified": [
     "Request: Jobes Paint and Body, 300 W 92nd St N, Sperry, OK 74073, phone (918) 636-5130, Place ID ChIJVwdrfADntocRUUn7KOYvKEk. Facebook page Jobe's Paint and Body lists the same street and town.",
-    "Facebook cover and profile picture show a painted shop sign reading Jobe's Paint and Body. Colors on the page come from that sign. The profile picture is cropped; the cover shows the full mark.",
+    "Facebook cover and profile picture show a painted shop sign reading Jobe's Paint and Body. Page colors come from the blue, pink and flame orange on that sign. The profile picture is cropped; the cover shows the full mark.",
     "Request: automotive paint, body repair and cosmetic restoration presented as inquiry options, not confirmed standalone services. Directories disagree on a second phone number, hours and ratings, so those were left off."
   ]
 }

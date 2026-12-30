@@ -62,7 +62,7 @@ Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detai
 | `about` | Real place, real roads, the cars people there drive. |
 | `look.base`, `look.brand` | From their logo or sign. No logo colors: pick what fits the town and the trade, and make it differ from the last preview. |
 | `look.palette` | The most important choice on the page. `block` is the big color field, `pop` the second color, `paper` the page: nearly white for cleaners, a deep tone that isn’t plain black for vehicles; `look.brand` is the buttons. From the logo when there is one. Otherwise take the idea from the name, the headline or the town, and look at the other files in `previews/cleaners/` so no two pages look related. |
-| `look.layout` | Cleaners only. How the first screen is built: `split`, `poster` or `banner`. |
+| `look.layout` | Cleaners only. How the first screen is built: `split`, `poster` or `banner`. A fourth one, `splash`, is a loud, playful page with its own photos (281 to 288, also as `photo` on a service). Only when somebody asks for something fun. |
 | `look.logo` | Path or link to the real logo. Set `logoPlate: true` when it is dark. No logo online: use `wordmark`. |
 | `demo` | A real message from one of their customers: the problem, then the vehicle. |
 | `business.mobile` | `true` when they drive to the customer. |

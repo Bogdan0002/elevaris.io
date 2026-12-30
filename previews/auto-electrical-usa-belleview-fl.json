@@ -1,0 +1,67 @@
+{
+  "trade": "auto-electric",
+  "slug": "auto-electrical-usa-belleview-fl",
+  "business": {
+    "name": "Auto Electrical USA",
+    "city": "Belleview",
+    "state": "FL",
+    "phone": "(321) 216-6815",
+    "placeId": "ChIJkUZoAiXR54gRaM7qYRwBtRs",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Auto+Electrical+USA+Belleview+FL&query_place_id=ChIJkUZoAiXR54gRaM7qYRwBtRs"
+  },
+  "areas": ["Belleview", "Ocala", "Summerfield", "The Villages", "Marion County", "Dunnellon", "Lady Lake"],
+  "look": {
+    "base": "ink",
+    "brand": "#2B7FFF",
+    "palette": { "paper": "#12161C", "block": "#1A6DFF", "pop": "#7EE7FF" },
+    "font": "industrial",
+    "wordmark": { "shape": "hex", "letters": "AEU", "icon": "Zap", "top": "Auto Electrical", "bottom": "USA" }
+  },
+  "hero": {
+    "photo": 32282233,
+    "lines": ["A dash light came on.", "Then it *died.*"],
+    "text": "A click at the key, a drain by morning, or a dash light that will not stay off. Pick what yours is doing, then send the year, make and model.",
+    "button": "Check the starting"
+  },
+  "services": [
+    { "topic": "diagnose", "name": "Electrical diagnostics", "text": "A no-start, a drain, or a fault that comes and goes. Tell us what the vehicle does, which lights you see, and what already got tried." },
+    { "topic": "charging", "name": "Starting and charging", "text": "Slow crank, a click, or a battery that will not stay up. Starting and charging problems are a common reason people call from Belleview." },
+    { "topic": "starter", "name": "Starter problems", "text": "One click, a grind, or nothing when you turn the key. Send the year, make and model and what it does at the switch." },
+    { "topic": "alternator", "name": "Alternator problems", "text": "The battery light stays on, or the car dies after a jump. Tell us when the light comes on and whether it still runs." },
+    { "topic": "repair", "name": "Wiring and connections", "text": "A short, a burnt plug, or a harness that looks chewed. Describe where you noticed it and whether the fault is there all the time." },
+    { "topic": "repair", "name": "Lights and accessories", "text": "Headlights, interior lights, or an accessory that quit. Say which one failed and whether a dash light came on with it." }
+  ],
+  "about": {
+    "title": ["Belleview and", "Marion County"],
+    "text": [
+      "Auto Electrical USA takes automotive electrical inquiries from Belleview, Ocala, Summerfield, The Villages and the rest of Marion County. The work this page is built around is troubleshooting: starting faults, charging problems, battery drains, wiring and dash lights.",
+      "Call with the year, make and model, or pick the symptom on this page. You do not need the part name. Say what the car or truck did, and when it started."
+    ],
+    "photo": 13065689
+  },
+  "facts": ["Cars and trucks", "Belleview, Marion County", "Tell us the symptom", "Call or send a request"],
+  "problems": [
+    { "topic": "starter", "says": "It clicks once and stops." },
+    { "topic": "charging", "says": "The battery is dead every morning." },
+    { "topic": "alternator", "says": "The battery light stays on." },
+    { "topic": "diagnose", "says": "A dash light came on, then it died." }
+  ],
+  "gallery": [6473244, 8478264, 191738, 13177819, 3807277],
+  "closing": "What did it do at the key?",
+  "slogan": "Starting, charging and the faults in between.",
+  "demo": {
+    "request": "Battery dead this morning. Dash lights flickered last night. 2016 Silverado.",
+    "question": "What is it doing?",
+    "reply": "It clicks, and the battery was dead this morning."
+  },
+  "brief": {
+    "show": ["Belleview", "Ocala", "electrical", "Marion"],
+    "avoid": ["mobile", "hybrid", "programming", "guarantee", "certified", "brakes", "transmission"]
+  },
+  "verified": [
+    "Request: Auto Electrical USA, Place ID ChIJkUZoAiXR54gRaM7qYRwBtRs, phone (321) 216-6815, Belleview, Florida. Directories list the same name and phone.",
+    "Request: position the page around automotive electrical troubleshooting and diagnostics. Inquiry categories in the request were not independently confirmed as a service menu.",
+    "Directories list 6180 SE 126th Ln, Belleview, FL 34420. The request says that CRM street address is residential and may be outdated, so it is left off the page.",
+    "No Google rating, review count, hours, logo, Facebook page or website turned up in search. Those were left off."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "trade": "pressure-washing",
+  "slug": "east-coast-pressure-washing-llc-melbourne-fl",
+  "business": {
+    "name": "East Coast Pressure Washing LLC",
+    "city": "Melbourne",
+    "state": "FL",
+    "phone": "(321) 320-0543",
+    "email": "expressurewashingllc@gmail.com",
+    "placeId": "ChIJLegEaC0OV6IRkq4CxWoPXJc",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=East+Coast+Pressure+Washing+LLC+Melbourne+FL&query_place_id=ChIJLegEaC0OV6IRkq4CxWoPXJc",
+    "rating": 5,
+    "reviewCount": 126,
+    "mobile": true
+  },
+  "areas": ["Melbourne", "Rockledge", "Viera", "Palm Bay", "Cocoa Beach", "Merritt Island", "Satellite Beach", "Indian Harbour Beach"],
+  "look": {
+    "base": "mist",
+    "brand": "#2060B0",
+    "palette": { "paper": "#F4F8FC", "block": "#2060B0", "pop": "#00A8F0" },
+    "font": "classic",
+    "layout": "poster",
+    "logo": "previews/assets/east-coast-pressure-washing-logo.jpg"
+  },
+  "hero": {
+    "photo": 261,
+    "lines": ["The roof has streaks.", "*Green* on the siding."],
+    "text": "Salt air and humidity leave the walls, roof and drive dark. Nextdoor Neighborhood Favorite 2024. Wash the siding, then send photos of yours.",
+    "button": "Wash this siding"
+  },
+  "services": [
+    { "topic": "house", "name": "House and stucco washing", "text": "Green film on stucco, dirty soffits and stained trim. Soft wash the walls, and ask about the outside windows while we are there." },
+    { "topic": "roof", "name": "Roof soft washing", "text": "Black streaks on shingle or tile. Low pressure and soap, not a hard blast. Send a photo from the yard and how tall the house is." },
+    { "topic": "other", "name": "Paver cleaning and sealing", "text": "Pavers on the drive, patio or pool deck. Wash them, put sand back in the joints, then seal. Ask Derek if yours need all three." },
+    { "topic": "driveway", "name": "Driveways and concrete", "text": "Dark concrete, rust stains and the walk to the door. Surface clean the driveway and sidewalk so the gray comes back even." },
+    { "topic": "patio", "name": "Pool decks and lanais", "text": "Pool decks, patios and screen enclosures hold mildew in the shade. Wash the surface you walk on, including the pavers by the water." },
+    { "topic": "commercial", "name": "Commercial exteriors", "text": "Storefront walks, building walls and lots for owners and property managers. Tell us the surfaces and send a photo of the worst part." },
+    { "topic": "fence", "name": "Fences, gutters, soffits", "text": "Vinyl fence gone green, gutters packed with grit, soffits holding mildew. Add them to the wash, or ask for just those." }
+  ],
+  "about": {
+    "title": ["Derek washes homes", "around Melbourne"],
+    "text": [
+      "East Coast Pressure Washing LLC is Derek Rumps’s crew in Melbourne. They wash houses, roofs, driveways, pavers, pool decks, fences, gutters and windows for homes and businesses on the Space Coast. The LLC started in 2021.",
+      "Nearby towns include Rockledge, Viera, Palm Bay, Cocoa Beach, Merritt Island, Satellite Beach and Indian Harbour Beach. Pick the surfaces, add rough sizes and photos, and ask for a free estimate."
+    ],
+    "photo": 260
+  },
+  "facts": ["5.0 from 126 Google reviews", "Nextdoor Favorite 2024", "Licensed and insured", "Melbourne and Space Coast"],
+  "problems": [
+    { "topic": "house", "says": "The stucco went green after the rain." },
+    { "topic": "roof", "says": "I can see roof streaks from the street." },
+    { "topic": "other", "says": "The paver joints are washing out." },
+    { "topic": "patio", "says": "The lanai stays dark in the shade." }
+  ],
+  "gallery": [259, 224, 239, 238, 237],
+  "closing": "What went dark at your place?",
+  "slogan": "Roofs, stucco, pavers and concrete around Melbourne.",
+  "demo": {
+    "request": "Stucco is green. Roof has streaks. Two-story in Viera, paver drive too.",
+    "question": "What needs washing, and how big is the driveway?",
+    "reply": "The house and the roof. Paver drive is two cars. Pool deck too."
+  },
+  "brief": {
+    "show": ["5.0", "126", "Nextdoor", "Melbourne", "Derek"],
+    "avoid": []
+  },
+  "verified": [
+    "Request: East Coast Pressure Washing LLC, Melbourne FL, phone (321) 320-0543, email expressurewashingllc@gmail.com, Place ID ChIJLegEaC0OV6IRkq4CxWoPXJc, owner Derek Rumps, LLC established 2021, 5.0 from 126 Google reviews, Nextdoor Neighborhood Favorite 2024, licensed and insured, free personalized estimate.",
+    "eastcoastpressurewashing.org lists Derek Rumps as owner, licensed and insured, Nextdoor Neighborhood Favorite 2024, free quotes, and the same phone. The site logo is the cartoon washer used on this page. Website review count is 116; the request’s 126 is used.",
+    "Florida LLC L21000433051 filed October 4, 2021, authorized member Derek M Rumps. Facebook page lists Rockledge; the request’s Melbourne location is used. Directories disagree on hours, so hours were left off."
+  ]
+}

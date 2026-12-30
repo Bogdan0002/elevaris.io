@@ -32,6 +32,8 @@ function breakAt(line: string) {
   return Math.min(...words.map((_, at) => Math.max(words.slice(0, at + 1).join(' ').length, words.slice(at + 1).join(' ').length)))
 }
 
+export const hasReviews = ({ rating, reviews }: { rating?: number; reviews: unknown[] }) => Boolean(rating || reviews.length)
+
 export function DayHeader() {
   const { config, presentation, profile } = useSpecialty()
   const { tx } = useLocale()
@@ -39,9 +41,9 @@ export function DayHeader() {
   const phone = config.business.phone
   const links = [
     { href: '#services', label: 'Services' },
-    ...(presentation.modules.includes('gallery') ? [{ href: '#gallery', label: 'Photos' }] : []),
+    ...(presentation.modules.includes('gallery') && profile.theme.day?.layout !== 'splash' ? [{ href: '#gallery', label: 'Photos' }] : []),
     { href: '#about', label: 'About' },
-    { href: '#reviews', label: 'Reviews' },
+    ...(profile.theme.day?.layout !== 'splash' || hasReviews(presentation) ? [{ href: '#reviews', label: 'Reviews' }] : []),
     { href: '#visit', label: 'Area' },
   ]
   return (

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BASE_KEYS, FONT_KEYS, LAYOUT_KEYS } from './theme'
+import { ALL_LAYOUT_KEYS, BASE_KEYS, FONT_KEYS } from './theme'
 import { TRADE_KEYS } from './trades'
 
 // The file a person (or a small model) writes for one business. Limits are here because the design depends
@@ -17,7 +17,7 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #E65A19')
 const look = z.object({
   /** Cleaners only: the business's own page color, big field and second field, and how the first screen is laid out. */
   palette: z.object({ paper: color, block: color, pop: color }).strict().optional(),
-  layout: z.enum(LAYOUT_KEYS).optional(),
+  layout: z.enum(ALL_LAYOUT_KEYS).optional(),
   base: z.enum(BASE_KEYS),
   brand: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a color like #E65A19'),
   font: z.enum(FONT_KEYS),
@@ -82,7 +82,7 @@ export const siteSchema = z.object({
     lines: z.array(text(26)).min(2).max(3),
     button: text(24).optional(),
   }),
-  topics: z.array(z.object({ name: z.string(), topic: z.string() })).max(10),
+  topics: z.array(z.object({ name: z.string(), topic: z.string(), photo: z.number().int().optional() })).max(10),
   about: z.object({ title: pair(28), photo: z.number().int().optional() }),
   facts: z.array(text(34)).length(4),
   problems: z.array(z.object({ topic: z.string(), says: text(52) })).max(4),
@@ -133,7 +133,8 @@ export const previewFileSchema = z.object({
     text: text(200, 60),
     button: text(24).optional(),
   }).strict(),
-  services: z.array(z.object({ topic: z.string(), name: text(34), text: text(170, 40) }).strict()).min(4).max(10),
+  /** photo: only when the topic's own picture doesn't suit the page. */
+  services: z.array(z.object({ topic: z.string(), name: text(34), text: text(170, 40), photo: z.number().int().optional() }).strict()).min(4).max(10),
   about: z.object({ title: pair(28), text: z.array(text(420, 80)).min(1).max(2), photo: z.number().int().optional() }).strict(),
   facts: z.array(text(34)).length(4),
   problems: z.array(z.object({ topic: z.string(), says: text(52) }).strict()).length(4),

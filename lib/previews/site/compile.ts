@@ -5,7 +5,7 @@ import type { SpecialtyProfile } from '../specialty/types'
 import type { PreviewConfig } from '../types'
 import type { SiteConfig } from './spec'
 import { buildDayTheme, buildShopTheme, buildTheme, LAYOUT_KEYS } from './theme'
-import { tradePreset, type HeroPhoto } from './trades'
+import { SPLASH_PHOTOS, tradePreset, type HeroPhoto } from './trades'
 
 /** The profile that draws a preview: compiled from its own data, or one of the hand-written ones. */
 export function profileFor(config: Pick<PreviewConfig, 'templateId' | 'site' | 'business' | 'slug'>): SpecialtyProfile | undefined {
@@ -31,7 +31,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   const place = [city, state].filter(Boolean).join(', ')
   const topicOf = (key: string, words: string) => preset.topics.find((item) => item.key === key) || preset.topics.find((item) => item.key === preset.renamed?.(key, words))
   const upload = typeof site.hero.photo === 'string' ? site.hero.photo : undefined
-  const photo: HeroPhoto = preset.heroes.find((item) => item.id === site.hero.photo) || { id: typeof site.hero.photo === 'number' ? site.hero.photo : preset.heroes[0].id, label: '' }
+  const photo: HeroPhoto = [...preset.heroes, ...SPLASH_PHOTOS].find((item) => item.id === site.hero.photo) || { id: typeof site.hero.photo === 'number' ? site.hero.photo : preset.heroes[0].id, label: '' }
   const headline = site.hero.lines.join(' ').replace(/\*/g, '')
   const button = site.hero.button || preset.defaultHeroCta
   const phone = config.business.phone
@@ -67,9 +67,9 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   const howImage = other(base.paint?.image, [photo.id, about])
   const reviewImage = other(base.images.process, [photo.id, about, howImage || 0])!
 
-  const services = site.topics.flatMap(({ name: service, topic: key }) => {
+  const services = site.topics.flatMap(({ name: service, topic: key, photo: own }) => {
     const found = topicOf(key, service)
-    return found ? [{ ...found, match: sameText(service), images: [freshImage(found.images)], ...(site.launch ? { cta: 'Ask about this' } : {}) }] : []
+    return found ? [{ ...found, match: sameText(service), images: [own || freshImage(found.images)], ...(site.launch ? { cta: 'Ask about this' } : {}) }] : []
   })
   const offered = new Set(services.map((item) => item.option))
   // Whoever cleans homes also comes once.

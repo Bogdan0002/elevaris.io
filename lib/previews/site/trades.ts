@@ -1642,6 +1642,18 @@ const CLEANING_KINDS = [
 ]
 const HOME_KINDS = ['regular', 'deep', 'move', 'once', 'turnover', 'several']
 const CLEANING_ICONS: Record<string, string> = { regular: 'Repeat', deep: 'Sparkles', move: 'KeyRound', once: 'Home', turnover: 'BedDouble', construction: 'HardHat', office: 'Building2' }
+/** Turquoise, yellow and coral homes, for look.layout "splash". Not in the lists below: those decide which photos other pages show. */
+export const SPLASH_PHOTOS: HeroPhoto[] = [
+  { id: 281, label: 'Maid from the neck down, yellow gloves, bucket of foam and a spray bottle, turquoise wall', fx: 0.5, fy: 0.42 },
+  { id: 282, label: 'Turquoise kitchen in the sun' },
+  { id: 283, label: 'Turquoise shower, yellow towels' },
+  { id: 284, label: 'White bed with coral pillows' },
+  { id: 285, label: 'Dog on its back on a colorful rug' },
+  { id: 286, label: 'Yellow mop on white tile by the pool' },
+  { id: 287, label: 'Feather duster and a coral sofa' },
+  { id: 288, label: 'Woman from behind, arms up on a coral sofa' },
+]
+
 const CLEANING_GALLERY: GalleryItem[] = [
   { image: 201, title: 'Counters, down to the last crumb', tag: 'Kitchen' },
   { image: 204, title: 'Fresh lines in the carpet', tag: 'Floors' },

@@ -27,7 +27,9 @@ import { LocaleProvider, useLocale } from './locale'
 import './light.css'
 import './day.css'
 import './field.css'
-import { DayAbout, DayClose, DayGallery, DayHeader, DayHero, DayProblems, DayReviews, DayServices, DaySteps, DayVisit } from './Day'
+import './splash.css'
+import { SplashAbout, SplashBand, SplashHero, SplashProblems, SplashServices, SplashSteps } from './Splash'
+import { DayAbout, DayClose, DayGallery, DayHeader, DayHero, DayProblems, DayReviews, DayServices, DaySteps, DayVisit, hasReviews } from './Day'
 import { localizeConfig, localizePresentation, localizeProfile, packFor } from '@/lib/previews/site/locale'
 
 // The big tools load on their own, so a shop only downloads the one it uses.
@@ -162,7 +164,20 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
         )}
         <Daylight>
         {config.site?.paintStudio ? <BodyPage /> : config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
-        {theme.day ? <>
+        {theme.day?.layout === 'splash' ? <>
+          <DayHeader />
+          <SplashHero />
+          <SplashBand />
+          {first.map(render)}
+          <SplashProblems />
+          <SplashServices />
+          <SplashSteps />
+          <SplashAbout />
+          {hasReviews(presentation) && <DayReviews />}
+          <DayVisit />
+          <DayClose />
+          <Footer />
+        </> : theme.day ? <>
           <DayHeader />
           <DayHero />
           {first.map(render)}
@@ -234,7 +249,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
 
 /** Turns the page inside it into a light one. Our own card and demo stay outside and keep their look. */
 function Daylight({ children }: { children: ReactNode }) {
-  const { light, day, field, brand, onBrand, mark } = useSpecialty().profile.theme
+  const { bg, light, day, field, brand, onBrand, mark } = useSpecialty().profile.theme
   if (field) return (
     <div className="sp-field text-white" style={{ ['--field' as string]: field.color, ['--on-field-rgb' as string]: hexToRgb(field.text).replace(/,/g, ''), ['--on-field-rgb-commas' as string]: hexToRgb(field.text), ['--field-button' as string]: field.button, ['--on-field-button' as string]: field.onButton }}>
       {children}
@@ -243,9 +258,10 @@ function Daylight({ children }: { children: ReactNode }) {
   if (day) {
     const rgb = (hex: string) => hexToRgb(hex).replace(/,/g, '')
     return (
-      <div className={`sp-day text-white ${light ? 'sp-light' : ''}`} style={Object.fromEntries(Object.entries({
+      <div className={`sp-day text-white ${light ? 'sp-light' : ''} ${day.layout === 'splash' ? 'sp-splash' : ''}`} style={Object.fromEntries(Object.entries({
         'ink-rgb': rgb(day.ink), 'page-ink-rgb': rgb(day.ink), deep: light?.deep || '#060607', block: day.block, 'on-block-rgb': rgb(day.onBlock), 'block-button': day.blockButton, 'on-block-button': day.onBlockButton,
         pop: day.pop, 'on-pop-rgb': rgb(day.onPop), 'pop-button': day.popButton, 'on-pop-button': day.onPopButton, 'page-brand': brand, 'page-on-brand': onBrand, 'page-mark': mark || brand,
+        ...(day.layout === 'splash' ? { paper: bg, 'on-brand-rgb': rgb(onBrand || '#FFFFFF') } : {}),
       }).map(([key, value]) => [`--${key}`, value]))}>
         {children}
       </div>

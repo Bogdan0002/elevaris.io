@@ -194,7 +194,7 @@ export interface Theme {
   /** A vehicle page with its own colors: the full color field and what reads on it. */
   field?: { color: string; text: string; button: string; onButton: string }
   /** The page for cleaners: two color fields with what reads on them, and how the first screen is laid out. */
-  day?: { layout: 'split' | 'poster' | 'banner'; ink: string; block: string; onBlock: string; blockButton: string; onBlockButton: string; pop: string; onPop: string; popButton: string; onPopButton: string }
+  day?: { layout: 'split' | 'poster' | 'banner' | 'splash'; ink: string; block: string; onBlock: string; blockButton: string; onBlockButton: string; pop: string; onPop: string; popButton: string; onPopButton: string }
 }
 
 export interface BeforeAfterPair {

@@ -1,0 +1,66 @@
+{
+  "slug": "i-m-maid-for-you-royal-palm-beach-fl-v2",
+  "trade": "cleaning",
+  "business": {
+    "name": "I’m Maid For You",
+    "city": "Royal Palm Beach",
+    "state": "FL",
+    "phone": "(561) 602-7494",
+    "mobile": true
+  },
+  "areas": ["Royal Palm Beach", "Wellington", "Loxahatchee", "West Palm Beach", "Greenacres"],
+  "look": {
+    "base": "linen",
+    "brand": "#FF6B5E",
+    "palette": { "paper": "#FFFBF1", "block": "#4FCBD3", "pop": "#FFD02E" },
+    "font": "round",
+    "layout": "splash",
+    "wordmark": { "shape": "circle", "letters": "MFY", "icon": "SprayCan", "top": "I’m Maid", "bottom": "For You" }
+  },
+  "hero": {
+    "photo": 281,
+    "lines": ["Life’s messy.", "A clean home is", "*Maid For You.*"],
+    "text": "Toothpaste on the mirror, sand in the hall, dog hair on everything. Wipe the kitchen on this page, tell us about yours, and we’ll send you a price.",
+    "button": "Wipe the kitchen"
+  },
+  "services": [
+    { "topic": "regular", "name": "Housekeeping", "photo": 287, "text": "Dust first, floors last. Do it the other way round and you get to vacuum twice." },
+    { "topic": "kitchen", "name": "Kitchens", "photo": 282, "text": "Crumbs along the counter, grease on the stove, and that sticky spot nobody in the house admits to." },
+    { "topic": "bathroom", "name": "Bathrooms", "photo": 283, "text": "Toothpaste freckles on the mirror, soap on the shower glass, the ring around the faucet. All of it." },
+    { "topic": "floors", "name": "Floors & Rugs", "photo": 286, "text": "Sand from the pool, grit from the barn. We sweep it up before the mop comes out, so it never turns to mud." },
+    { "topic": "other", "name": "Bedrooms", "photo": 284, "text": "Dust on the lamps, dust on the dresser, dust you could sign your name in. We wipe it down and vacuum around the bed." },
+    { "topic": "pets", "name": "Homes With Pets", "photo": 285, "text": "He sheds, we vacuum. The couch, the rug, and the one corner he thinks belongs to him." }
+  ],
+  "about": {
+    "title": ["New York energy,", "Royal Palm Beach homes"],
+    "text": [
+      "I’m Maid For You is a family business in Royal Palm Beach, run by a New Yorker, born and raised. After more than 25 years of cleaning, your kitchen won’t shock anybody.",
+      "We clean in Wellington, Loxahatchee, West Palm Beach and Greenacres too. Ask for our references before we come over. In 2025 the neighbors made us a Nextdoor Neighborhood Favorite."
+    ],
+    "photo": 288
+  },
+  "facts": ["Over 25 years of experience", "References available", "Nextdoor Neighborhood Favorite", "Based in Royal Palm Beach"],
+  "problems": [
+    { "topic": "kitchen", "says": "Something is stuck to my stove." },
+    { "topic": "bathroom", "says": "My shower glass is basically a wall." },
+    { "topic": "floors", "says": "There’s sand in here. We don’t own a beach." },
+    { "topic": "pets", "says": "The dog has his own couch now." }
+  ],
+  "closing": "So, how bad is it?",
+  "slogan": "You live in it. We’ll clean it.",
+  "demo": {
+    "request": "3 beds, 2 baths in Wellington, one very hairy dog. Every two weeks.",
+    "question": "How big is the place, and who’s making the mess?",
+    "reply": "3 beds, 2 baths. It’s the dog. Every two weeks would be great."
+  },
+  "brief": {
+    "show": ["25 years", "References", "Nextdoor Neighborhood Favorite", "Wellington", "Maid For You", "New Yorker"],
+    "avoid": []
+  },
+  "verified": [
+    "Over 25 years, 25 years of cleaning: the first preview brief and her own Facebook posts",
+    "Family business: her Facebook page says family owned and operated",
+    "New Yorker, born and raised: her own Facebook post, 08/07/2025"
+  ],
+  "approvedComponents": "Bogdan asked for a substantially different, more exciting design on a v2 link (Dec 30, 2026): the opt-in splash layout"
+}

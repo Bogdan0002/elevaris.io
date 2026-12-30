@@ -4,7 +4,7 @@ import { applyPreviewDefaults } from '../helpers'
 import type { PreviewConfig } from '../types'
 import { previewFileSchema, type PreviewFile, type SiteConfig } from './spec'
 import { basesFor, fontsFor, contrast, distance } from './theme'
-import { isBright, tradePreset, tradeTemplateId, TRADES, type TradePreset } from './trades'
+import { isBright, SPLASH_PHOTOS, tradePreset, tradeTemplateId, TRADES, type TradePreset } from './trades'
 
 // Everything between "a file about one shop" and "a preview in the database". No file system and no
 // database in here, so the script and OPS can both use it.
@@ -86,6 +86,7 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   }
   const topics = preset.topics.map((item) => item.key)
   const photos = (preset.profile.gallery?.items || []).map((item) => item.image)
+  const extra = preset.cleaning ? SPLASH_PHOTOS.map((item) => item.id) : []
 
   file.services.forEach((service, index) => { if (!topics.includes(service.topic)) fix(`services.${index}.topic`, `"${service.topic}" isn’t a topic for ${file.trade}. Use one of: ${topics.join(', ')}`) })
   file.problems.forEach((item, index) => { if (!topics.includes(item.topic)) fix(`problems.${index}.topic`, `"${item.topic}" isn’t a topic for ${file.trade}. Use one of: ${topics.join(', ')}`) })
@@ -94,9 +95,12 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
     const offered = file.services.map((item) => optionOf(item.topic))
     file.problems.forEach((item, index) => { if (optionOf(item.topic) && !offered.includes(optionOf(item.topic))) fix(`problems.${index}.topic`, `"${item.says}" asks for ${item.topic}, and that isn’t in services. Use a problem this shop really takes.`) })
   }
-  if (typeof file.hero.photo === 'number' && !preset.heroes.some((item) => item.id === file.hero.photo)) fix('hero.photo', `Pick one of the checked photos: ${preset.heroes.map((item) => item.id).join(', ')}`)
+  if (typeof file.hero.photo === 'number' && !preset.heroes.some((item) => item.id === file.hero.photo) && !extra.includes(file.hero.photo)) fix('hero.photo', `Pick one of the checked photos: ${preset.heroes.map((item) => item.id).join(', ')}`)
   file.gallery?.forEach((id) => { if (!photos.includes(id)) fix('gallery', `${id} isn’t in the checked gallery for ${file.trade}: ${photos.join(', ')}`) })
-  if (file.about.photo && !photos.includes(file.about.photo) && !preset.heroes.some((item) => item.id === file.about.photo)) fix('about.photo', 'Pick a photo from the checked list')
+  if (file.about.photo && !photos.includes(file.about.photo) && !extra.includes(file.about.photo) && !preset.heroes.some((item) => item.id === file.about.photo)) fix('about.photo', 'Pick a photo from the checked list')
+  file.services.forEach((service, index) => { if (service.photo && !photos.includes(service.photo) && !extra.includes(service.photo)) fix(`services.${index}.photo`, 'Pick a photo from the checked list') })
+  const placed = [file.hero.photo, file.about.photo, ...file.services.map((item) => item.photo)].filter((item): item is number => typeof item === 'number' && extra.includes(item))
+  if (new Set(placed).size !== placed.length) fix('services', 'One of these photos is on the page twice')
   if (file.about.photo && file.about.photo === file.hero.photo) fix('about.photo', 'Same photo as the first screen')
 
   if (file.about.photo && file.gallery?.includes(file.about.photo)) fix('about.photo', 'The same photo is in the gallery. Take it out of one of them.')
@@ -231,7 +235,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       look: { base: look.base, brand: look.brand, font: look.font, palette: look.palette, layout: look.layout, wordmark: options.logoUrl ? undefined : look.wordmark },
       logoPlate: look.logoPlate,
       hero: { photo: options.heroUrl || file.hero.photo, lines: file.hero.lines, button: file.hero.button },
-      topics: file.services.map(({ name, topic }) => ({ name, topic })),
+      topics: file.services.map(({ name, topic, photo }) => (photo ? { name, topic, photo } : { name, topic })),
       about: { title: file.about.title, photo: file.about.photo },
       facts: file.facts,
       problems: file.problems,

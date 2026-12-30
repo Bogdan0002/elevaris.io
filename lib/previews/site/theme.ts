@@ -40,6 +40,8 @@ export const LAYOUTS = {
 } as const
 export type LayoutKey = keyof typeof LAYOUTS
 export const LAYOUT_KEYS = Object.keys(LAYOUTS) as [LayoutKey, ...LayoutKey[]]
+/** Only when somebody asks for it: "splash" is loud and playful. It stays out of LAYOUTS, because pages without a layout take one from that list by number, and OPS picks from it. */
+export const ALL_LAYOUT_KEYS = [...LAYOUT_KEYS, 'splash'] as [LayoutKey | 'splash', ...Array<LayoutKey | 'splash'>]
 /** The business's own colors: the page, the big field and the second field. Buttons use look.brand. */
 export interface Palette { paper: string; block: string; pop: string }
 export type FontKey = keyof typeof FONTS
@@ -147,7 +149,7 @@ export function paletteFrom(brand: string, dark = false): Palette {
 }
 
 /** The page for cleaners. Whatever three colors come in, the text and buttons on them stay readable. */
-export function buildDayTheme(base: BaseKey, brand: string, font: FontKey, layout: LayoutKey, own?: Palette): Theme {
+export function buildDayTheme(base: BaseKey, brand: string, font: FontKey, layout: LayoutKey | 'splash', own?: Palette): Theme {
   const theme = buildTheme(base, brand, font)
   const { paper, ...fields } = own || paletteFrom(brand)
   const bright = Boolean(theme.light)

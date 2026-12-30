@@ -5,7 +5,8 @@ import type { SpecialtyProfile } from '../specialty/types'
 import type { PreviewConfig } from '../types'
 import type { SiteConfig } from './spec'
 import { buildDayTheme, buildShopTheme, buildTheme, LAYOUT_KEYS } from './theme'
-import { SPLASH_PHOTOS, tradePreset, type HeroPhoto } from './trades'
+import { melts, SPLASH_ABOUT, SPLASH_PHOTOS, SPLASH_TOPICS } from './splash'
+import { tradePreset, type HeroPhoto } from './trades'
 
 /** The profile that draws a preview: compiled from its own data, or one of the hand-written ones. */
 export function profileFor(config: Pick<PreviewConfig, 'templateId' | 'site' | 'business' | 'slug'>): SpecialtyProfile | undefined {
@@ -50,7 +51,9 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     usedImages.add(id)
     return id
   }
-  const about = site.about.photo || base.images.about
+  const playful = site.look.layout === 'splash'
+  const homes = playful && site.trade === 'cleaning'
+  const about = site.about.photo || (homes ? SPLASH_ABOUT : base.images.about)
   if (preset.trimForm) [photo.id, about, base.paint?.image].forEach((id) => id && usedImages.add(id))
 
   const galleryItems = () => {
@@ -69,7 +72,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
 
   const services = site.topics.flatMap(({ name: service, topic: key, photo: own }) => {
     const found = topicOf(key, service)
-    return found ? [{ ...found, match: sameText(service), images: [own || freshImage(found.images)], ...(site.launch ? { cta: 'Ask about this' } : {}) }] : []
+    return found ? [{ ...found, match: sameText(service), images: [own || (homes && SPLASH_TOPICS[found.key]) || freshImage(found.images)], ...(site.launch ? { cta: 'Ask about this' } : {}) }] : []
   })
   const offered = new Set(services.map((item) => item.option))
   // Whoever cleans homes also comes once.
@@ -120,6 +123,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       imageMobile: upload || phoneCrop(photo),
       focus: `${Math.round((photo.fx ?? 0.5) * 100)}% ${Math.round((photo.fy ?? 0.5) * 100)}%`,
       photo: 'open',
+      melts: playful ? melts(site.hero.photo, site.look.palette?.block || site.look.brand) : undefined,
       eyebrow: place,
       headline: () => headline,
       lines: site.hero.lines,

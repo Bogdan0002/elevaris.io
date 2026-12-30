@@ -7,7 +7,7 @@ import type { Neighbor } from '@/lib/previews/site/build'
 /**
  * What OPS does when you paste a listing, from the command line. For trying out changes to the generator.
  *
- *   npx -y tsx scripts/preview-ai.ts listing.txt [--no-search] [--without=<slug>]
+ *   npx -y tsx scripts/preview-ai.ts listing.txt [--no-search] [--playful] [--without=<slug>]
  *
  * Writes .preview-shots/<listing>.json, ready for scripts/preview.ts check and publish --draft.
  */
@@ -36,6 +36,7 @@ async function main() {
   let cost = 0
   const look = await until(async () => finishLookup(await lookup, text))
   cost += look.cost
+  if (process.argv.includes('--playful')) look.facts.style = 'playful'
   console.log(`${seconds()} looked up with ${MODELS.lookup}, $${look.cost.toFixed(3)}\n${JSON.stringify(look.facts, null, 1)}`)
   let job: string | undefined = await startWriting(look.facts, text, neighbors)
   let round = 0

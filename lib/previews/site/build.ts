@@ -4,7 +4,8 @@ import { applyPreviewDefaults } from '../helpers'
 import type { PreviewConfig } from '../types'
 import { previewFileSchema, type PreviewFile, type SiteConfig } from './spec'
 import { basesFor, fontsFor, contrast, distance } from './theme'
-import { isBright, SPLASH_PHOTOS, tradePreset, tradeTemplateId, TRADES, type TradePreset } from './trades'
+import { SPLASH_PHOTOS } from './splash'
+import { isBright, tradePreset, tradeTemplateId, TRADES, type TradePreset } from './trades'
 
 // Everything between "a file about one shop" and "a preview in the database". No file system and no
 // database in here, so the script and OPS can both use it.
@@ -76,6 +77,9 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   const { palette } = file.look
   if (preset.cleaning && !palette) warn('look.palette', 'No colors of its own, so they are made from look.brand. Three chosen ones look better.')
   if (!preset.cleaning && file.look.layout) fix('look.layout', 'layout is only for cleaners')
+  const playful = file.look.layout === 'splash'
+  if (playful && preset.cleaning && !isBright(preset)) fix('look.layout', 'The playful page needs light backgrounds. Use split, poster or banner here.')
+  if (playful && palette && Math.min(distance(file.look.brand, palette.block), distance(file.look.brand, palette.pop)) < 60) fix('look.brand', 'The playful page uses block, pop and brand as three big colors. Make brand clearly different from the other two.')
   if (palette && (file.truckStudio || file.paintStudio || file.shopStudio || file.edition)) fix('look.palette', 'This page has a design of its own. Take palette out.')
   if (palette) {
     if (!isBright(preset) && contrast(palette.paper, '#FFFFFF') < 12) fix('look.palette.paper', 'Too light for a dark page. Use a deep tone, like #101D33 or #14231F.')
@@ -169,6 +173,10 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
     file.problems.forEach((item, index) => { if (site.problems.some((said) => words(said.says) === words(item.says))) fix(`problems.${index}`, `${other.slug} already says this. Write this shop’s own line.`) })
     const block = palette?.block || file.look.brand, theirs = site.look.palette?.block || site.look.brand
     const pop = palette?.pop, theirPop = site.look.palette?.pop
+    // A playful page and a classic one never look alike. Two playful ones share five color sets, so that is a hint and not a stop.
+    const theirsPlayful = site.look.layout === 'splash'
+    if (playful !== theirsPlayful) continue
+    if (playful) { if (distance(block, theirs) < 45) warn('look.palette', `${other.slug} is playful in the same colors. Fine in another town, otherwise take another set.`); continue }
     if (pop && theirPop && distance(block, theirs) < 45 && distance(pop, theirPop) < 45) fix('look.palette', `${other.slug} has nearly the same two colors. Change block or pop.`)
     const alike = preset.cleaning || (pop && theirPop) ? distance(block, theirs) < 45 : site.look.base === file.look.base
     if (site.hero.photo === file.hero.photo && alike) fix('look', `${other.slug} is the same trade with the same photo and background. Change one of them.`)

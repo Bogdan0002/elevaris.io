@@ -1,0 +1,59 @@
+{
+  "trade": "cleaning",
+  "business": {
+    "name": "Mop Stars Cleaning",
+    "city": "Chattanooga",
+    "state": "TN",
+    "phone": "(423) 555-0178",
+    "mobile": true
+  },
+  "areas": ["Chattanooga", "Red Bank", "Hixson", "East Ridge", "Signal Mountain", "Ooltewah"],
+  "look": {
+    "base": "linen",
+    "brand": "#2456D6",
+    "palette": { "paper": "#FFFCF2", "block": "#FDCD27", "pop": "#FF8DB4" },
+    "font": "round",
+    "layout": "splash",
+    "wordmark": { "shape": "circle", "letters": "MS", "top": "Mop Stars", "bottom": "Cleaning" }
+  },
+  "hero": {
+    "photo": 289,
+    "lines": ["Live like a rock star.", "*We do the morning after.*"],
+    "text": "Cereal in the couch, glitter in the grout, something purple on the ceiling. Wipe the kitchen on this page, tell us about yours, and we’ll send a price.",
+    "button": "Wipe the kitchen"
+  },
+  "services": [
+    { "topic": "regular", "name": "The Regular Gig", "text": "Every week or every other. Kitchen, bathrooms, dust, floors. You come home and the counter is a counter again." },
+    { "topic": "deep", "name": "The Big One", "text": "Behind the toilet. Under the toaster. On top of the fridge, where time stopped in 2019." },
+    { "topic": "bathroom", "name": "Bathrooms", "text": "Hair spray on the mirror, soap on the door, and a ring in the tub nobody will claim." },
+    { "topic": "kitchen", "name": "Kitchens", "text": "The stove remembers every pancake you ever flipped. We help it forget." },
+    { "topic": "pets", "name": "Homes With Pets", "text": "The cat has opinions about the vacuum. We’ve heard them all and we keep going." },
+    { "topic": "move", "name": "Moving Out", "text": "Crayon on the wall, one sock in the dryer, a pizza coupon behind the oven. Then keys on the counter." }
+  ],
+  "about": {
+    "title": ["Two bridges,", "a lot of bathrooms"],
+    "text": [
+      "Mop Stars cleans on both sides of the river. Little brick houses in Red Bank, tall ones on Signal Mountain with stairs that never end, and apartments downtown where the pollen comes in anyway.",
+      "Don’t clean before we come. Everybody does it, and then we both feel silly. Kick the shoes aside and open the door."
+    ],
+    "photo": 288
+  },
+  "facts": ["Worst room first", "One room or all of them", "Cats may supervise", "Every week or just once"],
+  "problems": [
+    { "topic": "kitchen", "says": "I think that used to be soup." },
+    { "topic": "bathroom", "says": "We just keep the light off in there." },
+    { "topic": "pets", "says": "It’s not a rug. It’s the cat." },
+    { "topic": "regular", "says": "My mother-in-law lands at six." }
+  ],
+  "closing": "Which door stays shut?",
+  "slogan": "You make the noise. We’ll do the floors.",
+  "demo": {
+    "request": "2 bedrooms near the river, two cats, one birthday party yesterday.",
+    "question": "Oh no. How many rooms got it?",
+    "reply": "All of them. 2 bedrooms, 1 bath. There’s frosting on the lamp."
+  },
+  "brief": {
+    "show": ["Chattanooga", "river"],
+    "avoid": ["window washing"]
+  }
+}

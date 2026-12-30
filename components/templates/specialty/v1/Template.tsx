@@ -173,6 +173,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
           <SplashServices />
           <SplashSteps />
           <SplashAbout />
+          {!presentation.gallery.isExample && <DayGallery />}
           {hasReviews(presentation) && <DayReviews />}
           <DayVisit />
           <DayClose />
@@ -257,11 +258,13 @@ function Daylight({ children }: { children: ReactNode }) {
   )
   if (day) {
     const rgb = (hex: string) => hexToRgb(hex).replace(/,/g, '')
+    /** What reads on a button in the text color of a field. */
+    const chip = (text: string) => (text === '#FFFFFF' ? day.ink : bg)
     return (
       <div className={`sp-day text-white ${light ? 'sp-light' : ''} ${day.layout === 'splash' ? 'sp-splash' : ''}`} style={Object.fromEntries(Object.entries({
         'ink-rgb': rgb(day.ink), 'page-ink-rgb': rgb(day.ink), deep: light?.deep || '#060607', block: day.block, 'on-block-rgb': rgb(day.onBlock), 'block-button': day.blockButton, 'on-block-button': day.onBlockButton,
         pop: day.pop, 'on-pop-rgb': rgb(day.onPop), 'pop-button': day.popButton, 'on-pop-button': day.onPopButton, 'page-brand': brand, 'page-on-brand': onBrand, 'page-mark': mark || brand,
-        ...(day.layout === 'splash' ? { paper: bg, 'on-brand-rgb': rgb(onBrand || '#FFFFFF') } : {}),
+        ...(day.layout === 'splash' ? { paper: bg, 'on-brand-rgb': rgb(onBrand || '#FFFFFF'), 'block-chip': chip(day.onBlock), 'pop-chip': chip(day.onPop), 'brand-chip': chip(onBrand || '#FFFFFF') } : {}),
       }).map(([key, value]) => [`--${key}`, value]))}>
         {children}
       </div>

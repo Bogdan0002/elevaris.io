@@ -51,6 +51,16 @@ function Bubbles({ count = BUBBLES.length }: { count?: number }) {
   )
 }
 
+/** The round badge: their Google stars, or the first fact that fits in a circle. */
+function useBadge() {
+  const { presentation, profile } = useSpecialty()
+  const { tx } = useLocale()
+  const { rating, reviewCount } = presentation
+  if (rating) return <><span className="block text-[1.7rem] leading-none md:text-[3rem]">{rating.toFixed(1)}</span><span className="mt-1 block text-[11px] leading-tight md:text-base md:leading-tight">{reviewCount ? `${reviewCount} ${tx(reviewCount === 1 ? 'Google review' : 'Google reviews')}` : tx('on Google')}</span></>
+  const fits = profile.copy.facts.map((item) => tx(item)).find((item) => item.length <= 28 && item.split(' ').every((word) => word.length <= 10))
+  return fits ? <span>{fits}</span> : null
+}
+
 /** The part between *stars* sits on a strip of color. */
 function Line({ text }: { text: string }) {
   return <>{text.split('*').map((part, index) => (index % 2 ? <span key={index} className="splash-mark">{part}</span> : <span key={index}>{part}</span>))}</>
@@ -69,17 +79,19 @@ export function SplashHero() {
   const rise = (delay: number) => ({ initial: still ? false as const : { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const } })
   const stick = (delay: number, turn: number) => ({ initial: still ? false as const : { opacity: 0, scale: 0.4, rotate: turn * 4 }, animate: { opacity: 1, scale: 1, rotate: turn }, transition: { type: 'spring' as const, stiffness: 240, damping: 14, delay } })
   const start = () => (profile.hero.primaryHref ? openTool(profile.hero.primaryHref) : requestQuote(profile.hero.primaryOption))
-  const facts = profile.copy.facts
+  const badge = useBadge()
+  const { melts } = profile.hero
   return (
     <section id="top" className="on-block relative overflow-hidden bg-[var(--block)] pt-[4.5rem] md:pt-[5.5rem]">
       <div className="relative md:min-h-[clamp(34rem,calc(100svh-8.5rem),52rem)]">
-        <div className="relative md:absolute md:inset-y-0 md:right-0 md:w-[60%]">
+        <div className={melts ? 'relative md:absolute md:inset-y-0 md:right-0 md:w-[60%]' : 'relative mx-6 pt-6 md:absolute md:bottom-24 md:right-[max(2.5rem,calc(50vw-41.5rem))] md:top-9 md:mx-0 md:w-[43%] md:pt-0'}>
+          {!melts && <span aria-hidden className="splash-blob absolute -bottom-2 -left-3 right-3 top-8 -rotate-6 bg-[var(--pop)] md:-bottom-5 md:-left-6 md:right-4 md:top-4" />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={presentation.heroImage} alt="" style={{ objectPosition: profile.hero.focus || '50% 50%' }} className="splash-photo h-[56vw] w-full object-cover md:h-full" />
-          {facts[0] && <motion.p {...stick(0.55, -9)} className="splash-sticker on-coral absolute bottom-[9%] right-[4%] flex h-24 w-24 items-center justify-center rounded-full bg-[var(--page-brand)] p-2.5 text-center text-[13px] font-extrabold leading-[1.1] text-white md:bottom-[13%] md:right-[7%] md:h-40 md:w-40 md:p-5 md:text-[1.3rem]">{tx(facts[0])}</motion.p>}
+          <img src={presentation.heroImage} alt="" style={{ objectPosition: profile.hero.focus || '50% 50%' }} className={melts ? 'splash-photo h-[56vw] w-full object-cover md:h-full' : 'splash-blob relative h-[58vw] w-full object-cover md:h-full'} />
+          {badge && <motion.div {...stick(0.55, -9)} className={`splash-sticker on-coral absolute z-[1] ${melts ? 'bottom-[9%] right-[4%] md:bottom-[13%] md:right-[7%]' : 'bottom-0 left-0 md:bottom-[3%] md:left-[3%]'} flex h-24 w-24 items-center justify-center rounded-full bg-[var(--page-brand)] p-2.5 text-center text-[13px] font-extrabold leading-[1.1] text-white md:h-40 md:w-40 md:p-5 md:text-[1.3rem]`}><div>{badge}</div></motion.div>}
         </div>
         <Bubbles />
-        <div className={`${wide} pointer-events-none relative flex flex-col justify-center pb-16 md:min-h-[clamp(34rem,calc(100svh-8.5rem),52rem)] md:pb-24 md:pt-6`}>
+        <div className={`${wide} pointer-events-none relative flex flex-col justify-center pb-16 md:min-h-[clamp(34rem,calc(100svh-8.5rem),52rem)] md:pb-24 md:pt-6 ${melts ? '' : 'pt-5'}`}>
           <div className="pointer-events-auto grid gap-4 md:max-w-[50vw] md:gap-7">
             <motion.h1 {...rise(0)} style={size} className={`${heading} text-[length:var(--h-phone)] !leading-[1.02] text-white md:text-[length:var(--h)]`}>
               {lines.map((line) => <span key={line} className="block"><Line text={line} /></span>)}
@@ -151,23 +163,26 @@ export function SplashServices() {
   const { tx } = useLocale()
   const heading = useHeading()
   const open = (service: (typeof presentation.services)[number]) => openTarget(profile.services.find((item) => item.key === service.key)) || requestQuote(service.option, service.name)
+  const cards = presentation.services.slice(0, 6), more = presentation.services.slice(6)
+  /** Four and five cards fill their rows too. */
+  const big = (index: number) => cards.length === 4 || (cards.length === 5 && index > 2)
   return (
     <section id="services" className="scroll-mt-20 bg-[var(--bg)] pb-28 pt-10 md:pb-44 md:pt-16">
       <div className={wide}>
         <Reveal><h2 className={`${heading} ${h2} max-w-4xl`}>{tx(profile.copy.servicesTitle[0])} {tx(profile.copy.servicesTitle[1])}</h2></Reveal>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-14 md:gap-7 lg:grid-cols-3">
-          {presentation.services.map((service, index) => (
-            <li key={service.name} className="flex">
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-14 md:gap-7 lg:grid-cols-6">
+          {cards.map((service, index) => (
+            <li key={service.name} className={`flex ${big(index) ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
               <Reveal delay={(index % 3) * 0.08} className="flex w-full">
                 <button type="button" data-service={service.key} onClick={() => open(service)} className={`${FIELDS[(index + Math.floor(index / 3)) % 3]} group flex w-full flex-col overflow-hidden rounded-[2rem] text-left transition-transform duration-300 hover:-translate-y-2 ${index % 2 ? 'hover:rotate-1' : 'hover:-rotate-1'}`}>
-                  <span className="splash-dip block aspect-[4/3] w-full overflow-hidden">
+                  <span className={`splash-dip block aspect-[4/3] w-full overflow-hidden ${big(index) ? 'lg:aspect-[2/1]' : ''}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={service.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </span>
                   <span className="flex grow flex-col p-6 pt-4 md:p-7 md:pt-5">
                     <span className="flex items-center justify-between gap-4">
                       <span className={`${heading} text-[1.9rem] !leading-[1.04] text-white md:text-[2.2rem]`}>{service.name}</span>
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--ink-rgb))] text-[var(--paper)] transition-transform duration-300 group-hover:-rotate-45"><ArrowRight className="h-5 w-5" strokeWidth={3} /></span>
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(var(--white-rgb))] text-[var(--chip)] transition-transform duration-300 group-hover:-rotate-45"><ArrowRight className="h-5 w-5" strokeWidth={3} /></span>
                     </span>
                     <span className="mt-3 text-[17px] font-medium leading-relaxed text-white">{service.description}</span>
                   </span>
@@ -176,6 +191,11 @@ export function SplashServices() {
             </li>
           ))}
         </ul>
+        {more.length > 0 && (
+          <ul className="mt-7 flex flex-wrap gap-3">
+            {more.map((service, index) => <li key={service.name}><button type="button" data-service={service.key} onClick={() => open(service)} className={`${FIELDS[index % 3]} group inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-[17px] font-extrabold text-white transition-transform hover:-translate-y-1`}>{service.name}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={3} /></button></li>)}
+          </ul>
+        )}
       </div>
     </section>
   )
@@ -197,7 +217,7 @@ export function SplashSteps() {
           {data.steps.map((step, index) => (
             <li key={step.title}>
               <Reveal delay={index * 0.1} className="flex gap-5 md:flex-col md:items-center md:text-center">
-                <span aria-hidden className={`${heading} ${index % 2 ? 'rotate-6 bg-[var(--page-brand)]' : '-rotate-6 bg-[var(--pop)]'} splash-sticker flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-4xl text-[rgb(var(--ink-rgb))] md:h-28 md:w-28 md:text-6xl`}>{index + 1}</span>
+                <span aria-hidden className={`${heading} ${index % 2 ? 'on-coral rotate-6 bg-[var(--page-brand)]' : 'on-pop -rotate-6 bg-[var(--pop)]'} splash-sticker flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-4xl text-white md:h-28 md:w-28 md:text-6xl`}>{index + 1}</span>
                 <span>
                   <span className={`${heading} block text-[1.7rem] !leading-[1.08] text-white md:mt-3 md:text-[2.1rem]`}>{tx(step.title)}</span>
                   <span className="mt-2 block max-w-sm text-[17px] font-medium leading-relaxed text-white">{tx(step.text)}</span>

@@ -8,6 +8,7 @@ import { CUT_LOGO } from '@/lib/previews/site/cut-logo'
 import type { PreviewFile } from '@/lib/previews/site/spec'
 import { logoColors } from '@/lib/previews/site/logo-colors'
 import { BASES, FONTS, LAYOUTS, basesFor, fontsFor, lookFromLogo, paletteFrom, type LayoutKey } from '@/lib/previews/site/theme'
+import { SPLASH_HEROES, SPLASH_KEYS, SPLASH_LOOKS, SPLASH_PHOTOS, splashFromLogo, splashHeroes, splashKeyOf, type SplashKey } from '@/lib/previews/site/splash'
 import { TRADES, TRADE_KEYS, isBright, type TradeKey, type TradePreset } from '@/lib/previews/site/trades'
 import { pexels } from '@/lib/previews/specialty/presentation'
 
@@ -30,7 +31,7 @@ interface Published { url: string; updated: boolean }
 
 /** The page in the colors of the logo. A gray or black logo changes nothing. */
 function inLogoColors(file: PreviewFile, colors: string[] = []): PreviewFile {
-  const own = lookFromLogo(colors, !isBright(TRADES[file.trade]))
+  const own = isPlayful(file) ? splashFromLogo(colors) : lookFromLogo(colors, !isBright(TRADES[file.trade]))
   if (!own) return file
   return { ...file, look: { ...file.look, brand: own.brand, ...(ownDesign(file) ? {} : { palette: own.palette }) } }
 }
@@ -38,6 +39,33 @@ function inLogoColors(file: PreviewFile, colors: string[] = []): PreviewFile {
 const colorsOf = (file: PreviewFile) => file.look.palette || paletteFrom(file.look.brand, !isBright(TRADES[file.trade]))
 /** Pages with a big studio of their own keep the colors made for it. */
 const ownDesign = (file: PreviewFile) => Boolean(file.truckStudio || file.paintStudio || file.shopStudio || file.edition)
+
+/** The playful page (v2) is for cleaners with a light page. */
+const canPlay = (trade: TradeKey) => Boolean((TRADES[trade] as TradePreset).cleaning) && isBright(TRADES[trade])
+const isPlayful = (file: PreviewFile) => file.look.layout === 'splash'
+const isWall = (id: unknown) => SPLASH_HEROES.some((item) => item.id === id)
+
+/** One of the five color sets, with the photo that belongs to it. */
+function inSet(file: PreviewFile, key: SplashKey): PreviewFile {
+  const { brand, palette, hero } = SPLASH_LOOKS[key]
+  const opens = file.trade === 'cleaning' || isWall(file.hero.photo)
+  return { ...file, look: { ...file.look, layout: 'splash', brand, palette }, hero: { ...file.hero, photo: opens ? hero : file.hero.photo } }
+}
+
+/** Same words, other design. */
+function restyled(file: PreviewFile, playful: boolean, colors?: string[]): PreviewFile {
+  if (playful) {
+    const next = inSet(file, 'pool')
+    return colors?.length ? inLogoColors(next, colors) : next
+  }
+  const { layout: _layout, ...look } = file.look
+  const own = (id?: number) => (SPLASH_PHOTOS.some((item) => item.id === id) ? undefined : id)
+  const { photo: about, ...story } = file.about
+  return {
+    ...file, look, hero: { ...file.hero, photo: isWall(file.hero.photo) ? TRADES[file.trade].heroes[0].id : file.hero.photo },
+    about: own(about) ? file.about : story, services: file.services.map(({ photo, ...item }) => (own(photo) ? { ...item, photo } : item)),
+  }
+}
 
 const EMPTY: Work = { text: '', findings: [], cost: 0, seconds: 0 }
 const SAVED = 'elevaris_ops_site'
@@ -74,6 +102,7 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
   const [work, setWork] = useState<Work>(EMPTY)
   const [search, setSearch] = useState(true)
   const [trade, setTrade] = useState<TradeKey | ''>('')
+  const [playful, setPlayful] = useState(false)
   const [step, setStep] = useState('')
   const [error, setError] = useState('')
   const [notVehicle, setNotVehicle] = useState(false)
@@ -167,7 +196,8 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
     setStep(search ? 'Looking the business up' : 'Reading what you pasted')
     const { job } = await ask<{ job: string }>({ step: 'lookup', text: work.text, search })
     const answer = await until<Lookup>({ step: 'looked-up', job, text: work.text }, mine)
-    const shop = { ...answer.facts, ...(trade ? { trade } : {}), ...(work.colors?.length ? { brandColor: work.colors.join(', ') } : {}) }
+    const shop: ShopFacts = { ...answer.facts, ...(trade ? { trade } : {}), ...(work.colors?.length ? { brandColor: work.colors.join(', ') } : {}) }
+    if (playful && shop.trade !== 'none' && canPlay(shop.trade)) shop.style = 'playful'
     const base: Work = { ...EMPTY, text: work.text, facts: shop, cost: answer.cost, logoUrl: work.logoUrl, colors: work.colors }
     keep(base)
     if (shop.trade === 'none') { setNotVehicle(true); return }
@@ -183,7 +213,7 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
     const { job } = await ask<{ job: string }>({ step: 'change', job: work.job, wish, file })
     // The facts on the page may have been corrected by hand, and those stay.
     const { business } = file
-    const shop: ShopFacts = { ...facts, name: business.name, city: business.city, state: business.state, phone: business.phone, address: business.address, email: business.email, hours: business.hours, rating: business.rating, reviewCount: business.reviewCount, placeId: business.placeId, profileUrl: business.profileUrl, mobile: Boolean(business.mobile), towns: file.areas }
+    const shop: ShopFacts = { ...facts, name: business.name, city: business.city, state: business.state, phone: business.phone, address: business.address, email: business.email, hours: business.hours, rating: business.rating, reviewCount: business.reviewCount, placeId: business.placeId, profileUrl: business.profileUrl, mobile: Boolean(business.mobile), towns: file.areas, style: isPlayful(file) ? 'playful' : undefined }
     await follow(job, shop, 1, work, started, mine)
     setWish('')
   })
@@ -265,6 +295,11 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
                 ))}
               </select>
             </label>
+            {(!trade || canPlay(trade)) && <label className="flex items-center gap-2">Cleaner design
+              <select value={playful ? 'playful' : ''} disabled={busy} onChange={(event) => setPlayful(event.target.value === 'playful')} className="rounded-lg border border-white/15 bg-[#0C0B0E] px-2 py-1.5 text-sm text-white">
+                <option value="">Classic</option><option value="playful">Playful (v2)</option>
+              </select>
+            </label>}
             <label className={`${quiet} cursor-pointer`}><ImagePlus className="h-4 w-4" />{work.logoUrl ? 'Change logo' : 'Add their logo'}
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={busy} onChange={(event) => { upload('logo', event.target.files?.[0]); event.target.value = '' }} />
             </label>
@@ -323,7 +358,7 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
               {field('Text under it', ['hero', 'text'], { long: true, max: 200 })}
               {field('Button', ['hero', 'button'], { max: 24, optional: true })}
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {preset.heroes.map((photo) => (
+                {(isPlayful(file) ? splashHeroes(file.trade, preset.heroes) : preset.heroes).map((photo) => (
                   <button key={photo.id} type="button" title={photo.label} aria-label={photo.label} aria-pressed={!work.heroUrl && file.hero.photo === photo.id} disabled={busy} onClick={() => { setWork({ ...work, heroUrl: undefined, file: put(file, ['hero', 'photo'], photo.id) }); setDirty(true) }} className={`overflow-hidden rounded-lg border-2 ${!work.heroUrl && file.hero.photo === photo.id ? 'border-[#FF6A55]' : 'border-transparent'}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={pexels(photo.id, 240)} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
@@ -335,9 +370,17 @@ export function SiteGenerator({ onPublished, onOther }: { onPublished: () => voi
               </label>
             </>, wrongIn('hero'), true)}
             {group('Colors and letters', <div className="grid gap-3 sm:grid-cols-3">
+              {canPlay(file.trade) && <div className="sm:col-span-3">
+                <div className="flex gap-2" role="group" aria-label="Design">
+                  {([['Classic', false], ['Playful (v2)', true]] as const).map(([label, on]) => <button key={label} type="button" aria-pressed={isPlayful(file) === on} disabled={busy} onClick={() => { if (isPlayful(file) === on) return; setWork({ ...work, file: restyled(file, on, work.colors) }); setDirty(true); setPublished(null) }} className={`${quiet} ${isPlayful(file) === on ? 'border-[#FF6A55] bg-white/10' : ''}`}>{label}</button>)}
+                </div>
+                {isPlayful(file) && <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Color set">
+                  {SPLASH_KEYS.map((key) => { const { name, mood, brand, palette } = SPLASH_LOOKS[key]; const on = splashKeyOf(file.look.palette) === key; return <button key={key} type="button" title={mood} aria-pressed={on} disabled={busy} onClick={() => { setWork({ ...work, file: inSet(file, key) }); setDirty(true); setPublished(null) }} className={`${quiet} ${on ? 'border-[#FF6A55] bg-white/10' : ''}`}><span aria-hidden className="flex -space-x-1">{[palette.block, palette.pop, brand].map((color) => <span key={color} style={{ background: color }} className="h-4 w-4 rounded-full" />)}</span>{name}</button> })}
+                </div>}
+              </div>}
               <label className="block text-xs text-[#A8A5AE]">{ownDesign(file) ? 'Main color' : 'Buttons'}<input type="color" value={file.look.brand} disabled={busy} onChange={(event) => set(['look', 'brand'], event.target.value)} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" /></label>
               {!ownDesign(file) && ([['block', 'Big color field'], ['pop', 'Second color field'], ['paper', 'Page']] as const).map(([key, label]) => <label key={key} className="block text-xs text-[#A8A5AE]">{label}<input type="color" value={colorsOf(file)[key]} disabled={busy} onChange={(event) => set(['look', 'palette'], { ...colorsOf(file), [key]: event.target.value })} className="mt-1 h-10 w-full cursor-pointer rounded-lg border border-white/15 bg-[#0C0B0E]" />{at(`look.palette.${key}`).map((item) => <span key={item} className="mt-1 block text-red-300">{item}</span>)}</label>)}
-              {preset.cleaning && <label className="block text-xs text-[#A8A5AE]">First screen<select value={file.look.layout || ''} disabled={busy} onChange={(event) => set(['look', 'layout'], (event.target.value || undefined) as LayoutKey | undefined)} className={`${input} mt-1`}><option value="">picked for you</option>{Object.entries(LAYOUTS).map(([key, mood]) => <option key={key} value={key}>{key}: {mood}</option>)}</select></label>}
+              {preset.cleaning && !isPlayful(file) && <label className="block text-xs text-[#A8A5AE]">First screen<select value={file.look.layout || ''} disabled={busy} onChange={(event) => set(['look', 'layout'], (event.target.value || undefined) as LayoutKey | undefined)} className={`${input} mt-1`}><option value="">picked for you</option>{Object.entries(LAYOUTS).map(([key, mood]) => <option key={key} value={key}>{key}: {mood}</option>)}</select></label>}
               {!file.look.palette && !isBright(preset) && <label className="block text-xs text-[#A8A5AE]">Background<select value={file.look.base} disabled={busy} onChange={(event) => set(['look', 'base'], event.target.value)} className={`${input} mt-1`}>{basesFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {BASES[key].mood}</option>)}</select></label>}
               <label className="block text-xs text-[#A8A5AE]">Letters<select value={file.look.font} disabled={busy} onChange={(event) => set(['look', 'font'], event.target.value)} className={`${input} mt-1`}>{fontsFor(isBright(preset)).map((key) => <option key={key} value={key}>{key}: {FONTS[key].mood}</option>)}</select></label>
               {Boolean(work.colors?.length) && <button type="button" disabled={busy} onClick={() => { setWork({ ...work, file: inLogoColors(file, work.colors) }); setDirty(true); setPublished(null) }} className={`${quiet} self-end`}>{work.colors!.map((item) => <span key={item} style={{ background: item }} className="h-4 w-4 rounded-full" />)}Use the logo’s colors</button>}

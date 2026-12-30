@@ -62,7 +62,7 @@ Then read the closest one: `previews/_mechanic-reference.json`, `previews/_detai
 | `about` | Real place, real roads, the cars people there drive. |
 | `look.base`, `look.brand` | From their logo or sign. No logo colors: pick what fits the town and the trade, and make it differ from the last preview. |
 | `look.palette` | The most important choice on the page. `block` is the big color field, `pop` the second color, `paper` the page: nearly white for cleaners, a deep tone that isn’t plain black for vehicles; `look.brand` is the buttons. From the logo when there is one. Otherwise take the idea from the name, the headline or the town, and look at the other files in `previews/cleaners/` so no two pages look related. |
-| `look.layout` | Cleaners only. How the first screen is built: `split`, `poster` or `banner`. A fourth one, `splash`, is a loud, playful page with its own photos (281 to 288, also as `photo` on a service). Only when somebody asks for something fun. |
+| `look.layout` | Cleaners only. How the first screen is built: `split`, `poster` or `banner`. A fourth one, `splash`, is the playful page (v2), see below. Only when somebody asks for something fun, playful or "v2". |
 | `look.logo` | Path or link to the real logo. Set `logoPlate: true` when it is dark. No logo online: use `wordmark`. |
 | `demo` | A real message from one of their customers: the problem, then the vehicle. |
 | `business.mobile` | `true` when they drive to the customer. |
@@ -80,6 +80,14 @@ Pick the trade by what most of the work is. Each kind has its own tool, photos, 
 | `carpet-cleaning` | pulls a carpet wand and watches the tank fill |
 | `air-duct` | runs a brush through a duct, a vent or a dryer hose |
 | `hood-cleaning` | scrapes grease off a restaurant hood. This one uses the dark backgrounds and letters |
+
+**The playful page (v2) for cleaners.** `look.layout: "splash"`, for every trade above except `hood-cleaning`. In OPS it is "Playful (v2)" under "Cleaner design". Read `previews/_cleaning-splash-reference.json` instead of the other reference.
+- Colors: five sets that work, each with its own first photo: `pool` 281, `lemon` 289, `bubblegum` 290, `lilac` 291, `apple` 292. `options <trade>` prints their colors. Take the set the last playful page did not use. With a logo, use its colors: any other photo or color gets a round frame by itself.
+- `block`, `pop` and `look.brand` have to be three different colors.
+- House cleaners get the bright service photos (282 to 287) and the about photo (288) by themselves. All others keep the photos of their own trade.
+- The voice is a joke about the mess, never about the customer, and the visitor still knows after one line what they do. Service names can be funny as long as people know what they buy. Facts stay facts.
+- The round badge shows the Google rating, or the first item in `facts` of up to 28 characters.
+- A second version for the same business gets its own slug ending in `-v2`, so the first link keeps working.
 
 The voice for each kind is `voice` in `lib/previews/site/cleaning-kinds.ts`. Read it before writing. Finished pages are in `previews/cleaners/`. Lawn care has no trade here.
 

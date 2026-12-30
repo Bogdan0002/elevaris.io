@@ -41,7 +41,7 @@ export function DayHeader() {
   const phone = config.business.phone
   const links = [
     { href: '#services', label: 'Services' },
-    ...(presentation.modules.includes('gallery') && profile.theme.day?.layout !== 'splash' ? [{ href: '#gallery', label: 'Photos' }] : []),
+    ...(presentation.modules.includes('gallery') && (profile.theme.day?.layout !== 'splash' || !presentation.gallery.isExample) ? [{ href: '#gallery', label: 'Photos' }] : []),
     { href: '#about', label: 'About' },
     ...(profile.theme.day?.layout !== 'splash' || hasReviews(presentation) ? [{ href: '#reviews', label: 'Reviews' }] : []),
     { href: '#visit', label: 'Area' },

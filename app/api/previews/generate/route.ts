@@ -20,7 +20,7 @@ const strings = z.array(z.string().max(300)).max(20)
 const facts = z.object({
   trade: z.enum(TRADE_KEYS), name: z.string().min(1).max(60), city: z.string().min(1).max(40), state: z.string().regex(/^[A-Z]{2}$/), phone: z.string().min(10).max(20),
   address: z.string().max(120).optional(), email: z.string().max(80).optional(), hours: z.string().max(300).optional(), rating: z.number().optional(), reviewCount: z.number().optional(),
-  placeId: z.string().max(200).optional(), profileUrl: z.string().max(1000).optional(), mobile: z.boolean(), different: z.string().max(300).optional(), brandColor: z.string().max(40).optional(),
+  placeId: z.string().max(200).optional(), profileUrl: z.string().max(1000).optional(), mobile: z.boolean(), different: z.string().max(300).optional(), brandColor: z.string().max(40).optional(), style: z.literal('playful').optional(),
   services: strings, notOffered: strings, mustShow: strings, towns: strings, verified: strings, conflicts: strings, notes: strings,
   online: z.array(z.object({ what: z.string().max(30), value: z.string().max(300), source: z.string().max(400) })).max(20),
 })

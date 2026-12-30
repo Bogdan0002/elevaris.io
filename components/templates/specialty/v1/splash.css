@@ -1,5 +1,12 @@
 /* look.layout "splash". Everything is inside .sp-splash, so no other page changes. */
+.sp-splash .on-block {
+  --chip: var(--block-chip);
+}
+.sp-splash .on-pop {
+  --chip: var(--pop-chip);
+}
 .sp-splash .on-coral {
+  --chip: var(--brand-chip);
   --white-rgb: var(--on-brand-rgb);
   --mark: rgb(var(--on-brand-rgb));
 }
@@ -17,6 +24,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: none;
+  line-height: 1.25;
 }
 @media (min-width: 768px) {
   .sp-splash [data-wordmark] > span:last-child > span:last-child {
@@ -35,8 +43,8 @@
   justify-content: center;
   gap: 0.75rem;
   border-radius: 999px;
-  background: rgb(var(--ink-rgb));
-  color: var(--paper);
+  background: rgb(var(--white-rgb));
+  color: var(--chip);
   padding: 0 2rem;
   font-size: 1.15rem;
   font-weight: 800;
@@ -57,6 +65,7 @@
   display: inline-block;
   padding: 0 0.16em 0.04em;
   margin-left: -0.06em;
+  color: rgb(var(--on-pop-rgb));
 }
 .sp-splash .splash-mark::before {
   content: '';
@@ -78,6 +87,11 @@
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20%);
     mask-image: linear-gradient(to right, transparent 0, #000 20%);
   }
+}
+
+/* Any other photo sits in a soap blob, with the second color peeking out behind it. */
+.sp-splash .splash-blob {
+  border-radius: 56% 44% 47% 53% / 46% 52% 48% 54%;
 }
 
 .sp-splash .splash-sticker {

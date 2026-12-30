@@ -2,8 +2,10 @@ import OpenAI from 'openai'
 import type { Response as Answer } from 'openai/resources/responses/responses'
 import { checkPreviewFile, parsePreviewFile, sentencesOf, type Finding, type Neighbor } from '@/lib/previews/site/build'
 import type { PreviewFile } from '@/lib/previews/site/spec'
-import { tradePreset, TRADES, type TradeKey } from '@/lib/previews/site/trades'
+import { SPLASH_HEROES, SPLASH_LOOKS, type SplashKey } from '@/lib/previews/site/splash'
+import { isBright, tradePreset, TRADES, type TradeKey } from '@/lib/previews/site/trades'
 import cleaning from '@/previews/_cleaning-reference.json'
+import splash from '@/previews/_cleaning-splash-reference.json'
 import collision from '@/previews/_collision-reference.json'
 import detailing from '@/previews/_detailing-reference.json'
 import mechanic from '@/previews/_mechanic-reference.json'
@@ -29,8 +31,12 @@ const openai = () => {
   return (client ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 2, timeout: 25_000 }))
 }
 
-const REFERENCES = [mechanic, collision, detailing, tires, cleaning].map((raw) => parsePreviewFile(raw).file!)
-const referenceFor = (trade: TradeKey) => {
+const REFERENCES = [mechanic, collision, detailing, tires, cleaning, splash].map((raw) => parsePreviewFile(raw).file!)
+/** Only cleaners with a light page have the playful one, whatever the request says. */
+const isPlayful = (facts: Pick<ShopFacts, 'style' | 'trade'>) => facts.style === 'playful' && facts.trade !== 'none' && Boolean(tradePreset(facts.trade).cleaning) && isBright(tradePreset(facts.trade))
+const isSplash = (item?: { look: { layout?: string } }) => item?.look.layout === 'splash'
+const referenceFor = (trade: TradeKey, playful: boolean) => {
+  if (playful) return REFERENCES.find(isSplash)!
   const kind = tradePreset(trade).cleaning ? 'cleaning' : ['collision', 'dent', 'glass', 'restoration'].includes(trade) ? 'collision' : ['detailing'].includes(trade) ? 'detailing' : ['tires', 'wheels', 'salvage', 'dealer'].includes(trade) ? 'tires' : 'mechanic'
   return REFERENCES.find((item) => item.trade === kind)!
 }
@@ -78,15 +84,17 @@ export async function finishLookup(job: string, text: string): Promise<Poll<{ fa
 export async function startWriting(facts: ShopFacts, text: string, neighbors: Neighbor[]): Promise<string> {
   if (facts.trade === 'none') throw new Error('This isn’t a vehicle or cleaning business.')
   const preset = tradePreset(facts.trade)
-  const same = neighbors.filter((item) => item.site?.trade === facts.trade)
+  const playful = isPlayful(facts)
+  const all = neighbors.filter((item) => item.site?.trade === facts.trade)
+  const same = all.filter((item) => isSplash(item.site) === playful)
   const answer = await openai().responses.create({
     model: MODELS.writer, background: true, store: true, instructions: WRITER_RULES,
     input: writerPrompt({
-      trade: facts.trade, preset, facts, text, reference: referenceFor(facts.trade),
+      trade: facts.trade, preset, facts, text, playful, reference: referenceFor(facts.trade, playful),
       taken: same.map((item) => `${item.site!.hero.photo} + ${item.site!.look.palette ? `${item.site!.look.palette.block}, ${item.site!.look.palette.pop}${item.site!.look.layout ? `, ${item.site!.look.layout}` : ''}` : `${item.site!.look.base}, ${item.site!.look.brand}`}`), headlines: neighbors.flatMap((item) => (item.site && item.headline) || []).slice(0, 40),
-      said: Array.from(new Set(same.flatMap((item) => item.site!.problems.map((problem) => problem.says)))).slice(0, 80),
+      said: Array.from(new Set(all.flatMap((item) => item.site!.problems.map((problem) => problem.says)))).slice(0, 80),
     }),
-    reasoning: { effort: 'medium' }, max_output_tokens: 16000, text: format('shop_page', writerSchema(preset)),
+    reasoning: { effort: 'medium' }, max_output_tokens: 16000, text: format('shop_page', writerSchema(preset, facts.trade, playful)),
   })
   return answer.id
 }
@@ -95,7 +103,13 @@ export async function startWriting(facts: ShopFacts, text: string, neighbors: Ne
 export function assemble(words: Record<string, unknown>, facts: ShopFacts): unknown {
   const look = words.look as { wordmark: { bottom: string | null } } & Record<string, unknown>
   const { bottom, ...mark } = look.wordmark
+  const playful = isPlayful(facts)
+  const { set, ...rest } = look as typeof look & { set?: SplashKey | 'own' }
+  const ready = playful && set && set !== 'own' ? SPLASH_LOOKS[set] : undefined
   const { headlineIdeas: _ideas, ...page } = words
+  // The wall in the photo and the big color belong together, so a ready set brings its own photo.
+  const hero = page.hero as { photo?: number } | undefined
+  if (ready && SPLASH_HEROES.some((item) => item.id === hero?.photo)) page.hero = { ...hero, photo: ready.hero }
   const own = facts.towns.some((town) => town.toLowerCase() === facts.city.toLowerCase())
   return {
     ...page,
@@ -105,7 +119,7 @@ export function assemble(words: Record<string, unknown>, facts: ShopFacts): unkn
       rating: facts.rating, reviewCount: facts.reviewCount, hours: facts.hours, mobile: facts.mobile || ['truck-road', 'roadside', 'tire-rescue'].includes(facts.trade) || tradePreset(facts.trade as TradeKey).cleaning || undefined,
     })),
     areas: own ? facts.towns : [facts.city, ...facts.towns].slice(0, 10),
-    look: { ...look, wordmark: bottom ? { ...mark, bottom } : mark },
+    look: { ...rest, ...(playful ? { layout: 'splash' } : {}), ...(ready ? { brand: ready.brand, palette: ready.palette } : {}), wordmark: bottom ? { ...mark, bottom } : mark },
     ...(facts.mustShow.length ? { brief: { show: facts.mustShow, avoid: facts.notOffered } } : {}),
     ...(facts.verified.length ? { verified: facts.verified } : {}),
   }
@@ -151,21 +165,21 @@ export async function finishWriting(job: string, round: number, facts: ShopFacts
   const { file, findings } = reviewFile(raw, neighbors, facts.notOffered)
   const open = fixes(findings)
   const again = round === 0 || (open && round < LAST_ROUND)
-  const next = again ? await follow(job, facts.trade as TradeKey, round === 0 ? EDITOR_PROMPT(open) : FIX_PROMPT(open), round === 0 ? 'medium' : 'low') : undefined
+  const next = again ? await follow(job, facts.trade as TradeKey, round === 0 ? EDITOR_PROMPT(open) : FIX_PROMPT(open), round === 0 ? 'medium' : 'low', isPlayful(facts)) : undefined
   return { pending: false, cost: costOf(answer), file, raw, findings, job: next, round: round + 1 }
 }
 
 /** The operator's own wish, on top of what the page says now. */
 export async function startChange(job: string, wish: string, file: PreviewFile): Promise<string> {
   const { business: _b, brief: _br, verified: _v, areas: _a, trade, ...current } = file
-  return follow(job, trade, CHANGE_PROMPT(wish, current), 'low')
+  return follow(job, trade, CHANGE_PROMPT(wish, current), 'low', isSplash(file))
 }
 
-async function follow(job: string, trade: TradeKey, input: string, effort: 'low' | 'medium'): Promise<string> {
+async function follow(job: string, trade: TradeKey, input: string, effort: 'low' | 'medium', playful: boolean): Promise<string> {
   if (!(trade in TRADES)) throw new Error('Unknown trade')
   const answer = await openai().responses.create({
     model: MODELS.writer, background: true, store: true, previous_response_id: job, instructions: WRITER_RULES, input,
-    reasoning: { effort }, max_output_tokens: 16000, text: format('shop_page', writerSchema(tradePreset(trade))),
+    reasoning: { effort }, max_output_tokens: 16000, text: format('shop_page', writerSchema(tradePreset(trade), trade, playful)),
   })
   return answer.id
 }

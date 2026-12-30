@@ -12,7 +12,8 @@ import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, sentencesOf } f
 import { compileSite, profileFor } from './compile'
 import type { PreviewFile } from './spec'
 import { ROOM_SCENES } from '../specialty/room-map'
-import { BASES, BASE_KEYS, FONT_KEYS, buildDayTheme, buildShopTheme, buildTheme, contrast, isLight, lookFromLogo, paletteFrom } from './theme'
+import { BASES, BASE_KEYS, FONT_KEYS, buildDayTheme, buildShopTheme, buildTheme, contrast, isLight, lookFromLogo, paletteFrom, distance } from './theme'
+import { SPLASH_KEYS, SPLASH_LOOKS, splashFromLogo } from './splash'
 import { strongColors } from './logo-colors'
 import { isBright, TRADES, TRADE_KEYS, type TradePreset } from './trades'
 
@@ -151,6 +152,22 @@ for (const brand of swatches) for (const block of swatches) for (const pop of [.
   assert.ok(contrast(theme.field!.onButton, theme.field!.button) >= 4.4 && contrast(theme.field!.button, theme.field!.color) >= 2.7, `${name}: button on the field`)
   assert.ok(contrast(theme.onBrand, theme.brand) >= 4.4, `${name}: button`)
 }
+/* The playful page for cleaners: five sets that keep their exact colors, and any logo gives three that differ. */
+for (const key of SPLASH_KEYS) {
+  const { brand, palette, hero } = SPLASH_LOOKS[key]
+  const fun = { ...maid, look: { ...maid.look, base: 'linen' as const, font: 'round' as const, layout: 'splash' as const, brand, palette }, hero: { ...maid.hero, photo: hero }, about: { ...maid.about, photo: undefined } }
+  assert.deepEqual(checkPreviewFile(fun).filter((item) => item.level === 'fix' && /look|photo/.test(item.where)), [], key)
+  const profile = profileFor(buildPreviewConfig(fun))!
+  assert.equal(profile.theme.day!.block, palette.block.toUpperCase(), `${key}: the color still matches the wall in the photo`)
+  assert.equal(profile.hero.melts, true, `${key}: photo without an edge`)
+  assert.equal(profileFor(buildPreviewConfig({ ...fun, hero: { ...fun.hero, photo: 201 } }))!.hero.melts, false, 'any other photo gets a frame')
+  assert.ok(!checkPreviewFile(fun, [{ slug: 'other', site: buildPreviewConfig({ ...fun, business: { ...fun.business, name: 'Other' } }).site }]).some((item) => item.level === 'fix' && item.where.startsWith('look')), 'two playful pages may share a set')
+}
+for (const one of swatches) for (const two of [...swatches, undefined]) {
+  const { brand, palette } = splashFromLogo([one, ...(two ? [two] : [])])!
+  assert.ok(Math.min(distance(palette.block, palette.pop), distance(brand, palette.block), distance(brand, palette.pop)) >= 60, `logo ${one} ${two}: three different colors`)
+}
+assert.ok(checkPreviewFile({ ...fileFor('hood-cleaning'), look: { ...fileFor('hood-cleaning').look, layout: 'splash' } }).some((item) => item.where === 'look.layout'), 'dark pages have no playful version')
 assert.equal(profileFor(buildPreviewConfig({ ...fileFor('mechanic'), look: { ...fileFor('mechanic').look, palette: undefined } }))!.theme.field, undefined, 'a page without its own colors stays as it was')
 const maidLook = (look: object) => checkPreviewFile({ ...maid, look: { ...maid.look, ...look } }).filter((item) => item.level === 'fix').map((item) => item.where)
 assert.ok(maidLook({ palette: { paper: '#A0522D', block: '#19385B', pop: '#F4A7A0' } }).includes('look.palette.paper'))

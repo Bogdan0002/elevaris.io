@@ -255,6 +255,8 @@ export interface SpecialtyProfile {
     headline: (city: string) => string
     /** Exact line breaks for the default headline. The last line is highlighted, unless words are marked *like this*. */
     lines?: string[]
+    /** Playful cleaner pages: the wall in the photo is the color of the page, so it needs no frame. */
+    melts?: boolean
     /** Replaces the "City, ST" label above the headline. */
     eyebrow?: string
     /** Sends the primary buttons to an on-page tool instead of the form. */

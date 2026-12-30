@@ -40,7 +40,7 @@ export const LAYOUTS = {
 } as const
 export type LayoutKey = keyof typeof LAYOUTS
 export const LAYOUT_KEYS = Object.keys(LAYOUTS) as [LayoutKey, ...LayoutKey[]]
-/** Only when somebody asks for it: "splash" is loud and playful. It stays out of LAYOUTS, because pages without a layout take one from that list by number, and OPS picks from it. */
+/** "splash" is the playful page (v2), see splash.ts. It stays out of LAYOUTS, because pages without a layout take one from that list by number. */
 export const ALL_LAYOUT_KEYS = [...LAYOUT_KEYS, 'splash'] as [LayoutKey | 'splash', ...Array<LayoutKey | 'splash'>]
 /** The business's own colors: the page, the big field and the second field. Buttons use look.brand. */
 export interface Palette { paper: string; block: string; pop: string }

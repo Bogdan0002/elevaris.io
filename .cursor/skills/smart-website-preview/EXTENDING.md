@@ -69,3 +69,5 @@ Older previews have their own profile in `lib/previews/specialty/profiles/`. The
 
 `Day.tsx` and `day.css` draw every cleaning page (all other trades use `Hero.tsx`, `Sections.tsx` and `Modules.tsx`). `buildDayTheme` in `lib/previews/site/theme.ts` turns `look.palette` into colors that stay readable whatever comes in. Inside `.on-block` and `.on-pop` text and buttons switch to what reads on that field. `logo-colors.ts` reads the colors out of an uploaded logo.
 
+The playful page (`look.layout: "splash"`) is `Splash.tsx` and `splash.css` on top of that. Its color sets and photos are in `lib/previews/site/splash.ts`. A new set is one entry in `SPLASH_LOOKS` plus a photo in `SPLASH_HEROES` shot against a plain wall, with the color of that wall as `wall` and `block`, so the photo runs into the page without an edge. Keep these photos out of `trades.ts` and `splash` out of `LAYOUT_KEYS`: both decide what existing pages show.
+

@@ -25,6 +25,8 @@ export interface ShopFacts {
   brandColor?: string
   /** Lines that allow words like "family owned", each with where it was read. */
   verified: string[]
+  /** Cleaners with light pages can have the playful page (v2). Chosen by the operator, never by the AI. */
+  style?: 'playful'
   online: OnlineFact[]
   conflicts: string[]
   /** What the operator has to look at: a phone number that came from the web, a missing city. */

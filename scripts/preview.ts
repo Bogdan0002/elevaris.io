@@ -19,6 +19,7 @@ import { pexels } from '@/lib/previews/specialty/presentation'
 import { buildPreviewConfig, checkPreviewFile, parsePreviewFile, previewSlug, sentencesOf, type Finding, type Neighbor } from '@/lib/previews/site/build'
 import { CUT_LOGO } from '@/lib/previews/site/cut-logo'
 import type { PreviewFile } from '@/lib/previews/site/spec'
+import { SPLASH_LOOKS, SPLASH_PHOTOS } from '@/lib/previews/site/splash'
 import { LAYOUTS, BASES, FONTS } from '@/lib/previews/site/theme'
 import { FLAGSHIP_TRADES, TRADES, TRADE_KEYS, type TradeKey } from '@/lib/previews/site/trades'
 import type { PreviewConfig } from '@/lib/previews/types'
@@ -44,6 +45,7 @@ function options(trade?: string) {
     for (const key of [...FLAGSHIP_TRADES, ...TRADE_KEYS.filter((item) => !FLAGSHIP_TRADES.includes(item))]) console.log(`  ${key.padEnd(13)} ${TRADES[key].label}. ${TRADES[key].tool}`)
     console.log('\nlook.base'); for (const [key, item] of Object.entries(BASES)) console.log(`  ${key.padEnd(13)} ${item.mood}`)
     console.log('\nlook.layout (cleaners)'); for (const [key, mood] of Object.entries(LAYOUTS)) console.log(`  ${key.padEnd(13)} ${mood}`)
+    console.log('  splash        the playful page (v2), three loud colors and soap bubbles. Take one of these sets:'); for (const [key, item] of Object.entries(SPLASH_LOOKS)) console.log(`    ${key.padEnd(11)} ${item.mood}\n                brand ${item.brand}, palette ${JSON.stringify(item.palette)}, hero.photo ${item.hero}`)
     console.log('\nlook.font'); for (const [key, item] of Object.entries(FONTS)) console.log(`  ${key.padEnd(13)} ${item.mood}`)
     console.log('\nlook.wordmark.shape\n  shield, hex, circle, plate')
     return
@@ -53,6 +55,7 @@ function options(trade?: string) {
   for (const item of preset.topics) console.log(`  ${item.key.padEnd(15)} button: ${item.cta}`)
   console.log('\nhero.photo'); for (const item of preset.heroes) console.log(`  ${String(item.id).padEnd(10)} ${item.label}`)
   console.log('\ngallery and about.photo'); for (const item of preset.profile.gallery?.items || []) console.log(`  ${String(item.image).padEnd(10)} ${item.title}`)
+  if (preset.cleaning && !preset.dark) { console.log('\nonly with look.layout "splash" (hero.photo, about.photo, services[].photo)'); for (const item of SPLASH_PHOTOS) console.log(`  ${String(item.id).padEnd(10)} ${item.label}`) }
   console.log(`\nproblems, to show how they work. Write your own words.\n${preset.problems.map((item) => `  ${item.topic}: ${item.says}`).join('\n')}\n\nhero.button if left out: ${preset.defaultHeroCta}`)
 }
 
@@ -74,7 +77,7 @@ async function photos(trade: TradeKey) {
   const card = (id: number, label: string) => `<figure><img src="${picture(id)}"><figcaption><b>${id}</b> ${label}</figcaption></figure>`
   await page.setContent(`<style>body{margin:16px;font:15px Arial;background:#fff}div{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}figure{margin:0}img{width:100%;height:180px;object-fit:cover}h2{margin:14px 0 8px}</style>
     <h2>First screen</h2><div>${preset.heroes.map((item) => card(item.id, item.label)).join('')}</div>
-    <h2>Gallery and about</h2><div>${(preset.profile.gallery?.items || []).map((item) => card(item.image, item.title)).join('')}</div>`, { waitUntil: 'networkidle' })
+    <h2>Gallery and about</h2><div>${(preset.profile.gallery?.items || []).map((item) => card(item.image, item.title)).join('')}</div>${preset.cleaning && !preset.dark ? `<h2>Playful page (splash)</h2><div>${SPLASH_PHOTOS.map((item) => card(item.id, item.label)).join('')}</div>` : ''}`, { waitUntil: 'networkidle' })
   mkdirSync(SHOTS, { recursive: true })
   const out = join(SHOTS, `photos-${trade}.png`)
   await page.screenshot({ path: out, fullPage: true })

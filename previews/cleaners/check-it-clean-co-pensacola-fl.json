@@ -1,0 +1,70 @@
+{
+  "trade": "cleaning",
+  "slug": "check-it-clean-co-pensacola-fl",
+  "business": {
+    "name": "Check It Clean Co",
+    "city": "Pensacola",
+    "state": "FL",
+    "phone": "(850) 291-0841",
+    "placeId": "ChIJea6DqR8SyGIRpDIZKBFK_G0",
+    "rating": 5,
+    "reviewCount": 12,
+    "mobile": true
+  },
+  "areas": ["Pensacola", "Ferry Pass", "Brent", "Ensley", "Escambia County", "Cantonment", "Pace"],
+  "look": {
+    "base": "linen",
+    "brand": "#B4532A",
+    "palette": { "paper": "#F8F5F0", "block": "#B4532A", "pop": "#1F6F8B" },
+    "font": "fresh",
+    "layout": "split",
+    "wordmark": { "shape": "plate", "letters": "CIC", "top": "Check It Clean", "bottom": "Co" }
+  },
+  "hero": {
+    "photo": 205,
+    "lines": ["Listing photos", "are Friday.", "*Not ready yet.*"],
+    "text": "The listing photos are Friday, and the last tenant left crumbs in the drawers. Wipe a room here, tell us the beds, baths and the day, and we’ll send an estimate.",
+    "button": "Build my cleaning"
+  },
+  "services": [
+    { "topic": "once", "name": "Pre-Sale Property Cleaning", "text": "Buyers notice the oven door, the baseboards and the film on the shower glass. We clean the house so it is ready for photos and showings." },
+    { "topic": "deep", "name": "One-Time Deep Cleaning", "text": "The top of the fridge, the grout behind the faucet, the switch plates. A deep visit is for a house that has gotten away from you." },
+    { "topic": "regular", "name": "Regular Housekeeping", "text": "Kitchen, bathrooms, dust and floors on the day you pick. If something comes up, tell Kimberly and we will look at another day." },
+    { "topic": "move", "name": "Move-In and Move-Out", "text": "Empty rooms show every crumb in a drawer and every mark on the carpet. We clean before you unpack or after the truck leaves." },
+    { "topic": "carpet", "name": "Carpet Cleaning", "text": "The path from the door to the kitchen holds more dirt than the edges. We clean the carpets on a move-out or when a room needs it." },
+    { "topic": "office", "name": "Commercial and Janitorial", "text": "Desks, restrooms, trash and the break room. Tell us how big the office is, which nights work, and how often you want us there." },
+    { "topic": "construction", "name": "Post-Construction Cleaning", "text": "Drywall dust sits in the window tracks, on the sills and across the floor. We go over the rooms after the crew leaves." }
+  ],
+  "about": {
+    "title": ["Kimberly’s team", "around Pensacola"],
+    "text": [
+      "Check It Clean Co started in May 2022. Kimberly Simpson leads the team, and we clean homes, listings and offices in Pensacola, Ferry Pass, Brent, Ensley, Cantonment, Pace and the rest of Escambia County. We come to the property.",
+      "People call when a house has to be ready for sale, when the carpets still need work on move-out day, or when Saturday should not go to scrubbing the tub. Tell us the rooms, the beds and baths, and the day you need us."
+    ],
+    "photo": 202
+  },
+  "facts": ["5.0 from 12 Google reviews", "Led by Kimberly Simpson", "Listings, homes and offices", "We come to the property"],
+  "problems": [
+    { "topic": "once", "says": "The photos are Friday." },
+    { "topic": "move", "says": "We still need the carpets done." },
+    { "topic": "deep", "says": "It hasn’t been cleaned in a while." },
+    { "topic": "regular", "says": "I had to change my cleaning day." }
+  ],
+  "gallery": [201, 204, 209, 210, 4239091],
+  "closing": "When do the photos happen?",
+  "slogan": "You keep the showing. We’ll check the house.",
+  "demo": {
+    "request": "Two houses going on the market. Need them cleaned before photos.",
+    "question": "How many bedrooms and baths, and when are the photos?",
+    "reply": "Three bedrooms, two baths. Photos are Friday."
+  },
+  "brief": {
+    "show": ["5.0", "12", "Pensacola", "Kimberly", "May 2022", "Ferry Pass", "Pace"],
+    "avoid": []
+  },
+  "verified": [
+    "Request: Check It Clean Co, Kimberly M. Simpson, established May 2022, 5.0 from 12 Google reviews, phone (850) 291-0841, Place ID ChIJea6DqR8SyGIRpDIZKBFK_G0",
+    "Request: services include regular housekeeping, deep cleaning, move-in and move-out, carpet, pre-sale, commercial, janitorial and post-construction",
+    "Birdeye Google reviews for Check It Clean Co: move-out carpet clean, deep clean, two properties prepared for sale, Kimberly’s flexibility when a customer has to reschedule"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "sweneys-precision-paint-connersville-in",
+  "trade": "collision",
+  "paintStudio": { "hero": "pickup" },
+  "business": {
+    "name": "Sweney's Precision Paint LLC",
+    "city": "Connersville",
+    "state": "IN",
+    "phone": "(765) 541-8779",
+    "address": "710 Washington St, Connersville, IN 47331",
+    "placeId": "ChIJ_yEPQt67aogRM1naQXgL__A"
+  },
+  "areas": ["Connersville", "Fayette County", "Cambridge City", "Liberty", "Brookville", "Rushville"],
+  "look": {
+    "base": "ink",
+    "brand": "#C51121",
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "S", "top": "Sweney's", "bottom": "Precision Paint LLC" }
+  },
+  "hero": {
+    "photo": "public/paint-studio/pickup/candy-apple-red.webp",
+    "lines": ["It’s only", "in primer.", "*For now.*"],
+    "text": "Now yours. Pick a color and a finish, mark the dents and scratches, add a few photos and send it all to the shop on Washington Street.",
+    "button": "Paint yours"
+  },
+  "services": [
+    { "topic": "paint", "name": "Paint and refinishing", "text": "One faded hood or the whole truck? Pick a color and a finish on this page, then tell us which panels you mean." },
+    { "topic": "scratch", "name": "Scratches and color match", "text": "Run a fingernail across it. If it catches, say so in your note. A photo of the paint code sticker helps with the color." },
+    { "topic": "bumper", "name": "Bumpers and panels", "text": "Cracked, pushed in or hanging on one side. Tap the part and send a close-up of the corners where it bolts on." },
+    { "topic": "collision", "name": "Dents and collision damage", "text": "Stand back and get the whole side in one photo first. Doors that no longer line up tell us more than the dent does." },
+    { "topic": "restoration", "name": "Full repaints and custom paint", "text": "Bring the wild idea. A picture of the color you can’t stop looking at is a better start than a paint name." }
+  ],
+  "about": {
+    "title": ["The paint shop on", "Washington Street"],
+    "text": [
+      "Sweney's Precision Paint is an auto body and paint shop at 710 Washington Street in Connersville, Indiana. Cars and trucks come here for how they look: the paint, the panels, the dent somebody left in the parking lot.",
+      "Coming from Cambridge City, Liberty, Brookville or Rushville? Send the photos first. Then we both know what we’re talking about before you make the drive."
+    ],
+    "photo": 40649187
+  },
+  "facts": ["710 Washington Street", "Cars and trucks", "Paint and body work", "Photos from your phone"],
+  "problems": [
+    { "topic": "scratch", "says": "Somebody keyed my door." },
+    { "topic": "collision", "says": "The deer won." },
+    { "topic": "paint", "says": "The clear coat is peeling off the roof." },
+    { "topic": "restoration", "says": "It’s been in primer since high school." }
+  ],
+  "gallery": [14615263, 41465493, 33814680, 35149611, 30767226],
+  "closing": "What color is it in your head?",
+  "slogan": "Auto paint and body work in Connersville, Indiana",
+  "demo": {
+    "request": "Clear coat peeling on hood and roof. 2014 Silverado, black.",
+    "question": "What are we painting?",
+    "reply": "2014 Silverado. Hood and roof are peeling. Can I send you a few pictures?"
+  },
+  "brief": {
+    "show": ["710 Washington", "Connersville", "Cambridge City", "Liberty", "Brookville", "Rushville"],
+    "avoid": ["oil change", "insurance", "certified", "warranty"]
+  },
+  "approvedComponents": "The request asks for a paint color tool, before and after, and a photo estimate. The first screen of the paint studio became a truck that changes color, with a before and after slider."
+}

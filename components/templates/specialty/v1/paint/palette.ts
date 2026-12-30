@@ -1,3 +1,4 @@
+import { contrast } from '@/lib/previews/site/theme'
 import type { PartsVehicle } from '@/lib/previews/specialty/parts-map'
 
 export const colors = [
@@ -10,6 +11,28 @@ export const colors = [
   { name: 'Burnt Orange', hex: '#EF5A14' },
   { name: 'Gunmetal Gray', hex: '#525969' },
 ]
+export type PaintColor = typeof colors[number]
+/** The big pictures in public/paint-studio/pickup, one per color plus primer. */
+export const pickupImage = (name: string) => '/paint-studio/pickup/' + name.toLowerCase().replace(/ /g, '-') + '.webp'
+
+const channels = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+const lighter = (hex: string, amount: number) => '#' + channels(hex).map(c => Math.round(c + (255 - c) * amount).toString(16).padStart(2, '0')).join('')
+/** Brighter without washing it out: only the lightness goes up. */
+function raise(hex: string, amount: number) {
+  const [r, g, b] = channels(hex).map(c => c / 255)
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), span = max - min, l = (max + min) / 2
+  const hue = !span ? 0 : max === r ? ((g - b) / span + 6) % 6 : max === g ? (b - r) / span + 2 : (r - g) / span + 4
+  const next = Math.min(1, l + amount), a = (span ? span / (1 - Math.abs(2 * l - 1)) : 0) * Math.min(next, 1 - next)
+  const part = (n: number) => { const k = (n + hue * 2) % 12; return Math.round((next - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0') }
+  return '#' + part(0) + part(8) + part(4)
+}
+/** Page colors from a paint: `solid` for buttons, `on` for the words on them, `light` for words on black. */
+export function shades(hex: string) {
+  const solid = contrast(hex, '#060607') < 1.4 ? '#3A3D4B' : hex
+  let light = hex
+  for (let step = 1; contrast(light, '#131316') < 4.6 && step < 50; step++) light = raise(hex, step * 0.02)
+  return { solid, light, pale: lighter(light, 0.5), on: contrast('#FFFFFF', solid) >= 4 ? '#FFFFFF' : '#0B0B0F', rgb: channels(solid).join(', ') }
+}
 export const finishes = ['Gloss', 'Matte', 'Metallic'] as const
 export type Finish = typeof finishes[number]
 export type PaintView = 'driver' | 'front' | 'rear'

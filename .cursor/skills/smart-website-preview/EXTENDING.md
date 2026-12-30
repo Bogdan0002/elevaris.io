@@ -65,6 +65,10 @@ Then start it locally, publish a test file and run `scripts/preview.ts look <slu
 
 Older previews have their own profile in `lib/previews/specialty/profiles/`. They still work. Do not edit one shop's profile to change another shop's page.
 
+## The page for paint shops
+
+`paintStudio` (body shops only) is a page of its own in `components/templates/specialty/v1/paint/`. With `"paintStudio": { "hero": "pickup" }` the first screen is a truck that gets sprayed in the color a visitor taps, the whole page takes that color, and a before and after slider follows. `look.brand` is the color it starts in and has to be one of `colors` in `palette.ts`. Finished page: `previews/sweneys-precision-paint-llc.json`. A new color needs its own truck picture in `public/paint-studio/pickup/`.
+
 ## The page for cleaners
 
 `Day.tsx` and `day.css` draw every cleaning page (all other trades use `Hero.tsx`, `Sections.tsx` and `Modules.tsx`). `buildDayTheme` in `lib/previews/site/theme.ts` turns `look.palette` into colors that stay readable whatever comes in. Inside `.on-block` and `.on-pop` text and buttons switch to what reads on that field. `logo-colors.ts` reads the colors out of an uploaded logo.

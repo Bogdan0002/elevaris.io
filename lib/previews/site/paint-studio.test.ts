@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { bodywork, colors, finishes, tones } from '../../../components/templates/specialty/v1/paint/palette'
+import { existsSync, readFileSync } from 'node:fs'
+import { bodywork, colors, finishes, pickupImage, shades, tones } from '../../../components/templates/specialty/v1/paint/palette'
 import { offerContextFromConfig } from '../offer-context'
 import { previewConfigSchema } from '../schema'
 import { PARTS_SCENES } from '../specialty/parts-map'
@@ -8,6 +8,7 @@ import { buildValueOfferCopy } from '../value-offer'
 import { buildPreviewConfig, checkPreviewFile } from './build'
 import { profileFor } from './compile'
 import { previewFileSchema } from './spec'
+import { contrast } from './theme'
 
 const file = previewFileSchema.parse(JSON.parse(readFileSync(new URL('../../../previews/calvert-customz.json', import.meta.url), 'utf8')))
 assert.deepEqual(checkPreviewFile(file).filter((item) => item.level === 'fix'), [])
@@ -48,4 +49,14 @@ assert.match(copy.inbox!.ready.title, /Inspection/)
 const standard = buildPreviewConfig({ ...file, paintStudio: undefined })
 assert.equal(profileFor(standard)?.quote.title, 'Damage estimate')
 assert.equal(!!buildValueOfferCopy(offerContextFromConfig(standard)).damage?.rearCar, false)
+// The page that takes the color a visitor picks: every color has its truck and stays readable.
+for (const { name, hex } of [...colors, { name: 'primer', hex: '#7D7F80' }]) {
+  assert.ok(existsSync('public' + pickupImage(name)), name)
+  const { solid, on, light } = shades(hex)
+  assert.ok(contrast(on, solid) >= 4, name + ' button')
+  assert.ok(contrast(light, '#131316') >= 4.5, name + ' text')
+}
+const pickup = previewFileSchema.parse(JSON.parse(readFileSync(new URL('../../../previews/sweneys-precision-paint-llc.json', import.meta.url), 'utf8')))
+assert.deepEqual(checkPreviewFile(pickup).filter((item) => item.level === 'fix'), [])
+assert.match(profileFor(buildPreviewConfig(pickup))!.favicon || '', /^data:image/)
 console.log('Paint studio checks passed for 24 color and finish combinations, both vehicles and the project demo')

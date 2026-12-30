@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowUpRight, Camera, ChevronDown, Menu, Paintbrush, Phone, ScanLine, X } from 'lucide-react'
 import { formatPhoneLink } from '@/lib/previews/helpers'
 import { viewForPart, type PartsVehicle } from '@/lib/previews/specialty/parts-map'
@@ -12,6 +12,10 @@ import { Gallery } from '../Modules'
 import { Visit } from '../Sections'
 import { concernsRequest, onStudio, useConcerns } from '../concerns-store'
 import { useSpecialty } from '../shared'
+import { Comparison } from '../truck/Comparison'
+import { Wordmark } from '../Wordmark'
+import { ColorPicker, ColorTruck } from './ColorHero'
+import { colors, shades, type PaintColor } from './palette'
 import { PaintStudio, rememberVehicle } from './PaintStudio'
 import s from './paint.module.css'
 
@@ -22,6 +26,7 @@ const actions: Record<string, StudioTarget> = {
   dent: { view: 'driver', pick: 'scratch', part: 'door-fl' },
   rust: { view: 'driver', pick: 'rust' },
 }
+const STATES: Record<string, string> = { OK: 'Oklahoma', IN: 'Indiana' }
 const nav = [['project', 'Project studio'], ['services', 'Bodywork'], ['gallery', 'Gallery'], ['visit', 'Visit us']]
 
 function focusProject() {
@@ -36,17 +41,22 @@ export default function BodyPage() {
   const { business, site } = config
   const phone = business.phone
   const [menu, setMenu] = useState(false)
-  const [vehicle, setVehicle] = useState<PartsVehicle>('car')
+  // The page wears the color that is picked, from the logo to the last button.
+  const live = site?.paintStudio?.hero === 'pickup'
+  const [color, setColor] = useState<PaintColor>(colors.find(item => item.hex === site?.look.brand) || colors[2])
+  const tone = shades(color.hex)
+  const paint = live ? { '--brand': tone.solid, '--brand-rgb': tone.rgb, '--on-brand': tone.on, '--mark': tone.light, '--pale': tone.pale } as CSSProperties : undefined
+  const [vehicle, setVehicle] = useState<PartsVehicle>(live ? 'truck' : 'car')
   const [mode, setMode] = useState<Mode>('customize')
   const [target, setTarget] = useState<StudioTarget>()
   const [preset, setPreset] = useState<{ restoration: boolean }>()
   const list = useConcerns()
   const damage = list.some(item => item.id.startsWith('damage:'))
-  const paint = list.some(item => item.id === 'paint-spec')
+  const painted = list.some(item => item.id === 'paint-spec')
   useEffect(() => onStudio(() => {
-    setMode(damage || !paint ? 'repair' : 'customize')
+    setMode(damage || !painted ? 'repair' : 'customize')
     focusProject()
-  }), [damage, paint])
+  }), [damage, painted])
   const changeVehicle = (next: PartsVehicle) => {
     const incompatible = list.filter(item => item.id.startsWith('damage:') && !viewForPart(next, item.id.split(':')[1], 'driver'))
     if (incompatible.length) {
@@ -70,10 +80,10 @@ export default function BodyPage() {
       go('repair')
     }
   }
-  const logo = <img className={s.logo} src={config.branding?.logoUrl} alt={business.name} />
+  const logo = !config.branding?.logoUrl && profile.wordmark ? <Wordmark spec={profile.wordmark} /> : <img className={s.logo} src={config.branding?.logoUrl} alt={business.name} />
   const call = <a className={s.phone} href={'tel:' + formatPhoneLink(phone)}><Phone size={16}/> <span>Call</span> {phone}</a>
 
-  return <div id="top" className={s.page}>
+  return <div id="top" className={live ? s.page + ' ' + s.live : s.page} style={paint}>
     <header className={s.header} onKeyDown={e => { if (e.key === 'Escape') setMenu(false) }}>
       <div className={s.wrap}>
         <a href="#top" onClick={() => setMenu(false)}>{logo}</a>
@@ -88,12 +98,12 @@ export default function BodyPage() {
     <main>
       <section className={s.hero}>
         <div className={s.wrap}>
-          <div className={s.eyebrow}>Auto body • {business.city}, {business.state === 'OK' ? 'Oklahoma' : business.state}</div>
+          <div className={s.eyebrow}>Auto body • {business.city}, {STATES[business.state || ''] || business.state}</div>
           <h1>{site?.hero.lines.map(line => <span key={line}>{line.replace(/\*/g, '')} </span>)}</h1>
-          <figure>
+          {live ? <><ColorTruck color={color} /><ColorPicker color={color} onColor={setColor} /></> : <figure>
             <img src={presentation.heroImage} alt="Metallic purple muscle car under workshop lights" fetchPriority="high" />
             <figcaption>Concept image</figcaption>
-          </figure>
+          </figure>}
           <p>{presentation.subheadline}</p>
           <div className={s.actions}>
             <button className={s.primary} onClick={() => go('customize')}>{profile.hero.primaryCta}<ArrowRight /></button>
@@ -104,20 +114,36 @@ export default function BodyPage() {
       <div id="project" className={s.project}>
         <div className={s.modes} role="group" aria-label="Project mode">
           <button data-mode="repair" aria-pressed={mode === 'repair'} onClick={() => setMode('repair')}>
-            <span>01</span> Repair my car <ScanLine/>
+            <span>01</span> {live ? 'Fix the damage' : 'Repair my car'} <ScanLine/>
           </button>
           <button data-mode="customize" aria-pressed={mode === 'customize'} onClick={() => setMode('customize')}>
-            <span>02</span> Customize my car <Paintbrush/>
+            <span>02</span> {live ? 'Pick the paint' : 'Customize my car'} <Paintbrush/>
           </button>
         </div>
         <div hidden={mode !== 'customize'}>
-          <PaintStudio vehicle={vehicle} onVehicleChange={changeVehicle} preset={preset} />
+          <PaintStudio vehicle={vehicle} onVehicleChange={changeVehicle} color={color} onColor={setColor} preset={preset} />
         </div>
         <div hidden={mode !== 'repair'}>
           <DamageStudio sharedVehicle={vehicle} onVehicleChange={changeVehicle} target={target} />
         </div>
       </div>
 
+      {live && <section className={s.slide} aria-label="Before and after">
+        <div className={s.wrap}>
+          <div>
+            <h2>Slide the dent <em>out.</em></h2>
+            <p>Look at the light in the paint. On a straight door it runs in one clean line. On yours, take one photo along the side like this and one up close.</p>
+            <button className={s.secondary} onClick={() => go('repair')}>Show your damage <ScanLine /></button>
+          </div>
+          <figure>
+            <Comparison compare labels={['Before', 'After']} styles={s} sliderLabel="Compare the damaged door with the finished one"
+              before={<img src="/paint-studio/door-before.webp" alt="Dark car with a crushed fender and long scrapes across the door" loading="lazy" />}>
+              <img src="/paint-studio/door-after.webp" alt="The same door and fender, straight and glossy" loading="lazy" />
+            </Comparison>
+            <figcaption>Illustration, not a customer’s car</figcaption>
+          </figure>
+        </div>
+      </section>}
       <section className={s.problems}>
         <div className={s.wrap}>
           <div className={s.eyebrow}>Start with your car</div>
@@ -137,7 +163,7 @@ export default function BodyPage() {
             <p>Ask {business.name} about your project. The shop can confirm the scope, timing and available options.</p>
           </div>
           <div>
-            {presentation.services.map(item => <details key={item.key}>
+            {presentation.services.map((item, index) => <details key={item.key} open={live && index === 0}>
               <summary>{item.name}<ChevronDown /></summary>
               <p>{item.description}</p>
               <button onClick={() => choose(item.key)}>Start this project <ArrowUpRight size={16}/></button>

@@ -25,6 +25,8 @@ const look = z.object({
 }).strict()
 const pair = (max: number) => z.tuple([text(max), text(max)])
 const studioBrand = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/) }).strict().optional()
+/** `hero: 'pickup'` opens with a truck that gets sprayed in the color a visitor taps, and the page takes that color. */
+const paintStudio = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/).optional(), hero: z.enum(['pickup']).optional() }).strict().optional()
 const edition = z.object({
   company: text(60),
   corporate: text(120),
@@ -70,7 +72,7 @@ export const siteSchema = z.object({
   version: z.literal(1),
   edition,
   truckStudio: studioBrand,
-  paintStudio: studioBrand,
+  paintStudio,
   shopStudio: studioBrand,
   languages,
   trade: z.enum(TRADE_KEYS),
@@ -100,7 +102,7 @@ export type LocalePack = NonNullable<NonNullable<SiteConfig['languages']>['es']>
 export const previewFileSchema = z.object({
   edition,
   truckStudio: studioBrand,
-  paintStudio: studioBrand,
+  paintStudio,
   shopStudio: studioBrand,
   languages,
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).optional(),

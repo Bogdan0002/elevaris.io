@@ -8,7 +8,7 @@ import { concernsRequest, useConcerns } from '../concerns-store'
 import { useSpecialty } from '../shared'
 import { VehicleSwitch } from '../studio'
 import { Comparison } from '../truck/Comparison'
-import { colors, finishes, type Finish, type PaintView } from './palette'
+import { colors, finishes, type Finish, type PaintColor, type PaintView } from './palette'
 import { PaintVehicle } from './PaintVehicle'
 import s from './paint.module.css'
 
@@ -19,14 +19,15 @@ export const rememberVehicle = (vehicle: PartsVehicle) => concernsRequest.put({
 const scopes = ['Whole vehicle', 'Selected panels', 'Restoration inquiry']
 const views = [['driver', 'Side'], ['front', 'Front'], ['rear', 'Rear']] as const
 
-export function PaintStudio({ vehicle, onVehicleChange, preset }: {
+export function PaintStudio({ vehicle, onVehicleChange, color, onColor: setColor, preset }: {
+  color: PaintColor
+  onColor: (color: PaintColor) => void
   vehicle: PartsVehicle
   onVehicleChange: (vehicle: PartsVehicle) => void
   preset?: { restoration: boolean }
 }) {
   const { requestQuote } = useSpecialty()
   const list = useConcerns()
-  const [color, setColor] = useState(colors[2])
   const [finish, setFinish] = useState<Finish>('Metallic')
   const [scope, setScope] = useState(scopes[0])
   const [view, setView] = useState<PaintView>('driver')
@@ -55,7 +56,7 @@ export function PaintStudio({ vehicle, onVehicleChange, preset }: {
 
   return <section className={s.wrap} aria-label="Paint studio">
     <div className={s.intro}>
-      <h2>See your car <em>in a new color.</em></h2>
+      <h2>See your {vehicle === 'car' ? 'car' : 'truck'} <em>in a new color.</em></h2>
       <p>Pick a color and finish. Tap Compare and drag the handle to see the original alongside your idea.</p>
     </div>
     <div className={s.workbench}>

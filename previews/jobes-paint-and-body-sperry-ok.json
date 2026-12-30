@@ -1,0 +1,67 @@
+{
+  "trade": "collision",
+  "slug": "jobes-paint-and-body-sperry-ok",
+  "business": {
+    "name": "Jobes Paint and Body",
+    "city": "Sperry",
+    "state": "OK",
+    "phone": "(918) 636-5130",
+    "address": "300 W 92nd St N, Sperry, OK 74073",
+    "placeId": "ChIJVwdrfADntocRUUn7KOYvKEk",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Jobes+Paint+and+Body+Sperry+OK&query_place_id=ChIJVwdrfADntocRUUn7KOYvKEk"
+  },
+  "areas": ["Sperry", "North Tulsa", "Skiatook", "Owasso", "Collinsville"],
+  "look": {
+    "base": "forest",
+    "brand": "#E86A28",
+    "palette": { "paper": "#141A16", "block": "#2F9A38", "pop": "#E86A28" },
+    "font": "sport",
+    "logo": "previews/assets/jobes-paint-and-body-logo.png"
+  },
+  "hero": {
+    "photo": 30767226,
+    "lines": ["Paint’s cracked.", "The panel’s *bent.*"],
+    "text": "West 92nd Street in Sperry. Mark the dent, scrape or paint damage, add photos, and send the year, make and model.",
+    "button": "Mark the damage"
+  },
+  "services": [
+    { "topic": "paint", "name": "Paint and refinishing", "text": "Ask about a faded panel, peeling clear or a color that needs to match. Send photos of the finish and the color if you know it." },
+    { "topic": "collision", "name": "Collision damage", "text": "A hit in a lot, on 75 or on a gravel road. Mark the panels that moved and add a wide photo so the shop can see how they line up." },
+    { "topic": "dent", "name": "Dent repair", "text": "A door ding, a crease or a dent that catches the light. Tap where it is and say how wide it looks from a step back." },
+    { "topic": "scratch", "name": "Scratch repair", "text": "A scrape down the side, a key mark or paint rubbed through. Show a close photo and one from farther back." },
+    { "topic": "bumper", "name": "Bumpers and panels", "text": "A cracked bumper, a pushed-in fender or a panel that no longer sits flush. Mark the piece and ask what the shop can look at." },
+    { "topic": "restoration", "name": "Cosmetic restoration", "text": "You want the outside looking right again. Send photos of the vehicle as it sits and describe the paint or bodywork you have in mind." }
+  ],
+  "about": {
+    "title": ["West 92nd Street,", "in Sperry"],
+    "text": [
+      "Jobes Paint and Body is at 300 W 92nd St N in Sperry, north of Tulsa. Vehicle owners bring exterior damage here when the paint is broken, a panel is bent, or the finish needs to look even again.",
+      "People also come from north Tulsa, Skiatook, Owasso and Collinsville. Mark the damaged area on this page, upload photos, and tell the shop what you want done. The photos on this page show paint and bodywork, not jobs from this shop."
+    ],
+    "photo": 35149611
+  },
+  "facts": ["Paint and bodywork", "West 92nd in Sperry", "Photos from your phone", "North Tulsa and nearby"],
+  "problems": [
+    { "topic": "paint", "says": "The paint on the door is peeling." },
+    { "topic": "bumper", "says": "Somebody hit my bumper in the lot." },
+    { "topic": "dent", "says": "There’s a dent in the quarter panel." },
+    { "topic": "scratch", "says": "The scratch went through the paint." }
+  ],
+  "gallery": [14615263, 40649187, 33814683, 18136808, 33814680],
+  "closing": "Show us the damaged panel.",
+  "slogan": "Paint and bodywork on West 92nd in Sperry.",
+  "demo": {
+    "request": "Rear bumper cracked, paint scraped. 2016 Silverado. Photos attached.",
+    "question": "What happened to the paint or body?",
+    "reply": "Someone backed into the rear bumper. I can send pictures."
+  },
+  "brief": {
+    "show": ["Sperry", "92nd", "Skiatook", "Owasso"],
+    "avoid": ["warranty", "certified", "I-CAR", "insurance partner"]
+  },
+  "verified": [
+    "Request: Jobes Paint and Body, 300 W 92nd St N, Sperry, OK 74073, phone (918) 636-5130, Place ID ChIJVwdrfADntocRUUn7KOYvKEk. Facebook page Jobe's Paint and Body lists the same street and town.",
+    "Facebook cover and profile picture show a painted shop sign reading Jobe's Paint and Body. Colors on the page come from that sign. The profile picture is cropped; the cover shows the full mark.",
+    "Request: automotive paint, body repair and cosmetic restoration presented as inquiry options, not confirmed standalone services. Directories disagree on a second phone number, hours and ratings, so those were left off."
+  ]
+}

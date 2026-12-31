@@ -4,6 +4,7 @@ import { assertOpsAccess } from '@/lib/ops/guard'
 import { ProjectDetails } from '@/app/fence/shared/PlanPicture'
 import { designQuery } from '@/lib/fence/design'
 import { missingInfo, requestedLook, requestSentence } from '@/lib/fence/request'
+import { SOURCE_LABELS } from '@/lib/fence/source'
 import { REASONS } from '@/lib/fence/server/delivery'
 import { leadOf } from '@/lib/fence/server/leads'
 import { siteAddress } from '@/lib/fence/server/readiness'
@@ -11,7 +12,7 @@ import { companyBySlug, publicPath } from '@/lib/fence/server/store'
 import { linksOf } from '@/lib/fence/server/tokens'
 import { sendAgain } from '../../../actions'
 import { Do } from '../../../buttons'
-import { CHANNELS, DELIVERY } from '../../../names'
+import { CHANNELS, stateOf } from '../../../names'
 import { CompanyHead, Locked, Page, quiet, Section, soft, when } from '../../../ui'
 import { Links, Work } from './Work'
 
@@ -42,7 +43,7 @@ export default async function RequestPage({ params }: { params: { slug: string; 
 
       <Section title="Contact">
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          {([['Phone', contact.phone && <a className="underline underline-offset-4" href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a>], ['Email', contact.email && <a className="break-all underline underline-offset-4" href={`mailto:${contact.email}`}>{contact.email}</a>], ['ZIP', contact.zip], ['Address', contact.address], ['Prefers', contact.method === 'phone' ? 'Phone' : 'Email'], ['Other messages', contact.marketing ? 'Said yes' : 'Did not say yes. Only write about this request']] as const).map(([name, value]) => <div key={name}><dt className="text-[#B4B1BB]">{name}</dt><dd className="mt-0.5 break-words">{value || 'Not given'}</dd></div>)}
+          {([['Phone', contact.phone && <a className="underline underline-offset-4" href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a>], ['Email', contact.email && <a className="break-all underline underline-offset-4" href={`mailto:${contact.email}`}>{contact.email}</a>], ['ZIP', contact.zip], ['Address', contact.address], ['Prefers', contact.method === 'phone' ? 'Phone' : 'Email'], ['Other messages', contact.marketing ? 'Said yes' : 'Did not say yes. Only write about this request'], ['Came from', lead.visit && [SOURCE_LABELS[lead.visit.source], lead.visit.page && `page ${lead.visit.page}`, lead.visit.utm_campaign && `campaign ${lead.visit.utm_campaign}`].filter(Boolean).join(', ')]] as const).map(([name, value]) => <div key={name}><dt className="text-[#B4B1BB]">{name}</dt><dd className="mt-0.5 break-words">{value || 'Not given'}</dd></div>)}
         </dl>
       </Section>
 
@@ -64,9 +65,11 @@ export default async function RequestPage({ params }: { params: { slug: string; 
       <Section title="Delivery" hint={lead.kind === 'walkthrough' ? 'A made-up request is never sent.' : 'The request is saved here, whatever happens to a delivery.'}>
         {lead.deliveries.length ? <ul className="grid gap-3 text-sm">{lead.deliveries.map((job) => (
           <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-3 last:border-0 last:pb-0">
-            <div className="min-w-0"><p>{CHANNELS[job.channel]}: <span className={DELIVERY[job.status][1]}>{DELIVERY[job.status][0]}</span></p>
-              <p className="text-[#B4B1BB]">{[`${job.attempts} ${job.attempts === 1 ? 'try' : 'tries'}`, job.sent_at && `sent ${when(job.sent_at)}`, job.status === 'pending' && `next try after ${when(job.next_try_at)}`, job.last_error && (REASONS[job.last_error] ?? 'Something went wrong.')].filter(Boolean).join('. ')}</p></div>
-            {['failed', 'held', 'pending'].includes(job.status) ? <Do run={sendAgain.bind(null, company.slug, lead.id, job.id)}>Try now</Do> : null}
+            <div className="min-w-0"><p>{CHANNELS[job.channel]}: <span className={stateOf(job)[1]}>{stateOf(job)[0]}</span></p>
+              <p className="text-[#B4B1BB]">{[`${job.attempts} ${job.attempts === 1 ? 'try' : 'tries'}`, job.sent_at && `accepted ${when(job.sent_at)}`, job.outcome && job.outcome_at && `${stateOf(job)[0].toLowerCase()} ${when(job.outcome_at)}`, job.status === 'pending' && `next try after ${when(job.next_try_at)}`, job.last_error && (REASONS[job.last_error] ?? 'Something went wrong.')].filter(Boolean).join('. ')}</p></div>
+            {job.last_error === 'maybe-sent' && job.status !== 'sent' ? <Do run={sendAgain.bind(null, company.slug, lead.id, job.id, true)} ask="Is it really not in their mailbox? Otherwise they get it twice." yes="Send it again">Send again</Do>
+              : job.status === 'sent' && job.channel === 'email' && (job.outcome === 'bounced' || job.outcome === 'failed') ? <Do run={sendAgain.bind(null, company.slug, lead.id, job.id, true)} ask="It goes to the confirmed addresses of the published settings. Is the wrong one corrected?" yes="Send it again">Send again</Do>
+                : ['failed', 'held', 'pending'].includes(job.status) ? <Do run={sendAgain.bind(null, company.slug, lead.id, job.id)}>Try now</Do> : null}
           </li>
         ))}</ul> : <p className={soft}>Nothing to deliver.</p>}
       </Section>

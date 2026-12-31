@@ -22,8 +22,8 @@ const NEAR: Record<FamilyId, StyleId> = { vinyl: 'vinyl-privacy', wood: 'horizon
 /** What a homeowner wants to know before sending anything, when the company has not written its own. */
 const NEXT = [
   { title: 'You send your design', text: 'The style, the gates and any notes. A drawing of the line is welcome, not required.' },
-  { title: 'We look at the yard', text: 'Lengths, slopes and gate positions are measured on site.' },
-  { title: 'You get a written estimate', text: 'It is based on what we measured, not on this page.' },
+  { title: 'We go through it', text: 'We see the same fence you see, so the first talk starts with your yard and not with a catalog.' },
+  { title: 'The yard gets measured', text: 'Lengths, slopes and gate positions are checked on site. An estimate is based on that, not on this page.' },
 ]
 const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
 

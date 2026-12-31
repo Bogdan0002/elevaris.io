@@ -4,6 +4,7 @@ import { requestSentence, requestText, type FenceRequest } from '../request'
 import type { FenceSettings } from '../settings'
 import type { Estimate } from '../pricing'
 import { check, db, isUuid } from './db'
+import { labOpen } from './lab'
 import { recordEvent } from './events'
 import type { Channel, Delivery } from './leads'
 import { channelOn, deliveryOn, siteAddress, waitsFor } from './readiness'
@@ -122,14 +123,18 @@ const leadconnector: Transport = async (job, message, { send, keep, env }) => {
   await post(`/contacts/${encodeURIComponent(contactId)}/notes`, { body: bodyOf(message) })
 }
 
-/** Any email service with Resend's format: one POST with from, to, subject and text. It ignores a repeated Idempotency-Key. */
+/**
+ * Any email service with Resend's format: one POST with from, to, subject and text. It ignores a repeated Idempotency-Key.
+ * The time of the first try is part of the key. It stays the same for every automatic try and only starts over when a
+ * person decided to send it once more, for example after a full mailbox was emptied.
+ */
 async function email(job: Job, { send, keep, env }: Tools, mail: { to: string[] } & Pick<Mail, 'subject' | 'text'> & Partial<Mail>) {
   const [key, from, url] = [env('FENCE_EMAIL_KEY'), env('FENCE_EMAIL_FROM'), env('FENCE_EMAIL_URL') ?? 'https://api.resend.com/emails']
-  if (!key || !from || /[\r\n]/.test(from) || !url.startsWith('https://') || !mail.to.length) throw new Failed('setup-missing')
+  if (!key || !from || /[\r\n]/.test(from) || !(url.startsWith('https://') || (labOpen() && url.startsWith('http://127.0.0.1:'))) || !mail.to.length) throw new Failed('setup-missing')
   const people = createHash('sha256').update([...mail.to].sort().join()).digest('hex').slice(0, 16)
   await keep({ provider_contact: people })
   const answer = await call(send, url, {
-    method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `${job.id}-${people}` },
+    method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `${job.id}-${people}-${job.first_try_at ? Date.parse(job.first_try_at) : 0}` },
     body: JSON.stringify({
       from, to: mail.to, subject: mail.subject, text: mail.text, ...(mail.html ? { html: mail.html } : {}), ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
       ...(mail.pictures?.length ? { attachments: mail.pictures.map((picture) => ({ filename: picture.name, content: picture.base64, content_type: picture.type, content_id: picture.id })) } : {}),

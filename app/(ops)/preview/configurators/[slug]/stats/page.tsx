@@ -7,7 +7,8 @@ import { FINISH_IDS, GATES, STYLES, styleName, type GateKind, type StyleId } fro
 import { SESSION_MINUTES } from '@/lib/fence/events'
 import { MIGRATION_HINT } from '@/lib/fence/server/db'
 import { STAGES } from '@/lib/fence/server/leads'
-import { FEW, statsFor, type Middle, type Share, type Traffic } from '@/lib/fence/server/stats'
+import { SOURCE_LABELS, type Source } from '@/lib/fence/source'
+import { FEW, statsFor, type Group, type Middle, type Share, type Traffic } from '@/lib/fence/server/stats'
 import { companyBySlug } from '@/lib/fence/server/store'
 import { LIST_PRICE_PER_1000, usageSince, type Provider } from '@/lib/fence/server/usage'
 import { box, CompanyHead, field, Locked, Page, quiet, Section, soft } from '../../ui'
@@ -38,6 +39,17 @@ function Funnel({ steps }: { steps: { label: string; count: number }[] }) {
         <div className="mt-1.5 h-2 rounded bg-white/5"><div className="h-2 rounded bg-[#FF6A55]" style={{ width: `${(step.count / whole) * 100}%` }} /></div>
       </li>
     ))}</ol>
+  )
+}
+/** Where people came from and how far they got. Wide on purpose, so the numbers of a row can be compared. */
+function Table({ rows, first, word = (key) => key, empty }: { rows: Group[]; first: string; word?: (key: string) => string; empty: string }) {
+  if (!rows.length) return <p className={soft}>{empty}</p>
+  const cell = (part: number, whole: number) => <td className="whitespace-nowrap py-2 pl-4 text-right tabular-nums">{part}<span className="text-[#B4B1BB]"> · {percent({ part, whole })}</span></td>
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={first}><table className="w-full text-sm">
+      <thead><tr className="border-b border-white/10 text-left text-[#B4B1BB]"><th scope="col" className="pb-2 font-normal">{first}</th>{['Visits', 'Changed something', 'Opened the request', 'Sent it'].map((name) => <th key={name} scope="col" className="pb-2 pl-4 text-right font-normal">{name}</th>)}</tr></thead>
+      <tbody>{rows.map((row) => <tr key={row.key} className="border-b border-white/5 last:border-0"><th scope="row" className="min-w-[9rem] break-words py-2 text-left font-normal">{word(row.key)}</th><td className="py-2 pl-4 text-right tabular-nums">{row.visits}</td>{cell(row.changed, row.visits)}{cell(row.asked, row.visits)}{cell(row.sent, row.visits)}</tr>)}</tbody>
+    </table></div>
   )
 }
 const Rows = ({ rows, empty = 'No data yet.' }: { rows: [string, ReactNode][]; empty?: string }) => (rows.length
@@ -77,13 +89,21 @@ export default async function StatsPage({ params, searchParams }: { params: { sl
         : stats.few ? <p className={`${box} border-[#F5C26B]/50 text-sm`}>Only {stats.visits} {stats.visits === 1 ? 'visit' : 'visits'}. Below {FEW}, one person changes every percentage, so look at the counts.</p> : null}
 
       {stats.visits ? <>
-        <Section title="From visit to request" hint={`${stats.visits} visits, ${stats.sent} with a request. Each step counts visits that got at least this far.`}><Funnel steps={stats.funnel} /></Section>
+        <Section title="From visit to request" hint={`${stats.visits} visits, ${stats.sent} with ${traffic === 'demo' ? 'a sample request, which is never sent anywhere' : 'a request'}. Each step counts visits that got at least this far. Shares are out of all visits from ${from} to ${to}.`}><Funnel steps={stats.funnel} /></Section>
+        <Section title="Where visits came from" hint="Shares are out of the visits in the same row. A small row proves nothing."><Table rows={stats.sources} first="Source" word={(key) => SOURCE_LABELS[key as Source] ?? 'Not known'} empty="No data yet." /></Section>
         <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
+          <Section title="By campaign page"><Table rows={stats.pages} first="Page" empty="No visit started on a campaign page." /></Section>
+          <Section title="By campaign tag" hint="What the ad or the link carried as utm_campaign."><Table rows={stats.campaigns} first="Tag" empty="No visit carried a campaign tag." /></Section>
+        </div>
+        <Section title="By device"><Table rows={stats.byDevice} first="Device" word={(key) => DEVICE[key as keyof typeof DEVICE] ?? key} empty="No data yet." /></Section>
+        <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
+          <Section title="From the landing page"><Funnel steps={stats.landing} /></Section>
+          <Section title="Along the way" hint="A tap on the phone number is not a call and never counts as a request."><Rows rows={[['Tapped the phone number', outOf(stats.phone)], ['Opened the yard plan', outOf(stats.planner)], ['Took their line along, when asked', outOf(stats.layout)]]} /></Section>
+          {stats.deliveries ? <Section title="Emails to the company" hint={`For the requests of these days. “Accepted” means that the email service took it, “delivered” that the mailbox did.${stats.deliveries.others ? ` ${stats.deliveries.others} other deliveries are not in here.` : ''}`}><Rows rows={stats.deliveries.total ? ([['Delivered', stats.deliveries.delivered], ['Accepted, no answer yet', stats.deliveries.accepted], ['Bounced or refused', stats.deliveries.bounced], ['Queued', stats.deliveries.queued], ['Held back', stats.deliveries.held], ['Not sent', stats.deliveries.failed]] as [string, number][]).map(([name, part]): [string, ReactNode] => [name, outOf({ part, whole: stats.deliveries!.total })]) : []} empty="No emails in these days." /></Section> : null}
           <Section title="With the designer"><Funnel steps={stats.designer} /></Section>
           <Section title="Without designing first"><Funnel steps={stats.direct} /></Section>
           <Section title="Where visits ended" hint={`Only visits that are over, sent nothing and did not go on later in the same tab. ${stats.over.active} still open, ${stats.over.cameBack} went on later, ${stats.over.left} ended.`}><Rows rows={stats.over.last.map(({ key, total }) => [key, outOf({ part: total, whole: stats.over.left })])} empty="No ended visits." /></Section>
           <Section title="Time" hint="The middle value: half took less, half took longer. In brackets, how many were measured."><Rows rows={[['Until the first action', time(stats.toFirstAction)], ['Until the request was sent', time(stats.toSent)], ['3D view ready', time(stats.scenes)], ['Lookups', time(stats.lookups)]]} /></Section>
-          <Section title="Requests by device" hint="Visits with a request, out of all visits on that device."><Rows rows={stats.devices.map((item) => [DEVICE[item.device], outOf(item)])} /></Section>
           <Section title="With and without the map" hint="This compares two groups. It does not show that the map causes a difference."><Rows rows={[['Confirmed a property', outOf(stats.map.used)], ['Skipped the map', outOf(stats.map.skipped)]]} /></Section>
           <Section title="Problems" hint="Visits with the problem, out of visits that tried. Deliveries count each try."><Rows rows={[['3D view not shown', outOf(stats.failures.scene)], ['No lot outline', outOf(stats.failures.lot)], ['Sending failed', outOf(stats.failures.send)], ['CRM did not take it', outOf(stats.failures.crm)], ...stats.failures.reasons.map(({ key, total }): [string, ReactNode] => [`Reason: ${REASON[key] ?? key}`, total]), ...stats.failures.issues.map(({ key, total }): [string, ReactNode] => [`Form field to correct: ${ISSUE[key] ?? key}`, total])]} /></Section>
           <Section title="Last style picked" hint="One pick per visit: the last one."><Rows rows={[...stats.picked.styles.map(({ key, total }): [string, ReactNode] => [styleWord(key), total]), ...stats.picked.finishes.map(({ key, total }): [string, ReactNode] => [`Color: ${finishWord(key)}`, total])]} /></Section>

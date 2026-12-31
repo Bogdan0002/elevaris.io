@@ -35,7 +35,7 @@ export default async function LaunchPage({ params }: { params: { slug: string } 
   const base = active ? `https://${active.host}` : siteAddress() + landingPath(company.slug)
   const links = [
     ...(landing ? [{ name: 'Landing page', url: active ? `${base}/` : base, text: 'Design your fence' }, ...(site.campaigns ?? []).map((item) => ({ name: `Campaign: ${item.title.replace(/[.!?]$/, '')}`, url: `${base}/${item.slug}`, text: /vinyl/i.test(item.slug) ? 'Try vinyl colors' : 'Design your fence' })), ...(site.features.planner ? [{ name: 'Yard plan', url: `${active ? `${base}/` : base}?view=plan`, text: 'Plan your backyard' }] : [])] : []),
-    ...(site.pages !== 'landing' ? [{ name: 'Full website', url: siteAddress() + publicPath(company.slug), text: 'Design your fence' }] : []),
+    ...(site.pages !== 'landing' ? [{ name: 'Full website', url: siteAddress() + publicPath(company.slug), text: 'Visit our website' }, { name: 'Designer of the full website', url: `${siteAddress()}${publicPath(company.slug)}?view=designer`, text: 'Design your fence' }] : []),
   ]
   const problems = demo ? [] : launchProblems(settings, verified)
   const steps: Step[] = [

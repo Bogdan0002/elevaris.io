@@ -69,6 +69,8 @@ export function RequestForm(props: Props) {
   // Every way to a request ends up here, so this is the one place that asks about the line.
   const review = layoutReview(project)
   const [answered, setAnswered] = useState<{ at: number; include: boolean } | null>(null)
+  // Whoever changed something gets it attached, whichever button they used. One tap takes it off again.
+  const [worked] = useState(project.chosen || layoutOf(project) === 'confirmed')
   const look = rootOf(business, `${s.dialog} ${review ? r.ask : r.request}`)
   const decide = (include: boolean, help = false) => {
     act(include ? { type: 'accept' } : { type: 'exclude', help })
@@ -84,7 +86,7 @@ export function RequestForm(props: Props) {
           onOpenAutoFocus={(event) => { event.preventDefault(); (event.currentTarget as HTMLElement | null)?.focus() }}>
           {review
             ? <LayoutReview project={project} review={review} onInclude={() => decide(true)} onSkip={() => decide(false)} onHelp={() => decide(false, true)} onEdit={() => onEdit('yard')} />
-            : <Form {...props} quick={props.quick && !answered?.include} answered={answered?.at} />}
+            : <Form {...props} quick={props.quick && !worked && !answered?.include} answered={answered?.at} />}
           <Dialog.Close className={s.dialogClose} aria-label="Close"><X size={22} aria-hidden /></Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
@@ -174,13 +176,14 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
     <div className={r.done} data-picture={Boolean(answer.request.picture) || undefined}>
       {answer.request.picture && <img src={designImage(lookOf(project)).src} width={1200} height={800} alt="" />}
       <span className={r.tick} aria-hidden><Check size={28} strokeWidth={2.4} /></span>
-      <Dialog.Title ref={title} tabIndex={-1}>{demo ? 'Sample request ready' : 'Your request is in'}</Dialog.Title>
+      <Dialog.Title ref={title} tabIndex={-1}>{demo ? 'Sample request ready' : 'Request received'}</Dialog.Title>
       <p className={r.sentence}>{requestSentence(answer.request)}</p>
       {answer.estimate && <p className={r.range}><strong>{money(answer.estimate.lowCents)} to {money(answer.estimate.highCents)}</strong><br />A first range only. The price is confirmed after a visit.</p>}
       {business.pricing === 'instant-range' && !demo && !answer.estimate && <p>{business.name} needs to look at this one before giving a price.</p>}
       {demo
         ? <><p>Nothing was sent. This request only exists in this browser tab.</p><button type="button" className={s.button} onClick={onSeeRequest}>See what the installer receives <ArrowRight size={18} aria-hidden /></button></>
-        : <p>{business.name} will get back to you by {form.method === 'email' ? 'email' : 'phone'}. They measure on site before giving a final price. Your number is <strong>{answer.reference}</strong>.</p>}
+        : <><p>{business.name} has your request and knows that you prefer {form.method === 'email' ? 'email' : 'a phone call'}. Your number is <strong>{answer.reference}</strong>.</p>{business.nextStep && <p>{business.nextStep}</p>}</>}
+      {mainSite && <a className={r.site} href={mainSite} onClick={() => track('main_site_clicked')}>Back to the {business.wordmark.main} website</a>}
     </div>
   )
 
@@ -201,7 +204,7 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
     <form ref={body} className={r.form} noValidate onSubmit={(event) => { event.preventDefault(); void send() }}>
       <div className={r.body}>
         <Dialog.Title ref={title} tabIndex={-1}>{attach ? 'Send my design' : 'Request a free estimate'}</Dialog.Title>
-        <p className={r.intro}>{demo ? 'This is what a homeowner fills in. The company is made up and nothing is sent.' : `${business.name} looks at it, measures on site and sends you a written estimate.`}{!demo && business.pricing === 'email-range' && ' You also get a first price range by email.'}</p>
+        <p className={r.intro}>{demo ? 'This is what a homeowner fills in. The company is made up and nothing is sent.' : `This goes to ${business.name}. ${business.nextStep ?? 'You don’t need measurements, and nothing here is an order.'}`}{!demo && business.pricing === 'email-range' && ' You also get a first price range by email.'}</p>
 
         {attach ? (
           <section className={r.summary} aria-label="Your design">

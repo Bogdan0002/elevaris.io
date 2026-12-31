@@ -9,7 +9,7 @@ import { createConfigurator, duplicateConfigurator } from './actions'
 export function Create() {
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [form, setForm] = useState({ name: '', slug: '', area: '', template: 'full' })
+  const [form, setForm] = useState({ name: '', slug: '', area: '', template: 'full', pages: 'landing', mainSite: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   if (!open) return <div><button type="button" className={strong} onClick={() => setOpen(true)}>New configurator</button></div>
@@ -24,7 +24,9 @@ export function Create() {
       <form className="grid gap-3 sm:grid-cols-2" onSubmit={(event) => void submit(event)}>
         <label className="grid gap-1.5 text-sm">Company<input required autoFocus className={field} value={form.name} maxLength={120} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
         <label className="grid gap-1.5 text-sm">Area<input required className={field} value={form.area} maxLength={120} placeholder="Pasco County, FL" onChange={(event) => setForm({ ...form, area: event.target.value })} /></label>
-        <label className="grid content-start gap-1.5 text-sm">Web address<input className={field} value={form.slug} maxLength={60} placeholder={slugFrom(form.name) || 'company-name'} onChange={(event) => setForm({ ...form, slug: event.target.value })} /><span className={soft}>/f/{slugFrom(form.slug || form.name) || 'company-name'}. It can’t be changed later.</span></label>
+        <label className="grid content-start gap-1.5 text-sm">What they get<select className={`${field} min-h-[40px]`} value={form.pages} onChange={(event) => setForm({ ...form, pages: event.target.value })}><option value="landing">Fence designer next to their own website</option><option value="website">A full website with the designer</option><option value="both">Both</option></select></label>
+        <label className="grid content-start gap-1.5 text-sm">Their own website<input className={field} value={form.mainSite} maxLength={300} inputMode="url" placeholder="https://www.example.com" onChange={(event) => setForm({ ...form, mainSite: event.target.value })} /><span className={soft}>Optional. The designer page links back to it.</span></label>
+        <label className="grid content-start gap-1.5 text-sm">Web address<input className={field} value={form.slug} maxLength={60} placeholder={slugFrom(form.name) || 'company-name'} onChange={(event) => setForm({ ...form, slug: event.target.value })} /><span className={soft}>{form.pages === 'website' ? '/f/' : '/design/'}{slugFrom(form.slug || form.name) || 'company-name'}. It can’t be changed later.</span></label>
         <label className="grid content-start gap-1.5 text-sm">Start with<select className={`${field} min-h-[40px]`} value={form.template} onChange={(event) => setForm({ ...form, template: event.target.value })}>{Object.entries(TEMPLATES).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select></label>
         {error ? <p role="alert" className="text-sm text-[#FF8F7E] sm:col-span-2">{error}</p> : null}
         <div className="flex gap-2 sm:col-span-2"><button type="submit" className={strong} disabled={busy}>{busy ? 'One moment' : 'Create draft'}</button><button type="button" className={quiet} onClick={() => setOpen(false)}>Cancel</button></div>

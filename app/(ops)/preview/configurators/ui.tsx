@@ -17,7 +17,7 @@ export function Page({ children, wide = false }: { children: ReactNode; wide?: b
   return <div className="min-h-screen bg-[#0C0B0E] px-4 pb-32 pt-8 text-white sm:px-8"><div className={`mx-auto grid gap-5 ${wide ? 'max-w-6xl' : 'max-w-5xl'} [&>*]:min-w-0`}>{children}</div></div>
 }
 
-const TABS = [['', 'Settings'], ['/requests', 'Requests'], ['/stats', 'Statistics'], ['/versions', 'Links and versions']] as const
+const TABS = [['', 'Settings'], ['/launch', 'Setup and links'], ['/requests', 'Requests'], ['/stats', 'Statistics'], ['/versions', 'Versions']] as const
 
 /** The company, its state and the way to its other pages. */
 export function CompanyHead({ company, tab, action }: { company: { slug: string; name: string; mode: string; status: keyof typeof STATUS }; tab: (typeof TABS)[number][0]; action?: ReactNode }) {

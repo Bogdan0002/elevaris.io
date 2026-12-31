@@ -3,8 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { assertOpsAccess } from '@/lib/ops/guard'
-import { retryDelivery, tryInSandbox } from '@/lib/fence/server/delivery'
+import { mailPreview } from '@/lib/fence/mail'
+import { mailFor, projectAddress, retryDelivery, tryInSandbox } from '@/lib/fence/server/delivery'
+import { activateDomain, addDomain, checkDomain, disableDomain, removeDomain, reopenDomain, setTarget } from '@/lib/fence/server/domains'
 import { saveWalkthrough, STAGES, updateLead, walkthroughRequest, type Stage } from '@/lib/fence/server/leads'
+import { confirmCode, forgetRecipient, sendCode } from '@/lib/fence/server/recipients'
 import { companyBySlug, createCompany, draftOf, publishVersion, restoreVersion, saveDraft, setDisabled, type Company } from '@/lib/fence/server/store'
 import { copyOf, fromTemplate, slugFrom } from '@/lib/fence/server/templates'
 import { createLink, LINK_DAYS, revokeLink } from '@/lib/fence/server/tokens'
@@ -35,9 +38,10 @@ const name = z.string().trim().min(3, 'Enter the name of the company').max(120)
 const address = z.string().trim().max(80).transform(slugFrom).refine((value) => value.length >= 3, 'The address needs at least three letters or numbers')
 const line = (what: string) => z.string().trim().min(2, `Enter ${what}`).max(120)
 
-export async function createConfigurator(input: { name: string; slug: string; area: string; template: string }) {
+const website = z.string().trim().max(300).transform((value) => (value && !/^https?:\/\//i.test(value) ? `https://${value}` : value)).refine((value) => !value || /^https:\/\/[^\s"'<>\\/]+\.[^\s"'<>\\]+$/.test(value), 'Use an address like https://www.example.com').transform((value) => value || undefined)
+export async function createConfigurator(input: { name: string; slug: string; area: string; template: string; pages: string; mainSite: string }) {
   return locked(async () => {
-    const who = z.object({ name, slug: address, area: line('the area'), template: z.enum(['full', 'small']) }).parse(input)
+    const who = z.object({ name, slug: address, area: line('the area'), template: z.enum(['full', 'small']), pages: z.enum(['website', 'landing', 'both']), mainSite: website }).parse(input)
     const company = await createCompany(fromTemplate(who.template, who))
     revalidatePath('/preview/configurators')
     return { slug: company.slug }
@@ -83,8 +87,44 @@ export async function saveLead(slug: string, id: string, input: { stage: string;
   })
 }
 
-export async function sendAgain(slug: string, leadId: string, jobId: string) {
-  return on(slug, (company) => retryDelivery(company.id, leadId, jobId))
+/** `sure` stands for "I looked in the mailbox, it is not there". */
+export async function sendAgain(slug: string, leadId: string, jobId: string, sure?: boolean) {
+  return on(slug, (company) => retryDelivery(company.id, leadId, jobId, undefined, sure === true))
+}
+
+export async function sendRecipientCode(slug: string, email: string) {
+  return on(slug, async (company) => {
+    // Only an address from the settings. This is no way to write to anybody else.
+    if (!(await draftOf(company)).office.delivery.emails.some((item) => item.toLowerCase() === String(email).toLowerCase())) throw new Error('Save this address in the settings first')
+    return sendCode(company, String(email))
+  })
+}
+export async function confirmRecipient(slug: string, email: string, code: string) {
+  return on(slug, async (company) => { await confirmCode(company.id, String(email), String(code)); return {} })
+}
+export async function forgetConfirmed(slug: string, email: string) {
+  return on(slug, async (company) => { await forgetRecipient(company.id, String(email)); return {} })
+}
+
+export async function addAddress(slug: string, host: string) {
+  return on(slug, async (company) => { await addDomain(company.id, String(host)); return {} })
+}
+export async function saveTarget(slug: string, id: string, target: string) {
+  return on(slug, async (company) => { await setTarget(company.id, String(id), String(target)); return {} })
+}
+export async function checkAddress(slug: string, id: string) {
+  return on(slug, async (company) => { await checkDomain(company.id, String(id)); return {} })
+}
+export async function switchAddress(slug: string, id: string, to: 'activate' | 'disable' | 'reopen') {
+  return on(slug, async (company) => {
+    const change = { activate: activateDomain, disable: disableDomain, reopen: reopenDomain }[to]
+    if (!change) throw new Error('This is not possible')
+    await change(company.id, String(id))
+    return {}
+  })
+}
+export async function forgetAddress(slug: string, id: string) {
+  return on(slug, async (company) => { await removeDomain(company.id, String(id)); return {} })
 }
 
 export async function makeLink(slug: string, leadId: string, input: { audience: string; days: number }) {
@@ -111,6 +151,8 @@ export async function addWalkthrough(slug: string) {
 export async function tryDelivery(slug: string) {
   return on(slug, async (company) => {
     const settings = await draftOf(company)
-    return { results: await tryInSandbox(settings, walkthroughRequest(settings).request) }
+    const { request } = walkthroughRequest(settings)
+    const mail = settings.office.delivery.emails.length ? mailFor({ request, company: settings.site.name, colors: settings.site.brand, projectUrl: projectAddress('example-link') }) : null
+    return { results: await tryInSandbox(settings, request), mail: mail && { subject: mail.subject, html: mailPreview(mail), text: mail.text } }
   })
 }

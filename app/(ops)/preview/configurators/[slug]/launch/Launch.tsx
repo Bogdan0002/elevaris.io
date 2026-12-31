@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import { field, quiet, soft } from '../../../ai-chat/ui'
-import { addAddress, checkAddress, confirmRecipient, forgetAddress, saveTarget, sendRecipientCode, switchAddress } from '../../actions'
+import { addAddress, checkAddress, confirmRecipient, forgetAddress, forgetConfirmed, saveTarget, sendRecipientCode, switchAddress } from '../../actions'
 import { Copy, Do } from '../../buttons'
 
 const attribute = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -59,7 +59,7 @@ function OnePerson({ slug, person }: { slug: string; person: Person }) {
   return (
     <li className="grid gap-3 border-b border-white/5 pb-4 text-sm last:border-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="min-w-0 break-all">{person.email}</span>{person.verified ? <span className="text-[#6FDC9C]">Confirmed {person.verified}</span> : <span className="text-[#F5C26B]">Not confirmed</span>}</div>
-      {person.verified ? null : (
+      {person.verified ? <Do run={forgetConfirmed.bind(null, slug, person.email)} ask="Nothing is sent there until a new code is confirmed." yes="Take it back">Take the confirmation back</Do> : (
         <div className="flex flex-wrap items-end gap-2">
           <button type="button" className={quiet} disabled={busy} onClick={() => void run(() => sendRecipientCode(slug, person.email), 'The code is on its way. Ask them to read it to you.')}>{person.sent ? 'Send a new code' : 'Send a code'}</button>
           {person.sent || preview ? <form className="flex items-end gap-2" onSubmit={(event: FormEvent) => { event.preventDefault(); void run(() => confirmRecipient(slug, person.email, code), 'Confirmed') }}>

@@ -1,0 +1,67 @@
+{
+  "trade": "cleaning",
+  "slug": "rockin-rio-bio-sanitation-services-weeki-wachee-fl",
+  "business": {
+    "name": "Rockin Rio Bio-Sanitation Services",
+    "city": "Weeki Wachee",
+    "state": "FL",
+    "phone": "(352) 701-5535",
+    "placeId": "ChIJLbWDmQWUhCAR72jFkpQGv-Y",
+    "mobile": true
+  },
+  "areas": ["Weeki Wachee", "Spring Hill", "Brooksville"],
+  "look": {
+    "base": "mist",
+    "brand": "#0A3D42",
+    "palette": { "paper": "#F4FBFA", "block": "#063338", "pop": "#5EE0D0" },
+    "font": "fresh",
+    "layout": "split",
+    "wordmark": { "shape": "plate", "letters": "RR", "top": "Rockin Rio", "bottom": "Bio-Sanitation" }
+  },
+  "hero": {
+    "photo": 210,
+    "lines": ["The restroom", "*isn’t ready.*"],
+    "text": "Soap on the glass, sticky counters, a restroom that needs more than a wipe. Wipe a room on this page, then tell us the property, the rooms and a time that works.",
+    "button": "Wipe this desk"
+  },
+  "services": [
+    { "topic": "deep", "name": "Deep Cleaning", "text": "Baseboards, grout, switch plates and the film around the faucet. A deep visit is for the buildup a quick wipe leaves behind." },
+    { "topic": "bathroom", "name": "Restrooms and Bathrooms", "text": "Soap on the glass, rings in the bowl, water spots on the chrome. We scrub the fixtures, the floor and the surfaces people touch." },
+    { "topic": "turnover", "name": "Rental Turnovers", "text": "Checkout in the morning, the next guest on the calendar. We clean the kitchen, baths and floors so the unit is ready to show." },
+    { "topic": "office", "name": "Offices and Workspaces", "text": "Desks, break rooms and the restroom down the hall. Tell us how big the place is and which rooms people use most." },
+    { "topic": "move", "name": "Move-In and Move-Out", "text": "Empty rooms show every mark on the wall and every crumb in a drawer. We clean before the keys change hands." },
+    { "topic": "once", "name": "One-Time Property Cleaning", "text": "A house, a rental or a small office that needs one thorough visit. Pick the rooms and tell us what you noticed." },
+    { "topic": "regular", "name": "Recurring Cleaning", "text": "The same rooms on a set day. Kitchen, baths, dust and floors, so the property stays ready between deeper visits." }
+  ],
+  "about": {
+    "title": ["Weeki Wachee homes,", "rentals and offices"],
+    "text": [
+      "Rockin Rio Bio-Sanitation Services works around Weeki Wachee, with calls from Spring Hill and Brooksville. We come to the house, the rental or the office. There is no shop to walk into.",
+      "Homeowners, landlords and property managers can send the rooms that need work, the town and a preferred time. We call or text back with next steps."
+    ],
+    "photo": 205
+  },
+  "facts": ["We come to the property", "Homes, rentals and offices", "Weeki Wachee area", "Call or send a request"],
+  "problems": [
+    { "topic": "bathroom", "says": "The restroom isn’t ready for guests." },
+    { "topic": "turnover", "says": "Checkout is today and it isn’t clean." },
+    { "topic": "office", "says": "The office restroom needs more than a wipe." },
+    { "topic": "move", "says": "We’re handing over the keys tomorrow." }
+  ],
+  "gallery": [201, 4239091, 9462644, 203, 28576631],
+  "closing": "Which rooms need attention?",
+  "slogan": "Homes, rentals and offices around Weeki Wachee.",
+  "demo": {
+    "request": "Rental turnover in Weeki Wachee. Two baths and the kitchen before Friday.",
+    "question": "What kind of property is it, and which rooms need cleaning?",
+    "reply": "A two-bath rental. Kitchen and both baths before Friday."
+  },
+  "brief": {
+    "show": ["Weeki Wachee"],
+    "avoid": ["biohazard", "crime scene", "medical waste", "disinfect", "trauma", "unattended"]
+  },
+  "verified": [
+    "Phone (352) 701-5535, Place ID ChIJLbWDmQWUhCAR72jFkpQGv-Y, and the name Rockin Rio Bio-Sanitation Services: the request",
+    "Weeki Wachee location: the request says likely Weeki Wachee; Florida filing for Rockin Rio Bio-Cleanse Solutions LLC lists Weeki Wachee"
+  ]
+}

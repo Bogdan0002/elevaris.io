@@ -1,0 +1,110 @@
+{
+  "trade": "cleaning",
+  "slug": "a-plus-cleaning-services-naples-fl",
+  "languages": {
+    "default": "en",
+    "es": {
+      "hero": {
+        "lines": ["Llaves en la mesa.", "La casa *está lista.*"],
+        "text": "Arena del lanai, la cocina de anoche y un baño que ya pide atención. Limpia un cuarto aquí, dinos recámaras, baños y cada cuánto, y pide un estimado.",
+        "button": "Limpia la sala",
+        "call": "Llamar ahora"
+      },
+      "services": [
+        { "name": "Limpieza regular", "text": "Cocina, baños, polvo y pisos cada semana o cada dos semanas. Dinos el tamaño de la casa o del condo y cada cuánto quieres la visita." },
+        { "name": "Limpieza profunda", "text": "Zócalos, el interior del horno y el vidrio de la ducha. Sirve para una primera visita o una casa que se atrasó." },
+        { "name": "Mudanza de entrada o salida", "text": "Cajones, closets, nevera y horno. Se limpia antes de desempacar o después de que sale el camión." },
+        { "name": "Casas de temporada", "text": "El condo cerrado todo el verano, o la casa a la que vuelves en invierno. Dinos la fecha en que llegas." },
+        { "name": "Apartamentos y condos", "text": "Menos cuartos, la misma cocina y los mismos baños. Dinos si es un condo, un apartamento o una casa." },
+        { "name": "Cocina y baños", "text": "Grasa en la estufa, jabón en el vidrio y el fregadero. Puedes pedir solo esas áreas o sumarlas a la visita." }
+      ],
+      "about": {
+        "title": ["Naples y", "Collier County"],
+        "text": [
+          "A+ Cleaning Services limpia casas, condos y apartamentos en Naples, East Naples, Marco Island, Lely y Golden Gate. Muchas llamadas vienen de quien trabaja todo el día o de quien vuelve a una casa de temporada.",
+          "Llama al (239) 961-1202, o arma la limpieza en esta página: tipo de lugar, recámaras, baños, cada cuánto y lo extra. Inglés y español."
+        ]
+      },
+      "facts": ["Vamos a tu casa", "Naples y Collier County", "Inglés y español", "Recámaras, baños, frecuencia"],
+      "problems": [
+        "Llegamos el viernes y el condo estuvo cerrado.",
+        "No me queda el sábado para los baños.",
+        "Hay arena del slider hasta la cocina.",
+        "Entrego las llaves el lunes."
+      ],
+      "closing": "¿Qué cuarto ves primero?",
+      "slogan": "Limpieza de casas y condos en Naples y Collier County.",
+      "demo": {
+        "request": "Condo en Lely, 2 recámaras, 2 baños. Cerrado todo el verano.",
+        "question": "¿Cuántas recámaras y baños, y para cuándo lo necesita?",
+        "reply": "2 recámaras y 2 baños en Lely. Llegamos el viernes."
+      }
+    }
+  },
+  "business": {
+    "name": "A+ Cleaning Services",
+    "city": "Naples",
+    "state": "FL",
+    "phone": "(239) 961-1202",
+    "address": "214 Redbird Ln, Naples, FL 34114",
+    "placeId": "ChIJ7TzfqLH82ogR5h0i1RNmgng",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=A%2B+Cleaning+Services+Naples+FL&query_place_id=ChIJ7TzfqLH82ogR5h0i1RNmgng",
+    "mobile": true
+  },
+  "areas": ["Naples", "East Naples", "Marco Island", "Lely", "Golden Gate", "Collier County"],
+  "look": {
+    "base": "mist",
+    "brand": "#1B7A72",
+    "palette": { "paper": "#F3F8F7", "block": "#1B7A72", "pop": "#E0B34A" },
+    "font": "fresh",
+    "layout": "split",
+    "wordmark": { "shape": "circle", "letters": "A+", "top": "Cleaning", "bottom": "Services" }
+  },
+  "hero": {
+    "photo": 211,
+    "lines": ["Keys on the counter.", "The house is *ready.*"],
+    "text": "Sand from the lanai, last night’s kitchen, a bath that waited all week. Wipe a room on this page, add beds, baths and how often, then ask for an estimate.",
+    "button": "Wipe the living room"
+  },
+  "services": [
+    { "topic": "regular", "name": "Regular housekeeping", "text": "Kitchen, baths, dust and floors every week or every other week. Tell us the size of the house or condo and how often you want us there." },
+    { "topic": "deep", "name": "One-time deep cleaning", "text": "Baseboards, the inside of the oven, shower glass. A first visit, or a house that got away from you, starts here." },
+    { "topic": "move", "name": "Move-in and move-out", "text": "Drawers, closets, fridge and oven. We clean before you unpack, or after the truck pulls away." },
+    { "topic": "turnover", "name": "Seasonal property cleaning", "text": "A condo that sat closed all summer, or a house you come back to in winter. Tell us the day you arrive." },
+    { "topic": "once", "name": "Apartments and condos", "text": "Fewer rooms, same kitchen and baths. Tell us if this is a condo, an apartment or a house, and whether you want one visit or a standing day." },
+    { "topic": "kitchen", "name": "Kitchen and bathrooms", "text": "Grease on the range, soap film on the glass, the sink you keep wiping. Ask for those rooms alone, or add them to a full visit." }
+  ],
+  "about": {
+    "title": ["Naples homes,", "Collier County"],
+    "text": [
+      "A+ Cleaning Services comes to houses, condos and apartments in Naples, East Naples, Marco Island, Lely and Golden Gate. A lot of the calls are from people who work all day, or from someone flying back to a seasonal place.",
+      "Call (239) 961-1202, or build the visit on this page: the kind of place, beds, baths, how often, and anything extra. English and Spanish."
+    ],
+    "photo": 207
+  },
+  "facts": ["We come to the home", "Naples, Collier County", "English and Spanish", "Beds, baths, how often"],
+  "problems": [
+    { "topic": "turnover", "says": "We land Friday. The condo sat closed." },
+    { "topic": "regular", "says": "Saturday is gone to the bathrooms." },
+    { "topic": "kitchen", "says": "Sand runs from the slider inside." },
+    { "topic": "move", "says": "Keys go back on Monday." }
+  ],
+  "gallery": [201, 203, 4239091, 205, 9462644],
+  "closing": "Which room do you see first?",
+  "slogan": "House and condo cleaning around Naples and Collier County.",
+  "demo": {
+    "request": "Condo in Lely, 2 beds, 2 baths. Closed all summer. Need it Friday.",
+    "question": "How many beds and baths, and when do you need it ready?",
+    "reply": "2 beds, 2 baths in Lely. We land Friday afternoon."
+  },
+  "brief": {
+    "show": ["Naples", "Marco Island", "Lely", "Collier"],
+    "avoid": ["insured", "bonded", "certified", "guarantee"]
+  },
+  "verified": [
+    "Request: A+ Cleaning Services, Place ID ChIJ7TzfqLH82ogR5h0i1RNmgng, phone (239) 961-1202, 214 Redbird Ln, Naples, FL 34114. Directories list the same name, phone and street.",
+    "Request: residential cleaning positioning. Individual offerings were not publicly documented, so service cards are written as inquiry categories.",
+    "Request: business contact has responded in Spanish, so the page includes English and Spanish.",
+    "Directories disagree on a second phone number, 239-231-8402. Hours appear on directories as Monday–Friday 7 AM–5 PM, but the request did not give hours and Google was not opened, so hours stayed off. No rating, review count, logo, Facebook page or website was confirmed."
+  ]
+}

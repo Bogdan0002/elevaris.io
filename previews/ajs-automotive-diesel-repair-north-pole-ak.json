@@ -1,0 +1,76 @@
+{
+  "trade": "mechanic",
+  "slug": "ajs-automotive-diesel-repair-north-pole-ak",
+  "business": {
+    "name": "A.J.S Automotive & Diesel Repair",
+    "city": "North Pole",
+    "state": "AK",
+    "phone": "(907) 799-7579",
+    "address": "1154 Bradway Rd, North Pole, AK 99705",
+    "placeId": "ChIJbZ9-K95FMlERjA3ByVoL0Zc",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=A.J.S+Automotive+%26+Diesel+Repair&query_place_id=ChIJbZ9-K95FMlERjA3ByVoL0Zc",
+    "rating": 5,
+    "reviewCount": 6,
+    "hours": "Monday to Friday: 9 AM to 5 PM, Saturday: Closed, Sunday: Closed"
+  },
+  "areas": ["North Pole", "Fairbanks", "Badger", "Eielson", "Salcha"],
+  "look": {
+    "base": "navy",
+    "brand": "#D7C08A",
+    "palette": { "paper": "#10161E", "block": "#2A3D5C", "pop": "#8FB4C9" },
+    "font": "heritage",
+    "wordmark": { "shape": "plate", "letters": "AJS", "top": "A.J.S Automotive", "bottom": "& Diesel Repair" }
+  },
+  "hero": {
+    "photo": 29149427,
+    "lines": ["Won't start", "in North Pole.", "Car or *diesel.*"],
+    "text": "A car, a diesel pickup, or a snowmachine that quit. Show us where, add the year, make and model, and call Bradway Road.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "diesel", "name": "Diesel repair", "text": "A diesel pickup that lost power, starts hard or smokes. Tell us if it does it cold, loaded, or only after it warms up." },
+    { "topic": "engine", "name": "Gas engine repair", "text": "A miss, a knock, or a car that no longer pulls like it did. We start with what it is doing, then look at the engine." },
+    { "topic": "inspection", "name": "Diagnostics", "text": "Something changed and you cannot name it. Say when it started, what you hear, and whether a light came on." },
+    { "topic": "cooling", "name": "Cooling and water pumps", "text": "The gauge climbs, the heater goes cold, or there is coolant under the front. Water pumps, hoses and radiators get checked." },
+    { "topic": "steering", "name": "Wheel bearings and front end", "text": "A growl that grows with speed, a clunk, or a pull to one side. Tell us which side and when you hear it." },
+    { "topic": "brakes", "name": "Brakes", "text": "A grind, a soft pedal, or a shake when you stop. Pads, rotors and the rest of the brake job get looked at first." },
+    { "topic": "no-start", "name": "Snowmachine inquiries", "text": "A sled that will not start or a fuel pump that quit. Call with the year, the model and what it is doing." }
+  ],
+  "about": {
+    "title": ["Bradway Road,", "North Pole"],
+    "text": [
+      "A.J.S Automotive & Diesel Repair is at 1154 Bradway Rd in North Pole. Cars, pickups and diesel trucks come in from Fairbanks, Badger, Eielson and Salcha when something starts hard, runs hot, or makes a new noise.",
+      "Snowmachine owners can call about a fuel pump or another running problem. Tap the truck on this page, or call (907) 799-7579 and say what you drive."
+    ],
+    "photo": 28942186
+  },
+  "facts": ["5.0 from 6 Google reviews", "On Bradway Road", "Cars, trucks and diesels", "Snowmachine inquiries"],
+  "problems": [
+    { "topic": "no-start", "says": "It won't start this morning." },
+    { "topic": "cooling", "says": "The water pump went out." },
+    { "topic": "steering", "says": "The wheel bearing gave out." },
+    { "topic": "engine", "says": "The snowmachine fuel pump quit." }
+  ],
+  "shopPhotos": [
+    { "photo": "previews/assets/ajs-shop-engines.jpg", "title": "Engines on the stands", "tag": "Shop" },
+    { "photo": "previews/assets/ajs-shop-pistons.jpg", "title": "Pistons on the block", "tag": "Engines" },
+    { "photo": "previews/assets/ajs-shop-building.jpg", "title": "The shop on Bradway", "tag": "North Pole" }
+  ],
+  "closing": "What's it doing?",
+  "slogan": "Cars and diesels on Bradway Road in North Pole.",
+  "demo": {
+    "request": "Wheel bearing growling. 2014 Silverado, just outside Fairbanks.",
+    "question": "What's it doing, and what do you drive?",
+    "reply": "The wheel bearing is growling. It's a 2014 Silverado."
+  },
+  "brief": {
+    "show": ["5.0", "6", "North Pole", "Bradway", "Fairbanks", "snowmachine", "Sunday"],
+    "avoid": ["semi", "24 hour", "emergency", "warranty", "certified", "Cummins", "Powerstroke"]
+  },
+  "verified": [
+    "Request and Google Maps Place ID ChIJbZ9-K95FMlERjA3ByVoL0Zc: A.J.S Automotive & Diesel Repair, 1154 Bradway Rd, North Pole, AK 99705, phone (907) 799-7579, 5.0 from 6 reviews. Directories also list older Fairbanks addresses; the request and the current Google listing win.",
+    "Google Maps hours checked December 31, 2026: Monday to Friday 9 AM to 5 PM, Saturday and Sunday closed. Holiday hours that week were marked as subject to change and were not used.",
+    "Google reviews name Alex, wheel bearing, water pump, truck work, a Ski-Doo fuel pump, and coordination with a third-party warranty company. Warranty work is not claimed on the page.",
+    "Shop photos and the navy sign are from the Google listing. Facebook was behind a login wall and showed no usable logo. Third-party lists of extra diesel, inspection and heavy-equipment work were left off until the shop confirms them."
+  ]
+}

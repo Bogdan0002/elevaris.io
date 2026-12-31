@@ -1,0 +1,71 @@
+{
+  "trade": "pressure-washing",
+  "slug": "rols-pressure-washing-llc-wesley-chapel-fl",
+  "business": {
+    "name": "Rols Pressure Washing LLC",
+    "city": "Wesley Chapel",
+    "state": "FL",
+    "phone": "(813) 693-1220",
+    "placeId": "ChIJP-UCC6SvmwsRCN9MCJoKDfA",
+    "rating": 5,
+    "reviewCount": 33,
+    "mobile": true
+  },
+  "areas": ["Wesley Chapel", "Meadow Pointe", "Seven Oaks"],
+  "look": {
+    "base": "mist",
+    "brand": "#0B4F6C",
+    "palette": { "paper": "#F2FAF8", "block": "#0B4F6C", "pop": "#FF9F1C" },
+    "font": "bold",
+    "layout": "split",
+    "wordmark": { "shape": "plate", "letters": "RPW", "top": "Rols", "bottom": "Pressure Washing" }
+  },
+  "hero": {
+    "photo": 261,
+    "lines": ["That isn’t shade.", "*That’s algae.*"],
+    "text": "Green film on the north wall, black streaks on the roof, a driveway that went dark. Wash the siding on this page, then send Roland a photo of yours.",
+    "button": "Wash this wall"
+  },
+  "services": [
+    { "topic": "house", "name": "House Exterior Cleaning", "text": "Green film climbs the north wall first. We wash the siding, the soffits and around the windows, and cover cameras and outlets before the water starts." },
+    { "topic": "roof", "name": "Roof Cleaning", "text": "Black streaks on the shingles come off with a low wash and soap, not a hard blast. Tell us how tall the house is and send a photo from the yard." },
+    { "topic": "driveway", "name": "Driveway Washing", "text": "Tire marks, pollen and the dark band along the curb. We wash the concrete, and you can see the clean line as we go." },
+    { "topic": "patio", "name": "Patios and Pool Decks", "text": "Pool decks and patios hold mildew in the shade. We wash the surface you walk on, including the pavers around the water." },
+    { "topic": "gutters", "name": "Gutter Cleaning", "text": "Leaves, grit and the overflow stain under the drip edge. We clear the gutters while we are already at the house." },
+    { "topic": "walkway", "name": "Sidewalks and Walks", "text": "The walk from the drive to the door takes the same dirt as the driveway. We wash it with the rest of the front." },
+    { "topic": "other", "name": "Paver Cleaning and Sealing", "text": "Pavers on the drive, the patio or the pool deck. After the wash, joints that lost sand can take new sand, then a seal." }
+  ],
+  "about": {
+    "title": ["Roland washes houses", "in Wesley Chapel"],
+    "text": [
+      "Rols Pressure Washing LLC works out of Wesley Chapel. Roland Murphy washes houses, roofs, driveways, walks, patios and pool decks for homeowners here. The LLC was registered in February 2024.",
+      "He covers outdoor cameras, outlets and light fixtures before the water comes on, then stays with the job until the surface is done. Send a photo of the worst part and the surfaces you want washed."
+    ],
+    "photo": 237
+  },
+  "facts": ["5.0 from 33 Google reviews", "Roland does the washing", "Cameras covered first", "Wesley Chapel homes"],
+  "problems": [
+    { "topic": "house", "says": "The north wall is turning green." },
+    { "topic": "roof", "says": "Black streaks showed up on the roof." },
+    { "topic": "driveway", "says": "The driveway used to be pale gray." },
+    { "topic": "patio", "says": "The pool deck feels slick now." }
+  ],
+  "gallery": [224, 259, 262, 238, 260],
+  "closing": "What went green at your house?",
+  "slogan": "Houses, roofs and driveways around Wesley Chapel.",
+  "demo": {
+    "request": "North wall is green. Two-story house, two-car drive and a pool deck.",
+    "question": "What needs washing, and how big is the driveway?",
+    "reply": "The house and the roof. Driveway is two cars. Pool deck too."
+  },
+  "brief": {
+    "show": ["5.0", "33", "Wesley Chapel", "Roland"],
+    "avoid": ["commercial"]
+  },
+  "verified": [
+    "5.0 rating and 33 Google reviews: the request, Google Place ID ChIJP-UCC6SvmwsRCN9MCJoKDfA",
+    "Owner Roland P. Murphy Sr.: the request and the Florida LLC filing for Rols Pressure Washing LLC",
+    "Registered February 2024: the request and Sunbiz filing L24000063523, filed February 5, 2024",
+    "Phone (813) 693-1220 and Wesley Chapel location: the request"
+  ]
+}

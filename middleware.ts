@@ -20,7 +20,6 @@ export async function middleware(request: NextRequest) {
     for (const [name, value] of Object.entries((await fenceHeaders(route.pathname)) ?? {})) response.headers.set(name, value)
     // Two companies share the same path behind two addresses, so nobody in between may keep a copy.
     response.headers.set('Cache-Control', 'private, no-store')
-    response.headers.set('Vary', 'Host')
     return response
   }
   // Our own API was never looked at in here.

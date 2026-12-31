@@ -62,7 +62,7 @@ const save = async () => { await page.getByRole('button', { name: 'Save draft' }
 const NOBODY = { 'user-agent': UA, 'x-forwarded-for': ip() }
 const ONE = '00000000-0000-4000-8000-000000000000'
 await step('logged out: every page, the document and the timer are closed', async () => {
-  for (const path of ['', `/${DEMO}`, `/${DEMO}/requests`, `/${DEMO}/requests/${ONE}`, `/${DEMO}/stats`, `/${DEMO}/versions`, `/${DEMO}/draft`]) {
+  for (const path of ['', `/${DEMO}`, `/${DEMO}/requests`, `/${DEMO}/requests/${ONE}`, `/${DEMO}/stats`, `/${DEMO}/versions`, `/${DEMO}/launch`, `/${DEMO}/draft`]) {
     const text = await (await fetch(`${SITE}${OPS}${path}`, { headers: NOBODY })).text()
     assert.ok(text.includes('Log in to open this page') || text.includes('id="password"'), path)
     assert.ok(!text.includes('Mangrove Line'), `${path} shows nothing about a company`)
@@ -79,7 +79,7 @@ await step('log in and come back to the list', async () => {
 })
 await step('create a company from a template', async () => {
   await page.getByRole('button', { name: 'New configurator' }).click()
-  await page.getByLabel('Company', { exact: true }).fill(`Test Fence ${run}`); await page.getByLabel('Area').fill('Test County, FL')
+  await page.getByLabel('Company', { exact: true }).fill(`Test Fence ${run}`); await page.getByLabel('Area').fill('Test County, FL'); await page.getByRole('combobox', { name: /^What they get/ }).selectOption('both')
   await page.getByRole('button', { name: 'Create draft' }).click(); await page.waitForURL(`${SITE}${OPS}/${slug}`)
   assert.equal((await fetch(`${SITE}/f/${slug}`, { headers: NOBODY })).status, 404, 'a draft is not public')
 })
@@ -99,14 +99,19 @@ await step('problems show up in their place and stop publishing', async () => {
 })
 await step('save, test the delivery with a stand-in, publish', async () => {
   await page.locator('#business').getByLabel('Phone').fill('(813) 555-0100')
-  await page.locator('#delivery').getByLabel('Email new requests to').fill('office@example.com')
-  await page.locator('#delivery').getByLabel('CRM').selectOption('leadconnector')
+  await page.locator('#delivery').getByLabel('Email new requests to').fill(`desk-${run}@example.com`)
+  await page.locator('#delivery').getByLabel(/^CRM/).selectOption('leadconnector')
   await page.locator('#delivery').getByLabel('Name of the setting with the key').fill('FENCE_TEST_CRM')
   await page.locator('#delivery').getByLabel('Location ID').fill('loc'); await page.locator('#delivery').getByLabel('Pipeline ID').fill('pipe')
   await page.locator('#embed').getByLabel('Websites that may show it').fill(HOST)
   await save()
-  await page.getByRole('button', { name: 'Run a test' }).click(); await page.locator('#delivery').getByText(/^\d+\. Done$/).nth(1).waitFor()
+  await page.getByRole('button', { name: /run a test$/ }).click(); await page.locator('#delivery').getByText(/^\d+\. Done$/).nth(1).waitFor()
   await shot('editor')
+  // The mailbox has to be confirmed first. The code is in the local test mailbox.
+  await visit(`${OPS}/${slug}/launch`); await page.getByRole('button', { name: 'Send a code' }).click(); await page.getByText('The code is on its way').waitFor()
+  const mail = (await (await fetch('http://127.0.0.1:3243/state')).json()).find((item) => item.to.includes(`desk-${run}@example.com`))
+  await page.getByRole('textbox', { name: /^Code for/ }).fill(mail.subject.slice(0, 6)); await page.getByRole('button', { name: 'Confirm', exact: true }).click(); await page.getByText(/^Confirmed .*20\d\d/).waitFor()
+  await visit(`${OPS}/${slug}`)
   await page.getByRole('button', { name: 'Publish' }).click(); await page.getByText('this page takes real requests').waitFor()
   await page.getByRole('button', { name: 'Yes, publish' }).click(); await page.getByText('· Takes real requests').waitFor()
 })
@@ -148,9 +153,9 @@ await step('inbox: search, stage filter, notes, owner', async () => {
   await page.reload({ waitUntil: 'networkidle' }); assert.equal(await page.getByRole('textbox', { name: 'Owner' }).inputValue(), 'Sam'); assert.equal(await page.getByLabel('Stage').inputValue(), 'contacted')
 })
 let project = ''
-await step('delivery is held and says why, the PDF opens', async () => {
-  assert.equal(await page.getByText('Held back').count(), 2)
-  await page.getByRole('button', { name: 'Try now' }).first().click(); await page.getByText('Sending is switched off on this server').first().waitFor()
+await step('email goes out, the CRM stays off without its own switch and says why, the PDF opens', async () => {
+  assert.equal(await page.getByText('Held back', { exact: true }).count(), 1); assert.equal(await page.getByText('Accepted by the email service', { exact: true }).count(), 1)
+  await page.getByRole('button', { name: 'Try now' }).first().click(); await page.getByText('This way of sending is not switched on').first().waitFor()
   const href = await page.getByRole('link', { name: 'Open PDF' }).getAttribute('href')
   const pdf = await context.request.get(SITE + href); assert.equal(pdf.status(), 200); assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-')
   assert.equal((await fetch(SITE + href, { headers: NOBODY })).status, 401)
@@ -208,7 +213,7 @@ await step('go back to an earlier version', async () => {
 await step('duplicate, switch off and on', async () => {
   await visit(OPS); await shot('list')
   const card = page.locator('li', { has: page.getByRole('link', { name: `Test Fence ${run}` }) })
-  await card.getByRole('button', { name: 'Copy first message' }).click(); assert.match(await page.evaluate(() => navigator.clipboard.readText()), new RegExp(`/f/${slug}\\?view=designer`))
+  await card.getByRole('button', { name: 'Copy first message' }).click(); assert.match(await page.evaluate(() => navigator.clipboard.readText()), new RegExp(`/design/${slug}`))
   await card.getByRole('button', { name: 'Duplicate' }).click(); await card.getByLabel('Name of the new company').fill(`Copy Fence ${run}`); await card.getByRole('button', { name: 'Copy to a new draft' }).click()
   await page.waitForURL(`${SITE}${OPS}/copy-fence-${run}`)
   assert.equal(await page.locator('#delivery').getByLabel('Email new requests to').inputValue(), ''); assert.equal(await page.locator('#business').getByLabel('Phone').inputValue(), '')
@@ -246,7 +251,7 @@ if (withPublic) {
     await field('firstName').fill('Testina'); await field('zip').fill('00000-1234'); await field('email').fill('not an address'); await send.click(); await home.waitForTimeout(400); assert.ok(await dialog.locator('[aria-invalid=true]').count() >= 1)
     await field('zip').fill('33602'); await field('email').fill(`homeowner-${run}@example.com`); await field('comments').fill('A long note. '.repeat(20))
     await home.route('**/api/fence/submit', (route) => route.abort()); await send.click(); await dialog.getByText(/^No connection/).waitFor(); assert.equal(await field('firstName').inputValue(), 'Testina'); await home.unroute('**/api/fence/submit')
-    await send.dblclick(); await dialog.getByText('Your request is in').waitFor()
+    await send.dblclick(); await dialog.getByText('Request received').waitFor()
     const number = (await dialog.innerText()).match(/F-[A-Z0-9]+/)?.[0]; assert.ok(number, 'the homeowner gets a number'); await home.screenshot({ path: join(folder, 'homeowner-sent-phone.png') })
     assert.doesNotMatch(home.url() + JSON.stringify(await phone.storageState()), /Testina|example\.com|33602/)
     await phone.close()

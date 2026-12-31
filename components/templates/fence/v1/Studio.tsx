@@ -287,7 +287,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
               <AddressField slug={business.slug} examples={examples} autoFocus={searching} track={track} mapKey={mapKey} onPlain={(at) => { setSearching(false); setAsking(false); setSnap('half'); control.pickPlain(at); onTab('yard') }} onPick={(match) => { setSearching(false); setAsking(false); setSnap('half'); control.pick(match) }} />
             </div>
           ) : tab !== '3d' && (addressSearch || mine) && !(tab === 'yard' && place.is !== 'sample' && !mine) ? (
-            <button type="button" className={`${t.chip} ${t.whereChip}`} onClick={() => setSearching(true)}><MapPin size={16} aria-hidden /> {mine ? 'Your yard' : 'Sample yard'} <u>Change</u></button>
+            <button type="button" className={`${t.chip} ${t.whereChip}`} onClick={() => setSearching(true)}><MapPin size={16} aria-hidden /> {!mine ? 'Sample yard' : examples ? 'Invented property' : 'Your yard'} <u>Change</u></button>
           ) : null}
           {(note || earlier) && tab === 'fence' && <p className={t.linkNote} role="status">{note}{earlier && <> Your own design from before is still here. <button type="button" onClick={earlier}>Go back to it</button></>}</p>}
         </div>

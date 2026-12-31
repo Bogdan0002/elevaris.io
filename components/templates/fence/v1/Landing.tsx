@@ -70,7 +70,9 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
   const [status, setStatus] = useState<SceneStatus>('loading')
   const [said, setSaid] = useState('')
   const live3d = useCalm()
-  const words = campaign ?? business.landing ?? { title: business.hero.title, text: business.hero.text }
+  // Someone who carries on with a cedar design on the aluminum page should not read about aluminum.
+  const [other, setOther] = useState(false)
+  const words = (other ? null : campaign) ?? business.landing ?? { title: business.hero.title, text: business.hero.text }
   const phone = business.mode === 'live' ? business.phone : undefined
   const email = business.mode === 'live' ? business.email : undefined
   const route = readRoute(sketch)
@@ -111,7 +113,7 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
       </header>
 
       <main>
-        {earlier && <EarlierDesign look={earlier.look} here={lookOf(project)} onResume={earlier.resume} onDrop={earlier.drop} />}
+        {earlier && <EarlierDesign look={earlier.look} here={lookOf(project)} onResume={() => { setOther(Boolean(campaign) && STYLES[earlier.look.design.style].family !== STYLES[campaign!.look.design.style].family); earlier.resume() }} onDrop={earlier.drop} />}
         {onAds && (
           <div className={l.earlier} role="region" aria-label="Ad measurement">
             <p>May we tell the ad service that a request came from its ad? Your name, contact details and design are not shared.</p>
@@ -135,7 +137,7 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
             <p className={l.sum}><span>{project.chosen ? 'Your fence' : 'Shown'}</span> <strong>{designPhrase(lookOf(project))}</strong>{line === 'confirmed' && route.ok ? `, line of ${feet(route.totalFt)}` : ''}</p>
             <div>
               <button type="button" className={s.button} onClick={ask}>{send}</button>
-              {onPlan && <button type="button" className={s.buttonLine} onClick={onPlan}>{route.runs.length ? 'My yard plan' : examples ? 'Try a sample yard' : 'Plan the line'}</button>}
+              {onPlan && <button type="button" className={s.buttonLine} onClick={onPlan}>{route.runs.length ? 'My yard plan' : examples ? <><span className={l.long}>Try a sample yard</span><span className={l.short}>Sample yard</span></> : 'Plan the line'}</button>}
             </div>
           </div>
         </section>

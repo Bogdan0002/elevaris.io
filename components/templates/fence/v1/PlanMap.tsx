@@ -51,6 +51,8 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
   const drawing = mode === 'draw' && !sketch.closed
   const live = useRef({ view, sketch, drag, property })
   live.current = { view, sketch, drag, property }
+  /** Letting go counts from where the finger was last, also when a slow phone has not drawn that yet. */
+  const hold = (next: Drag | null) => { live.current.drag = next; setDrag(next) }
   const bounds = property.kind === 'sample' ? YARD.picture : null
   // Framed by us. From the first touch on, the visitor decides what is in view.
   const framed = useRef(true)
@@ -176,7 +178,7 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
     if (fingers.current.size > 1) {
       // A second finger means zooming. Whatever the first one had started is dropped.
       if (gesture.current) gesture.current.many = true
-      setDrag(null)
+      hold(null)
       setFinger(null)
       setHover(null)
       return
@@ -232,9 +234,9 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
     const under = toYard(live.current.view!, at.x, at.y)
     const { grabbed } = now
     if (grabbed && now.touch) setFinger(at)
-    if (grabbed?.kind === 'point') setDrag({ kind: 'point', id: grabbed.id, at: lineUp({ eastFt: under.eastFt + grabbed.offset.eastFt, northFt: under.northFt + grabbed.offset.northFt }, grabbed.id) })
-    else if (grabbed?.kind === 'gate') setDrag({ kind: 'gate', id: grabbed.id, run: grabbed.run.id, centerFt: nearestOnRun(grabbed.run.from, grabbed.run.to, under).alongFt })
-    else if (grabbed?.kind === 'run') setDrag({ kind: 'run', id: grabbed.id, by: { eastFt: under.eastFt - grabbed.start.eastFt, northFt: under.northFt - grabbed.start.northFt } })
+    if (grabbed?.kind === 'point') hold({ kind: 'point', id: grabbed.id, at: lineUp({ eastFt: under.eastFt + grabbed.offset.eastFt, northFt: under.northFt + grabbed.offset.northFt }, grabbed.id) })
+    else if (grabbed?.kind === 'gate') hold({ kind: 'gate', id: grabbed.id, run: grabbed.run.id, centerFt: nearestOnRun(grabbed.run.from, grabbed.run.to, under).alongFt })
+    else if (grabbed?.kind === 'run') hold({ kind: 'run', id: grabbed.id, by: { eastFt: under.eastFt - grabbed.start.eastFt, northFt: under.northFt - grabbed.start.northFt } })
     else {
       framed.current = false
       const next = panBy(live.current.view!, at.x - last.x, at.y - last.y, bounds)
@@ -249,7 +251,7 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
     if (fingers.current.size) return
     gesture.current = null
     const moving = live.current.drag
-    setDrag(null)
+    hold(null)
     setFinger(null)
     if (!now || now.many || event.type === 'pointercancel') return
     if (now.moved) {

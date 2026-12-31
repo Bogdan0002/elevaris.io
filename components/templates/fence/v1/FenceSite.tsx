@@ -145,7 +145,17 @@ export default function FenceSite({ business, view, linked = null, analytics = t
     if (spot.depth > 0 && spot.from === page) window.history.back()
     else go({ page, sheet: null, depth: spot.depth + 1, from: spot.page }, 'push')
   }
-  const openSheet = (sheet: 'request' | 'quick') => go({ ...spot, sheet, depth: spot.depth + 1 }, 'push')
+  /** Closing a form puts the focus back on what opened it, also after going on to the receipt. */
+  const asker = useRef<HTMLElement | null>(null)
+  const hadSheet = useRef(false)
+  useEffect(() => {
+    if (spot.sheet) { hadSheet.current = true; return }
+    if (!hadSheet.current) return
+    hadSheet.current = false
+    const timer = window.setTimeout(() => { if (document.activeElement === document.body) asker.current?.focus({ preventScroll: true }) }, 60)
+    return () => clearTimeout(timer)
+  }, [spot.sheet])
+  const openSheet = (sheet: 'request' | 'quick') => { asker.current = document.activeElement as HTMLElement | null; go({ ...spot, sheet, depth: spot.depth + 1 }, 'push') }
 
   function takePicture() {
     try {

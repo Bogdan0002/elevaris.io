@@ -5,7 +5,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Redo2, Trash2, Undo2, X } fr
 import type { FenceBusiness } from '@/lib/fence/business'
 import { gateLabel } from '@/lib/fence/gates'
 import type { Project, ProjectAction } from '@/lib/fence/project'
-import type { LotAnswer, Property } from '@/lib/fence/property'
+import { boxOfHouse, houseFromBox, type LotAnswer, type Property } from '@/lib/fence/property'
 import { MIN_RUN_FT, alongRun, feet, freeSpot, readRoute, type Run, type XY } from '@/lib/fence/route'
 import { lotStretches, type LotStretch, type SuggestChoice } from '@/lib/fence/suggest'
 import { AddGate, FeetInput, GateEditor, GateSign, Pick } from './GateEditor'
@@ -15,7 +15,7 @@ import s from './fence.module.css'
 import t from './studio.module.css'
 
 /** Where someone is in the yard. `check` and `looking` come from the address, the rest is up to them. */
-export type Step = 'looking' | 'check' | 'pin' | 'street' | 'start' | 'depth' | 'sides' | 'suggested' | 'draw' | 'edit'
+export type Step = 'looking' | 'check' | 'pin' | 'street' | 'start' | 'depth' | 'house' | 'sides' | 'suggested' | 'draw' | 'edit'
 
 /** Everything the plan has to remember that isn't part of the project. Lives in Studio, so the map can read it too. */
 export interface YardState {
@@ -51,7 +51,7 @@ const sideName = (side: LotStretch) => side.name.replace(/^Side /, '')
 
 export function yardHead({ yard, project, control }: { yard: YardState; project: Project; control: PropertyControl }): ReactNode {
   const { step, picked } = yard
-  const { place } = control
+  const { place, property } = control
   const route = readRoute(project.sketch)
   const count = project.sketch.points.length
   const title = (heading: ReactNode, text?: ReactNode) => <><h2>{heading}</h2>{text && <p>{text}</p>}</>
@@ -61,6 +61,7 @@ export function yardHead({ yard, project, control }: { yard: YardState; project:
   if (step === 'check' && place.is === 'check') return place.answer.status === 'found' ? title('Is this the right house?', place.address) : title(LOT[place.answer.status].title, LOT[place.answer.status].text)
   if (step === 'street') return title('Which side faces the street?', 'Tap the side with the front door. On a corner lot, tap both streets.')
   if (step === 'sides') return title('Which sides need a fence?', picked.length ? `${picked.length} chosen` : 'Tap them in the drawing or below.')
+  if (step === 'house') return title(property.house ? 'Your house' : 'Where is the house?', property.house ? 'Tap where its middle is, then set the size.' : 'Tap the middle of it. A simple shape is enough.')
   if (step === 'depth') return title('Where do the sides begin?', yard.trouble)
   if (step === 'start') return title('Where should the fence go?', yard.trouble ?? 'Start with one of these. You can move everything afterwards.')
   if (yard.placing) return title('Tap the fence where the gate goes', gateLabel(project.sketch.gates.find((gate) => gate.id === yard.placing) ?? { kind: 'walk', widthFt: 4 }))
@@ -81,6 +82,8 @@ export function YardBody({ business, project, control, yard, house, onAct, onSea
   const real = property.kind === 'real'
   const stretches = property.lot ? lotStretches(property.lot, property.street) : []
   const toggle = (index: number) => setPicked(picked.includes(index) ? picked.filter((item) => item !== index) : [...picked, index])
+
+  const houseLink = place.is === 'mine' && <button type="button" className={s.link} onClick={() => setStep('house')}>{property.house ? 'Correct the house' : 'Add a simple house'}</button>
 
   if (step === 'looking') return null
   if (step === 'pin') return <button type="button" className={s.link} onClick={() => setStep('check')}>Leave the pin where it was</button>
@@ -109,6 +112,7 @@ export function YardBody({ business, project, control, yard, house, onAct, onSea
       <button type="button" className={s.link} onClick={() => setStep('draw')}>Draw it myself instead</button>
     </>
   )
+  if (step === 'house') return <HouseEditor control={control} />
   if (step === 'depth') return (
     <>
       <div className={s.field}>
@@ -133,6 +137,7 @@ export function YardBody({ business, project, control, yard, house, onAct, onSea
       </div>
       <div className={t.links}>
         {real && property.lot && <button type="button" className={s.link} onClick={() => { setPicked(property.street === null ? [] : [property.street]); setStep('street') }}>Change the street side</button>}
+        {houseLink}
         <button type="button" className={s.link} onClick={() => onAct({ type: 'yard', yard: { ...project.yard, needsMeasuring: true, length: '' } })}>I need help measuring</button>
       </div>
       {project.yard.needsMeasuring && <p className={t.note} role="status">Noted. We measure on site, and you can send your request without a line.</p>}
@@ -204,6 +209,7 @@ export function YardBody({ business, project, control, yard, house, onAct, onSea
             {step === 'edit' && !sketch.closed && route.runs.length > 0 && <button type="button" className={s.link} onClick={() => { onAct({ type: 'draw-more' }); setStep('draw') }}>Add more corners</button>}
             {sketch.points.length > 2 && <button type="button" className={s.link} onClick={() => { onAct({ type: 'close', closed: !sketch.closed }); setStep('edit') }}>{sketch.closed ? 'Open the loop' : 'Close the loop'}</button>}
             {project.proposal && sketch.points !== project.proposal && <button type="button" className={s.link} onClick={() => onAct({ type: 'restore-proposal' })}>Bring back the suggestion</button>}
+            {houseLink}
             {!real && !sketch.points.length && <button type="button" className={s.link} onClick={() => { onAct({ type: 'load-sample' }); setStep('edit') }}>Show me an example</button>}
             {sketch.points.length > 0
               ? <button type="button" className={s.link} onClick={() => { onAct({ type: 'clear' }); yard.select(null); setStep('start') }}>Start over</button>
@@ -252,6 +258,31 @@ function RunEditor({ run, project, onAct, onDone }: { run: Run; project: Project
       <details className={t.precise}><summary>Precision edit</summary><Nudge onMove={(by) => onAct({ type: 'move-run', run: run.id, by })} /></details>
       <button type="button" className={s.link} onClick={() => { onAct({ type: 'remove-run', run: run.id }); onDone() }}><Trash2 size={17} aria-hidden /> No fence on {run.name}</button>
     </div>
+  )
+}
+
+/** A rectangle is enough to see how the fence meets the house. Nobody has to know the real footprint. */
+function HouseEditor({ control }: { control: PropertyControl }) {
+  const { property } = control
+  const box = boxOfHouse(property)
+  const set = (next: Partial<typeof box>) => control.setHouse(houseFromBox({ ...box, ...next }))
+  if (!property.house) return <button type="button" className={s.buttonLine} onClick={() => set({})}>Put it in the middle</button>
+  return (
+    <>
+      <div className={t.houseSize}>
+        <div className={s.field}><p className={s.label}>Along the front</p><FeetInput label="House, along the front" value={box.wideFt} onChange={(value) => set({ wideFt: Math.min(200, Math.max(10, value)) })} /></div>
+        <div className={s.field}><p className={s.label}>Front to back</p><FeetInput label="House, front to back" value={box.deepFt} onChange={(value) => set({ deepFt: Math.min(200, Math.max(10, value)) })} /></div>
+      </div>
+      <div className={s.field}>
+        <p className={s.label}>Turn it</p>
+        <div className={t.turns}>
+          {([[-15, '15° right'], [-3, '3° right'], [3, '3° left'], [15, '15° left']] as const).map(([by, name]) => <button type="button" key={by} className={s.choice} onClick={() => set({ turn: box.turn + by })}>{name}</button>)}
+        </div>
+      </div>
+      <details className={t.precise}><summary>Move it exactly</summary><Nudge onMove={(by) => set({ at: { eastFt: box.at.eastFt + by.eastFt, northFt: box.at.northFt + by.northFt } })} /></details>
+      <p className={s.help}>Height, roof and colors stay a guess. This changes nothing about your fence line.</p>
+      <button type="button" className={s.link} onClick={() => control.setHouse(null)}><Trash2 size={17} aria-hidden /> Show no house</button>
+    </>
   )
 }
 

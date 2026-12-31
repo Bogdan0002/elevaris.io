@@ -1,7 +1,7 @@
 // npx -y tsx lib/fence/suggest.test.ts
 import assert from 'node:assert/strict'
 import { localPlane } from './geo'
-import { SAMPLE_PROPERTY, type House, type Lot, type Source } from './property'
+import { SAMPLE_PROPERTY, boxOfHouse, houseFromBox, type House, type Lot, type Source } from './property'
 import { MAX_POINTS, distanceFt, readRoute, signedArea, type Sketch, type XY } from './route'
 import { insideRing, lotProblem, lotStretches, ringDistance, simplifyRing, streetGuess, suggestRoute, type SuggestInput, type Suggestion } from './suggest'
 
@@ -218,4 +218,16 @@ for (const [name, points, feetLong] of [
   assert.ok(Math.abs(route.totalFt - total) < 0.002, name)
 }
 
+// A house placed by hand: turning, moving and resizing come back as entered, and the suggestion uses it
+for (const turn of [0, 17, 90, 233.5]) {
+  const placed = { at: { eastFt: 41.5, northFt: -18 }, wideFt: 24, deepFt: 60, turn }
+  const back = boxOfHouse({ house: houseFromBox(placed), lot: SAMPLE_PROPERTY.lot, street: 0 })
+  assert.deepEqual([back.wideFt, back.deepFt, back.turn], [24, 60, turn])
+  assert.ok(distanceFt(back.at, placed.at) < 1e-9)
+}
+const guess = boxOfHouse({ house: null, lot: SAMPLE_PROPERTY.lot, street: 0 })
+assert.deepEqual([guess.wideFt, guess.turn], [50, 0])
+assert.equal(boxOfHouse({ house: null, lot: null, street: null }).wideFt, 50)
+const byHand = good({ ...sample, house: houseFromBox({ at: { eastFt: 40, northFt: -17 }, wideFt: 50, deepFt: 34, turn: 0 }) })
+assert.ok(byHand.route.totalFt > 190 && byHand.route.totalFt < 290)
 console.log('fence suggest: all tests passed')

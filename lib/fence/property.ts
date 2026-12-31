@@ -84,6 +84,37 @@ export const SAMPLE_PROPERTY: Property = {
   street: 0,
 }
 
+/** A plain rectangle the homeowner puts where the house stands. 	urn is in degrees, counterclockwise from east. */
+export interface HouseBox { at: XY; wideFt: number; deepFt: number; turn: number }
+
+export function houseFromBox({ at, wideFt, deepFt, turn }: HouseBox): House {
+  const [c, d] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
+  const corner = (x: number, y: number): XY => ({ eastFt: at.eastFt + x * c - y * d, northFt: at.northFt + x * d + y * c })
+  const [w, h] = [wideFt / 2, deepFt / 2]
+  return { ring: [corner(-w, -h), corner(w, -h), corner(w, h), corner(-w, h)], wallFt: null, ridgeFt: null, roof: null, source: { name: 'Placed by hand' }, edited: true }
+}
+
+/** The rectangle around a house, along its longest wall. Without a house, a common size in the middle of the lot. */
+export function boxOfHouse({ house, lot, street }: Pick<Property, 'house' | 'lot' | 'street'>): HouseBox {
+  const ring = house?.ring ?? lot?.ring
+  if (!ring) return { at: { eastFt: 0, northFt: 0 }, wideFt: 50, deepFt: 34, turn: 0 }
+  const walls = ring.map((a, i) => { const b = ring[(i + 1) % ring.length]; return { x: b.eastFt - a.eastFt, y: b.northFt - a.northFt } })
+  const longest = walls.reduce((best, wall) => (Math.hypot(wall.x, wall.y) > Math.hypot(best.x, best.y) ? wall : best))
+  // A house usually stands along its street. Its own first wall keeps the width the width when it is turned.
+  const along = house?.edited ? walls[0] : !house && street !== null && walls[street] ? walls[street] : longest
+  const angle = Math.atan2(along.y, along.x)
+  const [c, d] = [Math.cos(angle), Math.sin(angle)]
+  const [xs, ys] = [ring.map((at) => at.eastFt * c + at.northFt * d), ring.map((at) => at.northFt * c - at.eastFt * d)]
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2]
+  const round = (value: number) => Math.round(value * 2) / 2
+  return {
+    at: { eastFt: x * c - y * d, northFt: x * d + y * c },
+    wideFt: house ? round(x1 - x0) : Math.max(20, Math.min(50, round((x1 - x0) * 0.65))), deepFt: house ? round(y1 - y0) : Math.max(16, Math.min(34, round((y1 - y0) * 0.35))),
+    turn: Math.round((((angle * 180) / Math.PI) % 360 + 360) % 360 * 10) / 10,
+  }
+}
+
 /** Height above the lowest spot, in feet. Flat ground when nothing is known. Outside the grid the edge carries on. */
 export function groundFt(terrain: Terrain | null, at: XY): number {
   if (!terrain) return 0

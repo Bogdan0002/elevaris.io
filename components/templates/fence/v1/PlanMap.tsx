@@ -60,8 +60,10 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
     const room = small ? { x: 44, top: 74, bottom: 56 } : { x: 76, top: 84, bottom: 74 }
     if (at.points.length > 1) return fitBlock(size, aroundPoints(at.points), bounds, room)
     if (land.kind === 'real') {
-      const ring = land.lot?.ring ?? land.house?.ring
-      return ring ? fitBlock(size, aroundPoints(ring), null, room) : fitBlock(size, { west: -70, east: 70, south: -70, north: 70 }, null, { x: 4, top: 4, bottom: 4 })
+      if (land.lot) return fitBlock(size, aroundPoints(land.lot.ring), null, room)
+      // Room for a yard around the house, because that is what gets drawn.
+      const near = land.house && aroundPoints(land.house.ring)
+      return near ? fitBlock(size, { west: near.west - 45, east: near.east + 45, south: near.south - 45, north: near.north + 45 }, null, { x: 4, top: 4, bottom: 4 }) : fitBlock(size, { west: -70, east: 70, south: -70, north: 70 }, null, { x: 4, top: 4, bottom: 4 })
     }
     return fitBlock(size, YARD.view, bounds, { x: 4, top: 4, bottom: 4 })
   }

@@ -14,6 +14,7 @@ import { AddressField } from './AddressField'
 import { Brand } from './brand'
 import { GoogleGround } from './GoogleGround'
 import { FencePanel, Parts, type Part } from './FencePanel'
+import { boxOfHouse, houseFromBox } from '@/lib/fence/property'
 import { PlanMap, type Selection } from './PlanMap'
 import { canShow3d, type SceneStatus } from './Scene'
 import { Sheet, type Snap } from './Sheet'
@@ -100,7 +101,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   const [sky, setSky] = useState(true)
   const [noSky, setNoSky] = useState(false)
   const spot = place.is === 'check' || place.is === 'mine' ? place.at : null
-  const canSky = Boolean(mapKey && spot && !noSky) && step !== 'pin' && step !== 'looking' && step !== 'street' && step !== 'sides'
+  const canSky = Boolean(mapKey && spot && !noSky) && step !== 'pin' && step !== 'house' && step !== 'looking' && step !== 'street' && step !== 'sides'
   const showSky = canSky && sky
   useEffect(() => setNoSky(false), [spot])
   // Changing the line happens on the plan, so that is what opens.
@@ -140,7 +141,8 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
       act({ type: 'new-place', source: 'live-map' })
       setStreets(null)
       const lot = property.lot
-      if (!lot || lotProblem(lot)) setStep('draw')
+      // On an empty grid the house is the only thing to go by.
+      if (!lot || lotProblem(lot)) setStep(property.house ? 'draw' : 'house')
       else { const guess = streetGuess(lot, property.house); setPicked(guess === null ? [] : [guess]); setStep('street') }
     } else if (before === 'mine') { act({ type: 'new-place', source: 'sample' }); setStep('start') }
     else setStep(sketch.points.length > 1 ? 'edit' : 'start')
@@ -196,6 +198,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   function yardFoot() {
     if (step === 'looking') return <button type="button" className={s.buttonLine} onClick={control.sample}>Stop</button>
     if (step === 'check' && place.is === 'check') return <><button type="button" className={s.button} onClick={control.confirm}>{place.answer.status === 'found' ? 'Yes, this is it' : 'Draw it myself'}</button></>
+    if (step === 'house') return <button type="button" className={s.button} onClick={() => setStep(sketch.points.length > 1 ? 'edit' : property.lot ? 'start' : 'draw')}>{property.house ? 'Continue' : 'Skip the house'}</button>
     if (step === 'street') return <button type="button" className={s.button} disabled={!picked.length} onClick={yard.confirmStreet}>{picked.length > 1 ? 'These sides face a street' : 'This side faces the street'}</button>
     if (step === 'sides') return <><button type="button" className={s.buttonLine} onClick={() => setStep('start')}>Back</button><button type="button" className={s.button} disabled={!picked.length} onClick={() => suggest('sides', { sides: picked })}>Show the line</button></>
     if (step === 'suggested') return <><UndoRedo project={project} onAct={change} /><button type="button" className={s.button} onClick={() => { track('suggestion_accepted', { choice }); setStep('edit') }}>Adjust and use this route</button></>
@@ -237,9 +240,9 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
             <PlanMap
               sketch={step === 'check' || step === 'looking' || step === 'pin' ? { ...sketch, points: [] } : sketch} property={property} view={view} onView={setView} fitKey={fitKey}
               background={showSky ? (at) => <GoogleGround mapKey={mapKey!} origin={spot!} view={at} track={track} onLimit={(scale) => setView({ ...at, scale })} onFail={() => { setNoSky(true); setSaid('The satellite picture isn’t available. You see the plan instead.') }} /> : undefined}
-              mode={showSky && (step === 'check' || !mapDraw) ? 'look' : step === 'pin' ? 'pin' : step === 'street' || step === 'sides' ? 'sides' : step === 'draw' ? 'draw' : 'move'} placing={placing} selected={selected} straight={straight}
+              mode={showSky && (step === 'check' || !mapDraw) ? 'look' : step === 'pin' || step === 'house' ? 'pin' : step === 'street' || step === 'sides' ? 'sides' : step === 'draw' ? 'draw' : 'move'} placing={placing} selected={selected} straight={straight}
               onSelect={(next) => { select(next); if (next && snap === 'low' && step === 'edit') setSnap('half') }} onAct={change} onSay={setSaid}
-              onSpot={(at) => { control.movePin(at); setStep('looking') }}
+              onSpot={(at) => { if (step === 'house') control.setHouse(houseFromBox({ ...boxOfHouse(property), at })); else { control.movePin(at); setStep('looking') } }}
               sides={step === 'street' || step === 'sides' ? { all: lotStretches(property.lot!), picked, onPick: (index) => setPicked(picked.includes(index) ? picked.filter((item) => item !== index) : [...picked, index]) } : undefined}
             />
           )}

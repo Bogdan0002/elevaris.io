@@ -186,7 +186,10 @@ async function main() {
   assert.equal((await post({ slug: 'somebody-else', ...at })).status >= 400, true)
   assert.equal((await post({ slug, ...at }, { origin: 'https://example.com' })).status, 403)
   delete process.env.FENCE_LOTS
+  assert.equal(found(await (await post({ slug, ...fixtureLot('plain').at })).json()).source.name, 'Invented test lot', 'the made-up company needs no switch')
+  process.env.FENCE_COUNTY_ADDRESS = 'on'
   assert.deepEqual(await (await post({ slug, ...at })).json(), { status: 'unavailable' }, 'off until the owner turns it on')
+  delete process.env.FENCE_COUNTY_ADDRESS
   let last = 200
   for (let i = 0; i < 12; i++) last = (await post({ slug, ...at })).status
   assert.equal(last, 429)

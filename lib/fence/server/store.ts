@@ -10,6 +10,8 @@ const BUNDLED: Record<string, FenceSettings> = {
 }
 /** A made-up company can never go live, whoever asks for it. */
 export const isFictional = (slug: string) => Object.prototype.hasOwnProperty.call(BUNDLED, slug)
+/** A made-up company shows the address search with made-up addresses, lots and houses, until real addresses are switched on. */
+export const usesExamples = (slug: string) => isFictional(slug) && process.env.FENCE_COUNTY_ADDRESS !== 'on'
 
 export interface Company {
   id: string

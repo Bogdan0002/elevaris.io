@@ -2,8 +2,9 @@ import { z } from 'zod'
 import type { Surroundings } from '@/lib/fence/property'
 import { callerOf, readJson, sameSite } from '@/lib/fence/server/db'
 import { callerLimit } from '@/lib/fence/server/guard'
-import { published } from '@/lib/fence/server/store'
+import { published, usesExamples } from '@/lib/fence/server/store'
 import { chosenBuildings, chosenTerrain, findSurroundings } from '@/lib/fence/server/surroundings'
+import { buildingFixture } from '@/lib/fence/server/surroundings/buildings'
 import { takeUse } from '@/lib/fence/server/usage'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   const site = await published(slug)
   if (site.state !== 'open') return Response.json({ error: 'gone' }, { status: 404 })
   const { features } = site.settings.site
+  if (usesExamples(slug)) return say(await findSurroundings(at, lot ?? null, { terrain: null, buildings: buildingFixture(), signal: request.signal }))
   let terrain = features.terrain ? chosenTerrain() : null
   let buildings = features.lotLines || features.terrain ? chosenBuildings() : null
   if (!terrain && !buildings) return say(nothing)

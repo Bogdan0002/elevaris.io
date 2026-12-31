@@ -13,7 +13,7 @@ A website with a 3D fence designer for fence companies: a homeowner picks a fenc
 | `/preview/configurators` | Ops, behind the usual login |
 | `/dev/previews/fence-second-company` | A second look, only on a developer's machine |
 
-The demo works without a database, a key or any setting. Its request never leaves the browser.
+The demo works without a database, a key or any setting. Its request never leaves the browser. Its address search only knows made-up addresses, `100 Sample Fern Way` first of all, until `FENCE_COUNTY_ADDRESS` is on. Other companies never get those.
 
 ## Commands
 
@@ -27,7 +27,7 @@ node scripts/fence-db.mjs start | test | app 3241 | stop    # throwaway database
 node scripts/fence-ops-check.mjs                # with the app from the line above
 ```
 
-`fence-check` needs `FENCE_FIXTURES=on FENCE_LOTS=fixture FENCE_BUILDINGS=fixture` on the server for its address steps. Those are invented addresses. Never set them in production.
+`fence-check` runs against any server, also the live one. `FENCE_FIXTURES=on FENCE_LOTS=fixture FENCE_BUILDINGS=fixture` give the made-up addresses to every company on a test server. Never set them in production.
 
 ## Where things are
 

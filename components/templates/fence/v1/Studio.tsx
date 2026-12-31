@@ -31,7 +31,7 @@ import t from './studio.module.css'
 export type Tab = 'fence' | 'yard' | '3d'
 
 /** One workspace for the whole project. The three tabs show the same draft: how it looks, where it goes, and both together. */
-export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, mapKey, mapDraw, map3d, stage, yardStage, track, embed }: {
+export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, examples, mapKey, mapDraw, map3d, stage, yardStage, track, embed }: {
   business: FenceBusiness
   project: Project
   act: (action: ProjectAction) => void
@@ -46,6 +46,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   find?: boolean
   start?: Part
   addressSearch: boolean
+  examples: boolean
   /** Google's satellite map, for a real address. */
   mapKey?: string | null
   /** Google has agreed in writing that a line may be drawn on top of it. Until then it is only for looking. */
@@ -277,10 +278,10 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
           {tab !== '3d' && addressSearch && (place.is === 'sample' && ((asking && !busy) || searching) && (tab === 'fence' || searching || step === 'start') || searching) ? (
             <div className={t.where}>
               <div className={t.whereTitle}>
-                <strong>Want to see it on your property?</strong>
+                <strong>{examples ? 'See how it works with an address' : 'Want to see it on your property?'}</strong>
                 <button type="button" onClick={() => { setAsking(false); setSearching(false); track('map_skipped') }}>Keep designing in the sample yard</button>
               </div>
-              <AddressField slug={business.slug} autoFocus={searching} track={track} mapKey={mapKey} onPlain={(at) => { setSearching(false); setAsking(false); setSnap('half'); control.pickPlain(at); onTab('yard') }} onPick={(match) => { setSearching(false); setAsking(false); setSnap('half'); control.pick(match) }} />
+              <AddressField slug={business.slug} examples={examples} autoFocus={searching} track={track} mapKey={mapKey} onPlain={(at) => { setSearching(false); setAsking(false); setSnap('half'); control.pickPlain(at); onTab('yard') }} onPick={(match) => { setSearching(false); setAsking(false); setSnap('half'); control.pick(match) }} />
             </div>
           ) : tab !== '3d' && (addressSearch || mine) && !(tab === 'yard' && place.is !== 'sample' && !mine) ? (
             <button type="button" className={`${t.chip} ${t.whereChip}`} onClick={() => setSearching(true)}><MapPin size={16} aria-hidden /> {mine ? 'Your yard' : 'Sample yard'} <u>Change</u></button>

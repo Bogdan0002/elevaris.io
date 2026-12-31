@@ -3,8 +3,8 @@ import type { LotAnswer } from '@/lib/fence/property'
 import { callerOf, readJson, sameSite } from '@/lib/fence/server/db'
 import { callerLimit } from '@/lib/fence/server/guard'
 import { findLot } from '@/lib/fence/server/lots'
-import { chosenProvider } from '@/lib/fence/server/lots/providers'
-import { published } from '@/lib/fence/server/store'
+import { chosenProvider, fixture } from '@/lib/fence/server/lots/providers'
+import { published, usesExamples } from '@/lib/fence/server/store'
 import { takeUse } from '@/lib/fence/server/usage'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 
@@ -26,9 +26,11 @@ export async function POST(request: Request) {
   if (!mayAsk(caller)) return say({ status: 'limited' }, 429)
   const site = await published(slug)
   if (site.state !== 'open') return Response.json({ error: 'gone' }, { status: 404 })
-  const provider = site.settings.site.features.lotLines ? chosenProvider() : null
+  const examples = usesExamples(slug)
+  const provider = site.settings.site.features.lotLines ? (examples ? fixture() : chosenProvider()) : null
   if (!provider) return say({ status: 'unavailable' })
   if (provider.covers(at) === 'no') return say({ status: 'outside' })
-  if (!(await consumeRateLimit(`fence-lot:${caller}`, 30, 3_600_000)) || !(await takeUse(slug, 'lot'))) return say({ status: 'limited' }, 429)
+  // Made-up lots ask nobody and cost nothing, so they don't use up a daily limit.
+  if (!examples && (!(await consumeRateLimit(`fence-lot:${caller}`, 30, 3_600_000)) || !(await takeUse(slug, 'lot')))) return say({ status: 'limited' }, 429)
   return say(await findLot(at, { provider, signal: request.signal }))
 }

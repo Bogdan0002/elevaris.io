@@ -38,8 +38,10 @@ export function Sheet({ snap, onSnap, head, foot, label, children }: { snap: Sna
   useEffect(() => {
     const room = sheet.current!.parentElement!
     const measure = () => {
+      // A last measurement can arrive after the panel has closed.
+      if (!top.current) return
       const all = room.clientHeight
-      const low = top.current!.offsetHeight + (end.current?.offsetHeight ?? 0)
+      const low = top.current.offsetHeight + (end.current?.offsetHeight ?? 0)
       setSizes({ low, half: Math.min(all - 170, Math.max(low + 118, Math.round(all * 0.47))), full: all - 6 })
     }
     measure()

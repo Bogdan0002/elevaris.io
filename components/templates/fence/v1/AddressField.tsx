@@ -13,6 +13,7 @@ type Found = { ok: true; matches: AddressMatch[]; source: Credit; also?: Credit[
 type State = { is: 'idle' } | { is: 'busy' } | { is: 'list'; matches: AddressMatch[]; sources: Credit[] } | { is: 'trouble'; code: 'limited' | 'unavailable' }
 
 const LEAST = 4
+const EXAMPLE = '100 Sample Fern Way'
 const place = (match: AddressMatch) => [match.city, `FL ${match.zip}`.trim()].filter(Boolean).join(', ')
 
 /**
@@ -20,7 +21,7 @@ const place = (match: AddressMatch) => [match.city, `FL ${match.zip}`.trim()].fi
  * and isn't kept anywhere. An answer that belongs to older text is thrown away. The list opens right under the field,
  * which sits at the top of the screen, so a phone's keyboard never covers it.
  */
-export function AddressField({ slug, autoFocus, mapKey, onPick, onPlain, track }: { slug: string; autoFocus?: boolean; mapKey?: string | null; onPick: (match: AddressMatch) => void; onPlain: (at: GeoPoint) => void; track: Track }) {
+export function AddressField({ slug, autoFocus, examples, mapKey, onPick, onPlain, track }: { slug: string; autoFocus?: boolean; examples: boolean; mapKey?: string | null; onPick: (match: AddressMatch) => void; onPlain: (at: GeoPoint) => void; track: Track }) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
@@ -85,6 +86,8 @@ export function AddressField({ slug, autoFocus, mapKey, onPick, onPlain, track }
     }
   }
 
+  const example = <button type="button" onPointerDown={(event) => event.preventDefault()} className={s.link} onClick={() => { eager.current = true; setOpen(true); setText(EXAMPLE); if (asked === EXAMPLE && matches[0]) choose(matches[0]) }}>Try {EXAMPLE}</button>
+
   if (google && mapKey) return <GoogleSearch mapKey={mapKey} onPick={onPlain} track={track} />
   return (
     <form
@@ -114,13 +117,15 @@ export function AddressField({ slug, autoFocus, mapKey, onPick, onPlain, track }
             </ul>
           )}
           {state.is === 'busy' && <p>Looking for that address</p>}
-          {state.is === 'list' && !matches.length && <p>Nothing found. We only have addresses in Hillsborough County so far. Try the house number and street name, or keep going in the sample yard.</p>}
+          {state.is === 'list' && !matches.length && <p>{examples ? <>Nothing found. This demo only knows made-up addresses. {example}</> : 'Nothing found. We only have addresses in Hillsborough County so far. Try the house number and street name, or keep going in the sample yard.'}</p>}
           {mapKey && ((state.is === 'list' && !matches.length) || state.is === 'trouble') && <button type="button" className={`${s.link} ${t.elsewhere}`} onPointerDown={(event) => event.preventDefault()} onClick={() => setGoogle(true)}>Search all US addresses with Google</button>}
           {state.is === 'trouble' && <p>{state.code === 'limited' ? 'That was a lot of searches. Please wait a minute and try again.' : 'The address search isn’t answering right now. You can keep going in the sample yard.'}</p>}
           {state.is === 'list' && matches.length > 0 && <p className={t.credit}>{state.sources.map((source, i) => <span key={source.name}>{i > 0 && ', '}{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> : source.name}{source.license ? ` (${source.license})` : ''}</span>)}</p>}
         </div>
       )}
-      <p id={`${id}-note`} className={t.addressNote}>We look it up in county records and don’t keep it.{mapKey ? ' Google Maps shows the satellite picture and gets that location.' : ''}</p>
+      {examples ? (
+        <p id={`${id}-note`} className={t.addressNote} data-stay>This demo only knows made-up addresses. {example}</p>
+      ) : <p id={`${id}-note`} className={t.addressNote}>We look it up in county records and don’t keep it.{mapKey ? ' Google Maps shows the satellite picture and gets that location.' : ''}</p>}
     </form>
   )
 }

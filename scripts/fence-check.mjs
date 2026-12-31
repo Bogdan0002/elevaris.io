@@ -1,7 +1,7 @@
 // Walks through the fence demo in Chrome the way a homeowner would, and stops counting at the first thing that is wrong.
 //   node scripts/fence-check.mjs [http://localhost:3240] [folder for pictures]
-// The address steps need a dev server with invented data: FENCE_FIXTURES=on FENCE_LOTS=fixture FENCE_BUILDINGS=fixture.
-// Without it they are skipped and say so. Nothing is sent anywhere.
+// The address steps use the demo's made-up addresses. They are skipped, and say so, once FENCE_COUNTY_ADDRESS is on.
+// Nothing is sent anywhere.
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -100,9 +100,8 @@ await walk('no 3D on this device: pictures, lengths and the request still work',
 }, { init: () => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest) } } })
 await walk('address: lot, street side, suggestion, and nothing private left behind', `${DEMO}?view=designer`, async ({ page, press, says, wait, sent, context }) => {
   if (!(await page.getByRole('combobox').count())) return 'skip'
-  await page.getByRole('combobox').fill('100 Sample Fern Way'); await wait(1800)
-  if (!(await page.getByRole('option').count())) return 'skip'
-  await page.getByRole('option').first().click(); await wait(1800); await says('Is this the right house?'); await says(/Approximate parcel outline/)
+  if (!(await page.getByRole('button', { name: 'Try 100 Sample Fern Way' }).count())) return 'skip'
+  await press('Try 100 Sample Fern Way', 2500); await says('Is this the right house?'); await says(/Approximate parcel outline/)
   await press('Yes, this is it'); const side = page.getByRole('button', { name: /^Side 1/ }); if ((await side.getAttribute('aria-pressed')) !== 'true') await side.click()
   await press(/faces? the street/); await press(/^Backyard/); await says(/Suggested line, \d/); await press('Adjust and use this route')
   const kept = JSON.stringify(await context.storageState()) + page.url() + sent.filter((item) => !/^\/api\/fence\/(address|lot|surroundings)/.test(item)).join()

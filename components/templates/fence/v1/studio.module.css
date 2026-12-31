@@ -98,7 +98,7 @@
 .addressClear { position: absolute; right: calc(100% - 100% + 58px); top: 1px; display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; }
 .addressGo { flex: none; padding-inline: 13px !important; min-height: 46px !important; }
 .addressGo span { display: none; }
-.address:not(:focus-within) .addressNote { display: none; }
+.address:not(:focus-within) .addressNote:not([data-stay]) { display: none; }
 .addressNote { margin-top: 5px; color: var(--quiet); font-size: 13px; line-height: 1.35; }
 .results { position: absolute; z-index: 3; top: 50px; left: -12px; right: -10px; max-height: min(46dvh, 340px); overflow-y: auto; border-radius: 0 0 6px 6px; background: #fff; box-shadow: 0 10px 24px rgb(8 26 22 / 28%); }
 .results li { display: grid; min-height: 52px; align-content: center; padding: 7px 14px; border-bottom: 1px solid var(--line); cursor: pointer; line-height: 1.3; }

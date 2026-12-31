@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import type { FenceBusiness } from '../business'
 import { readDesignQuery } from '../design'
 import { MAP_KEY } from './readiness'
-import { published } from './store'
+import { published, usesExamples } from './store'
 import { hasRoom } from './usage'
 
 export type Query = Record<string, string | string[] | undefined>
@@ -27,7 +27,8 @@ export async function sitePage(slug: string, query: Query, start: 'home' | 'desi
       linked: view === 'home' ? null : readDesignQuery(query, business),
       analytics: office.privacy.analytics,
       // The county's address points. Always there on a developer's machine, switched on by hand in production.
-      addressSearch: process.env.NODE_ENV !== 'production' || process.env.FENCE_COUNTY_ADDRESS === 'on',
+      addressSearch: usesExamples(slug) || process.env.NODE_ENV !== 'production' || process.env.FENCE_COUNTY_ADDRESS === 'on',
+      examples: usesExamples(slug),
       mapKey: key && (await hasRoom(site.company?.id ?? null, office.limits, 'google-map')) ? key : null,
       // Google's own 3D picture of the neighborhood. Three switches: the server, the company and its daily limit.
       map3d: Boolean(key) && process.env.FENCE_GOOGLE_3D === 'on' && business.features.streetView3d && (await hasRoom(site.company?.id ?? null, office.limits, 'google-3d')),

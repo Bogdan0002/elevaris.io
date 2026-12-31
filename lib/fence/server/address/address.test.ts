@@ -8,7 +8,7 @@ import { fixtureLot } from '../lots/fixtures'
 import { readLots, readShapes } from '../lots/shapes'
 import { findAddresses } from '.'
 import { rank, searchAddresses, whereFor, type AddressMatch } from './county'
-import { searchFixture } from './fixture'
+import { FIXTURE_SOURCE, searchFixture } from './fixture'
 import { readAddress, splitUnit } from './normalize'
 import { insidePoint, parcelWhere, searchParcels } from './parcels'
 
@@ -210,8 +210,10 @@ async function main() {
     for (let i = 0; i < 30; i++) await post({ slug, query: '100' }, 'b')
     assert.deepEqual(await post({ slug, query: fern }, 'b'), [429, { ok: false, code: 'limited' }])
     assert.equal((await post({ slug, query: fern }, 'c'))[0], 200, 'one busy caller does not stop the others')
-    Object.assign(process.env, { NODE_ENV: 'production' })
-    assert.deepEqual(await post({ slug, query: fern }, 'c'), [404, { ok: false, code: 'off' }])
+    Object.assign(process.env, { NODE_ENV: 'production', FENCE_FIXTURES: '' })
+    assert.deepEqual((await post({ slug, query: fern }, 'c'))[1].source.name, FIXTURE_SOURCE.name, 'the made-up company only has made-up addresses')
+    assert.deepEqual(await post({ slug: 'a-real-company', query: fern }, 'c'), [404, { ok: false, code: 'off' }])
+    process.env.FENCE_FIXTURES = 'on'
     process.env.FENCE_COUNTY_ADDRESS = 'on'
     assert.equal((await post({ slug, query: fern }, 'c'))[0], 200)
   } finally { Object.assign(console, real) }

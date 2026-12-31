@@ -20,5 +20,10 @@ export function readiness({ site, office }: FenceSettings): Setting[] {
     { name: 'FENCE_EMAIL_FROM', ready: set('FENCE_EMAIL_FROM'), purpose: 'The sender, on a domain the email service has verified.', needed: live && (emails.length > 0 || site.pricing === 'email-range') },
     { name: 'CRON_SECRET', ready: set('CRON_SECRET'), purpose: 'Lets a timer call /api/fence/deliver to try again and to delete old requests. Without it only the button in the inbox does.', needed: live },
     { name: MAP_KEY, ready: set(MAP_KEY), purpose: 'Browser key for Google Maps, limited to our websites. Without it the address field offers the sample yard.', needed: site.features.addressSearch },
+    { name: 'FENCE_GOOGLE_DRAW', ready: process.env.FENCE_GOOGLE_DRAW === 'on', purpose: 'Set to "on" to draw the fence right on the satellite picture. Only after Google agreed in writing. Without it the picture is for looking and the line is drawn on the plan.', needed: false },
+    { name: 'FENCE_COUNTY_ADDRESS', ready: process.env.FENCE_COUNTY_ADDRESS === 'on', purpose: 'Set to "on" for address suggestions from Hillsborough County. Free, with a credit line.', needed: site.features.addressSearch },
+    { name: 'FENCE_LOTS', ready: process.env.FENCE_LOTS === 'hillsborough' || (process.env.FENCE_LOTS === 'regrid' && set('FENCE_REGRID_TOKEN')), purpose: 'Where lot outlines come from: "hillsborough" after the Property Appraiser agreed in writing, or "regrid" with FENCE_REGRID_TOKEN. Without it people draw on a plain grid.', needed: site.features.addressSearch },
+    { name: 'FENCE_TERRAIN', ready: process.env.FENCE_TERRAIN === 'usgs', purpose: 'Set to "usgs" for ground heights. Free. Without it the ground is flat and says so.', needed: false },
+    { name: 'FENCE_BUILDINGS', ready: process.env.FENCE_BUILDINGS === 'file' && set('FENCE_BUILDINGS_FILE'), purpose: 'Set to "file", with FENCE_BUILDINGS_FILE, for house outlines from Overture. Without it the homeowner can place a simple house.', needed: false },
   ]
 }

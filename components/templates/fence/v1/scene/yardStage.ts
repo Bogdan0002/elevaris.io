@@ -264,7 +264,9 @@ export function createYardStage(canvas: HTMLCanvasElement, options: YardStageOpt
     return outwards(longest()) - 32
   }
   /** The gate being worked on, or the first one that has a place. */
-  const doorway = () => route.gates.find(({ gate }) => gate.id === focus) ?? route.gates[0]
+  /** Asked for again, the next gate comes into view. */
+  let door = 0
+  const doorway = () => (door ? route.gates[door % route.gates.length] : route.gates.find(({ gate }) => gate.id === focus) ?? route.gates[0])
 
   function poseOf(view: YardView, shape?: number): Pose {
     if (view === 'aerial' || !route.runs.length) return fit(0, 89.9, 0.8, shape)
@@ -510,8 +512,9 @@ export function createYardStage(canvas: HTMLCanvasElement, options: YardStageOpt
       checkHouse()
       engine.change()
     },
-    view(id: YardView) {
+    view(id: YardView, next = false) {
       if (engine.dead()) return
+      if (id === 'gate') door = next ? door + 1 : 0
       const to = poseOf(id)
       // The short way round.
       const from = engine.pose

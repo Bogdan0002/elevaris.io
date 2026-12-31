@@ -44,7 +44,7 @@ export function YardView({ design, sketch, property, from, holder, status, onSta
 
   function look(next: Viewpoint) {
     setView(next)
-    holder.current?.view(next)
+    holder.current?.view(next, view === next)
     track('view_changed', { place: 'yard-3d', view: next === 'whole' ? 'start' : next === 'yard' ? 'eye' : next })
   }
 
@@ -96,7 +96,7 @@ export function YardView({ design, sketch, property, from, holder, status, onSta
           </div>
           {veiled && <p className={t.veiled}>House shown as an outline so you can see the fence behind it</p>}
           <div className={t.views} role="group" aria-label="Viewpoint">
-            {([['whole', 'Whole yard'], ['aerial', 'From above'], ['yard', 'Eye level'], ...(placed ? [['gate', 'Gate']] : [])] as [Viewpoint, string][]).map(([id, name]) => <button type="button" key={id} className={t.chip} aria-pressed={view === id} onClick={() => look(id)}>{name}</button>)}
+            {([['whole', 'Whole yard'], ['aerial', 'From above'], ['yard', 'Eye level'], ...(placed ? [['gate', reading.gates.length < 2 ? 'Gate' : view === 'gate' ? 'Next gate' : 'Gates']] : [])] as [Viewpoint, string][]).map(([id, name]) => <button type="button" key={id} className={t.chip} aria-pressed={view === id} onClick={() => look(id)}>{name}</button>)}
             {swings && <button type="button" className={t.chip} onClick={() => { setOpen(!open); holder.current?.setGateOpen(!open) }}>{open ? <DoorClosed size={17} aria-hidden /> : <DoorOpen size={17} aria-hidden />} {open ? 'Close' : 'Open'}</button>}
           </div>
         </>

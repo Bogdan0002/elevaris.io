@@ -176,6 +176,13 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
     confirmStreet() { control.setStreet(picked[0]); setStreets(picked); setStep('start') },
   }
 
+  // Also after a number was confirmed, when nothing has the focus. An open form keeps Escape for itself.
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[role=dialog]')) { select(null); setPlacing(null) } }
+    document.addEventListener('keydown', escape)
+    return () => document.removeEventListener('keydown', escape)
+  }, [])
+
   // A phone's keyboard covers the page instead of shrinking it.
   useEffect(() => {
     const port = window.visualViewport
@@ -218,7 +225,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
     : tab === 'yard' ? yardFoot() : <><button type="button" className={s.buttonLine} onClick={() => onTab('yard')}>Edit the line</button>{request()}</>
 
   return (
-    <div ref={root} className={t.studio} data-embed={embed || undefined} data-tab={tab} onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) { select(null); setPlacing(null) } }}>
+    <div ref={root} className={t.studio} data-embed={embed || undefined} data-tab={tab}>
       {business.notice && <p className={`${s.notice} ${t.notice}`}>{business.notice}</p>}
       <header className={t.top}>
         {onClose && <button type="button" className={t.icon} aria-label="Back" onClick={onClose}><ArrowLeft size={22} aria-hidden /></button>}

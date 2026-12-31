@@ -25,5 +25,7 @@ export const YARD = {
 
 export const SAMPLE_ROUTE = [[0, 0], [0, 60], [80, 60], [80, 0]] as const
 export const SAMPLE_GATE_FT = 15
+/** Pictures of the sample yard with the sample line, for the homepage. */
+export const YARD_LINE = '/fence/yard/line.webp'
 export const YARD_IMAGE = '/fence/yard/aerial.webp'
 export const YARD_IMAGE_SMALL = '/fence/yard/aerial-s.webp'

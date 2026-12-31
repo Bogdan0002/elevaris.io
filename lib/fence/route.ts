@@ -1,4 +1,4 @@
-import { WALK_GATE_FT } from './catalog'
+import { changeGate, type FenceGate, type GateChange, type GateSpot } from './gates'
 
 /**
  * A drawn fence line in feet, east and north of a fixed spot. The plan, the 3D model, the estimate and what the
@@ -11,35 +11,20 @@ export interface RoutePoint {
   readonly northFt: number
 }
 
-export interface GateSpot {
-  readonly fromId: string
-  readonly toId: string
-  /** From the run's named start to the middle of the opening. */
-  readonly centerFromStartFt: number
-}
-
-export interface RouteGate {
-  readonly widthFt: typeof WALK_GATE_FT
-  readonly placement: GateSpot | null
-  /** The homeowner chose to leave the position to the installer. */
-  readonly onSite?: boolean
-  /** An edit to the line moved the gate with its run, or left no room for it. */
-  readonly check?: 'moved' | 'lost'
-}
-
 export interface Sketch {
   readonly source: 'sample' | 'live-map'
   readonly points: readonly RoutePoint[]
   readonly closed: boolean
-  readonly gate: RouteGate | null
+  /** Stretches between two points that get no fence, by run id. This is how a line can have separate parts. */
+  readonly skipped: readonly string[]
+  readonly gates: readonly FenceGate[]
 }
 
 /** Demo limits, not building rules. */
 export const MIN_RUN_FT = 2
 export const MAX_POINTS = 32
-/** Room for a post on each side of the opening. */
+/** Room for a post on each side of an opening. */
 export const GATE_MARGIN_FT = 1
-export const MIN_GATE_RUN_FT = WALK_GATE_FT + GATE_MARGIN_FT * 2
 /** Runs closer than this would share the same ground. */
 const TOUCH_FT = 0.5
 
@@ -56,27 +41,32 @@ export interface Run {
 }
 
 export interface Issue {
-  kind: 'short' | 'overlap' | 'crossing' | 'touching' | 'flat'
+  kind: 'short' | 'overlap' | 'crossing' | 'touching' | 'flat' | 'gates'
   runs: string[]
   text: string
 }
 
 export interface PlacedGate {
+  gate: FenceGate
   run: Run
   centerFt: number
   /** The opening along the run, from its named start. */
   fromFt: number
   toFt: number
-  /** Which edge carries the hinges. The gate opens into the yard. */
-  hingeFt: number
+  /** Edges that carry hinges. One for a walk gate, two for a double, none for a slider. */
+  hingesFt: number[]
 }
 
 export interface RouteReading {
   points: { point: RoutePoint; name: string }[]
   runs: Run[]
+  /** Stretches left open on purpose. */
+  open: Run[]
   totalFt: number
-  gate: PlacedGate | null
-  /** Without the opening. Equal to the total while no gate has a position. */
+  gates: PlacedGate[]
+  /** Asked for, but without a spot on the line. They take nothing off the length. */
+  unplaced: FenceGate[]
+  /** Without the openings. Equal to the total while no gate has a position. */
   netFt: number
   /** The side away from the yard, looking from A to B. The good side of the fence faces there. */
   outside: 'left' | 'right'
@@ -85,7 +75,7 @@ export interface RouteReading {
   ok: boolean
 }
 
-type XY = { eastFt: number; northFt: number }
+export type XY = { eastFt: number; northFt: number }
 
 export const pointName = (index: number) => (index < 26 ? String.fromCharCode(65 + index) : `A${String.fromCharCode(65 + index - 26)}`)
 export const runId = (from: string, to: string) => `${from}>${to}`
@@ -112,13 +102,13 @@ export function crosses(a: XY, b: XY, c: XY, d: XY) {
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
 }
 
-function gapBetween(a: XY, b: XY, c: XY, d: XY) {
+export function gapBetween(a: XY, b: XY, c: XY, d: XY) {
   if (crosses(a, b, c, d)) return 0
   return Math.min(nearestOnRun(a, b, c).awayFt, nearestOnRun(a, b, d).awayFt, nearestOnRun(c, d, a).awayFt, nearestOnRun(c, d, b).awayFt)
 }
 
-/** Twice the area would be the plain cross sum. Positive when the points go counterclockwise. */
-function signedArea(points: readonly XY[]) {
+/** Positive when the points go counterclockwise. */
+export function signedArea(points: readonly XY[]) {
   return points.reduce((sum, p, i) => {
     const q = points[(i + 1) % points.length]
     return sum + p.eastFt * q.northFt - q.eastFt * p.northFt
@@ -126,40 +116,51 @@ function signedArea(points: readonly XY[]) {
 }
 
 /** Where the middle of a gate may be on a run of this length, or null when it can't fit. */
-export function gateRange(lengthFt: number): [number, number] | null {
-  const edge = GATE_MARGIN_FT + WALK_GATE_FT / 2
-  return lengthFt < MIN_GATE_RUN_FT - 1e-9 ? null : [edge, Math.max(edge, lengthFt - edge)]
+export function gateRange(lengthFt: number, widthFt: number): [number, number] | null {
+  const edge = GATE_MARGIN_FT + widthFt / 2
+  return lengthFt < edge * 2 - 1e-9 ? null : [edge, Math.max(edge, lengthFt - edge)]
+}
+
+function gateFits(lengthFt: number, widthFt: number, centerFt: number) {
+  const range = gateRange(lengthFt, widthFt)
+  return range !== null && centerFt >= range[0] - 1e-6 && centerFt <= range[1] + 1e-6
+}
+
+function stretches(sketch: Pick<Sketch, 'points' | 'closed'>): Run[] {
+  const { points } = sketch
+  const count = points.length < 2 ? 0 : sketch.closed && points.length > 2 ? points.length : points.length - 1
+  return Array.from({ length: count }, (_, i) => {
+    const [from, to] = [points[i], points[(i + 1) % points.length]]
+    const [fromName, toName] = [pointName(i), pointName((i + 1) % points.length)]
+    return { id: runId(from.id, to.id), from, to, fromName, toName, name: `${fromName}–${toName}`, lengthFt: distanceFt(from, to) }
+  })
 }
 
 export function readRoute(sketch: Sketch): RouteReading {
   const points = sketch.points.map((point, i) => ({ point, name: pointName(i) }))
-  const runs: Run[] = []
-  const count = points.length < 2 ? 0 : sketch.closed && points.length > 2 ? points.length : points.length - 1
-  for (let i = 0; i < count; i++) {
-    const [a, b] = [points[i], points[(i + 1) % points.length]]
-    runs.push({ id: runId(a.point.id, b.point.id), from: a.point, to: b.point, fromName: a.name, toName: b.name, name: `${a.name}–${b.name}`, lengthFt: distanceFt(a.point, b.point) })
-  }
+  const all = stretches(sketch)
+  const runs = all.filter((run) => !sketch.skipped.includes(run.id))
+  const open = all.filter((run) => sketch.skipped.includes(run.id))
   const totalFt = runs.reduce((sum, run) => sum + run.lengthFt, 0)
   const outside = signedArea(sketch.points) > 1e-6 ? 'right' : 'left'
 
-  let gate: PlacedGate | null = null
-  const spot = sketch.gate?.placement
-  const gated = spot && runs.find((run) => run.from.id === spot.fromId && run.to.id === spot.toId)
-  if (spot && gated && gateFits(gated.lengthFt, spot.centerFromStartFt)) {
-    const [fromFt, toFt] = [spot.centerFromStartFt - WALK_GATE_FT / 2, spot.centerFromStartFt + WALK_GATE_FT / 2]
-    // Seen from outside the hinges are on the left, like in the showroom.
-    gate = { run: gated, centerFt: spot.centerFromStartFt, fromFt, toFt, hingeFt: outside === 'right' ? fromFt : toFt }
+  const gates: PlacedGate[] = []
+  const unplaced: FenceGate[] = []
+  for (const gate of sketch.gates) {
+    const spot = gate.placement
+    const run = spot && runs.find((item) => item.from.id === spot.fromId && item.to.id === spot.toId)
+    if (!spot || !run || !gateFits(run.lengthFt, gate.widthFt, spot.centerFromStartFt)) { unplaced.push(gate); continue }
+    const [fromFt, toFt] = [spot.centerFromStartFt - gate.widthFt / 2, spot.centerFromStartFt + gate.widthFt / 2]
+    const left = outside === 'right' ? fromFt : toFt
+    const right = outside === 'right' ? toFt : fromFt
+    gates.push({ gate, run, centerFt: spot.centerFromStartFt, fromFt, toFt, hingesFt: gate.kind === 'slide' ? [] : gate.kind === 'double' ? [fromFt, toFt] : [gate.hinge === 'left' ? left : right] })
   }
-  const issues = findIssues(sketch, runs)
-  return { points, runs, totalFt, gate, netFt: totalFt - (gate ? WALK_GATE_FT : 0), outside, issues, ok: runs.length > 0 && !issues.length }
+  const issues = findIssues(sketch, runs, gates)
+  const netFt = totalFt - gates.reduce((sum, { gate }) => sum + gate.widthFt, 0)
+  return { points, runs, open, totalFt, gates, unplaced, netFt, outside, issues, ok: runs.length > 0 && !issues.length }
 }
 
-function gateFits(lengthFt: number, centerFt: number) {
-  const range = gateRange(lengthFt)
-  return range !== null && centerFt >= range[0] - 1e-6 && centerFt <= range[1] + 1e-6
-}
-
-function findIssues(sketch: Sketch, runs: Run[]): Issue[] {
+function findIssues(sketch: Sketch, runs: Run[], gates: PlacedGate[]): Issue[] {
   const issues: Issue[] = []
   const short = runs.filter((run) => run.lengthFt < MIN_RUN_FT - 1e-9)
   for (const run of short) issues.push({ kind: 'short', runs: [run.id], text: run.lengthFt < 0.05 ? `${run.fromName} and ${run.toName} are in the same spot. Move one of them.` : `${run.name} is only ${feet(run.lengthFt)} long. Each run needs at least ${MIN_RUN_FT} ft.` })
@@ -183,20 +184,30 @@ function findIssues(sketch: Sketch, runs: Run[]): Issue[] {
     }
   }
   if (sketch.closed && !issues.length && Math.abs(signedArea(sketch.points)) < 4) issues.push({ kind: 'flat', runs: runs.map((run) => run.id), text: 'This loop has no space inside. Move a corner.' })
+  for (let i = 0; i < gates.length; i++) for (let j = i + 1; j < gates.length; j++) {
+    const [a, b] = [gates[i], gates[j]]
+    if (a.run.id === b.run.id && Math.abs(a.centerFt - b.centerFt) < (a.gate.widthFt + b.gate.widthFt) / 2 + GATE_MARGIN_FT - 1e-6) issues.push({ kind: 'gates', runs: [a.run.id], text: `Two gates on ${a.run.name} are too close together. Slide one of them along the fence.` })
+  }
   return issues
 }
 
 // ---- Edits. Each returns a new sketch and leaves the old one alone, so Undo is just the old one. ----
 
-/** Keeps the gate only while its run exists and still has room. It never moves to another run. */
-function settleGate(before: Sketch, after: Sketch): Sketch {
-  const spot = before.gate?.placement
-  if (!before.gate || !spot) return after
-  const find = (sketch: Sketch) => readRoute({ ...sketch, gate: null }).runs.find((run) => run.from.id === spot.fromId && run.to.id === spot.toId)
-  const [was, is] = [find(before), find(after)]
-  if (!is || !gateFits(is.lengthFt, spot.centerFromStartFt)) return { ...after, gate: { widthFt: WALK_GATE_FT, placement: null, check: 'lost' } }
-  const moved = was && (was.from !== is.from || was.to !== is.to)
-  return moved ? { ...after, gate: { widthFt: WALK_GATE_FT, placement: spot, check: 'moved' } } : after
+/** Keeps each gate only while its run exists and still has room. A gate never moves to another run by itself. */
+function settle(before: Sketch, after: Sketch): Sketch {
+  const known = new Set(stretches(after).map((run) => run.id))
+  const skipped = after.skipped.filter((id) => known.has(id))
+  const runs = stretches(after).filter((run) => !skipped.includes(run.id))
+  const old = stretches(before)
+  const gates = after.gates.map((gate): FenceGate => {
+    const spot = gate.placement
+    if (!spot) return gate
+    const same = (run: Run) => run.from.id === spot.fromId && run.to.id === spot.toId
+    const [was, is] = [old.find(same), runs.find(same)]
+    if (!is || !gateFits(is.lengthFt, gate.widthFt, spot.centerFromStartFt)) return { ...gate, placement: null, check: 'lost' }
+    return was && (was.from !== is.from || was.to !== is.to) ? { ...gate, check: 'moved' } : gate
+  })
+  return { ...after, skipped, gates }
 }
 
 export function addPoint(sketch: Sketch, id: string, at: XY): Sketch {
@@ -205,47 +216,126 @@ export function addPoint(sketch: Sketch, id: string, at: XY): Sketch {
 }
 
 export function movePoint(sketch: Sketch, id: string, at: XY): Sketch {
-  return settleGate(sketch, { ...sketch, points: sketch.points.map((point) => (point.id === id ? { id, eastFt: at.eastFt, northFt: at.northFt } : point)) })
+  return settle(sketch, { ...sketch, points: sketch.points.map((point) => (point.id === id ? { id, eastFt: at.eastFt, northFt: at.northFt } : point)) })
 }
 
-/** Puts a corner in the middle of a run. A gate that isn't in its way stays exactly where it stands. */
-export function splitRun(sketch: Sketch, run: string, id: string): Sketch {
-  const target = readRoute(sketch).runs.find((item) => item.id === run)
+/** Moves a whole run sideways. Its two corners go along, the neighbors stretch. */
+export function moveRun(sketch: Sketch, run: string, by: XY): Sketch {
+  const target = stretches(sketch).find((item) => item.id === run)
+  if (!target || (!by.eastFt && !by.northFt)) return sketch
+  return settle(sketch, { ...sketch, points: sketch.points.map((point) => (point === target.from || point === target.to ? { id: point.id, eastFt: point.eastFt + by.eastFt, northFt: point.northFt + by.northFt } : point)) })
+}
+
+/** Puts a corner on a run, in the middle unless asked otherwise. A gate that isn't in its way stays exactly where it stands. */
+export function splitRun(sketch: Sketch, run: string, id: string, atFt?: number): Sketch {
+  const target = stretches(sketch).find((item) => item.id === run)
   if (!target || sketch.points.length >= MAX_POINTS) return sketch
+  const cut = atFt ?? target.lengthFt / 2
   const index = sketch.points.findIndex((point) => point.id === target.from.id)
-  const middle: RoutePoint = { id, eastFt: (target.from.eastFt + target.to.eastFt) / 2, northFt: (target.from.northFt + target.to.northFt) / 2 }
-  const points = [...sketch.points.slice(0, index + 1), middle, ...sketch.points.slice(index + 1)]
-  const next: Sketch = { ...sketch, points }
-  const spot = sketch.gate?.placement
-  if (!sketch.gate || !spot || runId(spot.fromId, spot.toId) !== run) return next
-  const half = target.lengthFt / 2
-  const placement: GateSpot = spot.centerFromStartFt < half
-    ? { fromId: spot.fromId, toId: id, centerFromStartFt: spot.centerFromStartFt }
-    : { fromId: id, toId: spot.toId, centerFromStartFt: spot.centerFromStartFt - half }
-  return { ...next, gate: gateFits(half, placement.centerFromStartFt) ? { widthFt: WALK_GATE_FT, placement, check: 'moved' } : { widthFt: WALK_GATE_FT, placement: null, check: 'lost' } }
+  const corner: RoutePoint = { id, ...alongRun(target, cut) }
+  const points = [...sketch.points.slice(0, index + 1), corner, ...sketch.points.slice(index + 1)]
+  const gates = sketch.gates.map((gate): FenceGate => {
+    const spot = gate.placement
+    if (!spot || runId(spot.fromId, spot.toId) !== run) return gate
+    const first = spot.centerFromStartFt < cut
+    const placement: GateSpot = first
+      ? { fromId: spot.fromId, toId: id, centerFromStartFt: spot.centerFromStartFt }
+      : { fromId: id, toId: spot.toId, centerFromStartFt: spot.centerFromStartFt - cut }
+    return gateFits(first ? cut : target.lengthFt - cut, gate.widthFt, placement.centerFromStartFt) ? { ...gate, placement, check: 'moved' } : { ...gate, placement: null, check: 'lost' }
+  })
+  return { ...sketch, points, gates }
 }
 
 export function removePoint(sketch: Sketch, id: string): Sketch {
-  const points = sketch.points.filter((point) => point.id !== id)
-  return settleGate(sketch, { ...sketch, points, closed: sketch.closed && points.length > 2 })
+  const index = sketch.points.findIndex((point) => point.id === id)
+  if (index < 0) return sketch
+  const { points } = sketch
+  const [before, after] = [points[(index - 1 + points.length) % points.length], points[(index + 1) % points.length]]
+  const rest = points.filter((point) => point.id !== id)
+  // Two open stretches become one open stretch. An open one next to a fenced one becomes fence.
+  const both = sketch.skipped.includes(runId(before.id, id)) && sketch.skipped.includes(runId(id, after.id))
+  return settle(sketch, { ...sketch, points: rest, closed: sketch.closed && rest.length > 2, skipped: both ? [...sketch.skipped, runId(before.id, after.id)] : sketch.skipped })
+}
+
+/** Takes the fence off one stretch. At a loose end the corner goes too, in the middle the line keeps its shape. */
+export function removeRun(sketch: Sketch, run: string): Sketch {
+  const all = stretches(sketch)
+  const index = all.findIndex((item) => item.id === run)
+  if (index < 0 || sketch.skipped.includes(run)) return sketch
+  let next: Sketch = { ...sketch, skipped: [...sketch.skipped, run] }
+  if (!sketch.closed) {
+    let points = [...sketch.points]
+    let left = all.map((item) => !next.skipped.includes(item.id))
+    while (left.length && !left[0]) { points = points.slice(1); left = left.slice(1) }
+    while (left.length && !left[left.length - 1]) { points = points.slice(0, -1); left = left.slice(0, -1) }
+    next = { ...next, points: left.length ? points : [] }
+  }
+  return settle(sketch, next)
+}
+
+/** Puts the fence back on a stretch that was left open. */
+export function restoreRun(sketch: Sketch, run: string): Sketch {
+  return sketch.skipped.includes(run) ? { ...sketch, skipped: sketch.skipped.filter((id) => id !== run) } : sketch
 }
 
 export function setClosed(sketch: Sketch, closed: boolean): Sketch {
-  if (closed && sketch.points.length < 3) return sketch
-  return settleGate(sketch, { ...sketch, closed })
+  if (closed === sketch.closed || (closed && sketch.points.length < 3)) return sketch
+  return settle(sketch, { ...sketch, closed })
 }
 
-/** Places the gate on a run, as near to the asked spot as the run allows. Unchanged when the run is too short. */
-export function placeGate(sketch: Sketch, run: string, centerFt: number): Sketch {
-  const target = readRoute(sketch).runs.find((item) => item.id === run)
-  const range = target && gateRange(target.lengthFt)
-  if (!target || !range) return sketch
-  return { ...sketch, gate: { widthFt: WALK_GATE_FT, placement: { fromId: target.from.id, toId: target.to.id, centerFromStartFt: Math.min(range[1], Math.max(range[0], centerFt)) } } }
+// ---- Gates ----
+
+export function addGate(sketch: Sketch, gate: FenceGate): Sketch {
+  return { ...sketch, gates: [...sketch.gates, gate] }
 }
 
-export function setGate(sketch: Sketch, gate: 'none' | 'wanted' | 'on-site'): Sketch {
-  if (gate === 'none') return sketch.gate ? { ...sketch, gate: null } : sketch
-  return { ...sketch, gate: { widthFt: WALK_GATE_FT, placement: null, ...(gate === 'on-site' ? { onSite: true } : {}) } }
+export function removeGate(sketch: Sketch, id: string): Sketch {
+  return sketch.gates.some((gate) => gate.id === id) ? { ...sketch, gates: sketch.gates.filter((gate) => gate.id !== id) } : sketch
+}
+
+export function editGate(sketch: Sketch, id: string, change: GateChange): Sketch {
+  const next: Sketch = { ...sketch, gates: sketch.gates.map((gate) => (gate.id === id ? changeGate(gate, change) : gate)) }
+  const gate = next.gates.find((item) => item.id === id)
+  const spot = gate?.placement
+  if (!gate || !spot) return next
+  // A wider gate near an end slides inwards if it can.
+  const run = stretches(sketch).find((item) => item.from.id === spot.fromId && item.to.id === spot.toId)
+  return run && gateRange(run.lengthFt, gate.widthFt) ? placeGate(next, id, run.id, spot.centerFromStartFt) : { ...next, gates: next.gates.map((item) => (item.id === id ? { ...item, placement: null, check: 'lost' } : item)) }
+}
+
+/** Places a gate on a run, as near to the asked spot as the run allows. Unchanged when the run is too short. */
+export function placeGate(sketch: Sketch, id: string, run: string, centerFt: number): Sketch {
+  const gate = sketch.gates.find((item) => item.id === id)
+  const target = stretches(sketch).find((item) => item.id === run && !sketch.skipped.includes(run))
+  const range = gate && target && gateRange(target.lengthFt, gate.widthFt)
+  if (!gate || !target || !range) return sketch
+  const { check: _check, onSite: _onSite, ...rest } = gate
+  const placed: FenceGate = { ...rest, placement: { fromId: target.from.id, toId: target.to.id, centerFromStartFt: Math.min(range[1], Math.max(range[0], centerFt)) } }
+  return { ...sketch, gates: sketch.gates.map((item) => (item.id === id ? placed : item)) }
+}
+
+/** Takes a gate off the line but keeps the wish for it. */
+export function unplaceGate(sketch: Sketch, id: string, onSite = false): Sketch {
+  return { ...sketch, gates: sketch.gates.map((gate) => { if (gate.id !== id) return gate; const { check: _check, onSite: _old, ...rest } = gate; return { ...rest, placement: null, ...(onSite ? { onSite: true } : {}) } }) }
+}
+
+/** The first free spot for a gate, trying the asked run first. Only ever a suggestion the homeowner confirms. */
+export function freeSpot(sketch: Sketch, id: string, prefer?: { run: string; centerFt: number }): { run: string; centerFt: number } | null {
+  const gate = sketch.gates.find((item) => item.id === id)
+  if (!gate) return null
+  const reading = readRoute(unplaceGate(sketch, id))
+  const runs = [...reading.runs].sort((a, b) => Number(b.id === prefer?.run) - Number(a.id === prefer?.run))
+  for (const run of runs) {
+    const range = gateRange(run.lengthFt, gate.widthFt)
+    if (!range) continue
+    const taken = reading.gates.filter((item) => item.run.id === run.id)
+    const wish = run.id === prefer?.run ? prefer.centerFt : run.lengthFt / 2
+    const steps = Array.from({ length: Math.floor((range[1] - range[0]) * 2) + 1 }, (_, i) => range[0] + i / 2).sort((a, b) => Math.abs(a - wish) - Math.abs(b - wish))
+    for (const centerFt of [Math.min(range[1], Math.max(range[0], wish)), ...steps]) {
+      if (taken.every((item) => Math.abs(item.centerFt - centerFt) >= (item.gate.widthFt + gate.widthFt) / 2 + GATE_MARGIN_FT)) return { run: run.id, centerFt }
+    }
+  }
+  return null
 }
 
 /** Lines a point up with its neighbors when it is nearly straight above or beside one. Only used when switched on. */
@@ -260,43 +350,88 @@ export function straighten(neighbors: readonly XY[], at: XY, withinFt: number): 
   return { eastFt, northFt }
 }
 
-/** A spot along a run, for labels and the gate mark. */
-export function alongRun(run: Run, atFt: number): XY {
+/** A spot along a run, for labels and gate marks. */
+export function alongRun(run: Pick<Run, 'from' | 'to' | 'lengthFt'>, atFt: number): XY {
   const t = run.lengthFt ? atFt / run.lengthFt : 0
   return { eastFt: run.from.eastFt + (run.to.eastFt - run.from.eastFt) * t, northFt: run.from.northFt + (run.to.northFt - run.from.northFt) * t }
 }
 
-/** Points around the edge of the ground the open gate sweeps over, always inside the yard. */
-export function gateSwing(gate: PlacedGate, outside: 'left' | 'right', openDegrees = 85, steps = 10): XY[] {
-  const hinge = alongRun(gate.run, gate.hingeFt)
-  const latch = alongRun(gate.run, gate.hingeFt === gate.fromFt ? gate.toFt : gate.fromFt)
-  const [x, y] = [latch.eastFt - hinge.eastFt, latch.northFt - hinge.northFt]
-  // Turn from the closed position towards the inside.
-  const turn = (outside === 'right' ? 1 : -1) * (gate.hingeFt === gate.fromFt ? 1 : -1)
-  return Array.from({ length: steps + 1 }, (_, i) => {
-    const a = (turn * openDegrees * (i / steps) * Math.PI) / 180
-    return { eastFt: hinge.eastFt + x * Math.cos(a) - y * Math.sin(a), northFt: hinge.northFt + x * Math.sin(a) + y * Math.cos(a) }
+/** One step across the fence towards the yard. */
+export function inward(run: Run, outside: 'left' | 'right'): XY {
+  const length = run.lengthFt || 1
+  const [ux, uy] = [(run.to.eastFt - run.from.eastFt) / length, (run.to.northFt - run.from.northFt) / length]
+  return outside === 'right' ? { eastFt: -uy, northFt: ux } : { eastFt: uy, northFt: -ux }
+}
+
+/** The ground each open leaf sweeps over: hinge first, then points along the arc. Empty for a slider. */
+export function gateSwings(placed: PlacedGate, outside: 'left' | 'right', openDegrees = 85, steps = 10): { hinge: XY; arc: XY[] }[] {
+  const { gate, run, hingesFt, fromFt, toFt } = placed
+  const reach = gate.kind === 'double' ? gate.widthFt / 2 : gate.widthFt
+  const side = (outside === 'right' ? 1 : -1) * (gate.opens === 'in' ? 1 : -1)
+  return hingesFt.map((hingeFt) => {
+    const first = Math.abs(hingeFt - fromFt) < 1e-6
+    const hinge = alongRun(run, hingeFt)
+    const latch = alongRun(run, first ? fromFt + reach : toFt - reach)
+    const [x, y] = [latch.eastFt - hinge.eastFt, latch.northFt - hinge.northFt]
+    const turn = side * (first ? 1 : -1)
+    return {
+      hinge,
+      arc: Array.from({ length: steps + 1 }, (_, i) => {
+        const a = (turn * openDegrees * (i / steps) * Math.PI) / 180
+        return { eastFt: hinge.eastFt + x * Math.cos(a) - y * Math.sin(a), northFt: hinge.northFt + x * Math.sin(a) + y * Math.cos(a) }
+      }),
+    }
   })
+}
+
+/** Where a sliding gate stands when it is open, along its run. It rolls behind the fence, so it needs that stretch free. */
+export function slidePath(placed: PlacedGate, outside: 'left' | 'right'): { fromFt: number; toFt: number; fits: boolean } | null {
+  const { gate, run, fromFt, toFt } = placed
+  if (gate.kind !== 'slide') return null
+  const towardsStart = (gate.slides === 'left') === (outside === 'right')
+  const [a, b] = towardsStart ? [fromFt - gate.widthFt, fromFt] : [toFt, toFt + gate.widthFt]
+  return { fromFt: a, toFt: b, fits: a >= -1e-6 && b <= run.lengthFt + 1e-6 }
 }
 
 export interface Block { west: number; east: number; south: number; north: number }
 
-export function crossesBlock(a: XY, b: XY, block: Block) {
-  const inside = (p: XY) => p.eastFt > block.west && p.eastFt < block.east && p.northFt > block.south && p.northFt < block.north
+/** Corners of a block, counterclockwise. */
+export const blockRing = ({ west, east, south, north }: Block): XY[] => [[west, south], [east, south], [east, north], [west, north]].map(([eastFt, northFt]) => ({ eastFt, northFt }))
+
+export function insideRing(at: XY, ring: readonly XY[]) {
+  return ring.reduce((odd, a, i) => {
+    const b = ring[(i + 1) % ring.length]
+    return a.northFt > at.northFt !== b.northFt > at.northFt && at.eastFt < ((b.eastFt - a.eastFt) * (at.northFt - a.northFt)) / (b.northFt - a.northFt) + a.eastFt ? !odd : odd
+  }, false)
+}
+
+/** True when a stretch goes through a building. Running along its wall or ending at it is fine. */
+export function crossesRing(a: XY, b: XY, ring: readonly XY[]) {
+  const middle = ring.reduce((sum, p) => ({ eastFt: sum.eastFt + p.eastFt / ring.length, northFt: sum.northFt + p.northFt / ring.length }), { eastFt: 0, northFt: 0 })
+  // A hair smaller, so a fence that starts at the wall doesn't count.
+  const corners = ring.map((p) => ({ eastFt: p.eastFt + (middle.eastFt - p.eastFt) * 0.004, northFt: p.northFt + (middle.northFt - p.northFt) * 0.004 }))
+  const inside = (p: XY) => insideRing(p, corners)
   if (inside(a) || inside(b)) return true
-  const corners: XY[] = [[block.west, block.south], [block.east, block.south], [block.east, block.north], [block.west, block.north]].map(([eastFt, northFt]) => ({ eastFt, northFt }))
-  if (corners.some((corner, i) => crosses(a, b, corner, corners[(i + 1) % 4]))) return true
+  if (corners.some((corner, i) => crosses(a, b, corner, corners[(i + 1) % corners.length]))) return true
   // Straight through two opposite sides, or along a diagonal: some spot of the run is inside.
   return Array.from({ length: 19 }, (_, i) => (i + 1) / 20).some((t) => inside({ eastFt: a.eastFt + (b.eastFt - a.eastFt) * t, northFt: a.northFt + (b.northFt - a.northFt) * t }))
 }
 
-/** False when another run or the house stands in the way of the open gate. */
-export function gateCanSwing(reading: RouteReading, house: Block | null) {
-  const { gate } = reading
-  if (!gate) return false
-  const hinge = alongRun(gate.run, gate.hingeFt)
-  return gateSwing(gate, reading.outside).every((tip) => {
-    if (house && crossesBlock(hinge, tip, house)) return false
-    return reading.runs.every((run) => run === gate.run || gapBetween(hinge, tip, run.from, run.to) > 0.35)
-  })
+export interface GateNote { gate: string; kind: 'swing' | 'travel' | 'corner'; text: string }
+
+/** Things to look at before building. None of them stops the plan, and none of them is a promise that a gate will work. */
+export function gateNotes(reading: RouteReading, building: Block | readonly XY[] | null = null): GateNote[] {
+  const notes: GateNote[] = []
+  const house = building && ('west' in building ? blockRing(building) : building)
+  for (const placed of reading.gates) {
+    const { gate, run } = placed
+    const blocked = gateSwings(placed, reading.outside).some(({ hinge, arc }) => arc.some((tip) =>
+      (house !== null && crossesRing(hinge, tip, house)) || reading.runs.some((other) => other.id !== run.id && gapBetween(hinge, tip, other.from, other.to) <= 0.35)))
+    if (blocked) notes.push({ gate: gate.id, kind: 'swing', text: 'Something stands in the way when this gate opens. Move it or let it open the other way.' })
+    const path = slidePath(placed, reading.outside)
+    if (path && !path.fits) notes.push({ gate: gate.id, kind: 'travel', text: `This gate needs ${gate.widthFt} ft of straight fence beside it to slide open. Move it or let it slide the other way.` })
+    else if (path && reading.gates.some((other) => other !== placed && other.run.id === run.id && other.toFt > path.fromFt && other.fromFt < path.toFt)) notes.push({ gate: gate.id, kind: 'travel', text: 'This gate would slide across another gate.' })
+    if (!blocked && Math.min(placed.fromFt, run.lengthFt - placed.toFt) < 2) notes.push({ gate: gate.id, kind: 'corner', text: 'This gate is close to a corner. Your installer will check the post spacing.' })
+  }
+  return notes
 }

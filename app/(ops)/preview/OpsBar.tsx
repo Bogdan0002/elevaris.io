@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { logOut } from './login/actions'
 
-const PAGES = [['/preview', 'Websites'], ['/preview/ai-chat', 'AI Chat'], ['/preview/list', 'All previews'], ['/preview/stats', 'Statistics'], ['/preview/prospecting', 'Prospecting']]
+const PAGES = [['/preview', 'Websites'], ['/preview/ai-chat', 'AI Chat'], ['/preview/configurators', 'Configurators'], ['/preview/list', 'All previews'], ['/preview/stats', 'Statistics'], ['/preview/prospecting', 'Prospecting']]
 
 /** The way around the ops pages. */
 export function OpsBar() {

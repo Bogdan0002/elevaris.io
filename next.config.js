@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Lets two servers run from this folder at once. See scripts/fence-db.mjs.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   images: {
     domains: ['localhost'],
     remotePatterns: [

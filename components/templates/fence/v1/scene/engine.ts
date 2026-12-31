@@ -25,7 +25,7 @@ export interface Limits {
   distance: [number, number]
 }
 
-const SUN = new THREE.Vector3(-0.62, 0.66, 0.56).normalize()
+const FRONT_LEFT: [number, number, number] = [-0.62, 0.66, 0.56]
 const SUN_COLOR = new THREE.Color(1, 0.9, 0.735)
 const SUN_POWER = 5.2
 /** How much of the sky's light is traced with shadows once the view is still. */
@@ -45,6 +45,8 @@ export interface EngineOptions {
   depth: [near: number, far: number]
   /** The part of the scene that throws and catches shadows. */
   shadow: { center: [number, number, number]; sun: number; sky: number; away: number; far: number }
+  /** Where the sun stands, when not in the front left. */
+  sun?: [number, number, number]
   /** Keeps a moved target inside the scene. Two fingers or the right mouse button only move it when this is set. */
   pan?: (target: THREE.Vector3) => void
 }
@@ -82,6 +84,7 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
   const small = Math.min(window.innerWidth, window.innerHeight) < 700 || matchMedia('(pointer: coarse)').matches
   const reduced = Boolean(options.reducedMotion)
   const passes = small ? 32 : 64
+  const SUN = new THREE.Vector3(...(options.sun ?? FRONT_LEFT)).normalize()
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false })
   renderer.shadowMap.enabled = true
@@ -118,7 +121,9 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
     scene.add(light, light.target)
   }
   dome.shadow.radius = 2
-
+  // 1 at dusk: the sun is gone and the sky gives a little cool light.
+  let dusk = 0
+  const dim = (day: number, night: number) => day + (night - day) * dusk
   let world: World = { pose: { target: new THREE.Vector3(), around: 0, above: 0, distance: 1 }, limits: { around: [0, 0], above: [0, 0], distance: [1, 1] }, animate: () => false, dispose: () => undefined }
   let fixed: { eye: THREE.Vector3; target: THREE.Vector3 } | null = null
 
@@ -205,7 +210,7 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
     lightAt(dome, new THREE.Vector3(0, 1, 0))
     dome.intensity = 0
     sun.shadow.radius = 1.6
-    scene.environmentIntensity = 1
+    scene.environmentIntensity = dim(1, 0.26)
   }
   function drawLive(set: Buffers) {
     plainLight()
@@ -237,8 +242,9 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
     dome.color.r += 0.34 * glow
     dome.color.g += 0.25 * glow
     dome.color.b += 0.13 * glow
-    dome.intensity = Math.PI * 2 * SKY_SHARE
-    scene.environmentIntensity = 1 - SKY_SHARE * 0.86
+    if (dusk) dome.color.lerp(new THREE.Color(0.34, 0.45, 0.8), 0.7 * dusk)
+    dome.intensity = Math.PI * 2 * SKY_SHARE * dim(1, 0.23)
+    scene.environmentIntensity = (1 - SKY_SHARE * 0.86) * dim(1, 0.26)
     const { width, height } = set.pass
     camera.setViewOffset(width, height, a - 0.5, c - 0.5, width, height)
     renderer.shadowMap.needsUpdate = true
@@ -270,7 +276,7 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
   let done = 0
   let stillSince = 0
   let fadeFrom = -1
-  let travel: { from: Pose; to: Pose; fromAt: THREE.Vector3; toAt: THREE.Vector3; over: boolean; start: number; time: number } | null = null
+  let travel: { from: Pose; to: Pose; fromAt: THREE.Vector3; toAt: THREE.Vector3; over: boolean; curve: THREE.CatmullRomCurve3 | null; start: number; time: number } | null = null
   const speed = { around: 0, above: 0 }
   let ratio = 1
   let slow = 0
@@ -305,7 +311,13 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
       const t = Math.min(1, (now - travel.start) / travel.time)
       const e = ease(t)
       const { from, to } = travel
-      if (travel.over) {
+      if (travel.curve) {
+        // On foot: look where you are going, and only turn to the new view at the end.
+        const ahead = travel.curve.getPointAt(Math.min(1, e + 0.16))
+        const glance = from.target.clone().lerp(ahead, Math.min(1, e * 4))
+        look(travel.curve.getPointAt(e), glance.lerp(to.target, Math.max(0, (e - 0.62) / 0.38)))
+        if (t >= 1) world.pose = clonePose(to)
+      } else if (travel.over) {
         // Up and around over the fence, not through it.
         const arc = Math.sin(Math.PI * e)
         const at = travel.fromAt.clone().lerp(travel.toAt, e).add(new THREE.Vector3(arc * 2.6, arc * 2.1, 0))
@@ -496,13 +508,14 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
     }
   }
 
-  function goTo(to: Pose, over: boolean, time: number) {
+  /** `over` goes around over the fence. `via` walks past these spots instead. */
+  function goTo(to: Pose, over: boolean, time: number, via?: THREE.Vector3[]) {
     speed.around = speed.above = 0
     if (reduced || !ready) {
       hold()
       world.pose = clonePose(to)
       travel = null
-    } else travel = { from: clonePose(world.pose), to: clonePose(to), fromAt: camera.position.clone(), toAt: position(to), over, start: performance.now(), time }
+    } else travel = { from: clonePose(world.pose), to: clonePose(to), fromAt: camera.position.clone(), toAt: position(to), over, curve: via ? new THREE.CatmullRomCurve3([camera.position.clone(), ...via, position(to)], false, 'centripetal') : null, start: performance.now(), time }
     change()
   }
 
@@ -561,6 +574,14 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
     /** Where the camera is heading, or null when it isn't. */
     get heading() { return travel && travel.to },
     stop() { travel = null },
+    get dusk() { return dusk > 0 },
+    set dusk(on: boolean) {
+      dusk = on ? 1 : 0
+      sun.intensity = dim(SUN_POWER, 0.5)
+      sun.color.copy(SUN_COLOR).lerp(new THREE.Color(0.55, 0.66, 1), dusk)
+      sky.material.uniforms.dusk.value = dusk
+      materials.night(on)
+    },
     /** Points the shadows at another part of the scene. */
     aim(x: number, z: number) {
       for (const light of [sun, dome]) {

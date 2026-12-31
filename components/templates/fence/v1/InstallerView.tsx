@@ -3,117 +3,131 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Check, Copy, X } from 'lucide-react'
+import { Check, Copy, Download, Loader2, RotateCcw, X } from 'lucide-react'
+import type { FenceBusiness } from '@/lib/fence/business'
 import { designImage } from '@/lib/fence/design'
-import { missingInfo, planLines, requestRows, requestSentence, requestText, requestedDesign, type SampleRequest } from '@/lib/fence/request'
-import { ROOT } from './brand'
+import type { Track } from '@/lib/fence/events'
+import { gateRow, missingInfo, planLines, requestRows, requestSentence, requestText, requestedLook, type FenceRequest } from '@/lib/fence/request'
+import { rootOf } from './brand'
 import { PlanDrawing } from './PlanDrawing'
 import s from './fence.module.css'
+import r from './request.module.css'
 
-/** What lands on the installer's side. Every line is read from the stored request. */
-export function InstallerView({ open, requests, onAnother, onReset, onClose }: {
-  open: boolean
-  requests: SampleRequest[]
-  onAnother: () => void
-  onReset: () => void
-  onClose: () => void
-}) {
+/** What lands on the installer's side. Every line is read from the stored request, like in the real one. */
+export function InstallerView({ business, requests, onRestart, onClose, track }: { business: FenceBusiness; requests: FenceRequest[]; onRestart: () => void; onClose: () => void; track: Track }) {
+  useEffect(() => track('installer_preview_viewed'), [track])
   return (
-    <Dialog.Root open={open && requests.length > 0} onOpenChange={(next) => { if (!next) onClose() }}>
+    <Dialog.Root open={requests.length > 0} onOpenChange={(next) => { if (!next) onClose() }}>
       <Dialog.Portal>
         <Dialog.Overlay className={s.overlay} />
-        <Dialog.Content className={`${ROOT} ${s.installer}`} aria-describedby={undefined}>
-          <Inbox requests={requests} onAnother={onAnother} onReset={onReset} />
-          <Dialog.Close className={s.sheetClose} aria-label="Close installer view"><X size={22} aria-hidden /></Dialog.Close>
+        <Dialog.Content {...rootOf(business, `${s.dialog} ${r.inbox}`)} aria-describedby={undefined}>
+          {requests[0] && <Inbox {...{ business, requests, onRestart }} />}
+          <Dialog.Close className={s.dialogClose} aria-label="Close"><X size={22} aria-hidden /></Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
   )
 }
 
-function Inbox({ requests, onAnother, onReset }: { requests: SampleRequest[]; onAnother: () => void; onReset: () => void }) {
-  const [picked, setPicked] = useState(requests[0]?.reference)
-  const [copied, setCopied] = useState<'yes' | 'no' | null>(null)
+/** The document only takes JPEG and PNG, and our pictures are WebP. */
+async function asJpeg(src: string) {
+  if (/^data:image\/(jpeg|png)/.test(src)) return src
+  const image = new Image()
+  image.src = src
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  canvas.getContext('2d')!.drawImage(image, 0, 0)
+  return canvas.toDataURL('image/jpeg', 0.88)
+}
+
+function Inbox({ business, requests, onRestart }: { business: FenceBusiness; requests: FenceRequest[]; onRestart: () => void }) {
+  const [picked, setPicked] = useState(requests[0].reference)
+  const [note, setNote] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [broken, setBroken] = useState(false)
   const request = requests.find((item) => item.reference === picked) ?? requests[0]
-  useEffect(() => { setCopied(null); setBroken(false) }, [request?.reference])
-  if (!request) return null
-
-  const design = requestedDesign(request)
+  useEffect(() => { setNote(null); setBroken(false) }, [request.reference])
+  const look = requestedLook(request)
   const { contact } = request
+  const ask = missingInfo(request)
+  const lines = planLines(request)
   const when = new Date(request.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
   async function copy() {
+    try { await navigator.clipboard.writeText(requestText(request)); setNote('Summary copied.') } catch { setNote('Your browser didn’t allow copying.') }
+  }
+  async function save() {
+    setBusy(true)
     try {
-      await navigator.clipboard.writeText(requestText(request))
-      setCopied('yes')
-    } catch {
-      setCopied('no')
+      const { renderRequestPdf } = await import('@/lib/fence/pdf')
+      const src = request.picture && (broken && look ? designImage(look).src : request.picture.src)
+      const picture = src && request.picture ? await asJpeg(src).then((jpeg) => ({ ...request.picture!, src: jpeg })).catch(() => null) : null
+      const bytes = await renderRequestPdf({ request: { ...request, picture }, company: business })
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }))
+      const link = Object.assign(document.createElement('a'), { href: url, download: `${request.reference}.pdf` })
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+      setNote('PDF saved.')
+    } catch (error) {
+      if (process.env.NODE_ENV !== 'production') console.warn('No PDF:', error)
+      setNote('The PDF didn’t work here. You can copy the summary instead.')
+    } finally {
+      setBusy(false)
     }
   }
 
   return (
-    <div className={s.inbox}>
-      <header>
-        <p className={s.inboxTag}>Installer view · sample request</p>
-        <p className={s.inboxMeta}>{request.reference} · {when}</p>
-      </header>
+    <>
+      <div className={r.inboxBody}>
+        <p className={r.tag}>What {business.name} receives <span>Sample, {request.reference}, {when}</span></p>
+        <Dialog.Title className={r.inboxTitle}>{requestSentence(request)}</Dialog.Title>
+        {requests.length > 1 && <div className={s.choices} role="group" aria-label="Requests in this tab">{requests.map((item, i) => <button type="button" key={item.reference} className={s.choice} aria-pressed={item === request} onClick={() => setPicked(item.reference)}>{i ? `Earlier ${i}` : 'Latest'}</button>)}</div>}
 
-      {requests.length > 1 && (
-        <div className={s.inboxList} role="group" aria-label="Requests in this session">
-          {requests.map((item, i) => <button type="button" key={item.reference} aria-pressed={item.reference === request.reference} onClick={() => setPicked(item.reference)}>{i === 0 ? 'Latest' : `Earlier ${i}`}<small>{item.reference.replace('DEMO-', '')}</small></button>)}
+        <div className={r.lead} data-plan={Boolean(request.plan) || undefined}>
+          {look && request.picture ? (
+            <figure>
+              <img src={broken ? designImage(look).src : request.picture.src} onError={() => setBroken(true)} width={1200} height={800} alt={`The requested fence: ${requestSentence(request)}`} />
+              <figcaption>{request.picture.kind === 'live' && !broken ? 'The design as it was sent' : designImage(look).exact ? 'Picture of this design' : `Picture of this style at ${designImage(look).height} ft`}</figcaption>
+            </figure>
+          ) : <div className={r.none}><h3>No design attached</h3><p>They asked for an estimate without choosing a style.</p></div>}
+          {request.plan && <figure className={r.planSheet}><PlanDrawing request={request} /><figcaption>North is up. Not a survey.</figcaption></figure>}
         </div>
-      )}
 
-      <Dialog.Title className={s.inboxSentence}>{requestSentence(request)}</Dialog.Title>
+        <div className={r.columns}>
+          <section>
+            <h3>Next step</h3>
+            <p className={r.next}><strong>{contact.method === 'email' ? 'Write to' : 'Call'} {contact.firstName}</strong><br />{contact.method === 'email' ? contact.email : contact.phone}<br />ZIP {contact.zip}</p>
+            <h4>Still to ask</h4>
+            <ul>{ask.map((item) => <li key={item}>{item}</li>)}</ul>
+          </section>
+          <section>
+            <h3>The job</h3>
+            <dl>{requestRows(request).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            {request.yard.comments && <blockquote>{request.yard.comments}</blockquote>}
+          </section>
+          {(request.plan || request.gates.length > 0) && (
+            <section>
+              <h3>{request.plan ? 'The line' : 'Gates'}</h3>
+              {(request.plan ? lines : request.gates.map((gate) => gateRow(gate, false))).map((line) => <p key={line}>{line}</p>)}
+            </section>
+          )}
+        </div>
 
-      {request.plan && (
-        <section className={s.inboxPlan} aria-label="Drawn plan">
-          <PlanDrawing plan={request.plan} />
-          <div>
-            <h3>{planLines(request)[0]}</h3>
-            {planLines(request).slice(1).map((line) => <p key={line}>{line}</p>)}
-            <p className={s.help}>Drawn by the homeowner. North is up. Not a survey and not a property line.</p>
-          </div>
-        </section>
-      )}
-
-      <div className={s.inboxGrid}>
-        {design && request.picture ? (
-          <figure>
-            <img src={broken ? designImage(design) : request.picture.src} onError={() => setBroken(true)} width={720} height={480} alt={`The requested fence: ${requestSentence(request)}`} />
-            <figcaption>{request.picture.kind === 'live' && !broken ? 'Picture of the design as it was sent' : 'Matching picture of this design'}</figcaption>
-          </figure>
-        ) : (
-          <div className={s.inboxEmpty}><p>No design attached.</p><p>They asked for an estimate without choosing a style.</p></div>
+        {look && (
+          <section className={r.compare}>
+            <div><h3>The usual website form</h3><blockquote>“Hi, how much for a fence? Need it in back. Call me.”</blockquote><p>Style, height, length and gates are all still open. The first call is spent on questions.</p></div>
+            <div><h3>This request</h3><blockquote>{requestSentence(request)}</blockquote><p>{ask.length > 2 ? 'The style is settled. The call can go to what is left on the list above.' : 'Enough to prepare a rough material list before the visit.'}</p></div>
+          </section>
         )}
-
-        <div className={s.inboxContact}>
-          <h3>Contact</h3>
-          <p><strong>{contact.firstName}</strong>, ZIP {contact.zip}</p>
-          <p>{contact.value}</p>
-          <p className={s.help}>Prefers {contact.method === 'email' ? 'email' : 'a call'}. Sample person, not a real customer.</p>
-        </div>
-
-        <div className={s.inboxFacts}>
-          <h3>Project</h3>
-          <dl>{requestRows(request).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        </div>
-
-        <div className={s.inboxAsk}>
-          <h3>Still to ask</h3>
-          <ul>{missingInfo(request).map((item) => <li key={item}>{item}</li>)}</ul>
-        </div>
       </div>
-
-      <footer>
-        <div>
-          <button type="button" className={s.button} onClick={copy}>{copied === 'yes' ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />} Copy project summary</button>
-          <button type="button" className={s.buttonLine} onClick={onAnother}>Try another design</button>
-          <button type="button" className={s.textButton} onClick={onReset}>Reset demo</button>
-        </div>
-        <p role="status">{copied === 'yes' ? 'Summary copied.' : copied === 'no' ? 'Your browser didn’t allow copying. Select the text above instead.' : 'This request is simulated. It was not emailed, texted or saved to a CRM.'}</p>
+      <footer className={r.inboxEnd}>
+        <button type="button" className={s.button} data-small disabled={busy} onClick={save}>{busy ? <Loader2 size={18} className={s.spin} aria-hidden /> : <Download size={18} aria-hidden />} Download PDF</button>
+        <button type="button" className={s.buttonLine} data-small onClick={copy}>{note === 'Summary copied.' ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />} Copy summary</button>
+        <button type="button" className={s.link} onClick={onRestart}><RotateCcw size={17} aria-hidden /> Restart the demo</button>
+        <p role="status">{note ?? 'Simulated. Not emailed, texted or saved to a CRM.'}</p>
       </footer>
-    </div>
+    </>
   )
 }

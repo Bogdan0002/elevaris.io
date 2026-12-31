@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { fenceHeaders } from '@/lib/fence/server/frames'
 import { INTERNAL_MARKER_COOKIE, MARKER_DAYS, OPS_COOKIE, opsCookie, opsUnlocked, signInternalMarker, verifyInternalMarker, verifyOpsSession } from '@/lib/ops/session'
 
 export async function middleware(request: NextRequest) {
@@ -38,6 +39,13 @@ export async function middleware(request: NextRequest) {
     if (signedIn && !(await verifyInternalMarker(request.cookies.get(INTERNAL_MARKER_COOKIE)?.value))) {
       response.cookies.set(INTERNAL_MARKER_COOKIE, await signInternalMarker(), opsCookie(hostname, MARKER_DAYS))
     }
+    return response
+  }
+
+  const fence = await fenceHeaders(pathname)
+  if (fence) {
+    const response = NextResponse.next()
+    for (const [name, value] of Object.entries(fence)) response.headers.set(name, value)
     return response
   }
 

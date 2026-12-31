@@ -13,12 +13,12 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   if (process.env.NODE_ENV === 'production') notFound()
-  const designer = searchParams.view === 'designer'
+  const view = searchParams.view === 'designer' ? 'designer' : searchParams.view === 'plan' ? 'planner' : 'home'
   return (
     <>
       {/* The agency's own menu shows on /dev pages. It doesn't on /p/ pages, where a real preview would live. */}
       <style>{'nav.fixed { display: none !important; }'}</style>
-      <FenceSite business={secondCompany} view={designer ? 'designer' : 'home'} linked={designer ? readDesignQuery(searchParams, secondCompany) : null} />
+      <FenceSite business={secondCompany} view={view} linked={view === 'home' ? null : readDesignQuery(searchParams, secondCompany)} analytics={false} />
     </>
   )
 }

@@ -1,89 +1,109 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState, type MutableRefObject } from 'react'
-import { designImage, designPhrase, type FenceDesign } from '@/lib/fence/design'
-import type { Stage } from './scene/stage'
-import s from './fence.module.css'
+import { useEffect, useRef, useState } from 'react'
+import { DoorClosed, DoorOpen, Footprints, Minus, Moon, Plus, RotateCcw, Sun } from 'lucide-react'
+import { designImage, designPhrase, lookLabel, type FenceDesign } from '@/lib/fence/design'
+import type { Track } from '@/lib/fence/events'
+import type { FenceGate } from '@/lib/fence/gates'
+import { Scene, type SceneStatus } from './Scene'
+import type { Stage, ViewId } from './scene/stage'
+import t from './studio.module.css'
 
-export type StageStatus = 'loading' | 'live' | 'simple'
+/** Something in the panel that is worth a look: a new gate, or lights that only show in the evening. */
+export interface Aim { at: 'gate' | 'evening'; key: number }
 
 /**
- * The picture and the live garden on top of it. The picture shows the exact design from the same viewpoint,
- * so choices work before the 3D has loaded, and keep working if it never does.
+ * The fence behind the sample house. A picture of the same design stands there first and stays when 3D can't run, and
+ * then nothing is offered that a picture can't do.
  */
-export function StageView({ design, stage, status, onStatus, onMove }: {
+export function StageView({ design, gates, focus, aim, holder, status, onStatus, track }: {
   design: FenceDesign
-  stage: MutableRefObject<Stage | null>
-  status: StageStatus
-  onStatus: (status: StageStatus) => void
-  onMove: () => void
+  gates: readonly FenceGate[]
+  /** The gate that is being edited. */
+  focus: string | null
+  aim: Aim | null
+  holder: React.MutableRefObject<Stage | null>
+  status: SceneStatus
+  onStatus: (status: SceneStatus) => void
+  track: Track
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  const latest = useRef({ design, onStatus, onMove })
-  latest.current = { design, onStatus, onMove }
-  // A phone can take the graphics away in the background. Start over once or twice, then settle for pictures.
-  const [attempt, setAttempt] = useState(0)
+  const [again, setAgain] = useState(0)
+  const [view, setView] = useState<ViewId | null>('start')
+  const [open, setOpen] = useState(false)
+  const [dusk, setDusk] = useState(false)
+  const now = useRef({ design, gates, focus, open, dusk })
+  now.current = { design, gates, focus, open, dusk }
+  const live = status === 'live'
+  const gate = gates.find((item) => item.id === focus) ?? gates[0]
+  const look = { design, gates: gate ? [gate] : [] }
+  const image = designImage(look)
+  const privacy = view === 'privacy' || view === 'privacy-in'
 
+  useEffect(() => { holder.current?.setLook({ design, gates }, focus) }, [design, gates, focus, holder])
+  useEffect(() => { if (!gates.length) setOpen(false) }, [gates.length])
   useEffect(() => {
-    let stopped = false
-    let made: Stage | null = null
-    const canvas = document.createElement('canvas')
-    canvas.className = s.canvas
-    canvas.tabIndex = 0
-    canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', 'Live 3D view of the fence. Use the arrow keys to look around, plus and minus to zoom.')
-    box.current!.append(canvas)
-    latest.current.onStatus('loading')
+    if (!aim) return
+    if (aim.at === 'gate') { setView('gate'); holder.current?.setView('gate') }
+    else { setDusk(true); holder.current?.setDusk(true) }
+  }, [aim, holder])
 
-    import('./scene/stage')
-      .then(({ createStage }) => {
-        if (stopped) return
-        made = createStage(canvas, {
-          design: latest.current.design,
-          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-          onMove: () => latest.current.onMove(),
-          onReady: () => {
-            if (stopped || !made) return
-            // Whatever was tapped while loading.
-            made.setDesign(latest.current.design)
-            stage.current = made
-            canvas.dataset.live = ''
-            latest.current.onStatus('live')
-          },
-          onLost: () => {
-            if (stopped) return
-            stage.current = null
-            delete canvas.dataset.live
-            if (attempt < 2) setAttempt(attempt + 1)
-            else latest.current.onStatus('simple')
-          },
-        })
-        if (process.env.NODE_ENV !== 'production') (window as unknown as { __fenceStage: Stage }).__fenceStage = made
-      })
-      .catch(() => {
-        if (!stopped) latest.current.onStatus('simple')
-      })
-
-    return () => {
-      stopped = true
-      stage.current = null
-      made?.dispose()
-      canvas.remove()
-    }
-  }, [attempt, stage])
-
-  useEffect(() => {
-    stage.current?.setDesign(design)
-  }, [design, stage])
+  function show(next: ViewId) {
+    setView(next)
+    holder.current?.setView(next)
+    track('view_changed', { place: 'studio', view: next === 'privacy-in' ? 'privacy' : next })
+  }
+  function swing(next: boolean) { setOpen(next); holder.current?.setGateOpen(next) }
+  function evening() {
+    setDusk(!dusk)
+    holder.current?.setDusk(!dusk)
+    if (!dusk) track('view_changed', { place: 'studio', view: 'dusk' })
+  }
 
   return (
-    <div className={s.stage} ref={box} data-status={status}>
-      <picture>
-        {/* Same question as UPRIGHT in scene/stage.ts, so picture and 3D always agree on the framing. */}
-        <source media="(orientation: portrait)" srcSet={designImage(design, 'tall')} />
-        <img src={designImage(design)} width={1200} height={800} alt={status === 'live' ? '' : `Design picture: ${designPhrase(design)}`} />
-      </picture>
+    <div className={t.view} data-status={status}>
+      <img className={t.still} src={image.src} width={1200} height={800} alt={live ? '' : `Your fence: ${designPhrase(look)}`} />
+      <Scene<Stage>
+        stage={holder} place="studio" label="Live 3D view of your fence." again={again} onStatus={onStatus} track={track}
+        make={async (canvas, life) => {
+          const { createStage } = await import('./scene/stage')
+          return createStage(canvas, { look: { design: now.current.design, gates: now.current.gates }, focus: now.current.focus, dusk: now.current.dusk, onMove: () => setView((was) => (was === 'privacy' || was === 'privacy-in' ? was : null)), ...life })
+        }}
+        // Whatever was tapped while it was loading.
+        onReady={(scene) => { scene.setLook({ design: now.current.design, gates: now.current.gates }, now.current.focus); scene.setDusk(now.current.dusk); if (now.current.open) scene.setGateOpen(true); if (view && view !== 'start') scene.setView(view) }}
+      />
+      {status === 'simple' ? (
+        <div className={t.noScene}>
+          <p>{image.exact ? 'A picture of your fence. 3D can’t run here right now.' : `Pictured at ${image.height} ft with standard details. 3D can’t run here right now.`}</p>
+          <button type="button" className={t.chip} onClick={() => setAgain(again + 1)}><RotateCcw size={16} aria-hidden /> Retry 3D</button>
+        </div>
+      ) : (
+        <>
+          <div className={t.side}>
+            <button type="button" className={t.tool} aria-pressed={dusk} disabled={!live} onClick={evening} aria-label="Evening light">{dusk ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}</button>
+            <span className={t.wideOnly} role="group" aria-label="Zoom">
+              <button type="button" className={t.tool} disabled={!live || privacy} aria-label="Zoom in" onClick={() => holder.current?.zoom(1)}><Plus size={20} aria-hidden /></button>
+              <button type="button" className={t.tool} disabled={!live || privacy} aria-label="Zoom out" onClick={() => holder.current?.zoom(-1)}><Minus size={20} aria-hidden /></button>
+            </span>
+          </div>
+          {privacy && (
+            <div className={t.privacy} role="group" aria-label="Look from">
+              <button type="button" aria-pressed={view === 'privacy'} onClick={() => show('privacy')}>From the street</button>
+              <button type="button" aria-pressed={view === 'privacy-in'} onClick={() => show('privacy-in')}>From the patio</button>
+              <span>Standing, eyes at 5 ft 5 in</span>
+            </div>
+          )}
+          <div className={t.views} role="group" aria-label="Viewpoint">
+            <button type="button" className={t.chip} aria-pressed={view === 'start' || view === 'front'} disabled={!live} onClick={() => show('start')}>Front</button>
+            <button type="button" className={t.chip} aria-pressed={view === 'back'} disabled={!live} onClick={() => show('back')}>Yard side</button>
+            <button type="button" className={t.chip} aria-pressed={privacy} disabled={!live} onClick={() => show('privacy')}>Privacy</button>
+            {gate && <button type="button" className={t.chip} aria-pressed={view === 'gate'} disabled={!live} onClick={() => show('gate')}>Gate</button>}
+            {gate && <button type="button" className={t.chip} disabled={!live} onClick={() => swing(!open)}>{open ? <DoorClosed size={17} aria-hidden /> : <DoorOpen size={17} aria-hidden />} {open ? 'Close' : 'Open'}</button>}
+            {gates.some((item) => item.kind === 'walk') && <button type="button" className={t.chip} disabled={!live} onClick={() => { if (holder.current?.walkThrough()) { setOpen(true); setView('back'); track('view_changed', { place: 'studio', view: 'walk' }) } }}><Footprints size={17} aria-hidden /> Walk in</button>}
+          </div>
+        </>
+      )}
+      <p className={t.hiddenLive} aria-live="polite">{lookLabel(design)}</p>
     </div>
   )
 }

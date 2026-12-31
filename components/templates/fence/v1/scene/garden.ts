@@ -1,11 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { DEPTH, GATE_CENTER } from './fence'
-import { Parts, clearParts, seeded, type Shapes } from './kit'
+import { Parts, type Shapes } from './kit'
 import type { Materials } from './materials'
-
-const WALL_Z = -DEPTH
-const PATH_HALF = 0.62
 
 export const SKY = /* glsl */ `
 vec3 skyColor(vec3 dir){
@@ -24,9 +20,11 @@ export function createSky(forLight: boolean) {
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
+      uniforms: { dusk: { value: 0 } },
       vertexShader: 'varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: /* glsl */ `
         varying vec3 vDir;
+        uniform float dusk;
         ${SKY}
         float hash(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
         float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -42,16 +40,12 @@ export function createSky(forLight: boolean) {
           float cloud=smoothstep(.5,.86,fbm(p+vec2(3.4,1.2)));
           float body=fbm(p*2.4+9.);
           c=mix(c,vec3(1.0,.985,.96)*(.86+.26*body),cloud*.82*smoothstep(.02,.2,dir.y));`}
+          vec3 late=mix(vec3(.62,.33,.2),vec3(.07,.11,.23),pow(clamp(dir.y,0.,1.),.42));
+          c=mix(c,late*(.75+.35*dot(c,vec3(.33)))*step(-.02,dir.y),dusk);
           gl_FragColor=vec4(c,1.);
         }`,
     }),
   )
-}
-
-export interface Garden {
-  group: THREE.Group
-  setPath: (visible: boolean) => void
-  dispose: () => void
 }
 
 /** Everything that grows, for the showroom and for the yard. `random` decides each leaf, so the call order matters. */
@@ -92,10 +86,11 @@ export function createPlanter({ shapes, materials, small, random, soft, always }
         tint: green(light, (options.warm ?? 0) + random() * 0.35),
       })
     }
-    const core = options.crown ? setting.plain('crown', new THREE.Color(0.06, 0.1, 0.026), 1) : setting.plain('core', new THREE.Color(0.026, 0.056, 0.014), 1)
+    const core = options.crown ? setting.plain('crown', new THREE.Color(0.05, 0.088, 0.022), 1) : setting.plain('core', new THREE.Color(0.026, 0.056, 0.014), 1)
     // Reaches almost to the ends of long hedges, so the leaves there have something behind them.
     const inner = (r: number) => Math.max(r * 1.45, r * 2 - 0.5)
     if (options.boxy) always.add(plainBox(shapes, inner(radius[0]), radius[1] * 1.55, inner(radius[2])), core, { x, y: y * 0.96, z })
+    else if (options.crown) always.add(shapes.once('lumps', lumpGeometry), core, { x, y, z, yaw: random() * 6, scale: radius.map((r) => r * 0.7) as [number, number, number] })
     else always.add(shapes.once('core', () => new THREE.IcosahedronGeometry(1, 2)), core, { x, y, z, scale: radius.map((r) => r * 0.62) as [number, number, number] })
   }
 
@@ -129,7 +124,35 @@ export function createPlanter({ shapes, materials, small, random, soft, always }
     }
   }
 
-  return { shrub, tuft, palm, broad, dense, between, green }
+  const timber = setting.plain('timber', new THREE.Color(0.17, 0.135, 0.1), 0.95)
+  /** A broad crown on a trunk that forks. `radius` is the crown's, in meters. */
+  function tree(x: number, z: number, radius: number, count: number, warm = 0.35) {
+    const fork = radius * 0.62
+    always.add(shapes.once('tree-trunk', () => new THREE.CylinderGeometry(0.62, 1, 1, 12).translate(0, 0.5, 0)), timber, { x, z, scale: [radius * 0.075, fork, radius * 0.075] })
+    for (let i = 0; i < 9; i++) {
+      const turn = i * 2.4 + between(-0.3, 0.3)
+      const out = i ? radius * between(0.34, 0.58) : 0
+      const y = radius * (i ? between(0.98, 1.34) : 1.42)
+      const size = radius * (i ? between(0.42, 0.56) : 0.62)
+      const tip = new THREE.Vector3(x + Math.sin(turn) * out, y, z + Math.cos(turn) * out)
+      const limb = tip.clone().sub(new THREE.Vector3(x, fork * 0.96, z))
+      always.add(shapes.once('limb', () => new THREE.CylinderGeometry(0.45, 1, 1, 8).translate(0, 0.5, 0)), timber, { x, y: fork * 0.96, z, yaw: Math.atan2(limb.x, limb.z), pitch: Math.acos(limb.y / limb.length()), scale: [radius * 0.034, limb.length(), radius * 0.034] })
+      shrub(tip.x, y, tip.z, [size, size * 0.76, size], count, { warm: warm + random() * 0.45, geometry: broad, crown: true, scale: count > 1500 ? 1.45 : count > 800 ? 2.1 : count > 300 ? 2.6 : 5.2 })
+    }
+  }
+
+  const petal = shapes.once('petal', () => leafGeometry(0.03, 0.034))
+  /** Small blossoms over a low plant. */
+  function blossoms(x: number, y: number, z: number, radius: number, count: number, color: THREE.Color) {
+    for (let i = 0; i < count * dense; i++) {
+      const [turn, out] = [random() * Math.PI * 2, Math.sqrt(random()) * radius]
+      const at = { x: x + Math.sin(turn) * out, y: y + (1 - out / radius) * 0.1 + between(0, 0.07), z: z + Math.cos(turn) * out }
+      const light = between(0.8, 1.15)
+      for (let p = 0; p < 4; p++) soft.add(petal, setting.leaf(), { ...at, yaw: turn + (p * Math.PI) / 2, pitch: 1.15, tint: color.clone().multiplyScalar(light) })
+    }
+  }
+
+  return { shrub, tuft, palm, tree, blossoms, broad, dense, between, green }
 }
 
 /** A box with sharp edges and texture coordinates in meters. */
@@ -145,179 +168,6 @@ export function plainBox(shapes: Shapes, width: number, height: number, depth: n
   })
 }
 
-export function buildGarden(shapes: Shapes, materials: Materials, small: boolean): Garden {
-  const group = new THREE.Group()
-  const always = new Parts()
-  const soft = new Parts()
-  const { setting } = materials
-  const random = seeded(20270104)
-  const between = (from: number, to: number) => from + random() * (to - from)
-  const loose: THREE.BufferGeometry[] = []
-
-  // ---- Ground ----
-  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), setting.lawn())
-  lawn.rotation.x = -Math.PI / 2
-  lawn.receiveShadow = true
-  loose.push(lawn.geometry)
-  group.add(lawn)
-
-  const trees = new THREE.Mesh(new THREE.CylinderGeometry(44, 44, 9, 64, 1, true), setting.treeline())
-  trees.position.y = 4.1
-  loose.push(trees.geometry)
-  group.add(trees)
-
-  // ---- House ----
-  const stucco = setting.stucco()
-  const trim = setting.plain('trim', new THREE.Color(0.72, 0.7, 0.65), 0.6)
-  const wallHeight = 2.95
-  const [wallLeft, wallRight] = [-5.7, 9]
-  const pane = { x: -0.95, y: 1.45, width: 1.7, height: 1.35 }
-  // The wall is built around the window, so the glass sits back in a real opening.
-  const wall = (x0: number, x1: number, y0: number, y1: number) => always.add(plainBox(shapes, x1 - x0, y1 - y0, 0.24), stucco, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: WALL_Z - 0.12 })
-  const [wx0, wx1, wy0, wy1] = [pane.x - pane.width / 2, pane.x + pane.width / 2, pane.y - pane.height / 2, pane.y + pane.height / 2]
-  wall(wallLeft, wx0, 0, wallHeight)
-  wall(wx1, wallRight, 0, wallHeight)
-  wall(wx0, wx1, 0, wy0)
-  wall(wx0, wx1, wy1, wallHeight)
-  always.add(plainBox(shapes, 0.24, wallHeight, 8), stucco, { x: wallLeft + 0.12, y: wallHeight / 2, z: WALL_Z - 4 })
-  always.add(shapes.box(wallRight - wallLeft, 0.16, 0.03, 0.006), trim, { x: (wallLeft + wallRight) / 2, y: 0.08, z: WALL_Z + 0.006, tint: new THREE.Color(0.7, 0.68, 0.64) })
-
-  const glassZ = WALL_Z - 0.13
-  always.add(plainBox(shapes, pane.width, pane.height, 0.012), setting.glass(), { x: pane.x, y: pane.y, z: glassZ })
-  const curtain = setting.plain('curtain', new THREE.Color(0.62, 0.58, 0.5), 0.95)
-  for (const side of [-1, 1]) for (let i = 0; i < 7; i++) {
-    always.add(shapes.once('curtain', () => new THREE.CylinderGeometry(0.036, 0.036, 1.3, 10)), curtain, { x: pane.x + side * (pane.width / 2 - 0.05 - i * 0.052), y: pane.y, z: glassZ + 0.012, scale: [1, 1, 0.24] })
-  }
-  const bar = (w: number, h: number, x: number, y: number, d = 0.06) => always.add(shapes.box(w, h, d, 0.006), trim, { x: pane.x + x, y: pane.y + y, z: glassZ + 0.04 })
-  for (const side of [-1, 1]) {
-    bar(0.065, pane.height, side * (pane.width / 2 - 0.032), 0)
-    bar(pane.width, 0.065, 0, side * (pane.height / 2 - 0.032))
-  }
-  bar(0.05, pane.height, 0, 0)
-  bar(pane.width, 0.03, 0, 0.2, 0.05)
-  always.add(shapes.box(pane.width + 0.26, 0.09, 0.14, 0.012), trim, { x: pane.x, y: wy0 - 0.045, z: WALL_Z + 0.03 })
-  for (const side of [-1, 1]) always.add(shapes.box(0.12, pane.height + 0.12, 0.05, 0.012), trim, { x: pane.x + side * (pane.width / 2 + 0.06), y: pane.y + 0.06, z: WALL_Z + 0.02 })
-  always.add(shapes.box(pane.width + 0.24, 0.14, 0.06, 0.012), trim, { x: pane.x, y: wy1 + 0.07, z: WALL_Z + 0.025 })
-
-  // Eave, gutter board and flat clay-gray roof tiles.
-  const eave = 0.62
-  // Lit by the pale patio and wall below it, which the sky light alone doesn't know about.
-  const soffit = setting.plain('soffit', new THREE.Color(0.7, 0.68, 0.66), 0.9)
-  soffit.emissive.setRGB(0.085, 0.074, 0.062)
-  always.add(plainBox(shapes, wallRight - wallLeft + eave, 0.03, eave + 0.3), soffit, { x: (wallLeft + wallRight - eave) / 2, y: wallHeight - 0.015, z: WALL_Z + eave / 2 - 0.1 })
-  always.add(shapes.box(wallRight - wallLeft + eave, 0.19, 0.035, 0.006), trim, { x: (wallLeft + wallRight - eave) / 2, y: wallHeight + 0.07, z: WALL_Z + eave })
-  always.add(shapes.box(0.035, 0.19, 8, 0.006), trim, { x: wallLeft - eave, y: wallHeight + 0.07, z: WALL_Z + eave - 4 })
-  const slope = Math.atan(5 / 12)
-  const tile = shapes.box(0.325, 0.03, 0.43, 0.009)
-  const roof = setting.plain('roof', new THREE.Color(0.24, 0.17, 0.125), 0.86)
-  const columns = Math.ceil((wallRight - wallLeft + eave) / 0.33)
-  for (let row = 0; row < 9; row++) {
-    const along = row * 0.36
-    // A hip on the left: each row starts a little further in.
-    const start = wallLeft - eave + along * Math.cos(slope)
-    for (let column = 0; column < columns; column++) {
-      const x = wallLeft - eave + 0.165 + column * 0.33 + (row % 2) * 0.165
-      if (x < start || x > wallRight) continue
-      const light = between(0.78, 1.2)
-      always.add(tile, roof, { x, y: wallHeight + 0.2 + along * Math.sin(slope), z: WALL_Z + eave - 0.12 - along * Math.cos(slope), pitch: slope + 0.05, tint: new THREE.Color(light, light * between(0.94, 1.02), light * between(0.88, 1)) })
-    }
-  }
-
-  // ---- Something worth keeping private: a bench and two pots by the window ----
-  const teak = materials.wood('cedar')
-  const benchX = pane.x
-  const benchZ = WALL_Z + 0.85
-  always.add(plainBox(shapes, 4.3, 0.05, 1.7), setting.concrete(), { x: benchX, y: 0.02, z: WALL_Z + 0.87 })
-  const pale = new THREE.Color(0.86, 0.9, 1)
-  for (let i = 0; i < 5; i++) always.add(shapes.box(1.42, 0.085, 0.024, 0.004, true), teak, { x: benchX, y: 0.46, z: benchZ - 0.18 + i * 0.095, pitch: Math.PI / 2, tint: pale })
-  for (let i = 0; i < 4; i++) always.add(shapes.box(1.42, 0.075, 0.022, 0.004, true), teak, { x: benchX, y: 0.6 + i * 0.1, z: benchZ - 0.245 - i * 0.018, pitch: -0.18, tint: pale })
-  for (const side of [-1, 1]) {
-    for (const z of [-0.23, 0.22]) always.add(shapes.box(z < 0 ? 0.92 : 0.62, 0.06, 0.06, 0.004, true), teak, { x: benchX + side * 0.7, y: z < 0 ? 0.5 : 0.35, z: benchZ + z, roll: Math.PI / 2, tint: pale })
-    always.add(shapes.box(0.5, 0.05, 0.06, 0.004, true), teak, { x: benchX + side * 0.7, y: 0.66, z: benchZ, yaw: Math.PI / 2, tint: pale })
-  }
-  const pot = shapes.once('pot', () => {
-    const profile = [[0.0, 0], [0.15, 0], [0.2, 0.34], [0.225, 0.35], [0.225, 0.4], [0.195, 0.4], [0.18, 0.36], [0, 0.36]].map(([x, y]) => new THREE.Vector2(x, y))
-    return new THREE.LatheGeometry(profile, 28)
-  })
-  const clay = setting.plain('clay', new THREE.Color(0.42, 0.185, 0.095), 0.85)
-  const pots = [benchX - 1.35, benchX + 1.35]
-  for (const x of pots) always.add(pot, clay, { x, y: 0.045, z: benchZ - 0.15 })
-
-  // ---- Path. Only there when the gate is. ----
-  const path = new THREE.Group()
-  const slabs = new Parts()
-  for (let i = 0; i < 13; i++) {
-    const z = -2.72 + i * 0.78
-    slabs.add(shapes.box(1.02, 0.07, 0.64, 0.012), setting.concrete(), { x: GATE_CENTER + between(-0.012, 0.012), y: 0.006, z, yaw: between(-0.012, 0.012), tint: new THREE.Color().setScalar(between(0.9, 1.06)) })
-  }
-  slabs.build(path)
-  group.add(path)
-
-  // ---- Plants ----
-  const { shrub, tuft, palm, broad } = createPlanter({ shapes, materials, small, random, soft, always })
-
-  for (const x of pots) shrub(x, 0.64, benchZ - 0.15, [0.27, 0.31, 0.27], 420, { geometry: broad, scale: 0.74 })
-  // Low planting against the house, leaving the window clear.
-  for (const [x, size] of [[-4.6, 0.5], [-3.8, 0.42], [1.75, 0.44], [2.7, 0.54], [3.7, 0.46]]) shrub(x, size * 0.72, WALL_Z + 0.55, [size * 0.95, size * 0.85, size * 0.72], 1500 * size, { warm: random() * 0.5, geometry: broad, scale: 0.62 })
-  // Hedges close off the neighbors and the street.
-  for (const [x, z, long, across] of [[-9.6, -1, 0.7, 6.6], [-9.6, 9.4, 0.7, 4.8], [10, 5.2, 0.7, 8.8], [0, 14, 11, 0.7]]) shrub(x, 0.95, z, [long, 0.95, across], 7000, { boxy: true, scale: 1.6, geometry: broad })
-
-  tuft(-4.15, 0.62, 0.72, 210)
-  tuft(-3.62, 0.72, 0.52, 150)
-  tuft(4.35, 0.66, 0.66, 190)
-  tuft(-2.5, WALL_Z + 0.4, 0.8, 120)
-
-  // Palms: one out of sight on the left throws its shade across the fence, the rest stand in the background.
-  for (const [x, z, tall, spread] of [[-8.5, 4.7, 4.7, 0.95], [-17, -10.5, 5.2, 1.15], [-20.5, -14.5, 6.4, 1.2], [-14.2, -17, 6.2, 1.15], [15, -4, 6.2, 1.1], [-10, 27, 5.4, 1.2], [6.5, 33, 6.4, 1.3]]) palm(x, z, tall, spread)
-
-  always.build(group)
-  soft.build(group)
-
-  // ---- Grass ----
-  const blade = shapes.once('blade', () => bladeGeometry())
-  const covered = new THREE.Group()
-  function mow(target: THREE.Object3D, count: number, x0: number, x1: number, keep: (x: number, z: number) => boolean) {
-    const blades = new Parts()
-    let placed = 0
-    for (let tries = 0; placed < count && tries < count * 4; tries++) {
-      const x = between(x0, x1)
-      // Most blades go where the eye is: along the fence and towards the viewer.
-      const z = random() < 0.42 ? between(-0.55, 1.1) : between(-3.4, 5.2)
-      if (!keep(x, z)) continue
-      placed++
-      const light = between(0.7, 1.45)
-      const dry = random() < 0.07 ? 0.5 : random() * 0.12
-      blades.add(blade, setting.blade(), {
-        x, z, y: -0.004,
-        yaw: random() * Math.PI * 2,
-        pitch: between(-0.1, 0.62),
-        scale: [between(1, 1.7) * (small ? 1.6 : 1), between(0.5, 1.05), 1],
-        tint: new THREE.Color((0.15 + dry * 0.2) * light, (0.245 + dry * 0.08) * light, 0.055 * light),
-      })
-    }
-    blades.build(target, { cast: false })
-  }
-  const onPath = (x: number) => Math.abs(x - GATE_CENTER) < PATH_HALF
-  const onSlab = (x: number, z: number) => Math.abs(x - GATE_CENTER) < 0.53 && Math.abs(((z + 2.72 + 0.39 + 78) % 0.78) - 0.39) < 0.335
-  const total = small ? 20000 : 90000
-  mow(group, total, -6.6, 6.4, (x) => !onPath(x))
-  mow(covered, total * 0.09, GATE_CENTER - PATH_HALF, GATE_CENTER + PATH_HALF, () => true)
-  mow(path, total * 0.03, GATE_CENTER - PATH_HALF, GATE_CENTER + PATH_HALF, (x, z) => !onSlab(x, z))
-  group.add(covered)
-
-  return {
-    group,
-    setPath(visible) {
-      path.visible = visible
-      covered.visible = !visible
-    },
-    dispose() {
-      clearParts(group)
-      loose.forEach((geometry) => geometry.dispose())
-    },
-  }
-}
-
 // ---- Plant shapes. Real geometry, so there are no cut-out edges to shimmer. -----------------------
 
 function shape(points: number[][], triangles: number[], normals?: number[][], colors?: number[][]) {
@@ -328,6 +178,22 @@ function shape(points: number[][], triangles: number[], normals?: number[][], co
   geometry.setIndex(triangles)
   if (normals) geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals.flat(), 3))
   else geometry.computeVertexNormals()
+  return geometry
+}
+
+/** A rough ball that reads as foliage behind the leaves. */
+function lumpGeometry() {
+  const geometry = new THREE.IcosahedronGeometry(1, 4)
+  const { position } = geometry.attributes
+  const at = new THREE.Vector3()
+  for (let i = 0; i < position.count; i++) {
+    at.fromBufferAttribute(position, i)
+    const [a, b, c] = [Math.sin(at.x * 9.1 + at.y * 4.7), Math.sin(at.y * 10.3 + at.z * 5.9), Math.sin(at.z * 8.7 + at.x * 6.1)]
+    const fine = Math.sin(at.x * 31 + 1) * Math.sin(at.y * 29 + 2) * Math.sin(at.z * 33)
+    at.multiplyScalar(1 + 0.1 * a * b + 0.08 * c + 0.16 * fine)
+    position.setXYZ(i, at.x, at.y, at.z)
+  }
+  geometry.computeVertexNormals()
   return geometry
 }
 

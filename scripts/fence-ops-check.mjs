@@ -234,6 +234,26 @@ if (withPublic) {
       await page.screenshot({ path: join(folder, `public${path.replace(/\W+/g, '-').replace(run, '')}.png`) })
     }
   })
+  await step('a homeowner fills in the real form on a phone: mistakes, no connection, double tap, then one request in Ops', async () => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: UA }); await from(phone); const home = await phone.newPage(); watch(home); home.setDefaultTimeout(12_000)
+    const press = async (name) => { await home.getByRole('button', { name }).first().click(); await home.waitForTimeout(400) }
+    await home.goto(`${SITE}/f/${slug}?view=plan`, { waitUntil: 'load' }); await home.waitForTimeout(1200)
+    await press(/^Backyard/); await press('Adjust and use this route'); await home.getByText('Add a gate', { exact: true }).click(); await press(/walk gate/i); await press(/^Put it in/)
+    await home.getByLabel(/^Feet from A/).fill('15'); await home.keyboard.press('Enter'); await press('Use this plan'); await press('Send my design')
+    const dialog = home.getByRole('dialog'), send = dialog.locator('button[type=submit]'), field = (id) => dialog.locator(`#request-${id}`)
+    const text = await dialog.innerText(); assert.doesNotMatch(text, /\$\s?\d|simulated|sample request/i)
+    await send.click(); await home.waitForTimeout(400); assert.ok(await dialog.locator('[aria-invalid=true]').count() >= 2, 'empty fields are pointed out'); assert.ok(await home.evaluate(() => document.activeElement?.getAttribute('aria-invalid') === 'true'), 'the first one gets the focus')
+    await field('firstName').fill('Testina'); await field('zip').fill('00000-1234'); await field('email').fill('not an address'); await send.click(); await home.waitForTimeout(400); assert.ok(await dialog.locator('[aria-invalid=true]').count() >= 1)
+    await field('zip').fill('33602'); await field('email').fill(`homeowner-${run}@example.com`); await field('comments').fill('A long note. '.repeat(20))
+    await home.route('**/api/fence/submit', (route) => route.abort()); await send.click(); await dialog.getByText(/^No connection/).waitFor(); assert.equal(await field('firstName').inputValue(), 'Testina'); await home.unroute('**/api/fence/submit')
+    await send.dblclick(); await dialog.getByText('Your request is in').waitFor()
+    const number = (await dialog.innerText()).match(/F-[A-Z0-9]+/)?.[0]; assert.ok(number, 'the homeowner gets a number'); await home.screenshot({ path: join(folder, 'homeowner-sent-phone.png') })
+    assert.doesNotMatch(home.url() + JSON.stringify(await phone.storageState()), /Testina|example\.com|33602/)
+    await phone.close()
+    await visit(`${OPS}/${slug}/requests`); assert.equal(await page.getByText(number).count(), 1); await page.getByText(number).click(); await page.waitForURL(/requests\/[0-9a-f-]{36}/); await page.waitForTimeout(800)
+    const lead = await page.locator('main').innerText(); for (const part of [/Testina/, /200 ft/, /196 ft/, /15 ft from/]) assert.match(lead, part)
+    await shot('request-from-a-homeowner')
+  })
   await step('a page view is counted once, as our own visit, and not at all when someone asked for that', async () => {
     // The browser tools can't read what sendBeacon sends, so the page writes it down before it goes out.
     const spy = () => { const real = navigator.sendBeacon.bind(navigator); window.beacons = []; navigator.sendBeacon = (url, blob) => { blob.text().then((text) => window.beacons.push(JSON.parse(text))); return real(url, blob) } }

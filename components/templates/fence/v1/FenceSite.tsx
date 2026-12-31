@@ -173,7 +173,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
     <div {...root}>
       {home ? (
         <>
-          <p className={s.notice}>{business.notice}</p>
+          {business.notice && <p className={s.notice}>{business.notice}</p>}
           <Home
             business={business} onDesign={(look, towards) => open('fence', { look, part: towards })} onQuick={() => openSheet('quick')}
             onPlan={business.features.planner ? () => open('yard') : undefined} onFind={search ? () => open('yard', { find: true }) : undefined}

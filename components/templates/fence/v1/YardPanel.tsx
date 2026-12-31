@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Redo2, Trash2, Undo2, X } from 'lucide-react'
 import type { FenceBusiness } from '@/lib/fence/business'
 import { gateLabel } from '@/lib/fence/gates'
@@ -88,7 +88,7 @@ export function YardBody({ business, project, control, yard, house, onAct, onSea
     return (
       <>
         {answer.status === 'several' && answer.lots.length > 0 && (
-          <div className={s.choices}>{answer.lots.slice(0, 8).map((lot, i) => <button type="button" key={i} className={s.choice} onClick={() => control.choose(lot)}>Lot {i + 1}</button>)}</div>
+          <div className={s.choices}>{answer.lots.slice(0, 8).map((lot, i) => <button type="button" key={i} className={s.choice} onClick={() => control.choose(lot)}>{answer.lots.length === 1 ? 'Use the outline of the whole property' : `Lot ${i + 1}, ${Math.round(lotStretches(lot).reduce((sum, side) => sum + side.lengthFt, 0))} ft around`}</button>)}</div>
         )}
         {answer.status === 'found' && <p className={t.outline}>Approximate parcel outline. Confirm the proposed fence with your installer.</p>}
         <div className={t.links}>
@@ -226,7 +226,10 @@ export function UndoRedo({ project, onAct }: { project: Project; onAct: (action:
 
 /** What is selected, and the way back to the whole line. */
 function Picked({ name, onDone }: { name: string; onDone: () => void }) {
-  return <div className={t.pickedHead}><h3>{name}</h3><button type="button" className={t.icon} aria-label={`Done with ${name}`} onClick={onDone}><X size={20} aria-hidden /></button></div>
+  const close = useRef<HTMLButtonElement>(null)
+  // Chosen from the list, the button that had the focus is gone. Hand it on instead of losing it.
+  useEffect(() => { if (document.activeElement === document.body) close.current?.focus({ preventScroll: true }) }, [])
+  return <div className={t.pickedHead}><h3>{name}</h3><button type="button" ref={close} className={t.icon} aria-label={`Done with ${name}`} onClick={onDone}><X size={20} aria-hidden /></button></div>
 }
 
 function RunEditor({ run, project, onAct, onDone }: { run: Run; project: Project; onAct: (action: ProjectAction) => void; onDone: () => void }) {
@@ -287,12 +290,12 @@ function Start({ art, title, text, onClick }: { art: keyof typeof ART; title: st
 /** What the picture of the property is made of, and how far each part can be trusted. */
 export function Sources({ property, open }: { property: Property; open?: boolean }) {
   const { lot, house, others, terrain } = property
-  const from = (source: { name: string; note?: string; url?: string; date?: string }) => <>{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> : source.name}{source.date ? `, ${source.date.slice(0, 10)}` : ''}{source.note ? `. ${source.note}` : ''}</>
+  const from = (source: { name: string; note?: string; url?: string; date?: string }) => <>{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> : source.name}{source.date ? `, ${source.date.slice(0, 10)}` : ''}{source.note ? `. ${source.note.replace(/\.$/, '')}` : ''}</>
   const rows: [string, string, ReactNode][] = property.kind === 'sample'
     ? [['Yard, house and neighbors', 'Invented', 'Made up for this demo. No real address.'], ['Your fence line', 'Yours', 'Drawn by you on the sample yard. Lengths follow from the drawing.']]
     : [
       ['Your fence line', 'Yours', 'Lengths are measured flat on the map, not along a slope.'],
-      ['Lot outline', lot ? 'County record' : 'Missing', lot ? <>{from(lot.source)}. Approximate, not a survey.</> : 'We have no outline for this spot.'],
+      ['Lot outline', lot ? (lot.source.name.startsWith('Invented') ? 'Invented' : 'County record') : 'Missing', lot ? <>{from(lot.source)}. Approximate, not a survey.</> : 'We have no outline for this spot.'],
       ['House', house ? (house.edited ? 'Placed by you' : 'Outline from a map') : 'Missing', house ? <>{from(house.source)}. {house.ridgeFt === null || house.wallFt === null ? 'Its height, roof and colors are guesses.' : 'Its colors and windows are guesses.'}</> : 'Not shown, because we don’t know where it stands.'],
       ...(others.length ? [['Sheds and garages', 'Outline from a map', from(others[0].source)] as [string, string, ReactNode]] : []),
       ['Ground', terrain ? 'Elevation data' : 'Shown flat', terrain ? from(terrain.source) : 'We have no heights for this spot. A slope may change the panels.'],

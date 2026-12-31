@@ -60,6 +60,8 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   const [yardStatus, setYardStatus] = useState<SceneStatus>('loading')
   const [said, setSaid] = useState('')
   const [asking, setAsking] = useState(true)
+  // Once someone starts designing, the question makes room for the fence and stays as a small button.
+  const busy = project.past.length > 0
   const [searching, setSearching] = useState(Boolean(find))
   const [able, setAble] = useState(true)
   useEffect(() => setAble(canShow3d()), [])
@@ -199,7 +201,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
 
   return (
     <div ref={root} className={t.studio} data-embed={embed || undefined} data-tab={tab} onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) { select(null); setPlacing(null) } }}>
-      <p className={`${s.notice} ${t.notice}`}>{business.notice}</p>
+      {business.notice && <p className={`${s.notice} ${t.notice}`}>{business.notice}</p>}
       <header className={t.top}>
         {onClose && <button type="button" className={t.icon} aria-label="Back" onClick={onClose}><ArrowLeft size={22} aria-hidden /></button>}
         <span className={t.topBrand}><Brand business={business} small /></span>
@@ -227,7 +229,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
           )}
           {tab === 'yard' && step === 'looking' && <p className={t.loading}><Loader2 size={18} className={s.spin} aria-hidden /> Looking up the lot</p>}
 
-          {tab !== '3d' && addressSearch && (place.is === 'sample' && (asking || searching) && (tab === 'fence' || searching || step === 'start') || searching) ? (
+          {tab !== '3d' && addressSearch && (place.is === 'sample' && ((asking && !busy) || searching) && (tab === 'fence' || searching || step === 'start') || searching) ? (
             <div className={t.where}>
               <div className={t.whereTitle}>
                 <strong>Want to see it on your property?</strong>

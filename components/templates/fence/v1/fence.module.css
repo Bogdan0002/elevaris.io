@@ -42,8 +42,8 @@ body:has(.page) { background: #f6f3eb; }
 html:has(.page),
 html:has(.page) body,
 main:has(.page) { overflow: visible !important; overflow-x: clip !important; }
-.page main,
-.page section { overflow: visible !important; }
+.root main,
+.root section { overflow: visible !important; }
 
 .hiddenText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

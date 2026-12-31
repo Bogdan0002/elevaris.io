@@ -237,7 +237,20 @@
   /* While drawing, Undo sits by the thumb. Twice would be one too many. */
   .studio[data-tab='yard'] .top .undo { visibility: hidden; }
 }
+@media (max-width: 380px), (max-height: 520px) {
+  .foot { padding-inline: 12px; }
+  .foot > button { padding-inline: 6px !important; font-size: 15px !important; }
+}
+@media (max-width: 380px) {
+  .families button { min-height: 36px; }
+  .cards button { flex-basis: 128px; }
+  .cards strong { margin-top: 5px; }
+}
 @media (max-height: 520px) {
   .notice { display: none; }
   .top { height: 48px; }
+  .head { padding: 10px 16px 8px; }
+  .head h2 { font-size: 21px; }
+  .body { padding-inline: 16px; }
+  .families { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 16px; }
 }

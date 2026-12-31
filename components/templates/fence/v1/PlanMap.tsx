@@ -487,6 +487,8 @@ function Line({ view, route, sketch, selected, placing, preview, aiming, plain =
     if (fits) taken.push({ x, y, wide })
     return { placed, from, to, nx, ny, chosen, text, wide, x, y, fits }
   })
+  // A length never covers the gate itself.
+  for (const { from, to } of gates) taken.push({ x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2, wide: 30 })
   const labels = [...spots].sort((x, y) => Number(selected?.id === y.run.id) - Number(selected?.id === x.run.id) || y.run.lengthFt - x.run.lengthFt).flatMap(({ run, a, b }) => {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     const chosen = selected?.kind === 'run' && selected.id === run.id

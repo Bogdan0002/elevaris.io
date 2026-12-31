@@ -132,7 +132,8 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
   }
 
   if (answer) return (
-    <div className={r.done}>
+    <div className={r.done} data-picture={Boolean(answer.request.picture) || undefined}>
+      {answer.request.picture && <img src={designImage(lookOf(project)).src} width={1200} height={800} alt="" />}
       <span className={r.tick} aria-hidden><Check size={28} strokeWidth={2.4} /></span>
       <Dialog.Title ref={title} tabIndex={-1}>{demo ? 'Sample request ready' : 'Your request is in'}</Dialog.Title>
       <p className={r.sentence}>{requestSentence(answer.request)}</p>
@@ -161,7 +162,7 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
     <form ref={body} className={r.form} noValidate onSubmit={(event) => { event.preventDefault(); void send() }}>
       <div className={r.body}>
         <Dialog.Title>{attach ? 'Send my design' : 'Request a free estimate'}</Dialog.Title>
-        <p className={r.intro}>{demo ? `This is how a homeowner reaches ${business.name}. The company is made up and nothing is sent.` : `This goes to ${business.name}. They look at it, measure on site and send you a written estimate.`}{!demo && business.pricing === 'email-range' && ' You also get a first price range by email.'}</p>
+        <p className={r.intro}>{demo ? 'This is what a homeowner fills in. The company is made up and nothing is sent.' : `${business.name} looks at it, measures on site and sends you a written estimate.`}{!demo && business.pricing === 'email-range' && ' You also get a first price range by email.'}</p>
 
         {attach ? (
           <section className={r.summary} aria-label="Your design">
@@ -222,10 +223,11 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
           </div>
           <div className={r.grid}>
             {text('firstName', 'First name', { autoComplete: 'given-name', required: true })}
+            {demo && text('zip', 'ZIP code', {})}
             {!demo && text('lastName', 'Last name', { autoComplete: 'family-name' }, true)}
             {form.method === 'email' ? email : phone}
             {!demo && (form.method === 'email' ? phone : email)}
-            {text('zip', 'ZIP code', { autoComplete: 'postal-code', inputMode: 'numeric', maxLength: 10, required: true })}
+            {!demo && text('zip', 'ZIP code', { autoComplete: 'postal-code', inputMode: 'numeric', maxLength: 10, required: true })}
             {!demo && text('address', 'Street address', { autoComplete: 'street-address' }, true)}
           </div>
         </fieldset>

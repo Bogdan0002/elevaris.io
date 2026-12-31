@@ -257,7 +257,8 @@ if (withPublic) {
       await guest.goto(`${HOST}/?fence=${DEMO}`); await guest.locator('iframe').waitFor(); await guest.waitForTimeout(4000)
       assert.ok(refused.length, 'a website that is not listed gets nothing')
       await guest.goto(`${HOST}/?fence=${slug}`); const frame = guest.locator('iframe'); await frame.waitFor(); assert.equal(await frame.getAttribute('title'), 'Design your fence')
-      await guest.waitForFunction(() => document.querySelector('iframe').offsetHeight !== Math.max(560, Math.min(820, innerHeight)), null, { timeout: 60_000 })
+      // The designer fills its frame, so what matters is that it shows up, fits and stands still.
+      await guest.frameLocator('iframe').getByRole('tab', { name: 'Fence', exact: true }).waitFor({ timeout: 60_000 }); await guest.waitForTimeout(1500)
       const heights = []; for (let i = 0; i < 5; i++) { heights.push(await frame.evaluate((item) => item.offsetHeight)); await guest.waitForTimeout(700) }
       assert.ok(Math.abs(heights[4] - heights[1]) < 12, `the height keeps moving: ${heights}`)
       await guest.evaluate(() => { window.postMessage({ type: 'elevaris-fence:height', height: 1999 }, '*') }); await guest.waitForTimeout(300)

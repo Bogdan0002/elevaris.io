@@ -44,7 +44,7 @@ export function metadataOf(business: FenceBusiness, title?: string): Metadata {
     title: { absolute: title ?? `${business.name} | ${demo ? 'Interactive demo' : 'Fence designer'}` }, description,
     robots: demo ? { index: false, follow: false, noarchive: true, googleBot: { index: false, follow: false } } : { index: true, follow: true },
     icons: { icon: '/fence/brand/icon.svg', shortcut: '/fence/brand/icon.svg', apple: '/fence/brand/icon.svg' },
-    openGraph: { title: business.name, description, images: ['/fence/hero-s.webp'], type: 'website' },
-    twitter: { card: 'summary_large_image', title: business.name, description, images: ['/fence/hero-s.webp'] },
+    openGraph: { title: business.name, description, images: [{ url: '/fence/share.jpg', width: 1200, height: 630 }], type: 'website' },
+    twitter: { card: 'summary_large_image', title: business.name, description, images: [{ url: '/fence/share.jpg', width: 1200, height: 630 }] },
   }
 }

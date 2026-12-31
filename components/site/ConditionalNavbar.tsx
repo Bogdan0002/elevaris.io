@@ -17,7 +17,8 @@ export function ConditionalNavbar() {
   
   // Check pathname immediately (works on server and client)
   // Hide navbar for preview routes (fallback for main domain)
-  if (pathname?.startsWith('/p/') || pathname?.startsWith('/demo/') || pathname?.startsWith('/chat/demo/')) {
+  if (pathname?.startsWith('/p/') || pathname?.startsWith('/demo/') || pathname?.startsWith('/chat/demo/')
+    || pathname?.startsWith('/f/') || pathname?.startsWith('/embed/') || pathname?.startsWith('/fence/')) {
     return null
   }
   

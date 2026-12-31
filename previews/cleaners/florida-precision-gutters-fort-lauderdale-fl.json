@@ -1,0 +1,70 @@
+{
+  "trade": "gutters",
+  "slug": "florida-precision-gutters-fort-lauderdale-fl",
+  "business": {
+    "name": "Florida Precision Gutters",
+    "city": "Fort Lauderdale",
+    "state": "FL",
+    "phone": "(786) 281-8644",
+    "address": "3001 SW 18th Terrace, Fort Lauderdale, FL 33315",
+    "email": "info@floridaprecisiongutters.com",
+    "placeId": "ChIJ1cTTIrTHLWAR1QFjk44uBPM",
+    "mobile": true
+  },
+  "areas": ["Fort Lauderdale", "Hollywood", "Dania Beach", "Davie", "Plantation", "Pompano Beach", "Oakland Park", "Broward County"],
+  "look": {
+    "base": "mist",
+    "brand": "#0C2340",
+    "palette": { "paper": "#F3F7FA", "block": "#0C2340", "pop": "#1EC8C8" },
+    "font": "fresh",
+    "layout": "split",
+    "wordmark": { "shape": "plate", "letters": "FPG", "top": "Florida Precision", "bottom": "Gutters" }
+  },
+  "hero": {
+    "photo": 252,
+    "lines": ["The joints drip.", "After storms.", "*New gutters?*"],
+    "text": "Last night the rain came over the front gutter and pooled by the door. Try a color on the house, tell us the stories and the address, and ask for a free estimate.",
+    "button": "Try gutter colors"
+  },
+  "services": [
+    { "topic": "install", "name": "Seamless Gutter Installation", "text": "We measure each side of the roof and hang one long run from corner to corner. The joints sit at the turns, not halfway across the front of the house." },
+    { "topic": "repair", "name": "Gutter Repair", "text": "A corner that drips after the rain stops is often a seam that opened. We reseal the joint, reset a sagging run, and check the hangers that hold it." },
+    { "topic": "cleaning", "name": "Gutter Cleaning", "text": "Palm fronds, seed pods and wet sludge sit in the trough until the next storm sends water over the lip. We scoop it out and check the outlets." },
+    { "topic": "guards", "name": "Gutter Protection", "text": "Guards keep the bigger debris on top so the trough stays clearer between cleanings. We fit them to the gutter that is already on the house." },
+    { "topic": "commercial", "name": "Commercial Gutters", "text": "A long roof on a shop or office dumps a lot of water at the corners. Tell us the building, the stories, and where it runs over." },
+    { "topic": "other", "name": "Gutter Replacement", "text": "When the old runs sag, leak at every joint, or pull away from the board, we take them down and hang a new system cut to the roof." },
+    { "topic": "downspouts", "name": "Downspouts and Drainage", "text": "Water that dumps beside the wall leaves a puddle by the walk. We check the downspout, clear the elbow, and send the water farther from the house." }
+  ],
+  "about": {
+    "title": ["SW 18th Terrace", "across Broward"],
+    "text": [
+      "Florida Precision Gutters works out of 3001 SW 18th Terrace in Fort Lauderdale. We come to houses and businesses in Hollywood, Dania Beach, Davie, Plantation, Pompano Beach, Oakland Park and nearby Broward County towns.",
+      "The crew has 25+ years of industry experience. Most calls start with a storm: water over the gutter, a leak at the joint, or a puddle by the foundation. Tell us what the house did in the last rain, and we will come look."
+    ],
+    "photo": 222
+  },
+  "facts": ["25+ years of experience", "Free estimates", "Seamless runs cut to fit", "Homes and businesses"],
+  "problems": [
+    { "topic": "install", "says": "The old gutters leak at every joint." },
+    { "topic": "repair", "says": "That corner drips on the front walk." },
+    { "topic": "cleaning", "says": "It ran over the gutter last night." },
+    { "topic": "downspouts", "says": "Water pools by the foundation." }
+  ],
+  "gallery": [251, 253, 233, 232, 221],
+  "closing": "Where does it run over?",
+  "slogan": "Seamless gutters cut to the roof, from Fort Lauderdale across Broward.",
+  "demo": {
+    "request": "Rain pours over the front gutter. Two-story house in Fort Lauderdale.",
+    "question": "How many stories, and where does the water spill over?",
+    "reply": "Two stories. It comes over the front, right above the door."
+  },
+  "brief": {
+    "show": ["25+", "Fort Lauderdale", "Free estimates", "seamless", "Broward", "Hollywood", "Dania Beach"],
+    "avoid": []
+  },
+  "verified": [
+    "Request: Florida Precision Gutters, 25+ years of industry experience, free estimates, phone +1 786-281-8644, address 3001 SW 18th Terrace, Fort Lauderdale, FL 33315, Place ID ChIJ1cTTIrTHLWAR1QFjk44uBPM",
+    "Request: seamless gutter installation, repair, leaking gutter repairs, cleaning, maintenance, debris removal, inspections, gutter protection, residential and commercial",
+    "flprecisiongutter.com: email info@floridaprecisiongutters.com, seamless gutters, repair, cleaning, protection systems, 25 years"
+  ]
+}

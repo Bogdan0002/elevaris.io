@@ -88,6 +88,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
   // The form can't offer what the tool above it leaves out.
   const left = base.truckCheck?.tires ? new Set([...base.truckCheck.vehicles, ...base.truckCheck.symptoms].filter((item) => !does(item)).map((item) => item.label)) : undefined
   const rawQuote = left ? { ...base.quote, fields: base.quote.fields.map((field) => (field.options ? { ...field, options: field.options.filter((item) => !left.has(item)) } : field)) } : base.quote
+  const rustWork = site.topics.some((item) => item.topic === 'rust' || item.topic === 'restoration')
   const quote = site.launch ? {
     ...rawQuote,
     title: 'Service inquiry',
@@ -95,12 +96,19 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
     submit: 'Send inquiry',
     summaryNoun: 'inquiry',
     fields: rawQuote.fields.map((field) => field.key === 'notes' ? { ...field, placeholder: 'What happens, and any upgrade you want' } : field),
+  } : rustWork ? {
+    ...rawQuote,
+    title: 'Project estimate',
+    subtitle: 'Year, make, model, the panels with rust or damage, and what you want done.',
+    submit: 'Request an estimate',
+    photoLabel: 'Add photos of the rust or damage',
+    fields: rawQuote.fields.map((field) => field.key === 'notes' ? { ...field, label: 'Damage and what you want', placeholder: 'Which panels, how far the rust goes, and what you want the vehicle to look like.' } : field.key === 'concerns' ? { ...field, label: 'Affected body areas' } : field),
   } : rawQuote
 
   return {
     ...base,
     name: `${name} site`,
-    industry: site.launch ? `Plans in ${city}` : `${preset.label.split(/ [(/]/)[0]} in ${city}`,
+    industry: site.launch ? `Plans in ${city}` : rustWork ? `Rust and body repair in ${city}` : `${preset.label.split(/ [(/]/)[0]} in ${city}`,
     theme: site.shopStudio
       ? { ...buildTheme('ink', site.look.brand, site.look.font), bg: '#0B0B0D', surface: '#1C1D21', surface2: '#26272C', accent: '#BFC3CA' }
       : preset.cleaning ? buildDayTheme(site.look.base, site.look.brand, site.look.font, site.look.layout || LAYOUT_KEYS[start % LAYOUT_KEYS.length], site.look.palette)
@@ -135,7 +143,7 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       directionsCta: site.mobile || site.launch ? undefined : 'Get directions',
     },
     services,
-    areaService: site.launch ? 'Planned chassis work' : base.areaService,
+    areaService: site.launch ? 'Planned chassis work' : rustWork ? 'Rust and body repair' : base.areaService,
     // No fleet section for a shop that didn't list fleet work.
     modules: preset.trimForm && !offered.has('fleet') ? base.modules?.filter((item) => item !== 'fleet') : base.modules,
     tireStudio: base.tireStudio && { ...base.tireStudio, problems: base.tireStudio.problems.map((item) => ({ ...item, option: nearest(item.id, item.option) })), kinds: offered.has('used') ? base.tireStudio.kinds : [] },
@@ -149,7 +157,13 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       extras: base.roomStudio.extras.filter((item) => !item.needs || site.topics.some((entry) => entry.topic === item.needs)),
     },
     // Don't ask about machine work when the shop didn't list it.
-    quote: preset.trimForm ? { ...quote, options: quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : site.topics.some((item) => item.topic === 'machine') ? quote : { ...quote, options: quote.options.map((item) => (item.key === 'machine' && quote.options.length > 7 ? { ...item, hidden: true } : item)) },
+    quote: preset.trimForm ? { ...quote, options: quote.options.map((item) => (isOffered(item.key) ? item : { ...item, hidden: true })) } : rustWork ? { ...quote, options: quote.options.map((item) => (item.key === 'hail' && !site.topics.some((entry) => entry.topic === 'hail') ? { ...item, hidden: true } : item)) } : site.topics.some((item) => item.topic === 'machine') ? quote : { ...quote, options: quote.options.map((item) => (item.key === 'machine' && quote.options.length > 7 ? { ...item, hidden: true } : item)) },
+    damageStudio: rustWork && base.damageStudio ? {
+      ...base.damageStudio,
+      title: ['Tap where', 'the rust is'],
+      intro: 'Pick rust, a dent or peeling paint, then tap the panel. Your list goes straight to the shop.',
+      kinds: base.damageStudio.kinds.filter((item) => item.id !== 'hail' || site.topics.some((entry) => entry.topic === 'hail')),
+    } : base.damageStudio,
     symptomExplorer: site.launch && base.symptomExplorer ? { ...base.symptomExplorer, cta: 'Send inquiry' } : base.symptomExplorer,
     quickMatch: {
       ...base.quickMatch,
@@ -167,10 +181,15 @@ export function compileSite(site: SiteConfig, config: Pick<PreviewConfig, 'busin
       }),
     },
     paint: base.paint?.steps && (base.hero.primaryHref || preset.trimForm) ? { ...base.paint, image: howImage!, cta: button, ...(site.launch ? { kicker: 'How it works', title: ['Tell us', 'the vehicle'] as [string, string], intro: 'The workshop is still being set up. Send the car, the concern and the upgrade you have in mind.', steps: [{ title: 'Show us where', text: 'Tap the spot on the truck, or find the light on the dashboard.' }, { title: 'Tell us what you drive', text: 'Year, make and model. A photo or a short video helps too.' }, { title: 'We call you back', text: 'You hear whether this is work the shop plans to take on.' }] } : {}) } : base.paint,
-    gallery: base.gallery ? { ...base.gallery, items: site.launch ? galleryItems().map((item) => ({ ...item, title: item.title.replace(/ work$/i, '').replace(/ job$/i, '') })) : galleryItems(), ...(site.launch ? { nav: 'Photos', kicker: 'Reference photos', title: 'Chassis, brakes and suspension', intro: 'Reference photos of the kind of work this page is about. They are not jobs from this shop.' } : {}) } : undefined,
+    gallery: base.gallery ? { ...base.gallery, items: site.launch ? galleryItems().map((item) => ({ ...item, title: item.title.replace(/ work$/i, '').replace(/ job$/i, '') })) : galleryItems(), ...(site.launch ? { nav: 'Photos', kicker: 'Reference photos', title: 'Chassis, brakes and suspension', intro: 'Reference photos of the kind of work this page is about. They are not jobs from this shop.' } : rustWork ? { kicker: 'Reference photos', title: 'Metal, primer and finish', intro: 'These pictures show bodywork and older vehicles. They are not jobs from this shop.' } : {}) } : undefined,
+    beforeAfter: (() => {
+      const catalog = (site.beforeAfter || []).flatMap((pair) => typeof pair.before === 'number' && typeof pair.after === 'number' ? [{ before: pair.before, after: pair.after, label: pair.label }] : [])
+      return catalog.length ? catalog : site.beforeAfter ? [] : base.beforeAfter
+    })(),
     copy: {
       ...base.copy,
       ...(site.launch ? { servicesKicker: 'Planned services', servicesTitle: ['Chassis and', 'suspension'] as [string, string], serviceCta: 'Ask about this', whyKicker: 'About the plans' } : {}),
+      ...(rustWork && !site.launch ? { servicesKicker: 'What to ask about', servicesTitle: ['Rust, panels', 'and restoration'] as [string, string], serviceCta: 'Ask about this' } : {}),
       whyTitle: site.about.title,
       facts: site.facts,
       reviewsTitle: ['See what people say', 'on Google'],

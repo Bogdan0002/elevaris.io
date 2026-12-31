@@ -1,0 +1,74 @@
+{
+  "trade": "mechanic",
+  "slug": "carfix-mobile-mechanic-fort-wayne-in",
+  "business": {
+    "name": "Carfix Mobile Mechanic Fort Wayne",
+    "city": "Fort Wayne",
+    "state": "IN",
+    "phone": "(260) 372-6686",
+    "placeId": "ChIJVzZvTevlFYgRW1IKg0hqUfw",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Carfix+Mobile+Mechanic+Fort+Wayne&query_place_id=ChIJVzZvTevlFYgRW1IKg0hqUfw",
+    "rating": 4.7,
+    "reviewCount": 35,
+    "hours": "Open 24 hours, seven days a week, including Sunday.",
+    "mobile": true
+  },
+  "areas": ["Fort Wayne", "Fort Wayne neighborhoods"],
+  "look": {
+    "base": "carbon",
+    "brand": "#C41E2A",
+    "palette": { "paper": "#121416", "block": "#C41E2A", "pop": "#9AA3AB" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "CF", "icon": "Car", "top": "Carfix Fort Wayne", "bottom": "Mobile Mechanic" }
+  },
+  "hero": {
+    "photo": 28942186,
+    "lines": ["It died at the house.", "*Can someone come?*"],
+    "text": "A grind in the brakes, a light on the dash, or a truck that will not crank, and it is still sitting at the house or the job. Call, or show us the symptom. Year, make, model, and where it is parked.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "light", "name": "Mobile diagnostics", "text": "A warning light, a miss, or a noise with no name yet. Codes get read at the car, then the part that set them off gets checked." },
+    { "topic": "brakes", "name": "Brake repairs", "text": "Squeal, grind, a soft pedal, or a parking brake that will not let go. Pads, rotors and lines get looked at before any part comes off." },
+    { "topic": "engine", "name": "Engine repairs", "text": "A miss, lost power, or oil at the valve cover. Say when it started. Camshaft, lifter and valve cover jobs have been done where the car sat." },
+    { "topic": "maintenance", "name": "Preventative maintenance", "text": "Oil, filters and the fluids that are due, done in the driveway so the car does not have to sit at a shop all morning." },
+    { "topic": "inspection", "name": "Mechanical troubleshooting", "text": "Something feels wrong and the part name is unknown. Describe the symptom. The fault gets traced at the vehicle, not guessed from a label." },
+    { "topic": "no-start", "name": "Won't start", "text": "Clicks, a slow crank, or nothing at the key. Starting and charging get tested where the car sits, at home or at work." },
+    { "topic": "noise", "name": "General auto repair", "text": "Everyday faults and the harder jobs, including rusted parts that fight back. Year, make, model, and what the car is doing are enough to start." }
+  ],
+  "about": {
+    "title": ["Fort Wayne,", "we come to you"],
+    "text": [
+      "Carfix Mobile Mechanic Fort Wayne comes to cars and pickups around Fort Wayne. Mark works at the house, at the job, or wherever the vehicle is sitting. Google shows 4.7 stars from 35 reviews, and the phone is listed open 24 hours.",
+      "Call with the year, make and model, or show the problem on this page. The part name is optional. Say what the car or truck is doing, where it is parked, and when you want someone there."
+    ],
+    "photo": 3807277
+  },
+  "facts": ["We come to the house", "Open 24 hours, 7 days", "4.7 from 35 Google reviews", "Mark works where it sits"],
+  "problems": [
+    { "topic": "brakes", "says": "The parking brake will not let go." },
+    { "topic": "no-start", "says": "It won't crank at the house." },
+    { "topic": "light", "says": "The check engine light is on." },
+    { "topic": "engine", "says": "It started missing on Coliseum." }
+  ],
+  "gallery": [29149427, 30470930, 34277923, 32282233, 7019600],
+  "closing": "What's it doing, and where is it?",
+  "slogan": "The mechanic comes to the vehicle.",
+  "demo": {
+    "request": "Parking brake is seized. 2012 F-150, at home in Fort Wayne.",
+    "question": "What's it doing, and where is it sitting?",
+    "reply": "2012 F-150. Parking brake seized. It's at the house."
+  },
+  "brief": {
+    "show": ["Fort Wayne", "4.7", "35", "24", "Sunday", "Mark"],
+    "avoid": ["walk-in", "certified", "warranty"]
+  },
+  "verified": [
+    "Request: Carfix Mobile Mechanic Fort Wayne, Place ID ChIJVzZvTevlFYgRW1IKg0hqUfw, phone (260) 372-6686, Fort Wayne, Indiana. Directories list the same name, phone and 2111 S Calhoun St.",
+    "Request: Google rating 4.7 stars and 35 reviews. Directories show nearby counts, but the request wins.",
+    "Request: listed as open 24/7. Directories also list open 24 hours, seven days a week, including Sunday.",
+    "Request: mobile diagnostics, brake repairs, brake pad replacement, engine repairs, preventative maintenance and general automotive repair.",
+    "Request and public reviews: customers name Mark, the mechanic. Reviews mention a seized emergency brake, and the request lists camshaft, lifter and valve cover work.",
+    "The listed street address is not shown as a walk-in shop. The request says not to present it as a confirmed repair facility."
+  ]
+}

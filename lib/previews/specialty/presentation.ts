@@ -59,7 +59,7 @@ export interface SpecialtyPresentation {
   area?: AreaView
   modules: ModuleKey[]
   gallery: { items: ShowcaseItem[]; isExample: boolean }
-  beforeAfter: { pairs: BeforeAfterView[]; isExample: boolean }
+  beforeAfter: { pairs: BeforeAfterView[]; isExample: boolean; waiting?: boolean }
 }
 
 const slugPart = (value: string) =>
@@ -159,15 +159,17 @@ export function resolveSpecialtyPresentation(config: PreviewConfig, profile: Spe
   const gallery = ownGallery.length >= 3
     ? { items: ownGallery, isExample: false }
     : { items: profileGallery.length ? profileGallery : fallbackGallery, isExample: true }
+  const catalogPairs = (profile.beforeAfter || []).map((pair) => ({ before: pexels(pair.before, 1400), after: pexels(pair.after, 1400), label: pair.label }))
+  const waiting = Boolean(config.site && Array.isArray(config.site.beforeAfter) && !ownPairs.length && !catalogPairs.length)
   const beforeAfter = ownPairs.length
     ? { pairs: ownPairs, isExample: false }
-    : { pairs: (profile.beforeAfter || []).map((pair) => ({ before: pexels(pair.before, 1400), after: pexels(pair.after, 1400), label: pair.label })), isExample: true }
+    : { pairs: catalogPairs, isExample: true, waiting }
 
   const modules = profile.modules.filter((module) => {
     if (module === 'mobile') return Boolean(config.features?.mobileService && profile.mobile)
     if (module === 'insurance') return Boolean(config.features?.insuranceHelp && profile.insurance)
     if (module === 'gallery') return gallery.items.length > 0
-    if (module === 'before-after') return beforeAfter.pairs.length > 0
+    if (module === 'before-after') return beforeAfter.pairs.length > 0 || Boolean(beforeAfter.waiting)
     return true
   })
 

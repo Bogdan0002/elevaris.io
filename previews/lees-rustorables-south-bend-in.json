@@ -1,0 +1,73 @@
+{
+  "trade": "collision",
+  "slug": "lees-rustorables-south-bend-in",
+  "business": {
+    "name": "Lee's Rustorables",
+    "city": "South Bend",
+    "state": "IN",
+    "phone": "(574) 222-6559",
+    "address": "19862 Adams Rd, South Bend, IN 46637",
+    "placeId": "ChIJ-Y-J4RzTFogRP3ffNGaGoZw",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Lee%27s+Rustorables&query_place_id=ChIJ-Y-J4RzTFogRP3ffNGaGoZw"
+  },
+  "areas": ["South Bend", "Mishawaka", "Granger", "Notre Dame", "Michiana"],
+  "look": {
+    "base": "espresso",
+    "brand": "#D35400",
+    "palette": { "paper": "#1A1612", "block": "#C45C26", "pop": "#C4B49A" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "LR", "top": "Lee's", "bottom": "Rustorables" }
+  },
+  "hero": {
+    "photo": 4489760,
+    "lines": ["Giving rusted rides", "a second *life.*"],
+    "text": "Rust in the rockers, a wheel arch, or an older truck you want to keep. Mark the panels, add photos, and send the year, make and model.",
+    "button": "Request an estimate"
+  },
+  "services": [
+    { "topic": "rust", "name": "Automotive rust repair", "text": "Ask about rust in the rockers, wheel arches or lower panels. Show how far it goes, and look underneath if you can." },
+    { "topic": "restoration", "name": "Classic vehicle restoration", "text": "An older car or truck you want to keep. Send photos as it sits and say what you want it to look like when the work is done." },
+    { "topic": "dent", "name": "Dents and body damage", "text": "A crease, a pushed-in door or damage from a winter slide. Tap the panel and add a photo from a step back." },
+    { "topic": "bumper", "name": "Fenders and wheel arches", "text": "A fender lip, wheel arch or quarter that has bubbled or gone thin. Mark the piece and send a close photo of the edge." },
+    { "topic": "paint", "name": "Refinishing and prep", "text": "Bare metal, primer or a panel that needs color again. Tell us the color if you know it, often on the door jamb." },
+    { "topic": "frame", "name": "Sheet metal and welding", "text": "Ask whether a rusted panel can take new metal. Photos of the back side of the panel help as much as the outside." },
+    { "topic": "collision", "name": "Body panel repair", "text": "A rusted or damaged panel on a car or pickup. Mark what you see and say whether you want it saved or replaced." }
+  ],
+  "about": {
+    "title": ["Adams Road,", "South Bend"],
+    "text": [
+      "Lee's Rustorables is an auto body shop at 19862 Adams Rd in South Bend. The work on this page is about rust, body panels and older vehicles that owners want to keep through Indiana winters and road salt.",
+      "People also come from Mishawaka, Granger, Notre Dame and the rest of Michiana. Mark the rust or damage, add photos, and say what you want done. The pictures here show bodywork and older vehicles. They are not jobs from this shop."
+    ],
+    "photo": 41465493
+  },
+  "facts": ["Adams Road, South Bend", "Rust and body panels", "Cars, trucks and classics", "Mishawaka and Michiana"],
+  "problems": [
+    { "topic": "rust", "says": "The rockers are rusting through." },
+    { "topic": "bumper", "says": "The wheel arch is bubbling." },
+    { "topic": "restoration", "says": "I want to keep this old truck." },
+    { "topic": "dent", "says": "There's rust along the fender." }
+  ],
+  "gallery": [40649187, 35149611, 18136808, 14615263, 33814683],
+  "beforeAfter": [
+    { "before": 294, "after": 293, "label": "Rocker panel" },
+    { "before": 296, "after": 295, "label": "Wheel arch" }
+  ],
+  "closing": "Discuss your project.",
+  "slogan": "Rust repair and older vehicles on Adams Road.",
+  "demo": {
+    "request": "Rocker rust on a 1998 F-150. Photos attached.",
+    "question": "Where is the rust, and what do you drive?",
+    "reply": "The rockers on my 1998 F-150 are rusting. I can send pictures."
+  },
+  "brief": {
+    "show": ["South Bend", "Adams", "Mishawaka", "Michiana", "rust"],
+    "avoid": ["oil change", "diagnostics", "tire", "warranty", "certified", "testimonial"]
+  },
+  "verified": [
+    "Request and Google Maps Place ID ChIJ-Y-J4RzTFogRP3ffNGaGoZw: Lee's Rustorables, 19862 Adams Rd, South Bend, IN 46637, phone (574) 222-6559, listed as an auto body shop. No Google rating or review count is published.",
+    "Google hours and the shop website disagree, and the website lists a different phone, so hours and the second number were left off. No logo was found on Google or Facebook.",
+    "Suggested rust, panel, welding and restoration work is presented as project inquiries until the owner confirms each one. No reviews, years in business, warranties or completed jobs are claimed."
+  ],
+  "approvedComponents": "Owner agreed to extend the preview kit so a shop can wait for real before-and-after pairs and hide the review block until a Google rating exists."
+}

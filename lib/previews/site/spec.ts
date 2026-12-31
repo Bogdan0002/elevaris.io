@@ -27,6 +27,13 @@ const pair = (max: number) => z.tuple([text(max), text(max)])
 const studioBrand = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/) }).strict().optional()
 /** `hero: 'pickup'` opens with a truck that gets sprayed in the color a visitor taps, and the page takes that color. */
 const paintStudio = z.object({ emblem: z.string().regex(/^\/brands\/[\w-]+\.svg$/).optional(), hero: z.enum(['pickup']).optional() }).strict().optional()
+/** Catalog photo numbers, or a file/link after the shop's own pictures are uploaded. An empty list keeps the section and waits for real pairs. */
+const photoRef = z.union([z.number().int(), z.string().min(3).max(500)])
+const beforeAfter = z.array(z.object({
+  before: photoRef,
+  after: photoRef,
+  label: text(40),
+}).strict()).max(6).optional()
 const edition = z.object({
   company: text(60),
   corporate: text(120),
@@ -109,6 +116,7 @@ export const siteSchema = z.object({
   facts: z.array(text(34)).length(4),
   problems: z.array(z.object({ topic: z.string(), says: text(52) })).max(4),
   gallery: z.array(z.number().int()).max(9).optional(),
+  beforeAfter,
   closing: text(44),
   mobile: z.boolean().optional(),
   /** A shop that is not open yet: planned services, no workshop pin, no visit block. */
@@ -173,6 +181,7 @@ export const previewFileSchema = z.object({
     title: text(40),
     tag: text(24).optional(),
   }).strict()).min(3).max(8).optional(),
+  beforeAfter,
   closing: text(44),
   slogan: text(70),
   /** A shop that is not open yet: planned services, no workshop pin, no visit block. */

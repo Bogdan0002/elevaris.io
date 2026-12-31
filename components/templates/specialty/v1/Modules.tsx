@@ -1274,20 +1274,40 @@ export function RepairVsReplace() {
 }
 
 export function BeforeAfter() {
-  const { presentation } = useSpecialty()
-  const { pairs } = presentation.beforeAfter
+  const { presentation, requestQuote } = useSpecialty()
+  const { pairs, isExample, waiting } = presentation.beforeAfter
   const [index, setIndex] = useState(0)
   const [position, setPosition] = useState(50)
   const pair = pairs[index] || pairs[0]
-  if (!pair) return null
+  if (!pair && !waiting) return null
 
   return (
-    <section className="bg-[var(--bg)] py-20 md:py-28">
+    <section id="before-after" className="scroll-mt-20 bg-[var(--bg)] py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <Reveal className="mx-auto mb-10 max-w-2xl text-center">
           <Kicker center>Before & after</Kicker>
-          <Title parts={['Drag to see', 'the difference']} />
+          <Title parts={waiting ? ['Same vehicle,', 'two pictures'] : ['Drag to see', 'the difference']} />
+          {waiting && <p className="mt-4 text-white/65">Before and after pictures of the same car or truck belong here. Send photos of the rust or damage, and the shop can add finished project pairs when they are ready.</p>}
+          {!waiting && isExample && <p className="mt-4 text-white/65">These pictures show the kind of change this work can make. They are not jobs from this shop.</p>}
         </Reveal>
+        {waiting ? (
+          <Reveal>
+            <div className="grid gap-4 md:grid-cols-2">
+              {['Before', 'After'].map((side) => (
+                <div key={side} className={`${radius} flex aspect-[4/3] flex-col items-center justify-center border border-dashed border-white/20 bg-[var(--surface)]`}>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">{side}</span>
+                  <span className="mt-3 max-w-[16rem] text-center text-sm text-white/70">A photo of the same panel, from the same angle.</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-7 text-center">
+              <button type="button" onClick={() => requestQuote()} className={`${brandButton} h-12 px-6 text-xs`}>
+                Request an estimate
+                <ArrowRight className="h-4 w-4" strokeWidth={3} />
+              </button>
+            </div>
+          </Reveal>
+        ) : pair && (<>
         <Reveal>
           <div className={`${radius} relative aspect-[4/3] select-none overflow-hidden border border-white/10 md:aspect-[16/9]`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1327,6 +1347,7 @@ export function BeforeAfter() {
             </button>
           ))}
         </div>
+        </>)}
       </div>
     </section>
   )

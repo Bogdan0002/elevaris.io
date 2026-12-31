@@ -227,6 +227,18 @@ const twin = buildPreviewConfig({ ...base, business: { ...base.business, name: '
 assert.ok(checkPreviewFile(base, [{ slug: twin.slug, headline: 'Different', site: twin.site }]).some((item) => item.level === 'fix' && item.where === 'look'), 'two shops of one trade may not look the same')
 assert.ok(checkPreviewFile(base, [{ slug: 'reference', lines: sentencesOf(base) }]).some((item) => item.text.startsWith('Copied from')), 'copied sentences are caught')
 assert.equal(compileSite(twin.site!, twin).services.length, base.services.length)
+assert.equal(buildPreviewConfig(base).features?.showReviews, false, 'no rating means the review block stays off')
+assert.equal(buildPreviewConfig({ ...base, business: { ...base.business, rating: 4.8, reviewCount: 12 } }).features?.showReviews, true)
+const waiting = buildPreviewConfig({ ...fileFor('collision'), beforeAfter: [] })
+assert.deepEqual(waiting.site?.beforeAfter, [])
+assert.equal(resolveSpecialtyPresentation(waiting, profileFor(waiting)!).beforeAfter.waiting, true)
+assert.ok(resolveSpecialtyPresentation(waiting, profileFor(waiting)!).modules.includes('before-after'))
+const paired = buildPreviewConfig({ ...fileFor('collision'), beforeAfter: [{ before: 4489760, after: 41465493, label: 'Rocker panel' }] })
+assert.equal(resolveSpecialtyPresentation(paired, profileFor(paired)!).beforeAfter.isExample, true)
+assert.equal(resolveSpecialtyPresentation(paired, profileFor(paired)!).beforeAfter.pairs[0].label, 'Rocker panel')
+const owned = buildPreviewConfig(fileFor('collision'), { galleryImages: [{ url: 'https://example.com/after.jpg', alt: 'Rocker', caption: 'Rocker', beforeAfter: { before: 'https://example.com/before.jpg', after: 'https://example.com/after.jpg' } }], beforeAfter: [{ before: 'https://example.com/before.jpg', after: 'https://example.com/after.jpg', label: 'Rocker' }] })
+assert.equal(resolveSpecialtyPresentation(owned, profileFor(owned)!).beforeAfter.isExample, false)
+assert.equal(resolveSpecialtyPresentation(owned, profileFor(owned)!).beforeAfter.pairs[0].before, 'https://example.com/before.jpg')
 
 /* The price on the page and the price at checkout come from the same place. */
 const link = 'https://buy.stripe.com/test'

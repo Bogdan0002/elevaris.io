@@ -212,7 +212,8 @@ export interface BuildOptions {
   attributionId?: string
   logoUrl?: string
   heroUrl?: string
-  galleryImages?: Array<{ url: string; alt: string; caption?: string; category?: string }>
+  galleryImages?: Array<{ url: string; alt: string; caption?: string; category?: string; beforeAfter?: { before: string; after: string } }>
+  beforeAfter?: Array<{ before: number | string; after: number | string; label: string }>
 }
 
 export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}): PreviewConfig {
@@ -241,11 +242,11 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
     hero: { headline, subheadline: file.hero.text },
     services: file.services.map(({ name, text }) => ({ name, description: text })),
     areasServed: file.areas,
-    gallery: options.galleryImages?.length ? { images: options.galleryImages, showBeforeAfter: false } : undefined,
+    gallery: options.galleryImages?.length ? { images: options.galleryImages, showBeforeAfter: Boolean(options.galleryImages.some((item) => item.beforeAfter)) } : undefined,
     sampleReviews: [],
     about: { story: file.about.text.join('\n\n') },
     content: { footerTagline: file.slogan },
-    features: { mobileService: Boolean(business.mobile), insuranceHelp: false, showReviews: !file.edition && !file.launch, enableChat: true },
+    features: { mobileService: Boolean(business.mobile), insuranceHelp: false, showReviews: !file.edition && !file.launch && Boolean(business.rating || business.reviewCount), enableChat: true },
     site: {
       version: 1,
       edition: file.edition,
@@ -262,6 +263,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       facts: file.facts,
       problems: file.problems,
       gallery: file.gallery,
+      beforeAfter: options.beforeAfter || file.beforeAfter,
       closing: file.closing,
       mobile: business.mobile,
       launch: file.launch,

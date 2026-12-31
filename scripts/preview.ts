@@ -124,6 +124,13 @@ async function check(path?: string): Promise<{ file: PreviewFile; ok: boolean }>
   if (logo && !/^https:\/\//.test(logo) && !existsSync(logo)) findings.push({ level: 'fix', where: 'look.logo', text: `No file at ${logo}` })
   if (typeof file.hero.photo === 'string' && !/^https:\/\//.test(file.hero.photo) && !existsSync(file.hero.photo)) findings.push({ level: 'fix', where: 'hero.photo', text: `No file at ${file.hero.photo}` })
   file.shopPhotos?.forEach((item, index) => { if (!/^https:\/\//.test(item.photo) && !existsSync(item.photo)) findings.push({ level: 'fix', where: `shopPhotos.${index}`, text: `No file at ${item.photo}` }) })
+  file.beforeAfter?.forEach((pair, index) => {
+    for (const side of ['before', 'after'] as const) {
+      const photo = pair[side]
+      if (typeof photo === 'string' && !/^https:\/\//.test(photo) && !existsSync(photo)) findings.push({ level: 'fix', where: `beforeAfter.${index}.${side}`, text: `No file at ${photo}` })
+      if (typeof photo === 'number' && photo < 1000 && !existsSync(`public/trade-photos/${photo}.webp`)) findings.push({ level: 'fix', where: `beforeAfter.${index}.${side}`, text: `No trade photo ${photo}` })
+    }
+  })
   const changed = changedEngine()
   if (changed.length && !file.approvedComponents) findings.push({ level: 'fix', where: 'reuse', text: `A normal preview changes no code, but these changed:\n        ${changed.slice(0, 12).join('\n        ')}\n      Undo them. If the owner of this project asked for a new component, commit it first.` })
   report(findings)
@@ -152,6 +159,14 @@ async function cutLogo(path: string): Promise<string> {
   console.log(`note  look.logo: took the flat background off and trimmed it. Check ${resolve(out)}`)
   if (result.dark > 0.9) console.log('note  look.logo: this logo is almost all dark. Set logoPlate: true if it disappears in the header.')
   return out
+}
+
+/** Shop photos, plus any before-and-after pairs the owner supplied as files. */
+async function galleryFrom(file: PreviewFile, slug: string) {
+  const shots = file.shopPhotos ? await Promise.all(file.shopPhotos.map(async (item, index) => ({ url: await upload(item.photo, slug, `shop-${index}`), alt: item.title, caption: item.title, category: item.tag }))) : []
+  const pairs = file.beforeAfter ? await Promise.all(file.beforeAfter.flatMap((pair, index) => typeof pair.before === 'string' && typeof pair.after === 'string' ? [Promise.all([upload(pair.before, slug, `before-${index}`), upload(pair.after, slug, `after-${index}`)]).then(([before, after]) => ({ url: after, alt: pair.label, caption: pair.label, beforeAfter: { before, after } }))] : [])) : []
+  const images = [...shots, ...pairs]
+  return images.length ? images : undefined
 }
 
 /** Puts a file from this computer where the live site can read it. Links are used as they are. */
@@ -190,7 +205,12 @@ async function publish(path?: string) {
     attributionId,
     logoUrl: file.look.logo ? await upload(file.look.logo, slug, 'logo') : undefined,
     heroUrl: typeof file.hero.photo === 'string' ? await upload(file.hero.photo, slug, 'hero') : undefined,
-    galleryImages: file.shopPhotos ? await Promise.all(file.shopPhotos.map(async (item, index) => ({ url: await upload(item.photo, slug, `shop-${index}`), alt: item.title, caption: item.title, category: item.tag }))) : undefined,
+    galleryImages: await galleryFrom(file, slug),
+    beforeAfter: file.beforeAfter ? await Promise.all(file.beforeAfter.map(async (pair, index) => ({
+      before: typeof pair.before === 'string' ? await upload(pair.before, slug, `before-${index}`) : pair.before,
+      after: typeof pair.after === 'string' ? await upload(pair.after, slug, `after-${index}`) : pair.after,
+      label: pair.label,
+    }))) : undefined,
   })
   if (existing) await updatePreview(slug, config, { allowTemplateChange: true })
   else {
@@ -262,7 +282,7 @@ async function look(slug?: string) {
         if (!(await page.locator('[data-concerns-field]').count())) say('what the customer picked did not reach the form')
       }
     } else say('no problem cards')
-    for (const [id, name] of (heritage ? [['story', 'story'], ['recognition', 'recognition'], ['archive', 'archive'], ['services', 'services'], ['areas', 'areas']] : [['services', 'services'], ['about', 'about'], ['gallery', 'gallery'], ['reviews', 'reviews'], ['visit', 'find us']])) {
+    for (const [id, name] of (heritage ? [['story', 'story'], ['recognition', 'recognition'], ['archive', 'archive'], ['services', 'services'], ['areas', 'areas']] : [['services', 'services'], ['about', 'about'], ['before-after', 'before and after'], ['gallery', 'gallery'], ['reviews', 'reviews'], ['visit', 'find us']])) {
       const part = page.locator(`#${id}`).first()
       if (!(await part.count())) continue
       await part.evaluate((node) => node.scrollIntoView({ block: 'start' })); await page.waitForTimeout(1300)

@@ -122,7 +122,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
   const { theme } = profile
   // Example imagery is a sales aid; a live site never shows stock photos as the shop's own work.
   const modules = presentation.modules.filter(
-    (module) => isPreview || !((module === 'gallery' && presentation.gallery.isExample) || (module === 'before-after' && presentation.beforeAfter.isExample)),
+    (module) => isPreview || !((module === 'gallery' && presentation.gallery.isExample) || (module === 'before-after' && presentation.beforeAfter.isExample && !presentation.beforeAfter.waiting)),
   )
   const leadSet = profile.leadModules ? new Set(profile.leadModules) : LEAD_MODULES
   // An explorer is the reason to be on the page, so it comes straight after the hero.

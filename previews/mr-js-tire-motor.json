@@ -1,0 +1,64 @@
+{
+  "trade": "tires",
+  "business": {
+    "name": "Mr. J’s Tire & Motor, LLC",
+    "city": "Nowata",
+    "state": "OK",
+    "phone": "(918) 760-2793",
+    "address": "122 S Elm St, Nowata, OK 74048",
+    "placeId": "ChIJE_BWAgClt4cRiBH1xNX7xaM"
+  },
+  "areas": ["Nowata", "Delaware", "South Coffeyville", "Wann", "Lenapah", "Alluwe", "Watova", "Nowata County"],
+  "look": {
+    "base": "carbon",
+    "brand": "#B4232C",
+    "palette": { "paper": "#1A1214", "block": "#B4232C", "pop": "#A8B4BE" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "MJ", "top": "Mr. J’s", "bottom": "Tire & Motor" }
+  },
+  "hero": {
+    "photo": 112,
+    "lines": ["Nail by the", "*railroad tracks.*"],
+    "text": "A nail on South Elm, or the forklift tire is done. Tap the tires, send the size, how many, and the brand you want, then we call with a price.",
+    "button": "Get a tire quote"
+  },
+  "services": [
+    { "topic": "new", "name": "Replacement tires", "text": "Bald, cracked, or you just want a fresh set. Read the size off the sidewall, or send the year, make and model." },
+    { "topic": "flat", "name": "Flat tire repair", "text": "A nail in the tread can often be patched. One in the sidewall usually cannot, and we will show you why." },
+    { "topic": "truck", "name": "Truck tires", "text": "Pickup or commercial truck. Tell us the size, how many, and whether it hauls, tows, or sits on the highway." },
+    { "topic": "order", "name": "Forklift tires", "text": "Need a forklift tire replaced or repaired? Send the size from the sidewall and how many machines are down." },
+    { "topic": "rotation", "name": "Tire rotations", "text": "Front tires wear first on a lot of pickups. Swapping them around gets more miles from the same set." },
+    { "topic": "wheels", "name": "Wheels", "text": "Need a rim that fits the car or the truck? Tell us the year, make and model and we will talk through what fits." },
+    { "topic": "worn", "name": "Worn tires", "text": "Low on one edge, or the wear bars are showing. We look at all four and tell you which ones can stay." }
+  ],
+  "about": {
+    "title": ["South Elm,", "by the tracks"],
+    "text": [
+      "Mr. J’s Tire & Motor is at 122 S Elm St in downtown Nowata, by the railroad tracks. Cars, pickups, commercial trucks and forklifts come in for a new set, a patch, or a rotation.",
+      "Brands on the rack include Michelin, Goodyear, Bridgestone, Continental, BFGoodrich, General Tire, Nitto and Uniroyal. Send the size, or a photo of the sidewall."
+    ],
+    "photo": 101
+  },
+  "facts": ["Cars, trucks and forklifts", "On South Elm in Nowata", "By the railroad tracks", "Michelin, Goodyear, Nitto"],
+  "problems": [
+    { "topic": "flat", "says": "I picked up a nail downtown." },
+    { "topic": "worn", "says": "These are down to the cords." },
+    { "topic": "truck", "says": "The pickup needs truck tires." },
+    { "topic": "order", "says": "The forklift tire is shot." }
+  ],
+  "gallery": [105, 107, 108, 103, 39375196],
+  "closing": "What size is on the sidewall?",
+  "slogan": "Tires for the car, the truck and the forklift.",
+  "demo": {
+    "request": "Need LT265/70R17. 2014 F-150. Goodyear if you have it.",
+    "question": "What size, and what do you drive?",
+    "reply": "LT265/70R17 on my F-150. Can you price Goodyear?"
+  },
+  "brief": {
+    "show": ["Nowata", "forklift", "South Elm", "Michelin", "railroad"],
+    "avoid": ["alignment", "brake", "oil change", "engine"]
+  },
+  "verified": [
+    "Tire brands Michelin, Goodyear, Bridgestone, Continental, BFGoodrich, General Tire, Nitto and Uniroyal, plus forklift tires, from the project brief."
+  ]
+}

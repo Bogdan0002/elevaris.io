@@ -1,0 +1,71 @@
+{
+  "trade": "cleaning",
+  "slug": "fast-cleaning-services-st-petersburg-fl",
+  "business": {
+    "name": "Fast Cleaning Services",
+    "city": "St. Petersburg",
+    "state": "FL",
+    "phone": "(813) 445-1269",
+    "address": "1601 74th Ave N, St. Petersburg, FL 33702",
+    "placeId": "ChIJow8B66jnwogR_KK2td77dxw",
+    "rating": 5,
+    "reviewCount": 1,
+    "hours": "Monday–Saturday 9:30 AM–5:00 PM, Sunday Closed",
+    "mobile": true
+  },
+  "areas": ["St. Petersburg", "Pinellas Park", "Largo", "Seminole", "Gulfport"],
+  "look": {
+    "base": "mist",
+    "brand": "#1A3A8F",
+    "palette": { "paper": "#F6F8FC", "block": "#1A3A8F", "pop": "#C9A227" },
+    "font": "classic",
+    "layout": "split",
+    "wordmark": { "shape": "plate", "letters": "FC", "top": "Fast Cleaning", "bottom": "Services" }
+  },
+  "hero": {
+    "photo": 201,
+    "lines": ["Just back from", "*St. Pete Beach.*"],
+    "text": "Sand from St. Pete Beach is still on the kitchen floor. We clean homes, rentals and offices around St. Petersburg. Wipe the counter here, pick your rooms and send it over for a price.",
+    "button": "Wipe the kitchen"
+  },
+  "services": [
+    { "topic": "regular", "name": "Standard Residential Cleaning", "text": "Kitchen counters, bathroom sinks, dust on the furniture and the floors. Weekly or every other week, whichever keeps the house in hand." },
+    { "topic": "deep", "name": "Deep House Cleaning", "text": "Grease along the stove sides, film on the shower glass, dust on top of the cabinets. A deep clean is the visit that gets those spots." },
+    { "topic": "turnover", "name": "Vacation Rental Turnovers", "text": "Checkout at ten, next guests this afternoon. Beds, kitchen, bathrooms, trash, and a last look at the shower before they arrive." },
+    { "topic": "move", "name": "Move-In and Move-Out", "text": "Empty closets, fridge, oven and the strip of floor where the couch sat. We clean before you unpack or after the truck pulls out." },
+    { "topic": "office", "name": "Commercial and Office Cleaning", "text": "Coffee rings on the desks, crumbs in the break room, fingerprints on the glass door. Tell us the size of the office and which days work." },
+    { "topic": "other", "name": "Janitorial Services", "text": "Bins emptied, restroom sinks and toilets scrubbed, counters wiped and floors mopped on the nights or mornings you pick." },
+    { "topic": "construction", "name": "Post-Construction Cleaning", "text": "Fine dust sits on window sills, cabinet tops and the new floors. We work from those high spots down after the painters leave." }
+  ],
+  "about": {
+    "title": ["From 74th Avenue North", "across Pinellas"],
+    "text": [
+      "Fast Cleaning Services is based at 1601 74th Ave N in St. Petersburg. We clean houses, condos, rentals and offices here, and we also go to Pinellas Park, Largo, Seminole and Gulfport.",
+      "Around here a kitchen still has sand from the beach, a bathroom collects humidity film, and a rental can turn over twice in one week. Call (813) 445-1269, or wipe a room on this page and send the beds, baths and how often."
+    ],
+    "photo": 4239031
+  },
+  "facts": ["5.0 from 1 review", "Mon–Sat, 9:30 AM–5 PM", "Sunday closed", "Homes, rentals and offices"],
+  "problems": [
+    { "topic": "regular", "says": "By Friday the kitchen is a wreck." },
+    { "topic": "turnover", "says": "Checkout was at ten. Guests at four." },
+    { "topic": "office", "says": "The break room sink is full again." },
+    { "topic": "move", "says": "We get the keys on Monday." }
+  ],
+  "gallery": [208, 4239091, 210, 207, 211],
+  "closing": "Which room should we start with?",
+  "slogan": "A Cleaner Home. A Happier Life.",
+  "demo": {
+    "request": "3 beds, 2 baths in Gulfport. Every other week. Sand in the kitchen.",
+    "question": "How many bedrooms and baths, and how often?",
+    "reply": "3 bedrooms, 2 baths in Gulfport. Every other week."
+  },
+  "verified": [
+    "Customer brief: 5.0 stars from 1 Google review, Monday–Saturday 9:30 AM–5:00 PM, Sunday Closed, Place ID ChIJow8B66jnwogR_KK2td77dxw.",
+    "Public listings for Fast Cleaning Services: phone (813) 445-1269, address 1601 74th Ave N, St. Petersburg, FL 33702."
+  ],
+  "brief": {
+    "show": ["5.0", "1 review", "Sunday", "St. Petersburg", "Pinellas Park", "9:30"],
+    "avoid": ["insured", "licensed", "bonded"]
+  }
+}

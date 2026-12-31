@@ -1,0 +1,112 @@
+{
+  "trade": "mechanic",
+  "languages": {
+    "default": "en",
+    "es": {
+      "hero": {
+        "eyebrow": "TALLER EN N 10TH ST, FORT SMITH",
+        "lines": ["¿El dealer cobró", "*demasiado?*"],
+        "text": "Tráelo a N 10th Street en Fort Smith. Toca dónde falla, pon año, marca y modelo, y pide una cotización. Se Habla Español.",
+        "button": "Mostrar el problema",
+        "call": "Llamar ahora"
+      },
+      "services": [
+        { "name": "Reparación general", "text": "Una fuga, un ruido nuevo o el carro ya no se siente igual. Dinos qué cambió y cuándo empezó." },
+        { "name": "Diagnóstico de motor", "text": "Falla, golpeteo o no tiene fuerza en la carretera. Empezamos por lo que hace y luego revisamos el motor." },
+        { "name": "Frenos", "text": "Chilla, rechina o el pedal se hunde. Revisamos pastillas, discos, líneas y cálipers antes de cambiar piezas." },
+        { "name": "Transmisión", "text": "Patina, golpea al entrar o tarda en reversa. Dinos si pasa en frío, en caliente o al subir una loma." },
+        { "name": "Eléctrico y batería", "text": "Hace clic, arranca lento o las luces bajan. Probamos batería, cables y carga antes de vender una pieza." },
+        { "name": "Radiador y enfriamiento", "text": "La aguja sube o hay refrigerante en el piso. Revisamos radiador, mangueras, bomba de agua y termostato." },
+        { "name": "Aceite y mantenimiento", "text": "Aceite, filtros y niveles. Dinos las millas y cuándo fue la última vez. Pregunta también por A/C, escape, llantas y alineación." }
+      ],
+      "about": {
+        "title": ["N 10th Street,", "Fort Smith"],
+        "text": [
+          "Centro Mecanico / Auto Repair – My Friend está en 501 N 10th St. Aquí llegan carros de diario, camionetas de trabajo y el sedán que todavía tiene que cruzar Fort Smith el lunes.",
+          "Llama al (479) 522-0069 o manda año, marca, modelo y lo que está haciendo. Atendemos en inglés y en español. Lunes a viernes de 8 AM a 6 PM, sábado de 8 AM a 4 PM. Domingo cerrado. También puedes preguntar por A/C, dirección, escape, llantas y alineación."
+        ]
+      },
+      "facts": ["Se Habla Español", "4.7 de 28 reseñas", "En N 10th St", "Domingo cerrado"],
+      "problems": [
+        "El dealer me cobró de más.",
+        "El pedal se pone suave en el alto.",
+        "Hay refrigerante en la entrada.",
+        "Solo hace clic."
+      ],
+      "closing": "¿Quieres el número primero?",
+      "slogan": "Taller mecánico en N 10th Street, Fort Smith.",
+      "demo": {
+        "request": "El radiador tira refrigerante. Sierra 2016.",
+        "question": "¿Qué le pasa al carro y qué manejas?",
+        "reply": "Sierra 2016. El radiador tira refrigerante en N 10th."
+      }
+    }
+  },
+  "business": {
+    "name": "Centro Mecanico / Auto Repair – My Friend",
+    "city": "Fort Smith",
+    "state": "AR",
+    "phone": "(479) 522-0069",
+    "address": "501 N 10th St, Fort Smith, AR 72901",
+    "placeId": "ChIJFSO2hKJMyocR703wTkV7ir4",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Centro+Mecanico+Auto+Repair+My+Friend+Fort+Smith&query_place_id=ChIJFSO2hKJMyocR703wTkV7ir4",
+    "rating": 4.7,
+    "reviewCount": 28,
+    "hours": "Monday–Friday: 8 AM–6 PM, Saturday: 8 AM–4 PM, Sunday: Closed"
+  },
+  "areas": ["Fort Smith", "Van Buren", "Barling", "Greenwood", "Lavaca", "Hackett", "River Valley"],
+  "look": {
+    "base": "carbon",
+    "brand": "#C8102E",
+    "palette": { "paper": "#16181B", "block": "#9B1C2E", "pop": "#F2F4F6" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "CM", "top": "Centro Mecanico", "bottom": "My Friend" }
+  },
+  "hero": {
+    "photo": 3807277,
+    "lines": ["Dealer quote", "too *high?*"],
+    "text": "The number from the dealer came in high. Tap where it is acting up, add the year, make and model, and ask for a repair quote. Se Habla Español.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "inspection", "name": "General Auto Repair", "text": "A leak, a new noise, or it just does not feel right. Tell us what changed and when it started." },
+    { "topic": "engine", "name": "Engine Diagnostics", "text": "A miss, a knock, or no power on the highway. We start with what it is doing, then look at the engine." },
+    { "topic": "brakes", "name": "Brake Service", "text": "Squealing, grinding, or a pedal that sinks. We check pads, rotors, lines and calipers before parts come off." },
+    { "topic": "transmission", "name": "Transmission Repair", "text": "Slipping, banging into gear, or slow to go in reverse. Tell us if it happens cold, hot, or on a hill." },
+    { "topic": "no-start", "name": "Electrical & Battery", "text": "One click, a slow crank, or headlights that fade at a stop. We test the battery, cables and alternator before anything is sold." },
+    { "topic": "cooling", "name": "Radiator & Cooling", "text": "The needle climbs or coolant is on the ground. We look at the radiator, hoses, water pump and thermostat." },
+    { "topic": "maintenance", "name": "Oil & Maintenance", "text": "Oil, filters and fluid levels. Tell us the miles and when it was last in. Ask about AC, exhaust, tires and alignment too." }
+  ],
+  "about": {
+    "title": ["N 10th Street,", "Fort Smith"],
+    "text": [
+      "Centro Mecanico / Auto Repair – My Friend is at 501 N 10th St. People bring the cars they drive every day: commuters, work trucks, and the sedan that still has to cross Fort Smith on Monday.",
+      "Call (479) 522-0069, or send the year, make, model and what it is doing. We talk in English and Spanish. Monday through Friday, 8 AM to 6 PM, Saturday 8 AM to 4 PM. Closed Sunday. Ask about AC, steering, exhaust, tires and alignment when you call."
+    ],
+    "photo": 7019600
+  },
+  "facts": ["Se Habla Español", "4.7 from 28 reviews", "On N 10th St", "Closed Sunday"],
+  "problems": [
+    { "topic": "inspection", "says": "The dealer quoted too much." },
+    { "topic": "brakes", "says": "The pedal goes soft at the light." },
+    { "topic": "cooling", "says": "Coolant is on the driveway." },
+    { "topic": "no-start", "says": "It just clicks." }
+  ],
+  "gallery": [30470930, 17575475, 32282233, 34277923, 190574],
+  "closing": "Want the number first?",
+  "slogan": "Neighborhood auto repair on N 10th Street in Fort Smith.",
+  "demo": {
+    "request": "Radiator is leaking coolant. 2016 Sierra.",
+    "question": "What is the car doing, and what do you drive?",
+    "reply": "2016 Sierra. Radiator is leaking coolant on N 10th."
+  },
+  "verified": [
+    "Customer brief supplies the Google Place ID ChIJFSO2hKJMyocR703wTkV7ir4, 4.7 stars from 28 reviews, hours Monday–Friday 8 AM–6 PM, Saturday 8 AM–4 PM, Sunday closed, address 501 N 10th St in Fort Smith, English and Spanish service, and the service list.",
+    "Public listings including Exa Places, Loc8NearMe, LocalityBiz and Lug Nut Laurels show phone (479) 522-0069 for Centro Mecanico/ Auto Repair - My Friend at 501 N 10th St, Fort Smith, AR 72901.",
+    "Public customer reviews on LocalityBiz and Loc8NearMe name the mechanic Adam and mention radiator, brake, headlight and exhaust work."
+  ],
+  "brief": {
+    "show": ["4.7", "28", "Sunday", "Español", "Fort Smith", "N 10th", "8 AM"],
+    "avoid": ["warranty", "certified", "authorized", "ASE", "towing", "collision"]
+  }
+}

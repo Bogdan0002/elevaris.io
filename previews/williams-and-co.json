@@ -1,0 +1,67 @@
+{
+  "trade": "mechanic",
+  "business": {
+    "name": "Williams &Co",
+    "city": "Oklahoma City",
+    "state": "OK",
+    "phone": "(405) 830-7243",
+    "address": "3341 SW 19th St, Oklahoma City, OK 73108",
+    "placeId": "ChIJH-T-OwARsocRen6OIpyGIrY",
+    "profileUrl": "https://www.google.com/maps/search/?api=1&query=Williams+%26Co+Oklahoma+City&query_place_id=ChIJH-T-OwARsocRen6OIpyGIrY",
+    "hours": "Monday–Friday: 7 AM–5 PM, Saturday: 8 AM–6 PM, Sunday: Closed"
+  },
+  "areas": ["Oklahoma City", "Southwest Oklahoma City", "Rockwood", "Capitol Hill", "Moore", "Mustang", "Bethany", "Yukon", "Del City", "Midwest City"],
+  "look": {
+    "base": "carbon",
+    "brand": "#F15A12",
+    "palette": { "paper": "#16191C", "block": "#F15A12", "pop": "#B7C0C8" },
+    "font": "industrial",
+    "wordmark": { "shape": "plate", "letters": "W&C", "top": "Williams &Co", "bottom": "Auto Repair" }
+  },
+  "hero": {
+    "photo": 4489749,
+    "lines": ["Acting up near", "*SW 19th?*"],
+    "text": "Brakes grind, a light is on, or it won’t start before work in Oklahoma City. Tap where it’s acting up, add the year, make, model and what it’s doing, then ask for a repair quote.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "inspection", "name": "General Auto Repair", "text": "A leak, a new noise, or it just doesn’t feel right. Tell us what changed and when it started." },
+    { "topic": "engine", "name": "Engine Diagnostics", "text": "A miss, a knock, or no power on the highway. We start with what it’s doing, then look at the engine." },
+    { "topic": "brakes", "name": "Brake Repair", "text": "Squealing, grinding, or a pedal that sinks. We check the pads, rotors, lines and calipers before parts come off." },
+    { "topic": "maintenance", "name": "Preventive Maintenance", "text": "Oil, filters and fluids before a small leak turns into a bigger job. Tell us the miles and when it was last in." },
+    { "topic": "steering", "name": "Steering & Suspension", "text": "A pull, a clunk over a bump, or a shake at highway speed. We go over the front end and tell you what we find." },
+    { "topic": "no-start", "name": "Electrical & Battery", "text": "Clicks, a slow crank, or lights that dim. Battery, cables and charging get tested before a part is sold." },
+    { "topic": "noise", "name": "Troubleshooting", "text": "Not sure what to call it? Describe the noise, the smell or the way it drives. You don’t need the part name." }
+  ],
+  "about": {
+    "title": ["SW 19th,", "Oklahoma City"],
+    "text": [
+      "Williams &Co is a mechanic shop at 3341 SW 19th St in southwest Oklahoma City. People bring in the cars they drive every day: commuters, work trucks, and the sedan that still has to get across town Monday.",
+      "Call (405) 830-7243, or send the year, make, model and what it’s doing. Open Monday through Friday, 7 AM to 5 PM, and Saturday 8 AM to 6 PM. Closed Sunday."
+    ],
+    "photo": 8985613
+  },
+  "facts": ["On SW 19th in OKC", "Monday–Friday, 7 AM–5 PM", "Saturday, 8 AM–6 PM", "Closed Sunday"],
+  "problems": [
+    { "topic": "brakes", "says": "The brakes grind when I stop." },
+    { "topic": "noise", "says": "I don’t know what that noise is." },
+    { "topic": "no-start", "says": "It clicks and won’t start." },
+    { "topic": "engine", "says": "It has no power on the highway." }
+  ],
+  "gallery": [30470930, 32282233, 34277923, 17575475, 190574],
+  "closing": "Need a repair quote?",
+  "slogan": "Auto repair and diagnostics in Oklahoma City.",
+  "demo": {
+    "request": "Brakes grind when I stop. 2016 Civic.",
+    "question": "What’s the car doing, and what do you drive?",
+    "reply": "2016 Civic. Brakes grind every time I stop on SW 19th."
+  },
+  "verified": [
+    "Google Maps listing for Williams &Co, Place ID ChIJH-T-OwARsocRen6OIpyGIrY, shows 3341 SW 19th St, Oklahoma City, OK 73108, phone (405) 830-7243, hours Monday–Friday 7 AM–5 PM, Saturday 8 AM–6 PM, Sunday closed. No star rating or reviews were on the listing.",
+    "The customer brief supplies the service categories: general repair, engine diagnostics, brakes, preventive maintenance, steering and suspension, electrical and battery diagnostics, and troubleshooting."
+  ],
+  "brief": {
+    "show": ["Oklahoma City", "SW 19th", "OKC", "Sunday", "7 AM"],
+    "avoid": ["towing", "plumbing", "detailing", "24 hours", "mobile", "warranty", "certified", "emergency"]
+  }
+}

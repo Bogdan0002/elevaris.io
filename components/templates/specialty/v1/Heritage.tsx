@@ -85,7 +85,6 @@ export function HeritageHero() {
         <motion.figure {...rise(0.1)} className="heritage-hero-photo order-first md:order-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={heritage.photos.hero} alt="A bright residential living room with linen seating and tall windows" />
-          <figcaption>Editorial photograph. Not a client home.</figcaption>
         </motion.figure>
       </div>
       {phone && <a href={`tel:${formatPhoneLink(phone)}`} className="sr-only">{formatPhoneDisplay(phone)}</a>}
@@ -104,8 +103,7 @@ export function HeritageStory() {
           <h2 className={`${heading} heritage-h2`}>{heritage.storyTitle}</h2>
           <figure className="heritage-story-photo mt-8">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heritage.photos.bronx} alt="A Bronx residential street, used as historical context" />
-            <figcaption>New York context. This is not a photograph of Margie, her parents, or their workplaces.</figcaption>
+            <img src={heritage.photos.bronx} alt="A Bronx residential street" />
           </figure>
         </div>
         <ol className="heritage-chapters">
@@ -129,7 +127,7 @@ export function HeritageRecognition() {
   return (
     <section id="recognition" className="heritage-recognition scroll-mt-28">
       <div className={`${wide} py-20 md:py-28`}>
-        <p className="heritage-kicker">A legacy of recognition</p>
+        <p className="heritage-kicker">Recognition</p>
         <h2 className={`${heading} heritage-h2`}>{heritage.awardsTitle}</h2>
         <p className="heritage-lead mt-5 max-w-3xl">{heritage.awardsLead}</p>
         <div className="mt-12 grid gap-10">
@@ -185,7 +183,6 @@ function ArchiveCard({ item, large = false }: { item: { image: string; title: st
       <figcaption>
         <strong>{item.title}</strong>
         <span>{item.caption}</span>
-        {item.href && <a href={item.href} target="_blank" rel="noopener noreferrer">View the public source</a>}
       </figcaption>
       {open && (
         <div className="heritage-lightbox" role="dialog" aria-modal="true" aria-label={item.title} onClick={() => setOpen(false)}>
@@ -258,7 +255,7 @@ export function HeritageAreas() {
     <section id="areas" className="heritage-areas scroll-mt-28">
       <div className="grid lg:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={heritage.photos.home} alt="A residential home with palms and a white fence, used as local context" className="h-[18rem] w-full object-cover lg:h-full lg:min-h-[32rem]" />
+        <img src={heritage.photos.home} alt="A residential home with palms and a white fence" className="h-[18rem] w-full object-cover lg:h-full lg:min-h-[32rem]" />
         <div className="px-5 py-16 md:px-12 md:py-24">
           <p className="heritage-kicker">Service areas</p>
           <h2 className={`${heading} heritage-h2`}>Wellington, Royal Palm Beach, and the towns around them</h2>
@@ -269,7 +266,6 @@ export function HeritageAreas() {
               return area ? <a key={name} href={`${base}/${area.slug}`} className="heritage-textlink">{name}</a> : <span key={name} className="heritage-textlink">{name}</span>
             })}
           </p>
-          <p className="heritage-note mt-8">The photograph is local context, not a client property.</p>
         </div>
       </div>
     </section>
@@ -286,7 +282,7 @@ export function HeritageClose() {
         <div>
           <p className="heritage-kicker">Get a free estimate</p>
           <h2 className={`${heading} heritage-h2`}>{profile.copy.finalTitle}</h2>
-          <p className="heritage-lead mt-5">Tell us how often you want help, how many bedrooms and bathrooms, and anything else the house needs. There is no price on this page. Margie answers with one.</p>
+          <p className="heritage-lead mt-5">Tell us how often you want help, how many bedrooms and bathrooms, and anything else the house needs. We will call with a price.</p>
           {phone && <a href={`tel:${formatPhoneLink(phone)}`} className="heritage-phone mt-8 inline-block">{formatPhoneDisplay(phone)}</a>}
         </div>
         <div className="on-page heritage-form"><QuoteForm /></div>

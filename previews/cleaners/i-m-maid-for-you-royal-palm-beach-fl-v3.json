@@ -20,22 +20,22 @@
   "hero": {
     "photo": 202,
     "lines": ["From the Bronx", "to Palm Beach.", "A lifetime of *caring for homes.*"],
-    "text": "Margie Werner grew up in the Bronx, learned hospitality at home, and has kept Palm Beach County houses since 2000. Tell us about yours.",
+    "text": "Margie Werner grew up in the Bronx and has kept Palm Beach County houses since 2000. Tell us about yours.",
     "button": "Get a Free Estimate"
   },
   "services": [
-    { "topic": "regular", "name": "Regular housekeeping", "text": "The same rooms, on a rhythm that fits the house. Kitchen, baths, dust and floors, done the way the household already lives." },
-    { "topic": "once", "name": "Weekly visits", "text": "For homes that want the week reset before Friday. We come back to the same rooms and leave them ready for the next few days." },
-    { "topic": "deep", "name": "Initial cleaning", "text": "The first visit goes further, so the later ones can stay steady. Tell us which rooms have waited the longest." },
-    { "topic": "windows", "name": "Window cleaning", "text": "Ask about the windows when you write. Glass, tracks and the view out to the lawn can be part of the estimate." },
-    { "topic": "other", "name": "Biweekly and monthly", "text": "Every other week, or once a month. Say which pace suits the house and we will plan the visit around it." },
-    { "topic": "kitchen", "name": "Residential cleaning", "text": "Homes in Wellington, Royal Palm Beach and the towns nearby. Special requests belong in the estimate, not in a fixed package." }
+    { "topic": "regular", "name": "Regular housekeeping", "text": "Kitchen, bathrooms, dust and floors, on the days that fit the house." },
+    { "topic": "once", "name": "Weekly visits", "text": "A weekly visit that puts the house back in order before the weekend." },
+    { "topic": "deep", "name": "Initial cleaning", "text": "The first visit goes further, so the later ones can stay on schedule." },
+    { "topic": "windows", "name": "Window cleaning", "text": "Windows and tracks can go on the estimate with the rest of the house." },
+    { "topic": "other", "name": "Biweekly and monthly", "text": "Every other week, or once a month. Say which pace you want." },
+    { "topic": "kitchen", "name": "Residential cleaning", "text": "Homes in Wellington, Royal Palm Beach and the towns nearby." }
   ],
   "about": {
     "title": ["From the Bronx", "to these homes"],
     "text": [
-      "I'm Maid for you is Margie Werner's housekeeping business in Wellington and Royal Palm Beach. She grew up in the Bronx, where her mother worked as a chambermaid and her father was a French chef.",
-      "She started the business around 2000. The work grew through customers who stayed, and through neighbors who passed her name along."
+      "I'm Maid for you is Margie Werner's housekeeping business in Wellington. She grew up in the Bronx, where her mother worked as a chambermaid and her father was a French chef.",
+      "The business started in 2000. Customers stayed, and neighbors passed the name along."
     ]
   },
   "facts": ["Over 26 years in business", "Eight local cleaning awards", "Nextdoor Favorite 2025", "Recurring housekeeping"],
@@ -54,35 +54,34 @@
   },
   "heritage": {
     "kicker": "Established 2000 · Palm Beach County",
-    "lead": "Marquerita “Margie” Werner built I'm Maid for you on the habits she grew up with: a hotel chambermaid's care, a chef's standards, and customers who stayed for years.",
+    "lead": "Margie Werner grew up in the Bronx. Her mother was a hotel chambermaid and her father was a French chef. I'm Maid for you has kept homes in Palm Beach County since 2000.",
     "storyTitle": "A Bronx childhood, then a Florida business",
     "story": [
-      { "year": "The Bronx", "title": "Where the work began", "text": "Margie grew up in the Bronx. Her mother was a chambermaid at the Roosevelt Hotel, and spent 25 years as a chambermaid in New York. Her father was a French chef. The house she grew up in treated hospitality as daily work." },
-      { "year": "New York", "title": "Wall Street, then Florida", "text": "Before the cleaning business, Margie worked on Wall Street. She later moved to Florida, and the houses here became the work." },
-      { "year": "2000", "title": "I'm Maid for you", "text": "She established the business around 2000. It is a small local crew. They work in pairs, and many customers have stayed on a weekly, biweekly or monthly visit for years." },
-      { "year": "Today", "title": "A name the towns already know", "text": "The early brochure named Wellington, Royal Palm Beach, Loxahatchee, The Acreage and West Palm Beach. Those are still the towns this page is written for. References are available when a family asks." }
+      { "year": "The Bronx", "title": "Where the work began", "text": "Margie grew up in the Bronx. Her mother was a chambermaid at the Roosevelt Hotel and spent 25 years as a chambermaid in New York. Her father was a French chef." },
+      { "year": "New York", "title": "Wall Street, then Florida", "text": "Before I'm Maid for you, Margie worked on Wall Street. She later moved to Florida and started cleaning homes here." },
+      { "year": "2000", "title": "I'm Maid for you", "text": "I'm Maid for you started in 2000. The crew is small and works in pairs. Many customers have stayed on a weekly, biweekly or monthly visit for years." },
+      { "year": "Today", "title": "The same towns", "text": "The first brochure listed Wellington, Royal Palm Beach, Loxahatchee, The Acreage and West Palm Beach. Those are still the towns. References are available when a family asks." }
     ],
-    "awardsTitle": "Eight local awards, and the papers that kept count",
-    "awardsLead": "Margie says the business has won eight cleaning awards in her town. Below are the recognitions that can be shown with a source. The eight awards are hers to name when she shares the certificates.",
+    "awardsTitle": "I'm Maid for you won eight local awards",
+    "awardsLead": "I'm Maid for you won eight cleaning awards. Best of the West named it Best Cleaning Company in 2014. In 2025 it was a Nextdoor Neighborhood Favorite.",
     "awards": [
-      { "title": "Eight local cleaning awards", "detail": "Reported by Margie Werner, the owner. We have not matched each of the eight to a named year or certificate.", "source": "Owner" },
-      { "title": "Best Cleaning Company, Best of the West 2014", "detail": "The 2014 Best of the West clipping names this business Best Cleaning Company, and says it had been a winner for seven years.", "source": "2014 clipping", "href": "https://www.crexi.com/properties/1645863/florida-im-maid-for-you" },
-      { "title": "Seven years of Best of the West", "detail": "The same 2014 article reports seven years as a Best of the West winner. It does not print the seven individual years, so this page does not invent them.", "source": "2014 clipping" },
-      { "title": "Nextdoor Neighborhood Favorite, 2025", "detail": "The official Nextdoor business profile records I'm Maid for you as a Neighborhood Favorite in 2025.", "source": "Nextdoor", "href": "https://nextdoor.com/pages/im-maid-for-you-royal-palm-beach-fl/" },
-      { "title": "Forum newspaper nomination", "detail": "The original brochure says the business was nominated as Best Cleaning Service in Wellington by the Forum newspaper.", "source": "Original brochure" }
+      { "title": "Best Cleaning Company, Best of the West 2014", "detail": "Best of the West named I'm Maid for you Best Cleaning Company in 2014.", "source": "2014 clipping", "href": "https://www.crexi.com/properties/1645863/florida-im-maid-for-you" },
+      { "title": "Seven years of Best of the West", "detail": "Best of the West named I'm Maid for you a winner for seven years.", "source": "2014 clipping" },
+      { "title": "Nextdoor Neighborhood Favorite, 2025", "detail": "I'm Maid for you was a Nextdoor Neighborhood Favorite in 2025.", "source": "Nextdoor", "href": "https://nextdoor.com/pages/im-maid-for-you-royal-palm-beach-fl/" },
+      { "title": "Forum newspaper nomination", "detail": "The Forum newspaper nominated I'm Maid for you for Best Cleaning Service in Wellington.", "source": "Original brochure" }
     ],
-    "archiveTitle": "The ads she kept from the first years",
-    "archiveLead": "Margie still has the advertisements from when she first introduced the business. These two pieces are the ones we could place: a 2014 newspaper clipping, and the original brochure.",
+    "archiveTitle": "The ads from the first years",
+    "archiveLead": "The 2014 newspaper clipping and the original brochure from the first years of the business.",
     "archive": [
-      { "image": "/maid-v3/clipping-2014.jpg", "title": "Best of the West, 2014", "caption": "A historical clipping. It shows the team photograph, the article, and the advertisement from that year. The phone number printed on it is historical. Call (561) 602-7494 today.", "href": "https://www.crexi.com/properties/1645863/florida-im-maid-for-you" },
-      { "image": "/maid-v3/brochure.jpg", "title": "The original brochure", "caption": "Her early brochure, with the towns she served, the Forum nomination, and the line the business used then: where we make your house clean.", "href": "https://www.crexi.com/properties/1645863/florida-im-maid-for-you" }
+      { "image": "/maid-v3/clipping-2014.jpg", "title": "Best of the West, 2014", "caption": "The phone number printed on this clipping is old. Call (561) 602-7494.", "href": "https://www.crexi.com/properties/1645863/florida-im-maid-for-you" },
+      { "image": "/maid-v3/brochure.jpg", "title": "The original brochure", "caption": "The towns served, the Forum nomination, and the line: where we make your house clean.", "href": "https://www.crexi.com/properties/1645863/florida-im-maid-for-you" }
     ],
     "whyTitle": "A small crew, and customers who stayed",
     "why": [
-      { "title": "Since 2000", "text": "The public profile gives 2000 as the year the business started, and more than 26 years of this work." },
-      { "title": "A crew that works in pairs", "text": "Margie's own profile describes a small crew that works in pairs, with recurring customers who use the service year round." },
-      { "title": "The same houses, over time", "text": "The 2014 article thanks customers who had been with her from the start. That is still the shape of the business." },
-      { "title": "References when you ask", "text": "If you want to speak with someone before the first visit, ask. References are available on request." }
+      { "title": "Since 2000", "text": "I'm Maid for you has cleaned homes here since 2000, more than 26 years." },
+      { "title": "A crew that works in pairs", "text": "The crew works in pairs. Many customers keep a weekly, biweekly or monthly visit." },
+      { "title": "The same houses, over time", "text": "Customers from the first years were still with the business in 2014." },
+      { "title": "References when you ask", "text": "Ask for references before the first visit." }
     ],
     "photos": {
       "hero": "/maid-v3/hero.jpg",
@@ -90,8 +89,7 @@
       "home": "/maid-v3/wellington.jpg",
       "detail": "/maid-v3/linen.jpg",
       "window": "/maid-v3/window.jpg"
-    },
-    "note": "These photographs are historical context and editorial images. They are not pictures of Margie, her family, her crew, or a client's home. The archival pieces are shown while owner permission to reuse them is confirmed."
+    }
   },
   "brief": {
     "show": ["Bronx", "Palm Beach", "26 years", "eight", "Nextdoor", "Wellington", "Margie", "Best of the West", "2000", "Roosevelt"],

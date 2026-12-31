@@ -37,7 +37,7 @@ const VIEW = { home: 'home', designer: 'fence', planner: 'yard' } as const
 const ADDRESS: Record<Page, string | null> = { home: null, fence: 'designer', yard: 'plan', '3d': 'plan' }
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, mapKey, mapDraw = false, embed = false }: {
+export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, mapKey, mapDraw = false, map3d = false, embed = false }: {
   business: FenceBusiness
   view: 'home' | 'designer' | 'planner'
   /** A design from a shared link, already checked against this company's list. */
@@ -46,6 +46,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
   /** Google Maps, for the satellite picture of a real address. */
   mapKey?: string | null
   mapDraw?: boolean
+  map3d?: boolean
   /** The server can look up addresses. Without it nobody is offered a search. */
   addressSearch?: boolean
   /** Inside another company's page: no homepage behind the designer. */
@@ -193,7 +194,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
       ) : (
         <Studio
           key={round} business={business} project={project} act={act} control={control} tab={spot.page as Tab} onTab={toTab} onClose={embed && !spot.depth ? undefined : leave}
-          onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} note={note} find={start.find} start={start.part} addressSearch={search} mapKey={mapKey} mapDraw={mapDraw} stage={stage} yardStage={yardStage} track={track} embed={embed}
+          onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} note={note} find={start.find} start={start.part} addressSearch={search} mapKey={mapKey} mapDraw={mapDraw} map3d={map3d} stage={stage} yardStage={yardStage} track={track} embed={embed}
         />
       )}
       {(spot.sheet === 'request' || spot.sheet === 'quick') && (

@@ -26,6 +26,8 @@ export async function sitePage(slug: string, query: Query, start: 'home' | 'desi
       // The county's address points. Always there on a developer's machine, switched on by hand in production.
       addressSearch: process.env.NODE_ENV !== 'production' || process.env.FENCE_COUNTY_ADDRESS === 'on',
       mapKey: key && (await hasRoom(site.company?.id ?? null, office.limits, 'google-map')) ? key : null,
+      // Google's own 3D picture of the neighborhood. Three switches: the server, the company and its daily limit.
+      map3d: Boolean(key) && process.env.FENCE_GOOGLE_3D === 'on' && business.features.streetView3d && (await hasRoom(site.company?.id ?? null, office.limits, 'google-3d')),
       // Only after Google has agreed in writing. See docs/fence-demo.md.
       mapDraw: process.env.FENCE_GOOGLE_DRAW === 'on',
     },

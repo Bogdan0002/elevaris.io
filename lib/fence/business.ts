@@ -92,7 +92,7 @@ export const mangroveLine: FenceBusiness = {
     { title: 'Dark, with fine lines', text: 'Horizontal charcoal composite, 6 ft', look: look('composite-horizontal', { finish: 'charcoal' }) },
     { title: 'A run for the dog', text: 'Black chain link, 4 ft', look: look('chain-link', { finish: 'black' }) },
   ],
-  features: { planner: true, addressSearch: true, lotLines: true, terrain: true, streetView3d: false, sharing: true },
+  features: { planner: true, addressSearch: true, lotLines: true, terrain: true, streetView3d: true, sharing: true },
   pricing: 'request-only',
   services: [
     { title: 'New fences', text: 'Measured on site, posts set in concrete, and a walk along the line with you before we dig.' },

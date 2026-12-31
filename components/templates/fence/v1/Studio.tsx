@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
-import { ArrowLeft, Loader2, MapPin } from 'lucide-react'
+import { ArrowLeft, Globe2, Loader2, MapPin } from 'lucide-react'
 import type { FenceBusiness } from '@/lib/fence/business'
 import { designPhrase, lookLabel } from '@/lib/fence/design'
 import type { Track } from '@/lib/fence/events'
@@ -12,6 +12,7 @@ import { lotProblem, lotStretches, streetGuess, suggestRoute, type SuggestChoice
 import type { PlanView } from '@/lib/fence/view'
 import { AddressField } from './AddressField'
 import { Brand } from './brand'
+import { GoogleAround } from './GoogleAround'
 import { GoogleGround } from './GoogleGround'
 import { FencePanel, Parts, type Part } from './FencePanel'
 import { boxOfHouse, houseFromBox } from '@/lib/fence/property'
@@ -30,7 +31,7 @@ import t from './studio.module.css'
 export type Tab = 'fence' | 'yard' | '3d'
 
 /** One workspace for the whole project. The three tabs show the same draft: how it looks, where it goes, and both together. */
-export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, mapKey, mapDraw, stage, yardStage, track, embed }: {
+export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, mapKey, mapDraw, map3d, stage, yardStage, track, embed }: {
   business: FenceBusiness
   project: Project
   act: (action: ProjectAction) => void
@@ -49,6 +50,8 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   mapKey?: string | null
   /** Google has agreed in writing that a line may be drawn on top of it. Until then it is only for looking. */
   mapDraw?: boolean
+  /** Google's 3D picture of the neighborhood may be offered. */
+  map3d?: boolean
   stage: MutableRefObject<Stage | null>
   yardStage: MutableRefObject<YardStage | null>
   track: Track
@@ -106,6 +109,15 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   useEffect(() => setNoSky(false), [spot])
   // Changing the line happens on the plan, so that is what opens.
   useEffect(() => { if (!mapDraw && step !== 'check') setSky(false); if (step === 'check') setSky(true) }, [step, mapDraw])
+
+  // ---- The real neighborhood ----
+  const [around, setAround] = useState(false)
+  const [noAround, setNoAround] = useState(false)
+  // Google wants heights above the sea. We know them from the ground data, and around Tampa a guess is close enough.
+  const seaM = property.terrain?.lowestM ?? (place.is === 'mine' && !place.google ? 10 : null)
+  const canAround = Boolean(map3d && mapKey && place.is === 'mine' && route.ok && seaM !== null && !noAround)
+  useEffect(() => setNoAround(false), [spot])
+  useEffect(() => { if (tab !== '3d') setAround(false) }, [tab])
 
   // Everything goes through here, so what changed can be said out loud and looked at.
   const change = useCallback((action: ProjectAction) => {
@@ -242,7 +254,9 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
       <div className={t.work}>
         <div className={t.scene}>
           {tab === 'fence' && <StageView design={design} gates={sketch.gates} focus={focus} aim={aim} holder={stage} status={status} onStatus={setStatus} track={track} />}
-          {tab === '3d' && route.ok && <YardView design={design} sketch={sketch} property={property} from={view} holder={yardStage} status={yardStatus} onStatus={setYardStatus} track={track} />}
+          {tab === '3d' && canAround && around && <GoogleAround mapKey={mapKey!} origin={spot!} seaM={seaM!} route={route} design={design} onClose={() => setAround(false)} onFail={() => { setAround(false); setNoAround(true); setSaid('The real surroundings aren’t available here. You see your own 3D view instead.') }} track={track} />}
+          {tab === '3d' && canAround && !around && <button type="button" className={`${t.chip} ${t.whereChip}`} onClick={() => setAround(true)}><Globe2 size={16} aria-hidden /> See the real surroundings</button>}
+          {tab === '3d' && route.ok && !(canAround && around) && <YardView design={design} sketch={sketch} property={property} from={view} holder={yardStage} status={yardStatus} onStatus={setYardStatus} track={track} />}
           {tab === 'yard' && (
             <PlanMap
               sketch={step === 'check' || step === 'looking' || step === 'pin' ? { ...sketch, points: [] } : sketch} property={property} view={view} onView={setView} fitKey={fitKey}

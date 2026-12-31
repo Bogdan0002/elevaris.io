@@ -12,16 +12,17 @@ import t from './studio.module.css'
 interface GoogleMap { moveCamera(camera: { center: { lat: number; lng: number }; zoom: number }): void; getZoom(): number | undefined }
 interface Maps {
   importLibrary(name: 'maps'): Promise<{ Map: new (box: HTMLElement, options: Record<string, unknown>) => GoogleMap }>
+  importLibrary(name: 'maps3d'): Promise<{ Map3DElement: new (options: Record<string, unknown>) => HTMLElement; Polyline3DElement: new (options: Record<string, unknown>) => HTMLElement }>
   importLibrary(name: 'places'): Promise<{ BasicPlaceAutocompleteElement: new (options: Record<string, unknown>) => HTMLElement }>
   event: { addListenerOnce(map: GoogleMap, name: string, done: () => void): void }
 }
 type Page = Window & { google?: { maps?: Maps }; __fenceMaps?: () => void; gm_authFailure?: () => void }
 
 let loading: Promise<Maps> | null = null
-const refused = new Set<() => void>()
+export const refused = new Set<() => void>()
 
 /** Loads Google's script once per page, and only when someone asked for a real place. */
-function loadMaps(key: string): Promise<Maps> {
+export function loadMaps(key: string): Promise<Maps> {
   loading ??= new Promise<Maps>((resolve, reject) => {
     const page = window as Page
     // Google calls this for a wrong key, a website that is not on its list, or an account without billing.

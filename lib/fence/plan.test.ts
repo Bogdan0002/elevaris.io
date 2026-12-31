@@ -7,7 +7,7 @@ import { sampleInbox } from './inbox'
 import { layoutRoute } from './layout'
 import { lengthSource, lookOf, projectReducer, startProject, type Project, type ProjectAction } from './project'
 import { buildRequest, emptyYard, missingInfo, planLines, requestSentence } from './request'
-import { MAX_POINTS, addPoint, freeSpot, gateNotes, gateSwings, readRoute, slidePath, straighten, type Sketch } from './route'
+import { MAX_POINTS, addPoint, freeSpot, gateNotes, gateSwings, readRoute, slidePath, straighten, type Sketch, wallsOf, distanceFt } from './route'
 import { fitBlock, panBy, toScreen, toYard, zoomAt } from './view'
 import { SAMPLE_GATE_FT, YARD } from './yard'
 
@@ -257,4 +257,15 @@ assert.equal(real.plan!.origin, 'drawn')
 assert.equal(inbox.send(real).length, 2)
 assert.ok(!JSON.stringify(Array.from(data)).includes('DEMO-LIVE1'))
 
+// The plain wall for Google's 3D view: the openings stay open, and the pieces add up to the net length
+{
+  const base: Sketch = { source: 'sample', closed: false, points: [{ id: 'a', eastFt: 0, northFt: 0 }, { id: 'b', eastFt: 0, northFt: 60 }, { id: 'c', eastFt: 80, northFt: 60 }, { id: 'd', eastFt: 80, northFt: 0 }], gates: [], skipped: [] }
+  assert.equal(wallsOf(readRoute(base)).length, 3)
+  const gate = (id: string, kind: 'walk' | 'double', widthFt: number, centerFromStartFt: number) => ({ id, kind, widthFt, hinge: 'left', opens: 'in', slides: 'left', powered: false, placement: { fromId: 'a', toId: 'b', centerFromStartFt } }) as unknown as Sketch['gates'][number]
+  const two = readRoute({ ...base, gates: [gate('g2', 'double', 12, 40), gate('g1', 'walk', 4, 15)] })
+  const walls = wallsOf(two)
+  assert.equal(two.netFt, 184)
+  assert.equal(walls.length, 5)
+  assert.ok(Math.abs(walls.reduce((sum, wall) => sum + distanceFt(wall.from, wall.to), 0) - 184) < 1e-9)
+}
 console.log('fence plan: all tests passed')

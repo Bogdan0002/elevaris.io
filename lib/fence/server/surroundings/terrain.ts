@@ -72,7 +72,7 @@ export function terrainFrom(grid: Grid, meters: (number | null)[], cellM: number
     flat ? 'This yard is practically flat.' : 'Good for the general slope, not for the height of a single post.',
     gaps ? `${gaps} of ${meters.length} spots were missing and are filled from the spots beside them.` : '',
   ]
-  return { ...grid, heightsFt, source: { name: 'U.S. Geological Survey, 3D Elevation Program', note: notes.filter(Boolean).join(' '), url: 'https://www.usgs.gov/3d-elevation-program', date, datum: 'NAVD88', resolution: cellM ? `${cellM} m source grid, sampled every ${grid.stepFt} ft` : `Sampled every ${grid.stepFt} ft` } }
+  return { ...grid, heightsFt, lowestM: Math.round(low * 10) / 10, source: { name: 'U.S. Geological Survey, 3D Elevation Program', note: notes.filter(Boolean).join(' '), url: 'https://www.usgs.gov/3d-elevation-program', date, datum: 'NAVD88', resolution: cellM ? `${cellM} m source grid, sampled every ${grid.stepFt} ft` : `Sampled every ${grid.stepFt} ft` } }
 }
 
 const USGS = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples'

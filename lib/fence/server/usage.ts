@@ -56,4 +56,4 @@ export async function usageSince(companyIds: string[], from: string, to: string)
  * List prices per 1,000 from developers.google.com/maps/billing-and-pricing/pricing, read on December 31, 2026. The first
  * 10,000 a month are free for the whole Google account, which this estimate ignores on purpose: it is the upper end.
  */
-export const LIST_PRICE_PER_1000: Partial<Record<Provider, number>> = { 'google-map': 7, 'google-search': 10 }
+export const LIST_PRICE_PER_1000: Partial<Record<Provider, number>> = { 'google-map': 7, 'google-search': 10, 'google-3d': 7 }

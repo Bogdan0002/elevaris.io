@@ -160,6 +160,15 @@ export function readRoute(sketch: Sketch): RouteReading {
   return { points, runs, open, totalFt, gates, unplaced, netFt, outside, issues, ok: runs.length > 0 && !issues.length }
 }
 
+/** The line as plain stretches with the openings left out, for a view that can only show a simple wall. */
+export function wallsOf(route: RouteReading): { from: XY; to: XY }[] {
+  return route.runs.flatMap((run) => {
+    const doors = route.gates.filter((item) => item.run.id === run.id).sort((a, b) => a.fromFt - b.fromFt)
+    const edges = [0, ...doors.flatMap((item) => [item.fromFt, item.toFt]), run.lengthFt]
+    return edges.flatMap((start, i) => (i % 2 === 0 && edges[i + 1] - start > 0.01 ? [{ from: alongRun(run, start), to: alongRun(run, edges[i + 1]) }] : []))
+  })
+}
+
 function findIssues(sketch: Sketch, runs: Run[], gates: PlacedGate[]): Issue[] {
   const issues: Issue[] = []
   const short = runs.filter((run) => run.lengthFt < MIN_RUN_FT - 1e-9)

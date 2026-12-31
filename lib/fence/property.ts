@@ -44,6 +44,8 @@ export interface Terrain {
   rows: number
   /** Feet above the lowest spot of this grid. */
   heightsFt: number[]
+  /** The lowest spot itself, in meters above sea level. Only a map with its own ground needs it. */
+  lowestM?: number
   source: Source & { datum: string; resolution: string }
 }
 

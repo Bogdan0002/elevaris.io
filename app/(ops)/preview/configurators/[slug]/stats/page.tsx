@@ -98,7 +98,7 @@ export default async function StatsPage({ params, searchParams }: { params: { sl
       )}
       <Section title="Services used" hint="All visitors together, ours too.">
         <Rows rows={providers.map(({ provider, used, refused }) => [PROVIDERS[provider], `${used}${refused ? `, ${refused} refused by the limit` : ''}`])} empty="Nothing used in these days." />
-        {providers.length ? <div className="mt-4 border-t border-white/10 pt-4 text-sm"><p>Rough cost, an estimate: ${cost.toFixed(2)}</p><p className={`mt-1 ${soft}`}>List price for map loads ($7 per 1,000) and address searches ($10 per 1,000), read on December 31, 2026. Google’s free monthly amount is not taken off.{providers.some((row) => row.provider === 'google-3d') ? ' 3D surroundings are missing in this sum, because we have no checked price.' : ''} The bill from Google is what counts.</p></div> : null}
+        {providers.length ? <div className="mt-4 border-t border-white/10 pt-4 text-sm"><p>Rough cost, an estimate: ${cost.toFixed(2)}</p><p className={`mt-1 ${soft}`}>List price for map loads and 3D surroundings ($7 per 1,000 each) and address searches ($10 per 1,000), read on December 31, 2026. Google’s free monthly amount is not taken off. The bill from Google is what counts.</p></div> : null}
       </Section>
     </Page>
   )

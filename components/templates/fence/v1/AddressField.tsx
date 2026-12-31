@@ -115,12 +115,12 @@ export function AddressField({ slug, autoFocus, mapKey, onPick, onPlain, track }
           )}
           {state.is === 'busy' && <p>Looking for that address</p>}
           {state.is === 'list' && !matches.length && <p>Nothing found. We only have addresses in Hillsborough County so far. Try the house number and street name, or keep going in the sample yard.</p>}
-          {mapKey && ((state.is === 'list' && !matches.length) || state.is === 'trouble') && <button type="button" className={` ${t.elsewhere}`} onPointerDown={(event) => event.preventDefault()} onClick={() => setGoogle(true)}>Search all US addresses with Google</button>}
+          {mapKey && ((state.is === 'list' && !matches.length) || state.is === 'trouble') && <button type="button" className={`${s.link} ${t.elsewhere}`} onPointerDown={(event) => event.preventDefault()} onClick={() => setGoogle(true)}>Search all US addresses with Google</button>}
           {state.is === 'trouble' && <p>{state.code === 'limited' ? 'That was a lot of searches. Please wait a minute and try again.' : 'The address search isn’t answering right now. You can keep going in the sample yard.'}</p>}
           {state.is === 'list' && matches.length > 0 && <p className={t.credit}>{state.sources.map((source, i) => <span key={source.name}>{i > 0 && ', '}{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> : source.name}{source.license ? ` (${source.license})` : ''}</span>)}</p>}
         </div>
       )}
-      <p id={`${id}-note`} className={t.addressNote}>We look it up in county records and don’t keep it.</p>
+      <p id={`${id}-note`} className={t.addressNote}>We look it up in county records and don’t keep it.{mapKey ? ' Google Maps shows the satellite picture and gets that location.' : ''}</p>
     </form>
   )
 }

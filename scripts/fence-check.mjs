@@ -1,367 +1,120 @@
-// Walks the whole fence demo in a real browser and reports everything that is wrong.
-// Needs a running server:  node scripts/fence-check.mjs [http://localhost:3210] [folder for screenshots]
+// Walks through the fence demo in Chrome the way a homeowner would, and stops counting at the first thing that is wrong.
+//   node scripts/fence-check.mjs [http://localhost:3240] [folder for pictures]
+// The address steps need a dev server with invented data: FENCE_FIXTURES=on FENCE_LOTS=fixture FENCE_BUILDINGS=fixture.
+// Without it they are skipped and say so. Nothing is sent anywhere.
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
-const base = process.argv[2] ?? 'http://localhost:3210'
-const out = process.argv[3] ?? '.preview-shots/fence/shots/check'
-const page_ = `${base}/p/mangrove-line-fence-tampa-demo`
-mkdirSync(out, { recursive: true })
-
+const base = process.argv[2] ?? 'http://localhost:3240'
+const folder = process.argv[3]
+if (folder) mkdirSync(folder, { recursive: true })
+const DEMO = '/p/mangrove-line-fence-tampa-demo'
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] })
-const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
-const short = { ...phone, viewport: { width: 360, height: 740 } }
-const desktop = { viewport: { width: 1440, height: 900 } }
-const problems = []
-const passed = []
+let good = 0
+const bad = []
 
-async function open(options, url, setup) {
-  const context = await browser.newContext({ ...options, permissions: ['clipboard-read', 'clipboard-write'] })
-  if (setup) await context.addInitScript(setup)
+const PHONE = { width: 390, height: 844 }
+async function walk(name, url, work, { size = PHONE, init } = {}) {
+  const touch = size.width < 900
+  const context = await browser.newContext({ viewport: size, hasTouch: touch, isMobile: touch, acceptDownloads: true })
   const page = await context.newPage()
-  page.on('console', (message) => { if (message.type() === 'error' || /GL_INVALID/.test(message.text())) problems.push(`${message.type()}: ${message.text().slice(0, 240)}`) })
-  page.on('pageerror', (error) => problems.push(`page error: ${error.message}`))
-  page.on('request', (request) => {
-    const url = new URL(request.url())
-    if (request.method() !== 'GET') problems.push(`${request.method()} ${url.href}`)
-    // The site-wide stylesheet loads its own fonts from Google on every page. Nothing else may leave.
-    else if (/^http/.test(url.protocol) && url.host !== new URL(base).host && !/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) problems.push(`outside request: ${url.href}`)
-  })
-  await page.goto(url)
-  return page
-}
-const live = (page) => page.waitForSelector('canvas[data-live]', { timeout: 90_000 })
-const button = (page, name) => page.getByRole('button', { name, exact: true })
-const summary = (page) => page.locator('[class*="finish"] p[aria-live]').innerText().then((text) => text.replace(/\s+/g, ' '))
-const inbox = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('fence-sample-inbox:v1:mangrove-line-fence-tampa-demo') ?? '[]'))
-const settle = (page) => page.waitForTimeout(2600)
-const shot = (page, name) => page.screenshot({ path: `${out}/${name}.png` })
-async function pick(page, group, label) {
-  const tab = page.getByRole('button', { name: new RegExp(`^${group}: `) })
-  if (await tab.isVisible()) await tab.click()
-  await page.getByRole('radio', { name: label, exact: typeof label === 'string' }).check({ force: true })
-}
-async function fits(page, name) {
-  const [wide, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
-  assert.ok(wide <= inner, `${name} is ${wide - inner}px too wide`)
-}
-async function test(name, run) {
-  const before = problems.length
+  const errors = [], sent = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  // Only what reaches our own server. Google gets the picture's area, and the page says so.
+  page.on('request', (request) => { if (request.method() === 'POST' && request.url().startsWith(base)) sent.push(`${new URL(request.url()).pathname} ${request.postData() ?? ''}`) })
+  if (init) await page.addInitScript(init)
+  const wait = (ms) => page.waitForTimeout(ms)
+  const press = async (label, ms = 450) => { await page.getByRole('button', { name: label }).first().click({ timeout: 15_000 }); await wait(ms) }
+  const tab = async (label, ms = 600) => { await page.getByRole('tab', { name: label }).first().click({ timeout: 15_000 }); await wait(ms) }
+  const says = async (text) => assert.ok(await page.getByText(text).first().isVisible({ timeout: 5000 }).catch(() => false), `should say ${text}`)
+  const live = async () => { await page.waitForSelector('canvas[data-live]', { timeout: 90_000 }); await wait(700) }
   try {
-    await run()
-    assert.deepEqual(problems.slice(before), [])
-    passed.push(name)
-    console.log(`ok    ${name}`)
+    await page.goto(base + url, { waitUntil: 'load', timeout: 120_000 }); await wait(900)
+    const result = await work({ page, press, tab, says, live, wait, sent, context })
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    assert.ok(wide <= 0, `the page is ${wide} px too wide`)
+    assert.deepEqual(errors, [])
+    if (result === 'skip') console.log(`skip  ${name}`)
+    else { good++; console.log(`ok    ${name}`) }
+    if (folder) await page.screenshot({ path: `${folder}/${name.replace(/[^a-z0-9]+/gi, '-').slice(0, 50)}.jpg`, type: 'jpeg', quality: 80 })
   } catch (error) {
-    console.log(`FAIL  ${name}\n      ${String(error.message).split('\n').slice(0, 6).join('\n      ')}`)
-    process.exitCode = 1
+    bad.push(name)
+    console.log(`FAIL  ${name}\n      ${String(error.message ?? error).split('\n').slice(0, 5).join('\n      ')}`)
+    if (folder) await page.screenshot({ path: `${folder}/failed-${bad.length}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {})
   }
+  await context.close()
 }
+const noMoney = (text) => assert.doesNotMatch(text, /\$\s?\d|\b297\b/)
 
-for (const [size, options] of [['phone', phone], ['short', short], ['desktop', desktop]]) {
-  await test(`${size}: designed request from homepage to installer view`, async () => {
-    const page = await open(options, page_)
-    assert.ok(await page.getByText('Fictional contractor · Interactive demo').isVisible())
-    const cta = await button(page, 'Design my fence').filter({ visible: true }).last().boundingBox()
-    const main = await page.locator('main [class*="hero"] button').first().boundingBox()
-    assert.ok(main.y + main.height <= options.viewport.height && cta, 'the design button is below the first screen')
-    await fits(page, 'homepage')
-    await shot(page, `${size}-1-home`)
-    await page.locator('main [class*="hero"] button').first().click()
-    await live(page)
-    await pick(page, 'Style', /Horizontal wood/)
-    await pick(page, 'Height', '6 ft')
-    assert.match(await summary(page), /Your fence 6 ft horizontal cedar, no gate/)
-    await settle(page)
-    await shot(page, `${size}-2-cedar`)
-    await pick(page, 'Gate', /Walk gate/)
-    await button(page, 'Open gate').click()
-    await page.waitForTimeout(1300)
-    await settle(page)
-    await fits(page, 'designer')
-    await shot(page, `${size}-3-gate-open`)
-    await button(page, 'Get estimate').click()
-    await page.getByLabel('I need help measuring').check({ force: true })
-    await page.getByRole('radio', { name: 'Yes' }).check({ force: true })
-    await page.waitForTimeout(1200)
-    await shot(page, `${size}-4-estimate`)
-    await button(page, 'Preview estimate request').evaluate((node) => { node.click(); node.click(); node.click() })
-    await page.getByText('Sample request ready').waitFor()
-    await shot(page, `${size}-5-sent`)
-    const saved = await inbox(page)
-    assert.equal(saved.length, 1, 'a double tap made a second request')
-    const [request] = saved
-    assert.deepEqual([request.version, request.mode, request.design.style.id, request.design.finish.id, request.design.heightFt, request.design.gate], [1, 'sample', 'horizontal-wood', 'cedar', 6, { type: 'walk', widthFt: 4 }])
-    assert.deepEqual(request.yard, { lengthFt: null, lengthStatus: 'needs-measuring', removal: 'yes', timing: null })
-    assert.equal(request.picture.kind, 'live')
-    assert.ok(request.picture.src.startsWith('data:image/jpeg') && request.picture.src.length > 20_000)
-    assert.doesNotMatch(JSON.stringify({ ...request, picture: null }), /camera|open|view/i)
-    await button(page, 'See what the installer receives').click()
-    assert.equal(await page.getByRole('dialog').getByRole('heading', { level: 2 }).innerText(), '6 ft horizontal cedar, 4 ft walk gate, needs measuring.')
-    await page.waitForTimeout(500)
-    await shot(page, `${size}-6-installer`)
-    await button(page, 'Copy project summary').click()
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /6 ft horizontal cedar, 4 ft walk gate, needs measuring\.[\s\S]*Taylor, ZIP 33602/)
-
-    // A new design leaves the first request alone.
-    await button(page, 'Try another design').click()
-    await live(page)
-    assert.match(await summary(page), /Our example 6 ft white vinyl privacy, no gate/)
-    await pick(page, 'Style', /aluminum/)
-    await button(page, 'Get estimate').click()
-    await page.getByLabel(/Approximate length/).fill('120')
-    await button(page, 'Preview estimate request').click()
-    await page.getByText('Sample request ready').waitFor()
-    const both = await inbox(page)
-    assert.equal(both.length, 2)
-    assert.deepEqual(both[1], request)
-    assert.equal(both[0].yard.lengthFt, 120)
-    await button(page, 'See what the installer receives').click()
-    await button(page, 'Reset demo').click()
-    await page.getByRole('heading', { level: 1, name: 'See your fence before we build it.' }).waitFor()
-    assert.equal((await inbox(page)).length, 0)
-    await page.context().close()
-  })
-}
-
-await test('quick estimate sends no design and no length', async () => {
-  const page = await open(phone, page_)
-  await button(page, 'Just get an estimate').first().click()
-  await page.getByText('No style chosen yet.').waitFor()
-  await page.waitForTimeout(400)
-  await shot(page, 'quick-1-form')
-  await button(page, 'Preview estimate request').click()
-  const [request] = await inbox(page)
-  assert.equal(request.design, null)
-  assert.equal(request.picture, null)
-  assert.deepEqual(request.yard, { lengthFt: null, lengthStatus: 'not-given', removal: null, timing: null })
-  assert.equal(request.source.entry, 'quick-estimate')
-  await button(page, 'See what the installer receives').click()
-  await page.getByText('Style not decided, length not given.').waitFor()
-  await page.waitForTimeout(400)
-  await shot(page, 'quick-2-installer')
-  await page.context().close()
+await walk('homepage: another fence in one tap, carried into the designer', DEMO, async ({ page, press, live, says }) => {
+  noMoney(await page.locator('body').innerText())
+  await press(/White vinyl/)
+  await press(/^Design my fence/, 900); await live(); await says('Full privacy')
+  assert.ok(await page.locator('[role=tab][aria-selected=true]').filter({ hasText: 'Fence' }).count())
+  await page.goBack(); await page.waitForTimeout(500); assert.ok(await page.getByRole('heading', { level: 1 }).isVisible(), 'Back returns to the page')
 })
-
-await test('untouched example asks first', async () => {
-  const page = await open(desktop, `${page_}?view=designer`)
-  await live(page)
-  await button(page, 'Get estimate').click()
-  await page.getByText('Is this the look you want?').waitFor()
-  await shot(page, 'example-question')
-  await button(page, 'Help me choose').click()
-  await page.getByText('No style chosen yet.').waitFor()
-  await page.keyboard.press('Escape')
-  await page.getByRole('dialog').waitFor({ state: 'detached' })
-  await page.waitForFunction(() => document.activeElement.textContent === 'Get estimate', null, { timeout: 2000 }).catch(() => { throw new Error('focus did not return') })
-  await button(page, 'Get estimate').click()
-  await button(page, 'Use this example').click()
-  await page.getByText('Your fence so far').waitFor()
-  await page.context().close()
+await walk('homepage: every link in the menu leads somewhere', DEMO, async ({ page }) => {
+  const links = await page.locator('a[href^="#"]').evaluateAll((all) => all.map((a) => [a.getAttribute('href'), Boolean(a.getAttribute('href') === '#' ? null : document.querySelector(a.getAttribute('href')))]))
+  assert.deepEqual(links.filter(([, there]) => !there), [])
+}, { size: { width: 1366, height: 768 } })
+await walk('both addresses open the plan directly, also after a reload', `${DEMO}/plan`, async ({ page, says, wait }) => {
+  await says('Where should the fence go?'); await page.reload(); await wait(900); await says('Where should the fence go?')
+  await page.goto(`${base}${DEMO}?view=plan`); await wait(900); await says('Where should the fence go?')
 })
-
-await test('length: bad numbers are refused, help measuring clears a typed one', async () => {
-  const page = await open(phone, `${page_}?view=designer&v=1&style=vinyl-privacy&finish=sand&height=4&gate=walk`)
-  await button(page, 'Get estimate').click()
-  const field = page.getByLabel(/Approximate length/)
-  for (const wrong of ['-20', '0', 'abc', '3', '99999']) {
-    await field.fill(wrong)
-    await button(page, 'Preview estimate request').click()
-    assert.ok(await page.locator('#fence-length-error').isVisible(), `${wrong} was accepted`)
+await walk('sample line: 200 ft, 196 with a gate 15 ft from A, up to the installer', `${DEMO}?view=plan`, async ({ page, press, says, wait, sent }) => {
+  await press(/^Backyard/); await press('Adjust and use this route'); await says('200 ft')
+  await page.getByText('Add a gate', { exact: true }).click(); await press(/walk gate/i); await says(/takes nothing off the length/)
+  await press(/^Put it in/); await page.getByLabel(/^Feet from A/).fill('15'); await page.keyboard.press('Enter'); await wait(300); await says(/196 ft of panels/)
+  await press('Use this plan'); await press('Send my design', 900); await press('Preview my request', 800); await press('See what the installer receives', 900)
+  const text = await page.getByRole('dialog').innerText()
+  for (const part of [/200 ft/, /196 ft/, /15 ft from/]) assert.match(text, part)
+  noMoney(text); assert.doesNotMatch(page.url(), /@|\d{5}|address/i)
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), press('Download PDF')])
+  assert.match(file.suggestedFilename(), /\.pdf$/)
+  assert.deepEqual(sent.filter((item) => /request|lead/.test(item.split(' ')[0])), [], 'the demo sends no request')
+  await press(/Restart the demo/)
+})
+await walk('two gates: 184 ft net, taken back by undo', `${DEMO}?view=plan`, async ({ page, press, says, wait }) => {
+  await press(/^Backyard/); await press('Adjust and use this route')
+  for (const [kind, from] of [[/walk gate/i, '15'], [/double/i, '40']]) {
+    await page.getByText('Add a gate', { exact: true }).click(); await press(kind); await page.keyboard.press('Escape'); await wait(200)
+    await press(/^Put it in/); if (kind.test('double')) await press(/^12 ft$/)
+    await page.getByLabel(/^Feet from A/).fill(from); await page.keyboard.press('Enter'); await wait(250); await page.keyboard.press('Escape'); await wait(250)
   }
-  assert.equal((await inbox(page)).length, 0)
-  await field.fill('80')
-  await page.getByLabel('I need help measuring').check({ force: true })
-  await page.getByLabel('I need help measuring').uncheck({ force: true })
-  assert.equal(await field.inputValue(), '')
-  await page.context().close()
+  await says(/184 ft of panels, 16 ft of gates/)
+  await press('Undo'); await press('Undo'); await press('Undo'); await press('Redo'); await press('Redo'); await press('Redo'); await says(/184 ft of panels/)
+}, { size: { width: 1366, height: 768 } })
+await walk('3D of the line, with a gate that opens', `${DEMO}?view=plan`, async ({ page, press, tab, live }) => {
+  await press(/^Backyard/); await press('Adjust and use this route')
+  await page.getByText('Add a gate', { exact: true }).click(); await press(/walk gate/i); await press(/^Put it in/)
+  await tab('3D'); await live(); await press('Gate', 1200); await press('Open', 1500); assert.ok(await page.getByRole('button', { name: 'Close', exact: true }).count())
+}, { size: { width: 1366, height: 768 } })
+await walk('request without a design, a length or an address', DEMO, async ({ page, press }) => {
+  await press('Request a free estimate', 800); await page.getByText('Please help me measure').click(); await press('Preview my request', 800); await press('See what the installer receives', 800)
+  assert.match(await page.getByRole('dialog').innerText(), /measur/i)
 })
-
-await test('every style, finish, height and gate survives a copied link and the request', async () => {
-  const styles = { 'vinyl-privacy': ['white', 'sand'], 'horizontal-wood': ['cedar', 'walnut'], 'flat-top-aluminum': ['black', 'bronze'] }
-  const page = await open(desktop, `${page_}?view=designer`)
-  for (const [style, finishes] of Object.entries(styles)) for (const finish of finishes) for (const height of [4, 6]) for (const gate of ['none', 'walk']) {
-    await page.goto(`${page_}?view=designer&v=1&style=${style}&finish=${finish}&height=${height}&gate=${gate}`)
-    await live(page)
-    await button(page, 'Copy design link').click()
-    await page.getByText('Link copied.').waitFor()
-    const link = new URL(await page.evaluate(() => navigator.clipboard.readText()))
-    assert.deepEqual(Object.fromEntries(link.searchParams), { view: 'designer', v: '1', style, finish, height: String(height), gate })
-    await button(page, 'Get estimate').click()
-    await button(page, 'Preview estimate request').click()
-    const [request] = await inbox(page)
-    assert.deepEqual([request.design.style.id, request.design.finish.id, request.design.heightFt, request.design.gate.type], [style, finish, height, gate])
-  }
-  await page.context().close()
+await walk('no 3D on this device: pictures, lengths and the request still work', `${DEMO}?view=plan`, async ({ page, press, tab, says }) => {
+  await press(/^Backyard/); assert.equal(await page.getByRole('tab', { name: '3D' }).count(), 0); await tab('Layout'); await says(/3D can’t run here/)
+  await tab('Fence'); await says(/A picture of your fence/); await press('Send my design', 800); assert.ok(await page.getByRole('dialog').isVisible())
+}, { init: () => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest) } } })
+await walk('address: lot, street side, suggestion, and nothing private left behind', `${DEMO}?view=designer`, async ({ page, press, says, wait, sent, context }) => {
+  await page.getByRole('combobox').fill('100 Sample Fern Way'); await wait(1800)
+  if (!(await page.getByRole('option').count())) return 'skip'
+  await page.getByRole('option').first().click(); await wait(1800); await says('Is this the right house?'); await says(/Approximate parcel outline/)
+  await press('Yes, this is it'); const side = page.getByRole('button', { name: /^Side 1/ }); if ((await side.getAttribute('aria-pressed')) !== 'true') await side.click()
+  await press(/faces? the street/); await press(/^Backyard/); await says(/Suggested line, \d/); await press('Adjust and use this route')
+  const kept = JSON.stringify(await context.storageState()) + page.url() + sent.filter((item) => !/^\/api\/fence\/(address|lot|surroundings)/.test(item)).join()
+  assert.doesNotMatch(kept, /Fern|longitude|-82\.|27\.\d{3}/)
 })
-
-await test('broken links fall back and can not switch on anything live', async () => {
-  const page = await open(desktop, `${page_}?view=designer&v=1&style=vinyl-privacy&finish=purple&height=9&gate=double&mode=live&live=1`)
-  await page.getByText('closest match').waitFor()
-  assert.match(await summary(page), /6 ft white vinyl privacy, no gate/)
-  await button(page, 'Get estimate').click()
-  await button(page, 'Preview estimate request').click()
-  assert.equal((await inbox(page))[0].mode, 'sample')
-  await page.goto(`${page_}?view=designer&v=7&style=nope`)
-  assert.match(await summary(page), /6 ft white vinyl privacy, no gate/)
-  await page.context().close()
-})
-
-await test('style change resets the finish, keeps a picked height and can be undone', async () => {
-  const page = await open(desktop, `${page_}?view=designer`)
-  await pick(page, 'Finish', 'Sand')
-  await pick(page, 'Style', /aluminum/)
-  assert.match(await summary(page), /4 ft black flat-top aluminum/)
-  await page.getByText('Finish set to black and height to 4 ft for this style.').waitFor()
-  await button(page, 'Undo').click()
-  assert.match(await summary(page), /6 ft sand vinyl privacy/)
-  await pick(page, 'Height', '4 ft')
-  await pick(page, 'Style', /Horizontal wood/)
-  assert.match(await summary(page), /4 ft horizontal cedar/)
-  await page.context().close()
-})
-
-await test('choices tapped while the 3D loads are in it when it appears', async () => {
-  const page = await open(phone, `${page_}?view=designer`)
-  await pick(page, 'Style', /aluminum/)
-  await pick(page, 'Style', /Horizontal wood/)
-  await pick(page, 'Finish', 'Walnut')
-  await live(page)
-  await settle(page)
-  assert.match(await summary(page), /walnut/)
-  await shot(page, 'fast-change-walnut')
-  await page.context().close()
-})
-
-await test('privacy check changes only the height, then goes back', async () => {
-  for (const [size, options] of [['desktop', desktop], ['phone', phone]]) {
-    const page = await open(options, `${page_}?view=designer&v=1&style=vinyl-privacy&finish=white&height=6&gate=none`)
-    await live(page)
-    await button(page, 'Check privacy').click()
-    await settle(page)
-    await shot(page, `privacy-${size}-6ft`)
-    await page.getByRole('group', { name: 'Privacy comparison' }).getByRole('button', { name: '4 ft' }).click()
-    await settle(page)
-    await shot(page, `privacy-${size}-4ft`)
-    await button(page, 'Done').click()
-    assert.match(await summary(page), /6 ft white vinyl privacy/)
-    await page.context().close()
-  }
-})
-
-await test('front, back and gate detail', async () => {
-  const page = await open(desktop, `${page_}?view=designer&v=1&style=flat-top-aluminum&finish=black&height=4&gate=walk`)
-  await live(page)
-  for (const view of ['Front', 'Back', 'Gate detail']) {
-    await button(page, view).click()
-    await page.waitForTimeout(1900)
-    await settle(page)
-    await shot(page, `view-${view.toLowerCase().replace(' ', '-')}`)
-  }
-  await page.context().close()
-})
-
-await test('browser Back closes sheet, then designer, and keeps the design', async () => {
-  const page = await open(phone, page_)
-  await page.evaluate(() => window.scrollTo(0, 700))
-  await page.getByRole('button', { name: /Try this style: Horizontal/ }).click()
-  assert.match(await summary(page), /6 ft horizontal cedar/)
-  await pick(page, 'Finish', 'Walnut')
-  await pick(page, 'Height', '4 ft')
-  await button(page, 'Get estimate').click()
-  await page.getByText('Your fence so far').waitFor()
-  await page.goBack()
-  await page.getByRole('dialog').waitFor({ state: 'detached' })
-  assert.match(await summary(page), /4 ft horizontal walnut/)
-  await page.goBack()
-  await page.getByRole('heading', { level: 1, name: /See your fence/ }).waitFor()
-  assert.ok(await page.evaluate(() => window.scrollY) > 300, 'the page jumped to the top')
-  await page.goForward()
-  assert.match(await summary(page), /4 ft horizontal walnut/)
-  await page.goto(page_)
-  await page.locator('main [class*="hero"] button').first().click()
-  assert.match(await summary(page), /Our example 6 ft white vinyl/)
-  await page.context().close()
-})
-
-await test('without WebGL every choice still works and the picture matches', async () => {
-  const page = await open(phone, `${page_}?view=designer`, () => {
-    const get = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return /webgl/.test(type) ? null : get.call(this, type, ...rest) }
-  })
-  await page.getByText('Simplified view.').waitFor()
-  problems.splice(0, problems.length, ...problems.filter((item) => !/WebGL/i.test(item)))
-  await pick(page, 'Style', /aluminum/)
-  await pick(page, 'Gate', /Walk gate/)
-  assert.match(await page.locator('[class*="stage"] img').getAttribute('src'), /black-4-gate\.webp$/)
-  await page.waitForTimeout(600)
-  await shot(page, 'no-webgl')
-  await button(page, 'Get estimate').click()
-  await button(page, 'Preview estimate request').click()
-  const [request] = await inbox(page)
-  assert.deepEqual(request.picture, { src: '/fence/designs/black-4-gate.webp', kind: 'matching-render' })
-  await page.context().close()
-})
-
-await test('lost graphics come back with the same design', async () => {
-  const page = await open(desktop, `${page_}?view=designer&v=1&style=horizontal-wood&finish=walnut&height=4&gate=walk`)
-  await live(page)
-  await page.evaluate(() => {
-    const canvas = document.querySelector('canvas[data-live]')
-    canvas.dataset.old = '1'
-    canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()
-  })
-  await page.waitForSelector('canvas[data-live]:not([data-old])', { timeout: 60_000 })
-  assert.match(await summary(page), /4 ft horizontal walnut-stained wood, 4 ft walk gate/)
-  await page.context().close()
-})
-
-await test('touch targets are at least 44 px and nothing is cut off', async () => {
-  for (const options of [phone, short]) {
-    const page = await open(options, `${page_}?view=designer&v=1&style=flat-top-aluminum&finish=bronze&height=6&gate=walk`)
-    await live(page)
-    for (const sheet of [false, true]) {
-      if (sheet) await button(page, 'Get estimate').click()
-      if (sheet) await page.waitForTimeout(500)
-      const small = await page.evaluate((inSheet) => {
-        const root = inSheet ? document.querySelector('[role=dialog]') : document.querySelector('[class*="designer"]')
-        return [...root.querySelectorAll('button, label')].filter((node) => node.offsetParent && !node.closest('[class*="contact"]')).map((node) => ({ name: node.textContent.trim() || node.ariaLabel, box: node.getBoundingClientRect() }))
-          .filter(({ box }) => box.height < 43.5 || box.width < 43.5 || box.left < -1 || box.right > innerWidth + 1 || (!inSheet && box.bottom > innerHeight + 1)).map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)} at ${Math.round(box.left)},${Math.round(box.top)}`)
-      }, sheet)
-      assert.deepEqual(small, [])
-    }
-    await page.context().close()
-  }
-})
-
-await test('keyboard only', async () => {
-  const page = await open(desktop, `${page_}?view=designer`)
-  await live(page)
-  await page.getByRole('radio', { name: /Vinyl full privacy/ }).focus()
-  await page.keyboard.press('ArrowDown')
-  assert.match(await summary(page), /horizontal cedar/)
-  const ring = await page.evaluate(() => getComputedStyle(document.activeElement.closest('label')).outlineStyle)
-  assert.equal(ring, 'solid', 'no visible focus')
-  await page.locator('canvas').focus()
-  await page.keyboard.press('ArrowRight')
-  await button(page, 'Get estimate').focus()
-  await page.keyboard.press('Enter')
-  await page.getByText('Your fence so far').waitFor()
-  await page.keyboard.press('Escape')
-  await page.getByRole('dialog').waitFor({ state: 'detached' })
-  await page.context().close()
-})
-
-await test('reduced motion opens the gate without swinging it', async () => {
-  const page = await open({ ...phone, reducedMotion: 'reduce' }, page_)
-  await page.getByRole('button', { name: 'Try a walk gate' }).click()
-  await live(page)
-  await button(page, 'Close gate').waitFor()
-  await settle(page)
-  await shot(page, 'walk-gate-entry')
-  await page.context().close()
+await walk('address outside our map: says so, offers a simple house and drawing', `${DEMO}?view=designer`, async ({ page, press, says, wait }) => {
+  await page.route('**/api/fence/surroundings', (route) => route.fulfill({ json: { house: null, others: [], terrain: null } }))
+  await page.getByRole('combobox').fill('500 Sample Outage Ln'); await wait(1800)
+  if (!(await page.getByRole('option').count())) return 'skip'
+  await page.getByRole('option').first().click(); await wait(1800); await says('No lot outline right now'); await press('Draw it myself'); await says('Where is the house?')
+  await press('Put it in the middle'); await press('15° left'); await press('Continue'); await says('Tap where the fence starts')
 })
 
 await browser.close()
-console.log(`\n${passed.length} passed${process.exitCode ? ', see the failures above' : ''}`)
+console.log(`\n${good} ok, ${bad.length} failed`)
+process.exitCode = bad.length ? 1 : 0

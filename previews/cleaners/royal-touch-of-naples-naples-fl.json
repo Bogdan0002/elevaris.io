@@ -1,0 +1,74 @@
+{
+  "trade": "window-cleaning",
+  "slug": "royal-touch-of-naples-naples-fl",
+  "business": {
+    "name": "Royal Touch of Naples LLC",
+    "city": "Naples",
+    "state": "FL",
+    "phone": "(239) 330-3880",
+    "address": "406 Glades Blvd, Naples, FL 34112",
+    "email": "royaltouchofnaples@gmail.com",
+    "placeId": "ChIJNU1gqCTFwogRaSj_lphqKBI",
+    "rating": 4.9,
+    "reviewCount": 32,
+    "hours": "By appointment only",
+    "mobile": true
+  },
+  "areas": ["Naples", "Bonita Springs", "Marco Island"],
+  "look": {
+    "base": "linen",
+    "brand": "#1A1814",
+    "palette": { "paper": "#FBF8F3", "block": "#1A1814", "pop": "#B09159" },
+    "font": "classic",
+    "layout": "poster",
+    "logo": "previews/assets/royal-touch-logo-ink.png"
+  },
+  "hero": {
+    "photo": "previews/assets/royal-touch-house.jpg",
+    "lines": ["Give Your Property", "the *Royal Touch.*"],
+    "text": "Salt film on the glass, and the lanai floor has gone gray. We wash windows and outdoor surfaces in Naples, Bonita Springs and Marco Island. Try the squeegee, then tell us what needs doing.",
+    "button": "Clean this window"
+  },
+  "services": [
+    { "topic": "inside-out", "name": "Interior and Exterior Windows", "text": "We wash both sides of the glass with purified water and a carbon fiber pole, from the sliders to the high panes over the entry." },
+    { "topic": "other", "name": "Pressure and Soft Washing", "text": "Driveways take harder water. Siding, screens and painted surfaces get a softer wash so the dirt, algae and mildew come off." },
+    { "topic": "other", "name": "Driveways and Sidewalks", "text": "Tire marks, sand and the dark band along the curb. We wash the drive and the walk up to the front door." },
+    { "topic": "other", "name": "Pool Decks and Lanais", "text": "The lanai floor and the pool deck collect mildew in the shade. We wash the pavers, the screen frame and the glass around them." },
+    { "topic": "other", "name": "Paver Sanding and Sealing", "text": "After the wash, joints that have lost sand get fresh sand, then a seal so the patio keeps its color longer." },
+    { "topic": "storefront", "name": "Commercial Exterior Cleaning", "text": "Storefront glass, entry doors and the path out front. Tell us if this is an office, a restaurant, a hotel or an HOA building." },
+    { "topic": "other", "name": "Patios, Fences and Siding", "text": "Green film on the fence, dull siding, a patio that no longer matches the house. We wash those surfaces with the right pressure." },
+    { "topic": "other", "name": "Gutter Cleaning", "text": "Leaves and grit sit in the trough and spill over the edge when it rains. We clear the gutters while we are already at the house." }
+  ],
+  "about": {
+    "title": ["Naples, Bonita Springs", "and Marco Island"],
+    "text": [
+      "Royal Touch of Naples LLC is a family-operated, veteran-owned company that opened in Naples in 2021. We come to homes, lanais, offices and HOA buildings in Naples, Bonita Springs and Marco Island. Work is by appointment only.",
+      "Robbie and the crew wash the glass, then the surfaces around it: the driveway, the lanai, the pool deck and the pavers. Tell us the property, what you see, and the day you want us there."
+    ],
+    "photo": 256
+  },
+  "facts": ["We come to the property", "Windows and exterior washing", "Naples, Bonita, Marco Island", "4.9 from 32 Google reviews"],
+  "problems": [
+    { "topic": "inside-out", "says": "The sliders look cloudy again." },
+    { "topic": "other", "says": "The driveway is gray, not tan." },
+    { "topic": "other", "says": "The lanai floor feels grimy." },
+    { "topic": "storefront", "says": "The front glass shows every print." }
+  ],
+  "gallery": [255, 257, 223, 235, 203],
+  "closing": "What should we look at first?",
+  "slogan": "Glass, lanai and driveway, washed on the day you booked.",
+  "demo": {
+    "request": "Lanai glass is cloudy and the driveway is gray. Two stories in Naples.",
+    "question": "How many windows, and what else needs washing?",
+    "reply": "About 20 windows, inside and out. The lanai and driveway too."
+  },
+  "brief": {
+    "show": ["4.9", "32", "Naples", "Bonita Springs", "Marco Island"],
+    "avoid": ["car detailing", "roof cleaning"]
+  },
+  "verified": [
+    "Request: family-operated, veteran-owned, opened in 2021",
+    "royaltouchofnaples.com: by appointment only, phone (239) 330-3880, email, Naples, Bonita Springs, Marco Island",
+    "Google Maps Place ID ChIJNU1gqCTFwogRaSj_lphqKBI: 4.9 from 32 reviews, 406 Glades Blvd, Naples, FL 34112"
+  ]
+}

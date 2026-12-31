@@ -1,0 +1,67 @@
+{
+  "trade": "mechanic",
+  "slug": "ajam-mobile-mechanic-terre-haute-in",
+  "business": {
+    "name": "AJAM Mobile Mechanic",
+    "city": "Terre Haute",
+    "state": "IN",
+    "phone": "(812) 281-0799",
+    "placeId": "ChIJv5SIAedlbYgRqV0Qh5vj8y8",
+    "hours": "Open Saturday through Thursday, 7:00 AM to 3:00 PM. Sunday is included.",
+    "mobile": true
+  },
+  "areas": ["Terre Haute", "West Terre Haute", "Seelyville", "Riley"],
+  "look": {
+    "base": "steel",
+    "brand": "#FF5A1F",
+    "palette": { "paper": "#12161A", "block": "#FF5A1F", "pop": "#F2F4F6" },
+    "font": "industrial",
+    "wordmark": { "shape": "shield", "letters": "AJ", "icon": "Car", "top": "AJAM", "bottom": "Mobile Mechanic" }
+  },
+  "hero": {
+    "photo": 28942186,
+    "lines": ["It died in the driveway.", "*We'll come to it.*"],
+    "text": "Clicks, a warning light, or brakes that grind, and the car is still at home or at work. Call, or show us the problem. Add the year, make, model and where it is parked.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "no-start", "name": "Starting and Charging", "text": "Clicks, a slow crank, or a battery that dies overnight. We test the battery, starter and alternator before any of them gets replaced." },
+    { "topic": "light", "name": "Engine Diagnostics", "text": "A warning light is a place to start. We read the codes, then check what actually set the light off." },
+    { "topic": "brakes", "name": "Brake Repairs", "text": "Squeal, grind, or a pedal that goes soft. We look at pads, rotors and the lines before we talk about parts." },
+    { "topic": "maintenance", "name": "Oil and Maintenance", "text": "Oil, filters and the fluids that are due. Easier in the driveway than giving up a morning to get across town." },
+    { "topic": "engine", "name": "Engine and General Repair", "text": "A miss, a loss of power, or something that only happens when it is hot. Tell us when it started and what the car does." },
+    { "topic": "inspection", "name": "Electrical Troubleshooting", "text": "Lights, a dead dash, or a circuit that cuts in and out. We trace it at the vehicle instead of guessing from a description." },
+    { "topic": "no-start", "name": "Battery Replacement", "text": "If the battery will not hold a charge, we can replace it where the car sits. You do not have to get it to a parts counter first." }
+  ],
+  "about": {
+    "title": ["We come to", "the vehicle"],
+    "text": [
+      "AJAM Mobile Mechanic works from Terre Haute and comes to the car at a home, a workplace or wherever it is parked. There is no waiting room, and nobody has to find a ride to a shop.",
+      "We also go to West Terre Haute, Seelyville, Riley and nearby neighborhoods when the day allows. Tell us the year, make and model, what it is doing, and the address where it is sitting."
+    ],
+    "photo": 32282233
+  },
+  "facts": ["We come to the vehicle", "Home, work or where it sits", "Terre Haute and nearby", "Saturday through Thursday"],
+  "problems": [
+    { "topic": "no-start", "says": "It clicks in the driveway and will not crank." },
+    { "topic": "brakes", "says": "The brakes grind when I stop at the light." },
+    { "topic": "light", "says": "A warning light came on this morning." },
+    { "topic": "engine", "says": "It started missing on the way to work." }
+  ],
+  "gallery": [29149427, 30470930, 34277923, 190574, 17575475],
+  "closing": "Where is the vehicle parked?",
+  "slogan": "Repair at the driveway, the lot or the curb.",
+  "demo": {
+    "request": "It just clicks. 2016 Silverado, parked at work in Terre Haute.",
+    "question": "What's it doing, and where is it parked?",
+    "reply": "2016 Silverado. It just clicks. It's in the lot at work."
+  },
+  "brief": {
+    "show": ["Terre Haute", "Saturday", "Sunday", "West Terre Haute"],
+    "avoid": ["24/7", "walk-in", "Tippecanoe"]
+  },
+  "verified": [
+    "Google Maps Place ID ChIJv5SIAedlbYgRqV0Qh5vj8y8: AJAM Mobile Mechanic, phone (812) 281-0799",
+    "Request: Saturday through Thursday, 7:00 AM-3:00 PM. Friday hours not stated on the page."
+  ]
+}

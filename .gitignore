@@ -51,3 +51,7 @@ Thumbs.db
 
 # screenshots made by scripts/preview.ts
 /.preview-shots/
+
+# server logs and the Supabase tool's own files
+/.next-*.log
+/supabase/.temp/

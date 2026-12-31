@@ -1,0 +1,71 @@
+{
+  "trade": "mechanic",
+  "slug": "fords-speed-shop-ardmore-ok",
+  "business": {
+    "name": "Ford's Speed Shop LLC",
+    "city": "Ardmore",
+    "state": "OK",
+    "phone": "(580) 224-1113",
+    "address": "576 Case Circle, Ardmore, OK 73401",
+    "placeId": "ChIJ6frMgxQvTYYRTYERT5L3fVQ",
+    "rating": 5,
+    "reviewCount": 45,
+    "hours": "Monday to Friday: 9 AM to 5 PM, Saturday: Closed, Sunday: Closed"
+  },
+  "areas": ["Ardmore", "Lone Grove", "Marietta", "Madill", "Davis"],
+  "look": {
+    "base": "navy",
+    "brand": "#E0A33A",
+    "palette": { "paper": "#161C22", "block": "#D24A28", "pop": "#4E86B4" },
+    "font": "sport",
+    "logo": "previews/assets/fords-speed-shop-logo.png"
+  },
+  "hero": {
+    "photo": "previews/assets/fords-speed-shop-hero.jpg",
+    "lines": ["The old truck", "still has to *run.*"],
+    "text": "It grinds, runs hot or will not start before the drive to Lone Grove or Madill. Tap the truck, tell us the year and model, and ask for a repair or an upgrade quote.",
+    "button": "Show us the problem"
+  },
+  "services": [
+    { "topic": "brakes", "name": "Brakes and Upgrades", "text": "Squeal, grind or a soft pedal. Pads, rotors and calipers get checked first. Performance brake upgrades are quoted from the car you drive." },
+    { "topic": "engine", "name": "Engine Diagnostics", "text": "A miss, a stumble, a fuel smell or an oil leak. We find what the engine is doing before parts go on." },
+    { "topic": "steering", "name": "Steering and Suspension", "text": "A pull, a clunk or a truck that wanders on the highway. Stock repairs and aftermarket suspension upgrades both start with a look underneath." },
+    { "topic": "no-start", "name": "Starting and Charging", "text": "Electrical faults, one click, a slow crank or a battery that dies overnight. Starter, alternator and battery are tested first." },
+    { "topic": "cooling", "name": "Cooling and Radiators", "text": "The needle climbs in Ardmore heat, or there is coolant under the front end. Radiators, hoses and water pumps get checked." },
+    { "topic": "maintenance", "name": "Oil and Maintenance", "text": "Oil changes, tune-ups, and transmission fluid and filter service. Differential and transfer case fluid too, when the miles call for it." },
+    { "topic": "exhaust", "name": "Exhaust Upgrades", "text": "A leak, a drone, or an aftermarket exhaust you want fitted. Tell us the vehicle and the sound or problem you are after." }
+  ],
+  "about": {
+    "title": ["Case Circle,", "in Ardmore"],
+    "text": [
+      "Ford's Speed Shop is a family-owned shop at 576 Case Circle. Cars, pickups, SUVs and classics come in from Ardmore, Lone Grove, Marietta, Madill and Davis, across Carter, Love and Murray counties.",
+      "The work is mechanical: repairs, maintenance and practical upgrades. Bring the year, the model and what it is doing, or send that from this page."
+    ],
+    "photo": 28942186
+  },
+  "facts": ["5.0 from 45 reviews", "BBB accredited, A-", "Family-owned in Ardmore", "Open Monday to Friday"],
+  "problems": [
+    { "topic": "brakes", "says": "The brakes grind on the way into town." },
+    { "topic": "no-start", "says": "The truck just clicks." },
+    { "topic": "cooling", "says": "It runs hot on the highway." },
+    { "topic": "exhaust", "says": "I want a louder exhaust." }
+  ],
+  "gallery": [34277923, 30470930, 32282233, 17575475, 29149427],
+  "closing": "What is it doing?",
+  "slogan": "Repairs and practical upgrades in Ardmore.",
+  "demo": {
+    "request": "Brakes grind and I want them checked. 1968 pickup.",
+    "question": "What do you drive, and what is it doing?",
+    "reply": "My pickup grinds when I stop. Can I get a quote this week?"
+  },
+  "verified": [
+    "Family-owned: the customer request says Ford's Speed Shop LLC is a family-owned shop.",
+    "BBB accredited with an A- rating: the customer request and the BBB profile for Ford's Speed Shop LLC.",
+    "5.0 from 45 Google reviews: the customer request. Some directories showed a lower review count, and the request wins.",
+    "Hours Monday to Friday, 9 AM to 5 PM, Saturday and Sunday closed: the customer request and the BBB profile."
+  ],
+  "brief": {
+    "show": ["5.0", "45", "Ardmore", "BBB", "A-", "family", "Case Circle", "Sunday", "Carter"],
+    "avoid": ["restoration", "engine build", "alignment", "collision"]
+  }
+}

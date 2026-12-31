@@ -1,0 +1,128 @@
+{
+  "trade": "air-duct",
+  "slug": "squeaky-clean-dryer-vent-cleaning-palm-harbor-fl",
+  "business": {
+    "name": "Squeaky Clean Dryer Vent Cleaning LLC",
+    "city": "Palm Harbor",
+    "state": "FL",
+    "phone": "(727) 459-8810",
+    "mobile": true,
+    "placeId": "ChIJL-yXR-4hTyARJOhGcArwi2g",
+    "rating": 5,
+    "reviewCount": 11,
+    "hours": "Monday–Friday 8 AM–10:30 PM; Saturday–Sunday 9 AM–10:30 PM"
+  },
+  "areas": [
+    "Palm Harbor",
+    "Clearwater",
+    "Dunedin",
+    "Tarpon Springs",
+    "Oldsmar",
+    "Safety Harbor"
+  ],
+  "look": {
+    "base": "mist",
+    "brand": "#0B1F3A",
+    "palette": {
+      "paper": "#F7FBFC",
+      "block": "#0B1F3A",
+      "pop": "#2EC4C6"
+    },
+    "font": "classic",
+    "layout": "split",
+    "wordmark": {
+      "shape": "plate",
+      "letters": "SC",
+      "top": "Squeaky Clean",
+      "bottom": "Dryer Vent Cleaning"
+    }
+  },
+  "hero": {
+    "photo": 268,
+    "lines": [
+      "Two rounds",
+      "for one *load?*"
+    ],
+    "text": "The dryer runs and the clothes are still damp. Pull the lint out on this page, then send the ZIP code and a time that works. John comes to the house.",
+    "button": "Pull the lint out"
+  },
+  "services": [
+    {
+      "topic": "dryer",
+      "name": "Dryer Vent Cleaning",
+      "text": "Lint packs the hose behind the dryer and the line out to the wall or the roof. We pull it out from the dryer to the outside vent and show you what came out."
+    },
+    {
+      "topic": "ducts",
+      "name": "Air Duct Cleaning",
+      "text": "Dust sits in the runs above the ceiling and in the returns. We brush the ducts and use dry vapor steam on the vent and duct lines, then sanitize them."
+    },
+    {
+      "topic": "other",
+      "name": "Dryer Vent Installation",
+      "text": "A crushed hose or a vent that never ran straight will slow the dryer. Tell us where the dryer sits and where the line leaves the house."
+    },
+    {
+      "topic": "vents",
+      "name": "Duct Repair",
+      "text": "A torn flex line or a loose joint dumps air into the attic. We look at the run, the joints and the vents, and repair or replace the piece that failed."
+    },
+    {
+      "topic": "furnace",
+      "name": "HVAC Maintenance",
+      "text": "Weak air at the far bedroom often starts at the system and the ducts together. Tell us what the AC is doing and which rooms feel short on air."
+    },
+    {
+      "topic": "other",
+      "name": "Washer and Dryer Repair",
+      "text": "The dryer still runs, but the load stays wet, or the washer stops mid cycle. Say what the machine is doing and we will look at it at the house."
+    },
+    {
+      "topic": "other",
+      "name": "Appliance Maintenance",
+      "text": "A washer, dryer or other appliance that has started acting up. Tell us the machine and what changed, and John will come take a look."
+    }
+  ],
+  "problems": [
+    { "topic": "dryer", "says": "The dryer needs two rounds." },
+    { "topic": "dryer", "says": "The dryer says check the vent." },
+    { "topic": "ducts", "says": "The far bedroom never cools." },
+    { "topic": "other", "says": "The washer stops mid cycle." }
+  ],
+  "about": {
+    "title": [
+      "From Palm Harbor",
+      "across Pinellas"
+    ],
+    "text": [
+      "John Rizk works out of Palm Harbor and drives to homes around Pinellas County. He owns the company and does the work himself. It started in 2023, and he has more than 20 years in the trade.",
+      "Most calls start with a dryer that takes too long, or rooms that never get enough air. We come to the house, clear the line, and show you the before and after. Monday to Friday we work 8 AM to 10:30 PM. Saturday and Sunday, 9 AM to 10:30 PM."
+    ],
+    "photo": 243
+  },
+  "facts": [
+    "5.0 from 11 Google reviews",
+    "20+ years in the trade",
+    "John does the work",
+    "Open until 10:30 PM"
+  ],
+  "gallery": [245, 226, 269, 244, 270],
+  "closing": "When did the dryer last finish a load?",
+  "slogan": "Dryer vents and air ducts around Palm Harbor.",
+  "demo": {
+    "request": "Dryer needs two rounds. Vent line to the roof. Palm Harbor.",
+    "question": "Where does the dryer blow out, the wall or the roof?",
+    "reply": "The roof. It has needed two rounds for a few weeks."
+  },
+  "brief": {
+    "show": ["5.0", "11", "20", "10:30", "John", "Palm Harbor", "Sunday"],
+    "avoid": ["Robinwood", "chimney", "storefront"]
+  },
+  "verified": [
+    "5.0 rating and 11 reviews: Google Maps listing for Squeaky Clean Dryer Vent Cleaning, Place ID ChIJL-yXR-4hTyARJOhGcArwi2g",
+    "Phone (727) 459-8810 and hours Monday-Friday 8 AM-10:30 PM, Saturday-Sunday 9 AM-10:30 PM: Google Maps",
+    "Owner John Rizk: the request, the Facebook business card, and the Florida LLC filing",
+    "20+ years: the request says more than 20 years of industry experience, and the Facebook posts say over 20 years",
+    "Mobile service based in Palm Harbor: the request and the Google listing, which shows no public street address"
+  ]
+}

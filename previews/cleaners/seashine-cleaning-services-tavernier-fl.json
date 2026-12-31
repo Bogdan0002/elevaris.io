@@ -1,0 +1,69 @@
+{
+  "trade": "cleaning",
+  "slug": "seashine-cleaning-services-tavernier-fl",
+  "business": {
+    "name": "Seashine Cleaning Services",
+    "city": "Tavernier",
+    "state": "FL",
+    "phone": "(305) 315-6678",
+    "placeId": "ChIJb-J8Y9irxAIRMxcmdryADi8",
+    "rating": 5,
+    "reviewCount": 5,
+    "hours": "Monday–Sunday Open 24 hours",
+    "mobile": true
+  },
+  "areas": ["Tavernier", "Key Largo", "Islamorada", "Plantation Key", "Rock Harbor"],
+  "look": {
+    "base": "linen",
+    "brand": "#146E78",
+    "palette": { "paper": "#FBF8F3", "block": "#123B4A", "pop": "#39B8B4" },
+    "font": "soft",
+    "layout": "split",
+    "logo": "previews/assets/seashine-logo.jpg"
+  },
+  "hero": {
+    "photo": "previews/assets/seashine-living.jpg",
+    "lines": ["A Fresh Clean.", "A *Brighter Home.*"],
+    "text": "Salt on the floor by the door, and grout that has gone dark in the shower. We clean homes, apartments and condos around Tavernier. Wipe the kitchen here, then tell us the rooms and the day.",
+    "button": "Wipe the kitchen"
+  },
+  "services": [
+    { "topic": "regular", "name": "House Cleaning", "text": "Kitchen, bathrooms, dust and floors in the rooms you live in. Tell us which rooms matter most and the day that works." },
+    { "topic": "other", "name": "Apartments and Condos", "text": "Smaller places still collect sand at the door and film on the shower glass. We clean the rooms you use, not a generic list." },
+    { "topic": "deep", "name": "Deep Cleaning", "text": "Baseboards, the top of the fridge, switches and the spots a quick wipe misses. A good first visit when the place has gotten away." },
+    { "topic": "kitchen", "name": "Kitchens and Bathrooms", "text": "Grease on the stove front, crumbs under the toaster, soap on the glass. We stay with those rooms until they are done." },
+    { "topic": "bathroom", "name": "Tile and Grout", "text": "Grout lines in the shower and along the floor hold onto soap and sand. We scrub those lines, not just the tile face." },
+    { "topic": "organizing", "name": "Tidying and Linens", "text": "Sheets, towels and the pile on the chair go back where you can find them. Light tidying, not a full closet redesign." }
+  ],
+  "about": {
+    "title": ["From Tavernier", "up and down the Keys"],
+    "text": [
+      "Seashine Cleaning Services works out of Tavernier and cleans homes in Key Largo, Islamorada, Plantation Key and the towns between. We come to the house, the apartment or the condo. There is no shop to walk into.",
+      "Jen cleans for homeowners, renters and people who only use the place part of the year. Reviews name the grout, the linen closet and the spots most visits skip. Tell us the rooms, the beds and baths, and the day you want."
+    ],
+    "photo": 202
+  },
+  "facts": ["We come to your place", "Houses, apartments, condos", "Deep cleans and grout", "5.0 from 5 Google reviews"],
+  "problems": [
+    { "topic": "bathroom", "says": "The shower grout has gone dark." },
+    { "topic": "regular", "says": "There is sand inside the door." },
+    { "topic": "other", "says": "The condo needs more than a wipe." },
+    { "topic": "organizing", "says": "The linens are a pile in the closet." }
+  ],
+  "gallery": [201, 28576631, 207, 9462644, 4239091],
+  "closing": "Which room should we start with?",
+  "slogan": "Sand stays at the door. The rest of the house can wait for you.",
+  "demo": {
+    "request": "The shower grout is dark again. Two bedrooms, two baths, condo in Tavernier.",
+    "question": "How many bedrooms and baths, and what should we clean?",
+    "reply": "Two bedrooms, two baths. The grout in the shower."
+  },
+  "brief": {
+    "show": ["5.0", "5 Google reviews", "Tavernier", "Key Largo", "Islamorada"],
+    "avoid": ["Coconut Palm", "Marathon", "construction", "office cleaning"]
+  },
+  "verified": [
+    "Google Maps, Place ID ChIJb-J8Y9irxAIRMxcmdryADi8: 5.0 from 5 reviews, phone (305) 315-6678, open 24 hours every day",
+    "Facebook page Seashine Cleaning Services: logo"
+  ]
+}

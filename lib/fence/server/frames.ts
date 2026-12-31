@@ -36,6 +36,6 @@ export async function fenceHeaders(pathname: string): Promise<Record<string, str
   }
   const embed = /^\/embed\/fence\/([^/]+)\/?$/.exec(pathname)
   if (embed) return { 'Content-Security-Policy': `script-src ${own} 'wasm-unsafe-eval' ${GOOGLE}; object-src 'none'; frame-ancestors ${["'self'", ...(await hostsOf(embed[1]))].join(' ')}`, 'X-Robots-Tag': 'noindex' }
-  if (/^\/f\/[^/]+(\/plan)?\/?$/.test(pathname)) return { 'Content-Security-Policy': `script-src ${own} 'wasm-unsafe-eval' ${GOOGLE}; object-src 'none'; frame-ancestors 'self'` }
+  if (/^\/(f\/[^/]+(\/plan)?|design\/[^/]+(\/[^/]+)?)\/?$/.test(pathname)) return { 'Content-Security-Policy': `script-src ${own} 'wasm-unsafe-eval' ${GOOGLE}; object-src 'none'; frame-ancestors 'self'` }
   return null
 }

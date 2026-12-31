@@ -1,6 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import { hostOf, isOwnHost } from '@/lib/fence/hosts'
 import { Navbar } from './Navbar'
 import { useEffect, useState } from 'react'
 
@@ -18,7 +19,7 @@ export function ConditionalNavbar() {
   // Check pathname immediately (works on server and client)
   // Hide navbar for preview routes (fallback for main domain)
   if (pathname?.startsWith('/p/') || pathname?.startsWith('/demo/') || pathname?.startsWith('/chat/demo/')
-    || pathname?.startsWith('/f/') || pathname?.startsWith('/embed/') || pathname?.startsWith('/fence/')) {
+    || pathname?.startsWith('/f/') || pathname?.startsWith('/embed/') || pathname?.startsWith('/fence/') || pathname?.startsWith('/design/')) {
     return null
   }
   
@@ -33,6 +34,11 @@ export function ConditionalNavbar() {
     return null
   }
   
+  // A contractor's own address never shows our menu
+  if (!isOwnHost(hostOf(hostname) ?? '')) {
+    return null
+  }
+
   // Hide navbar for preview subdomain
   if (hostname.startsWith('p.')) {
     return null

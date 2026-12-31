@@ -2,7 +2,7 @@ import { GATES, STYLES, styleName, type FinishId, type HeightFt, type StyleId } 
 import type { FenceBusiness } from './business'
 import { extrasList, fencePhrase, finishOf, type FenceDesign, type Look } from './design'
 import { gateLabel, gateMotion, gatesPhrase, type FenceGate } from './gates'
-import { feet, gateNotes, readRoute, type Block, type Sketch, type XY } from './route'
+import { feet, gateNotes, isExample, readRoute, type Block, type Sketch, type XY } from './route'
 
 export type LengthStatus = 'entered' | 'needs-measuring' | 'not-given' | 'drawn'
 export type Removal = 'yes' | 'no' | 'unsure'
@@ -90,6 +90,9 @@ export interface DrawnGate {
   readonly position: null | { readonly run: string; readonly from: string; readonly centerFt: number; readonly fromFt: number; readonly toFt: number }
 }
 
+/** Goes wherever a line from the sample yard is shown, so nobody takes it for a measurement. */
+export const SAMPLE_LABEL = 'Sample yard · illustrative only'
+
 export interface DrawnPlan {
   readonly source: Sketch['source']
   /** How the line came about. */
@@ -110,7 +113,7 @@ export function drawPlan(sketch: Sketch, options: { suggested?: boolean; house?:
   const [origin] = sketch.points
   return {
     source: sketch.source,
-    origin: sketch.source === 'sample' ? 'sample' : options.suggested ? 'suggested' : 'drawn',
+    origin: isExample(sketch) ? 'sample' : options.suggested ? 'suggested' : 'drawn',
     closed: sketch.closed,
     points: route.points.map(({ point, name }) => ({ name, eastFt: point.eastFt - origin.eastFt, northFt: point.northFt - origin.northFt })),
     runs: route.runs.map((run) => ({ name: run.name, lengthFt: run.lengthFt })),
@@ -195,7 +198,8 @@ export function buildRequest(input: {
   const { business, design, form } = input
   const demo = business.mode === 'demo'
   const plan = input.sketch && input.accepted ? drawPlan(input.sketch, input) : null
-  const length = plan ? { feet: plan.totalFt, status: 'drawn' as const, error: null } : readLength(form, design ? input.sketch?.gates : [])
+  // A line on the sample yard goes along as an example. The length stays what the homeowner said, or unknown.
+  const length = plan && plan.origin !== 'sample' ? { feet: plan.totalFt, status: 'drawn' as const, error: null } : readLength(form, design ? input.sketch?.gates : [])
   if (length.error) throw new Error(length.error)
   const contact = demo ? SAMPLE_CONTACT : form.contact
   const [error] = Object.values(checkContact(contact, form.method))
@@ -227,13 +231,16 @@ export function requestedLook(request: FenceRequest): Look | null {
   return request.design && { design: { ...request.design.choice }, gates: request.gates.map(({ kind, widthFt }) => ({ kind, widthFt })) }
 }
 
-const lengthWords = ({ lengthFt, lengthStatus }: FenceRequest['yard']) =>
-  lengthStatus === 'drawn' ? `about ${feet(lengthFt!)} drawn` : lengthStatus === 'entered' ? `about ${lengthFt!.toLocaleString('en-US')} ft` : lengthStatus === 'needs-measuring' ? 'needs measuring' : 'length not given'
+const hasExample = (request: FenceRequest) => request.plan?.origin === 'sample'
+const lengthWords = (request: FenceRequest) => {
+  const { lengthFt, lengthStatus } = request.yard
+  return lengthStatus === 'drawn' ? `about ${feet(lengthFt!)} drawn` : lengthStatus === 'entered' ? `about ${lengthFt!.toLocaleString('en-US')} ft` : lengthStatus === 'needs-measuring' ? 'needs measuring' : hasExample(request) ? 'actual length unknown' : 'length not given'
+}
 
 /** "6 ft horizontal cedar, 4 ft walk gate, needs measuring." */
 export function requestSentence(request: FenceRequest) {
   const look = requestedLook(request)
-  return `${(look ? [fencePhrase(look.design), gatesPhrase(look.gates), lengthWords(request.yard)] : ['Style not decided', lengthWords(request.yard)]).join(', ')}.`
+  return `${(look ? [fencePhrase(look.design), gatesPhrase(look.gates), lengthWords(request)] : ['Style not decided', lengthWords(request)]).join(', ')}.`
 }
 
 /** What the installer still has to ask. */
@@ -244,7 +251,7 @@ export function missingInfo(request: FenceRequest): string[] {
   return [
     !design && 'Fence style, height and gates',
     yard.lengthStatus === 'needs-measuring' && 'Fence length. They asked for help measuring',
-    yard.lengthStatus === 'not-given' && 'Fence length. They left it blank',
+    yard.lengthStatus === 'not-given' && (hasExample(request) ? 'Fence length. The attached line is only an example on the sample yard' : 'Fence length. They left it blank'),
     yard.removal === null && 'Whether an old fence has to come out',
     yard.removal === 'unsure' && 'Old fence. They are not sure if it has to come out',
     yard.timing === null && 'When they want it built',
@@ -252,6 +259,8 @@ export function missingInfo(request: FenceRequest): string[] {
     [place, request.plan ? 'boundaries, measurements and site conditions' : 'site conditions'].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()),
   ].filter((item): item is string => Boolean(item))
 }
+
+const placedGates = (request: FenceRequest) => request.gates.filter((gate) => gate.position)
 
 export function requestRows(request: FenceRequest): [string, string][] {
   const { design, yard } = request
@@ -263,7 +272,8 @@ export function requestRows(request: FenceRequest): [string, string][] {
       ...(design.extras.length ? [['Extras', design.extras.join(', ')]] : []),
       ['Gates', request.gates.length ? request.gates.map((gate) => gate.label).join(', ') : 'None'],
     ] as [string, string][]) : []),
-    ['Length', yard.lengthStatus === 'drawn' ? `About ${feet(yard.lengthFt!)} drawn, gates included` : yard.lengthStatus === 'entered' ? `About ${yard.lengthFt!.toLocaleString('en-US')} ft, gates included` : yard.lengthStatus === 'needs-measuring' ? 'Needs measuring' : 'Not given'],
+    ['Length', yard.lengthStatus === 'drawn' ? `About ${feet(yard.lengthFt!)} drawn, gates included` : yard.lengthStatus === 'entered' ? `About ${yard.lengthFt!.toLocaleString('en-US')} ft, gates included` : yard.lengthStatus === 'needs-measuring' ? 'Needs measuring' : hasExample(request) ? 'Actual length unknown' : 'Not given'],
+    ...(hasExample(request) ? [[SAMPLE_LABEL, `${feet(request.plan!.totalFt)} of line${placedGates(request).length ? `, ${feet(request.plan!.netFt)} without the gates` : ''}`] as [string, string]] : []),
     ['Remove old fence', yard.removal ? REMOVAL_LABELS[yard.removal] : 'Not given'],
     ['Timing', yard.timing ? TIMING_LABELS[yard.timing] : 'Not given'],
   ]
@@ -274,20 +284,20 @@ export function gateRow(gate: DrawnGate, hasPlan: boolean) {
   return `${gate.label}${where ? ` ${where.startsWith('on') ? where : `(${where})`}` : ''}. ${gate.motion}.`
 }
 
-const ORIGIN = { sample: 'Drawn on the sample yard, not on a real lot', suggested: 'Suggested from the lot outline, then confirmed by the homeowner', drawn: 'Drawn by the homeowner on a map' }
+const ORIGIN = { sample: `${SAMPLE_LABEL}. Not the homeowner’s lot, so none of these lengths are measurements`, suggested: 'Suggested from the lot outline, then confirmed by the homeowner', drawn: 'Drawn by the homeowner on a map' }
 
 /** The drawing in words, for the installer and for a screen reader. */
 export function planLines(request: FenceRequest): string[] {
   const { plan } = request
   if (!plan) return []
-  const placed = request.gates.filter((gate) => gate.position)
+  const placed = placedGates(request)
   return [
     `${ORIGIN[plan.origin]}.`,
     `About ${feet(plan.totalFt)} of fence line${placed.length ? `, ${feet(plan.netFt)} of it without the gate openings` : ''}.`,
     `${plan.runs.map((run) => `${run.name} ${feet(run.lengthFt)}`).join(', ')}.`,
     ...request.gates.map((gate) => gateRow(gate, true)),
     ...plan.notes.map((note) => `Check: ${note}`),
-    'The installer confirms measurements and boundaries on site.',
+    plan.origin === 'sample' ? 'The real yard still has to be measured.' : 'The installer confirms measurements and boundaries on site.',
   ]
 }
 

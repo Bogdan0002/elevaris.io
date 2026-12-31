@@ -3,7 +3,7 @@ import { STYLES } from './catalog'
 import { finishOf } from './design'
 import { drawPlan } from './plan-drawing'
 import type { Estimate } from './pricing'
-import { gateRow, missingInfo, planLines, requestRows, requestSentence, type FenceRequest } from './request'
+import { SAMPLE_LABEL, gateRow, missingInfo, planLines, requestRows, requestSentence, type FenceRequest } from './request'
 import { feet } from './route'
 
 export interface PdfInput {
@@ -208,10 +208,15 @@ export async function renderRequestPdf({ request, company, projectUrl, estimate,
 
   // ---- The plan ----
   const measure = (text: string, size: number) => bold.widthOfTextAtSize(clean(text), size)
-  const plan = drawPlan(request, FULL, request.plan && request.plan.points.length > 14 ? 420 : 250, measure)
+  const plan = drawPlan(request, FULL, request.plan && request.plan.points.length > 14 ? 420 : request.plan?.origin === 'sample' ? 225 : 250, measure)
   if (plan && request.plan) {
-    heading('Fence plan', plan.height + 60)
-    paragraph(planLines(request)[0], { color: SOFT, after: 6 })
+    const example = request.plan.origin === 'sample'
+    heading(example ? 'Example layout' : 'Fence plan', plan.height + 60)
+    if (example) {
+      page.drawRectangle({ x: SIDE, y: y - 20, width: FULL, height: 20, color: CEDAR })
+      at(SIDE + 8, y - 5, `${SAMPLE_LABEL}. Not the homeowner’s lot, not a measurement.`, 9.5, bold, rgb(1, 1, 1))
+      y -= 26
+    } else paragraph(planLines(request)[0], { color: SOFT, after: 6 })
     const [x0, y0] = [SIDE, y - plan.height]
     page.drawRectangle({ x: x0, y: y0, width: plan.width, height: plan.height, color: hex('#FAFBF9'), borderColor: RULE, borderWidth: 0.6 })
     const looks = {
@@ -238,7 +243,7 @@ export async function renderRequestPdf({ request, company, projectUrl, estimate,
     }
     y -= 16
 
-    paragraph(`${feet(request.plan.totalFt)} of fence line in total${request.gates.some((gate) => gate.position) ? `, ${feet(request.plan.netFt)} without the gate openings` : ''}.`, { font: bold, after: 5 })
+    paragraph(`${example ? 'In the example: ' : ''}${feet(request.plan.totalFt)} of fence line in total${request.gates.some((gate) => gate.position) ? `, ${feet(request.plan.netFt)} without the gate openings` : ''}.`, { font: bold, after: 5 })
     // Runs side by side, because 32 of them in one column would fill a page
     const cell = FULL / 4
     const { runs } = request.plan

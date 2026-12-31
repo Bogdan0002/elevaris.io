@@ -6,7 +6,7 @@ import type { FenceBusiness } from '@/lib/fence/business'
 import { designPhrase, lookLabel } from '@/lib/fence/design'
 import type { Track } from '@/lib/fence/events'
 import { gateLabel } from '@/lib/fence/gates'
-import { lookOf, type Project, type ProjectAction } from '@/lib/fence/project'
+import { layoutOf, lookOf, type Project, type ProjectAction } from '@/lib/fence/project'
 import { feet, readRoute } from '@/lib/fence/route'
 import { lotProblem, lotStretches, streetGuess, suggestRoute, type SuggestChoice } from '@/lib/fence/suggest'
 import type { PlanView } from '@/lib/fence/view'
@@ -31,7 +31,7 @@ import t from './studio.module.css'
 export type Tab = 'fence' | 'yard' | '3d'
 
 /** One workspace for the whole project. The three tabs show the same draft: how it looks, where it goes, and both together. */
-export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, examples, mapKey, mapDraw, map3d, stage, yardStage, track, embed }: {
+export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, earlier, find, start, addressSearch, examples, mapKey, mapDraw, map3d, stage, yardStage, track, embed }: {
   business: FenceBusiness
   project: Project
   act: (action: ProjectAction) => void
@@ -42,6 +42,8 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   onClose?: () => void
   onRequest: (quick?: boolean) => void
   note?: string
+  /** Brings back a design that was under way before a link opened this one. */
+  earlier?: (() => void) | null
   /** Someone asked for their own yard on the homepage. */
   find?: boolean
   start?: Part
@@ -151,7 +153,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
     else if (place.is === 'check') setStep('check')
     else if (place.is === 'mine') {
       // Only now the old line goes. Until the house was confirmed, nothing was lost.
-      act({ type: 'new-place', source: 'live-map' })
+      act({ type: 'new-place', source: 'live-map', invented: examples })
       setStreets(null)
       const lot = property.lot
       // On an empty grid the house is the only thing to go by.
@@ -223,7 +225,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
     if (step === 'sides') return <><button type="button" className={s.buttonLine} onClick={() => setStep('start')}>Back</button><button type="button" className={s.button} disabled={!picked.length} onClick={() => suggest('sides', { sides: picked })}>Show the line</button></>
     if (step === 'suggested') return <><UndoRedo project={project} onAct={change} /><button type="button" className={s.button} onClick={() => { track('suggestion_accepted', { choice }); setStep('edit') }}>Adjust and use this route</button></>
     if (step === 'draw') return <><UndoRedo project={project} onAct={change} /><button type="button" className={s.button} disabled={!route.runs.length} onClick={() => { change({ type: 'finish' }); setStep('edit'); setFitKey(fitKey + 1) }}>Continue</button></>
-    if (step === 'edit' && project.status !== 'accepted') return <><UndoRedo project={project} onAct={change} /><button type="button" className={s.button} disabled={!route.ok} onClick={() => { change({ type: 'accept' }); select(null); track('drawing_completed') }}>Use this plan</button></>
+    if (step === 'edit' && layoutOf(project) !== 'confirmed') return <><UndoRedo project={project} onAct={change} /><button type="button" className={s.button} disabled={!route.ok} onClick={() => { change({ type: 'accept' }); select(null); track('drawing_completed') }}>Use this plan</button></>
     if (step === 'edit') return <><button type="button" className={s.buttonLine} onClick={() => onTab('3d')}>{layout}</button>{request()}</>
     return request()
   }
@@ -286,7 +288,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
           ) : tab !== '3d' && (addressSearch || mine) && !(tab === 'yard' && place.is !== 'sample' && !mine) ? (
             <button type="button" className={`${t.chip} ${t.whereChip}`} onClick={() => setSearching(true)}><MapPin size={16} aria-hidden /> {mine ? 'Your yard' : 'Sample yard'} <u>Change</u></button>
           ) : null}
-          {note && tab === 'fence' && <p className={t.linkNote} role="status">{note}</p>}
+          {(note || earlier) && tab === 'fence' && <p className={t.linkNote} role="status">{note}{earlier && <> Your own design from before is still here. <button type="button" onClick={earlier}>Go back to it</button></>}</p>}
         </div>
 
         <Sheet key={tab} snap={snap} onSnap={setSnap} label={tab === 'fence' ? 'Your fence' : tab === 'yard' ? 'Your yard' : 'Your layout'} head={head} foot={foot}>

@@ -2,8 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
-import { DoorClosed, DoorOpen, Footprints, Minus, Moon, Plus, RotateCcw, Sun } from 'lucide-react'
-import { designImage, designPhrase, lookLabel, type FenceDesign } from '@/lib/fence/design'
+import { DoorClosed, DoorOpen, Footprints, Minus, Moon, Plus, Rotate3d, RotateCcw, Sun } from 'lucide-react'
+import { designImage, designPhrase, finishOf, lookLabel, type FenceDesign, type Look } from '@/lib/fence/design'
 import type { Track } from '@/lib/fence/events'
 import type { FenceGate } from '@/lib/fence/gates'
 import { Scene, type SceneStatus } from './Scene'
@@ -14,10 +14,25 @@ import t from './studio.module.css'
 export interface Aim { at: 'gate' | 'evening'; key: number }
 
 /**
+ * The picture under the 3D view. A small one comes first and is replaced by the sharp one. When neither has arrived, the
+ * place says what is loading instead of keeping the last fence, because that would be the wrong one.
+ */
+function Still({ look, alt }: { look: Look; alt: string }) {
+  const wide = designImage(look), small = designImage(look, 'small')
+  return (
+    <>
+      <span className={t.stillWait} style={{ '--finish': finishOf(look.design).swatch } as React.CSSProperties}><i aria-hidden />{lookLabel(look.design)}</span>
+      <img key={small.src} className={t.still} src={small.src} width={420} height={280} alt="" />
+      <img key={wide.src} className={t.still} src={wide.src} width={1200} height={800} alt={alt} fetchPriority="high" />
+    </>
+  )
+}
+
+/**
  * The fence behind the sample house. A picture of the same design stands there first and stays when 3D can't run, and
  * then nothing is offered that a picture can't do.
  */
-export function StageView({ design, gates, focus, aim, holder, status, onStatus, track }: {
+export function StageView({ design, gates, focus, aim, holder, status, onStatus, track, inline = false, wait = false, onStart }: {
   design: FenceDesign
   gates: readonly FenceGate[]
   /** The gate that is being edited. */
@@ -27,6 +42,11 @@ export function StageView({ design, gates, focus, aim, holder, status, onStatus,
   status: SceneStatus
   onStatus: (status: SceneStatus) => void
   track: Track
+  /** Part of a page that scrolls: the wheel and up-and-down swipes belong to the page. */
+  inline?: boolean
+  /** Not yet. The picture stands alone until the page is ready for the 3D code, or until someone asks for it. */
+  wait?: boolean
+  onStart?: () => void
 }) {
   const [again, setAgain] = useState(0)
   const [view, setView] = useState<ViewId | null>('start')
@@ -61,18 +81,18 @@ export function StageView({ design, gates, focus, aim, holder, status, onStatus,
   }
 
   return (
-    <div className={t.view} data-status={status}>
-      <img className={t.still} src={image.src} width={1200} height={800} alt={live ? '' : `Your fence: ${designPhrase(look)}`} />
-      <Scene<Stage>
+    <div className={t.view} data-status={status} data-inline={inline || undefined}>
+      <Still look={look} alt={live ? '' : `Your fence: ${designPhrase(look)}`} />
+      {!wait && <Scene<Stage>
         stage={holder} place="studio" label="Live 3D view of your fence." again={again} onStatus={onStatus} track={track}
         make={async (canvas, life) => {
           const { createStage } = await import('./scene/stage')
-          return createStage(canvas, { look: { design: now.current.design, gates: now.current.gates }, focus: now.current.focus, dusk: now.current.dusk, onMove: () => setView((was) => (was === 'privacy' || was === 'privacy-in' ? was : null)), ...life })
+          return createStage(canvas, { look: { design: now.current.design, gates: now.current.gates }, focus: now.current.focus, dusk: now.current.dusk, page: inline, onMove: () => setView((was) => (was === 'privacy' || was === 'privacy-in' ? was : null)), ...life })
         }}
         // Whatever was tapped while it was loading.
         onReady={(scene) => { scene.setLook({ design: now.current.design, gates: now.current.gates }, now.current.focus); scene.setDusk(now.current.dusk); if (now.current.open) scene.setGateOpen(true); if (view && view !== 'start') scene.setView(view) }}
-      />
-      {status === 'simple' ? (
+      />}
+      {wait ? onStart && <div className={t.views}><button type="button" className={t.chip} onClick={onStart}><Rotate3d size={17} aria-hidden /> Look around in 3D</button></div> : status === 'simple' ? (
         <div className={t.noScene}>
           <p>{image.exact ? 'A picture of your fence. 3D can’t run here right now.' : `Pictured at ${image.height} ft with standard details. 3D can’t run here right now.`}</p>
           <button type="button" className={t.chip} onClick={() => setAgain(again + 1)}><RotateCcw size={16} aria-hidden /> Retry 3D</button>

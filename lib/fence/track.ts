@@ -1,4 +1,5 @@
 import { FINISH_IDS, HEIGHTS, STYLE_IDS } from './catalog'
+import { cameFrom, readCameFrom, type CameFrom } from './source'
 import { FENCE_DETAILS, REPEATING_EVENTS, SESSION_MINUTES, type FenceDetails, type FenceEvent, type Track } from './events'
 
 /** Keeps the words from the lists and plain numbers. Everything else is dropped. The server runs this again. */
@@ -14,7 +15,7 @@ export function cleanDetails(raw: unknown): FenceDetails {
     if (found !== undefined) clean[key] = found
   }
   if (typeof given.ms === 'number' && given.ms >= 0 && given.ms <= 600_000) clean.ms = Math.round(given.ms)
-  return clean as FenceDetails
+  return { ...clean, ...readCameFrom(given) } as FenceDetails
 }
 
 interface Visit {
@@ -24,6 +25,8 @@ interface Visit {
   tab: string
   last: number
   seen: string[]
+  /** How this visit began. It stays through the designer and the yard plan, because their addresses don't carry it. */
+  from?: CameFrom
 }
 
 const visits = new Map<string, Visit>()
@@ -54,20 +57,26 @@ function allowedHere(): boolean {
 }
 
 /** Goes along with a request, so the server can count it for the right visit. Undefined when nothing is counted. */
-export function visitOf(slug: string): { session: string; visitor: string } | undefined {
+export function visitOf(slug: string): { session: string; visitor: string; from?: CameFrom } | undefined {
   const visit = allowedHere() ? visits.get(slug) : undefined
-  return visit && { session: visit.id, visitor: visit.tab }
+  return visit && { session: visit.id, visitor: visit.tab, from: visit.from }
 }
 
 /**
  * Counts steps, without cookies and without anything someone typed. Never throws and never waits, because counting
  * must not get in the way of the page. `enabled` comes from the company's privacy setting.
  */
-export function createTracker(slug: string, options: { entry: NonNullable<FenceDetails['entry']>; automated?: boolean; enabled?: boolean }): Track {
+export function createTracker(slug: string, options: { entry: NonNullable<FenceDetails['entry']>; automated?: boolean; enabled?: boolean; page?: string; mainSite?: string }): Track {
+  let arrival: CameFrom | null = null
+  try { if (allowedHere()) arrival = cameFrom({ query: location.search, referrer: document.referrer, here: location.href, mainSite: options.mainSite, page: options.page }) } catch { /* Counting goes on without it. */ }
   return (event: FenceEvent, details) => {
     try {
       if (options.enabled === false || !allowedHere()) return
-      const visit = readVisit(slug)
+      let visit = readVisit(slug)
+      // Another tagged link in the same tab is another visit. A reload or a way back is not.
+      const other = arrival?.utm_source && visit.from && (visit.from.utm_source !== arrival.utm_source || visit.from.utm_campaign !== arrival.utm_campaign)
+      if (other) visit = { ...visit, id: crypto.randomUUID(), seen: [] }
+      if (arrival && (other || !visit.from)) visit = { ...visit, from: arrival }
       const again = REPEATING_EVENTS.includes(event)
       if (!again && visit.seen.includes(event)) return keepVisit(slug, { ...visit, last: Date.now() })
       keepVisit(slug, { ...visit, last: Date.now(), seen: again ? visit.seen : [...visit.seen, event] })
@@ -76,7 +85,7 @@ export function createTracker(slug: string, options: { entry: NonNullable<FenceD
         slug, event, id: crypto.randomUUID(), session: visit.id, visitor: visit.tab,
         device: width < 640 ? 'phone' : width < 1024 ? 'tablet' : 'desktop',
         automated: options.automated || navigator.webdriver || undefined,
-        details: cleanDetails({ entry: options.entry, ...details }),
+        details: cleanDetails({ entry: options.entry, ...visit.from, ...details }),
       })
       if (navigator.sendBeacon?.('/api/fence/event', new Blob([body], { type: 'application/json' }))) return
       void fetch('/api/fence/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => undefined)

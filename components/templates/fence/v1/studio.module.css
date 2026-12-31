@@ -49,6 +49,10 @@
 .stillWait i { flex: none; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 3px; background: var(--finish); }
 .view[data-inline] .canvas { touch-action: pan-y; }
 .view[data-inline] .side .wideOnly { display: grid; }
+@media (max-width: 899px) {
+  .view[data-inline] .side { top: 10px; right: 10px; bottom: auto; display: flex; }
+  .view[data-inline] .side .wideOnly { display: flex; }
+}
 .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-radius: 4px; background: var(--paper); font-weight: 650; white-space: nowrap; }
 .hiddenLive { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 

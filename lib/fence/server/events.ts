@@ -15,7 +15,7 @@ const report = z.object({
 export type EventReport = z.infer<typeof report>
 export const readReport = (raw: unknown) => { const read = report.safeParse(raw); return read.success ? read.data : null }
 
-export const visitSchema = z.object({ session: id, visitor: id.optional() }).optional()
+export const visitSchema = z.object({ session: id, visitor: id.optional(), from: z.unknown() }).optional()
 
 /** The visitor asked not to be counted. The browser checks this too, but an old page may not. */
 export const optedOut = (request: Request) => request.headers.get('sec-gpc') === '1' || request.headers.get('dnt') === '1'

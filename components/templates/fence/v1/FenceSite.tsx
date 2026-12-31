@@ -69,7 +69,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
   const [requests, setRequests] = useState<FenceRequest[]>([])
   const [note, setNote] = useState(linked?.adjusted ? 'Part of that link isn’t available here, so we picked the closest match.' : undefined)
   const [round, setRound] = useState(0)
-  const track = useMemo<Track>(() => createTracker(business.slug, { entry: embed ? 'embed' : linked ? 'shared' : landing && view === 'home' ? 'landing' : view, enabled: analytics }), [business.slug, embed, linked, view, analytics])
+  const track = useMemo<Track>(() => createTracker(business.slug, { entry: embed ? 'embed' : linked ? 'shared' : landing && view === 'home' ? 'landing' : view, page: campaign?.slug, mainSite: landing?.mainSite, enabled: analytics }), [business.slug, embed, linked, view, analytics])
   const control = useProperty(business.slug, track)
   const inbox = useMemo(() => sampleInbox(business.slug), [business.slug])
   const stage = useRef<Stage | null>(null)

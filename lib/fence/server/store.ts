@@ -2,6 +2,8 @@ import { lookProblem, mangroveLine } from '../business'
 import type { Look } from '../design'
 import { defaultOffice, publishProblems, readSettings, type FenceSettings } from '../settings'
 import { check, db, isUuid } from './db'
+import { launchProblems } from './readiness'
+import { verifiedEmails } from './recipients'
 import { noticeProblem } from './templates'
 
 /** Companies whose settings also live in the code. They stay online without a database. */
@@ -153,6 +155,7 @@ export async function publishVersion(company: Company, versionId: string): Promi
   const settings = await versionSettings(company, versionId)
   if (!settings) throw new Error('This version does not exist')
   const problems = [...publishProblems(settings), noticeProblem(settings.site)].filter((text): text is string => Boolean(text))
+  if (settings.site.mode === 'live' && company.mode !== 'live') problems.push(...launchProblems(settings, await verifiedEmails(company.id, settings.office.delivery.emails)))
   if (problems.length) return { problems }
   const { error } = await db.rpc('fence_publish', { p_configurator: company.id, p_version: versionId })
   check(error)

@@ -135,7 +135,7 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
         <section className={l.yard} data-plain={!onPlan || undefined}>
           {onPlan && <img src={YARD_LINE} srcSet={`${YARD_LINE.replace('.webp', '-s.webp')} 900w, ${YARD_LINE} 1800w`} sizes="(max-width: 900px) 100vw, 58vw" width={1600} height={1000} loading="lazy" alt="A sample yard from above with a cedar fence around the back and both sides" />}
           <div>
-            <h2>{onFind && !examples ? 'Draw it on your own lot.' : 'Length? A guess is fine.'}</h2>
+            <h2>{onFind && !examples ? 'Draw it on your own lot.' : examples ? 'Try it on a sample yard.' : 'Length? A guess is fine.'}</h2>
             {onFind && !examples
               ? <p>Search your address, tap the corners and see how much fence that is. Lot outlines are approximate. We measure before anything is ordered.</p>
               : examples

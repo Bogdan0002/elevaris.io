@@ -32,7 +32,16 @@ export const FENCE_DETAILS = {
   provider: ['google-map', 'google-search', 'google-3d', 'lot', 'building', 'terrain'],
   length: ['drawn', 'entered', 'needs-measuring', 'not-given'],
 } as const
+import type { Source } from './source'
+
 export type FenceDetails = { [K in keyof typeof FENCE_DETAILS]?: (typeof FENCE_DETAILS)[K][number] } & {
+  /** Where the visit came from. The words are checked in lib/fence/source.ts. */
+  source?: Source
+  page?: string
+  utm_source?: string
+  utm_medium?: string
+  utm_campaign?: string
+  utm_content?: string
   /** Catalog ids. Checked against the catalog, not against the lists above. */
   style?: string
   finish?: string

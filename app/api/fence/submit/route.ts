@@ -1,11 +1,11 @@
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 import type { Look } from '@/lib/fence/design'
 import { newReference, type ContactErrors } from '@/lib/fence/request'
+import { readCameFrom } from '@/lib/fence/source'
 import { afterwards, callerOf, readJson, sameSite } from '@/lib/fence/server/db'
 import { runDeliveries } from '@/lib/fence/server/delivery'
 import { recordEvent, trafficOf } from '@/lib/fence/server/events'
 import { saveRequest } from '@/lib/fence/server/leads'
-import { deliveryOn } from '@/lib/fence/server/readiness'
 import { published, recentlyOffered } from '@/lib/fence/server/store'
 import { envelopeSchema, MOST_BYTES, rebuild } from '@/lib/fence/server/submit'
 
@@ -35,15 +35,15 @@ export async function POST(request: Request) {
     const built = await rebuild(envelope.data.request, settings.site, (look: Look) => recentlyOffered(company, look))
     if (!built.ok) return no('invalid', built.fields)
     const traffic = await trafficOf(company, request)
-    const saved = await saveRequest(company, versionId, settings, { key, request: built.request, picture: built.picture, internal: traffic === 'internal' })
+    const saved = await saveRequest(company, versionId, settings, { key, request: built.request, picture: built.picture, internal: traffic === 'internal', visit: readCameFrom(visit?.from, settings.site.campaigns?.map((item) => item.slug) ?? []) })
     if (saved.state === 'limited' || saved.state === 'closed') return no(saved.state)
     if (saved.state === 'saved') {
-      if (settings.office.privacy.analytics) await recordEvent(company.id, 'submit_succeeded', visit?.session ?? key, traffic, { ...visit, details: { path: built.request.design ? 'design' : 'quick', length: built.request.yard.lengthStatus } })
-      if (saved.channels.length && deliveryOn()) afterwards(runDeliveries({ leadId: saved.id }))
+      if (settings.office.privacy.analytics) await recordEvent(company.id, 'submit_succeeded', visit?.session ?? key, traffic, { ...visit, details: { ...readCameFrom(visit?.from), path: built.request.design ? 'design' : 'quick', length: built.request.yard.lengthStatus } })
+      if (saved.queued) afterwards(runDeliveries({ leadId: saved.id }))
     }
     // Only the two ends of the range. How it was worked out stays with the company.
     const range = saved.estimate?.status === 'ready' ? { lowCents: saved.estimate.lowCents, highCents: saved.estimate.highCents } : null
-    return Response.json({ ok: true, reference: saved.reference, delivery: saved.channels.length && deliveryOn() ? 'queued' : 'saved', ...(settings.site.pricing === 'instant-range' ? { estimate: range } : {}) })
+    return Response.json({ ok: true, reference: saved.reference, delivery: saved.queued ? 'queued' : 'saved', ...(settings.site.pricing === 'instant-range' ? { estimate: range } : {}) })
   } catch {
     console.error('[fence] request not saved', slug)
     return no('server')

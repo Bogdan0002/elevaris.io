@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'crypto'
-import { runDeliveries } from '@/lib/fence/server/delivery'
+import { attention, runDeliveries } from '@/lib/fence/server/delivery'
 import { deleteOldRequests } from '@/lib/fence/server/leads'
 import { companies, versionSettings } from '@/lib/fence/server/store'
 
@@ -23,7 +23,8 @@ export async function GET(request: Request) {
       const settings = company.published_id ? await versionSettings(company, company.published_id) : null
       if (settings) deleted += await deleteOldRequests(company, settings.office.privacy.keepRequestsDays)
     }
-    return Response.json({ ...deliveries, deleted })
+    // Whatever calls this can raise an alarm when `attention` is not empty.
+    return Response.json({ ...deliveries, deleted, attention: await attention() })
   } catch {
     console.error('[fence] delivery run failed')
     return Response.json({ error: 'The run did not finish' }, { status: 503 })

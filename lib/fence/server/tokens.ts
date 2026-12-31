@@ -4,6 +4,8 @@ import { check, db, isUuid } from './db'
 /** A private link to one project. We only keep the hash, so a copy of the database opens nothing. */
 const hashOf = (token: string) => createHash('sha256').update(token).digest('hex')
 export const LINK_DAYS = [7, 30, 90] as const
+/** The links in the email to the company. */
+export const JOB_LINK_DAYS = 30
 
 export interface PrivateLink { id: string; audience: 'staff' | 'customer'; expires_at: string; revoked_at: string | null; created_at: string }
 
@@ -20,7 +22,7 @@ export const createLink = (companyId: string, leadId: string, audience: PrivateL
 /** The link inside a notification. Worked out from the job, so sending the same job again carries the same link. */
 export function linkForJob(companyId: string, leadId: string, jobId: string): Promise<string> {
   const secret = process.env.OPS_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-  return store(companyId, leadId, 'staff', 30, createHmac('sha256', secret).update(`fence-project:${jobId}`).digest('base64url'))
+  return store(companyId, leadId, 'staff', JOB_LINK_DAYS, createHmac('sha256', secret).update(`fence-project:${jobId}`).digest('base64url'))
 }
 
 export async function openLink(token: string): Promise<{ companyId: string; leadId: string; audience: PrivateLink['audience'] } | null> {

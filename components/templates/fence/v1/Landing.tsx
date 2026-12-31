@@ -34,7 +34,7 @@ export function EarlierDesign({ look, here, onResume, onDrop }: { look: Look; he
       <p><strong>You already have a design here.</strong> {designPhrase(look)}</p>
       <div>
         <button type="button" className={s.button} data-small onClick={onResume}>Continue with it</button>
-        <button type="button" className={s.buttonLine} data-small onClick={onDrop}>Start with {STYLES[here.design.style].phrase(offeredWord(here))}</button>
+        <button type="button" className={s.buttonLine} data-small onClick={onDrop}><span className={l.long}>Start with {STYLES[here.design.style].phrase(offeredWord(here))}</span><span className={l.short}>Start new</span></button>
       </div>
     </div>
   )
@@ -45,7 +45,7 @@ const offeredWord = ({ design }: Look) => STYLES[design.style].finishes.find((it
  * One page with the designer in front, for a company that keeps its own website and links here. Same fence, same
  * catalog and same request as everywhere else: this file only arranges them.
  */
-export function Landing({ business, campaign, mainSite, project, act, stage, earlier, search, examples, onRequest, onStudio, onPlan, onFind, track }: {
+export function Landing({ business, campaign, mainSite, project, act, stage, earlier, search, examples, onRequest, onStudio, onPlan, onFind, onAds, track }: {
   business: FenceBusiness
   campaign: Campaign | null
   mainSite?: string
@@ -59,6 +59,8 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
   onStudio: (part: Part) => void
   onPlan?: () => void
   onFind?: () => void
+  /** Asks about ad measurement. Missing when nothing is measured or the answer is known. */
+  onAds?: (yes: boolean) => void
   track: Track
 }) {
   const { design, sketch } = project
@@ -110,6 +112,12 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
 
       <main>
         {earlier && <EarlierDesign look={earlier.look} here={lookOf(project)} onResume={earlier.resume} onDrop={earlier.drop} />}
+        {onAds && (
+          <div className={l.earlier} role="region" aria-label="Ad measurement">
+            <p>May we tell the ad service that a request came from its ad? Your name, contact details and design are not shared.</p>
+            <div><button type="button" className={s.buttonLine} data-small onClick={() => onAds(true)}>Yes, that’s fine</button><button type="button" className={s.buttonLine} data-small onClick={() => onAds(false)}>No, thanks</button></div>
+          </div>
+        )}
         <section className={l.tool} aria-label="Fence designer">
           <div className={l.intro}>
             <h1>{words.title}</h1>

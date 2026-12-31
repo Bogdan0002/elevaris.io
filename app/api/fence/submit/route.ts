@@ -6,6 +6,7 @@ import { afterwards, callerOf, readJson, sameSite } from '@/lib/fence/server/db'
 import { runDeliveries } from '@/lib/fence/server/delivery'
 import { recordEvent, trafficOf } from '@/lib/fence/server/events'
 import { saveRequest } from '@/lib/fence/server/leads'
+import { adsOn } from '@/lib/fence/server/site'
 import { published, recentlyOffered } from '@/lib/fence/server/store'
 import { envelopeSchema, MOST_BYTES, rebuild } from '@/lib/fence/server/submit'
 
@@ -43,7 +44,9 @@ export async function POST(request: Request) {
     }
     // Only the two ends of the range. How it was worked out stays with the company.
     const range = saved.estimate?.status === 'ready' ? { lowCents: saved.estimate.lowCents, highCents: saved.estimate.highCents } : null
-    return Response.json({ ok: true, reference: saved.reference, delivery: saved.queued ? 'queued' : 'saved', ...(settings.site.pricing === 'instant-range' ? { estimate: range } : {}) })
+    return Response.json({ ok: true, reference: saved.reference, delivery: saved.queued ? 'queued' : 'saved',
+      // Not for our own browsers. A repeat gets it too, because the first answer may have been lost, and the key stays the same.
+      ...(adsOn(settings.site) && traffic === 'live' ? { measure: true } : {}), ...(settings.site.pricing === 'instant-range' ? { estimate: range } : {}) })
   } catch {
     console.error('[fence] request not saved', slug)
     return no('server')

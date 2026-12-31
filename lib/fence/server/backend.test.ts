@@ -403,6 +403,62 @@ async function main() {
     assert.equal((await leadOf(m.id, (await ask()).id))!.visit, null)
   })
 
+  // ---- Own addresses -------------------------------------------------------------------------------
+  const { activateDomain, activeHost, addDomain, checkDomain, disableDomain, domainProblem, domainsOf, fingerprint, PROOF_NAME, proofOf, reopenDomain, removeDomain, setTarget } = await import('./domains')
+  const { hostRoute } = await import('./host-route')
+  const gone = (code: string) => Object.assign(new Error(code), { code })
+  await test('only a new name below a domain can be set up, once', async () => {
+    for (const bad of ['example.com', 'www.example.com', 'mail.example.com', 'example.co.uk', '10.0.0.1', 'localhost', 'design.elevaris.app', 'x.vercel.app', 'design.example.com:99999999', 'a b.example.com', 'design.internal', 'ex_ample.example.com']) assert.ok('problem' in domainProblem(bad), bad)
+    assert.deepEqual(domainProblem('https://Design.Maple-Fence.com/path?x=1'), { host: 'design.maple-fence.com' })
+    assert.deepEqual(domainProblem('design.maple.co.uk'), { host: 'design.maple.co.uk' })
+    const host = `design.${run}-one.com`, made = await addDomain(m.id, host)
+    assert.equal(made.status, 'pending')
+    for (const who of [m.id, a.id]) await assert.rejects(addDomain(who, host.toUpperCase()), /already/)
+    await assert.rejects(setTarget(a.id, made.id, 'x.vercel-dns.com'), /does not exist/, 'not from another company')
+    await removeDomain(a.id, made.id); assert.equal((await domainsOf(m.id)).length, 1); await removeDomain(m.id, made.id)
+  })
+  await test('an address goes live step by step and never from a guess', async () => {
+    const host = `design.${run}-two.com`, { id, token } = await addDomain(m.id, host)
+    const world = { txt: null as string | null, cname: null as string | null, probe: null as string | null, asked: [] as string[] }
+    const outside = {
+      txt: async (name: string) => { world.asked.push(name); if (!world.txt) throw gone('ENOTFOUND'); return [[world.txt.slice(0, 5), world.txt.slice(5)]] },
+      cname: async () => { if (!world.cname) throw gone('ENODATA'); return [world.cname] }, probe: async () => { if (world.probe === null) throw new Error('no certificate'); return world.probe },
+    }
+    const look = async () => { const { status, last_error } = await checkDomain(m.id, id, outside); return [status, last_error] }
+    assert.deepEqual(await look(), ['pending', 'no-target'])
+    await setTarget(m.id, id, 'abc123.vercel-dns-017.com.')
+    assert.deepEqual(await look(), ['failed', 'proof-missing']); assert.equal(world.asked[0], `${PROOF_NAME}.${host}`)
+    world.txt = 'fence-verify=someone-else'; assert.deepEqual(await look(), ['failed', 'proof-wrong'])
+    world.txt = proofOf(token); assert.deepEqual(await look(), ['failed', 'not-pointing'])
+    world.cname = 'other.example.net'; assert.deepEqual(await look(), ['failed', 'not-pointing'])
+    world.cname = 'ABC123.vercel-dns-017.com.'; assert.deepEqual(await look(), ['verified', 'no-tls'])
+    await assert.rejects(activateDomain(m.id, id), /current state/)
+    world.probe = 'a parked page'; assert.deepEqual(await look(), ['failed', 'not-ours'])
+    world.probe = fingerprint(token); assert.deepEqual(await look(), ['tls-ready', null])
+    // Checked is not served. Someone switches it on.
+    assert.equal((await hostRoute(host, '/')).type, 'none')
+    await assert.rejects(activateDomain(a.id, id), /current state/)
+    assert.equal((await activateDomain(m.id, id)).status, 'active'); assert.equal(await activeHost(m.id), host); assert.equal(await activeHost(a.id), null)
+    world.txt = null; assert.deepEqual(await look(), ['failed', 'proof-missing'], 'an address that changed hands stops being served')
+    world.txt = proofOf(token); assert.deepEqual(await look(), ['tls-ready', null])
+    await disableDomain(m.id, id); await assert.rejects(checkDomain(m.id, id, outside), /switched off/)
+    assert.equal((await reopenDomain(m.id, id)).status, 'pending')
+  })
+  await test('each address shows its own company, an unknown one shows nothing', async () => {
+    const live = async (company: string, name: string) => { const host = `design.${run}-${name}.com`, { id } = await addDomain(company, host); await db.from('fence_domains').update({ status: 'active', activated_at: new Date().toISOString() }).eq('id', id); return { host, id } }
+    const [one, two] = [await live(m.id, 'maple'), await live(a.id, 'alder')]
+    assert.deepEqual(await hostRoute(one.host, '/'), { type: 'page', pathname: `/design/${m.slug}` })
+    assert.deepEqual(await hostRoute(`${one.host.toUpperCase()}:443`, '/vinyl-privacy'), { type: 'page', pathname: `/design/${m.slug}/vinyl-privacy` })
+    assert.deepEqual(await hostRoute(two.host, '/'), { type: 'page', pathname: `/design/${a.slug}` })
+    for (const path of ['/preview', '/preview/configurators', '/design/' + a.slug, '/f/' + a.slug, '/p/x', '/../x', '/fence/shared/abc', '/api/fence/deliver', '/api/fence/document', '/api/fence/mail-events', '/api/ops/x', '/api/leads']) {
+      const found = await hostRoute(one.host, path)
+      assert.ok(found.type === 'none' || (found.type === 'page' && found.pathname.startsWith(`/design/${m.slug}/`)), path)
+    }
+    assert.equal((await hostRoute(one.host, '/api/fence/submit')).type, 'pass')
+    for (const strange of ['evil.example.com', '', null, 'design.example.com@evil.com', 'elevaris.app.evil.com', 'notelevaris.app', 'x'.repeat(300)]) assert.equal((await hostRoute(strange, '/')).type, 'none', String(strange))
+    for (const own of ['www.elevaris.app', 'ops.elevaris.app', 'elevaris-git-main.vercel.app', 'localhost:3240', '127.0.0.1:3000']) assert.equal((await hostRoute(own, '/')).type, 'own', own)
+  })
+
   await test('the sandbox shows every message and calls nobody', async () => {
     const settings = await draftOf(a), results = await tryInSandbox(settings, walkthroughRequest(settings).request)
     assert.deepEqual(results.map((result) => [result.channel, result.steps[result.steps.length - 1].text]), [['email', 'Done'], ['leadconnector', 'Done']])

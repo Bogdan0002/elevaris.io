@@ -7,6 +7,7 @@
 .top { flex: none; display: flex; align-items: center; gap: 6px; height: 52px; padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right)); background: var(--paper); border-bottom: 1px solid var(--line); }
 .topBrand,
 .topAction { display: none; }
+.topSend { position: absolute; z-index: 1; right: max(6px, env(safe-area-inset-right)); min-width: 56px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--action) !important; font-weight: 700 !important; }
 .icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; }
 .icon:hover:not(:disabled) { background: var(--tint); }
 .icon:disabled { opacity: 0.32; }
@@ -248,6 +249,7 @@
   .top { height: 64px; gap: 14px; padding-inline: 14px; }
   .topBrand { display: flex; flex: 1; min-width: 0; }
   .topAction { display: block; }
+  .topSend { display: none; }
   .tabs { flex: none; }
   .tabs button { min-width: 84px; height: 64px; }
   .undo { margin-left: auto; }

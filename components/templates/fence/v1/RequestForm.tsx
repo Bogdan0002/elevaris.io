@@ -1,7 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Check, Loader2, X } from 'lucide-react'
 import type { FenceBusiness } from '@/lib/fence/business'
@@ -35,10 +35,34 @@ interface Props {
   onSeeRequest: () => void
   onClose: () => void
   track: Track
+  /** A real request was stored. The only moment that may count as a conversion. */
+  onSaved?: (id: string) => void
+  /** The company's own website, for the way back. */
+  mainSite?: string
 }
 type Answer = { request: FenceRequest; reference: string; estimate?: { lowCents: number; highCents: number } | null }
 const ISSUE: Record<ContactField | 'length', NonNullable<FenceDetails['issue']>> = { firstName: 'first-name', zip: 'zip', email: 'email', phone: 'phone', length: 'length' }
 const money = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
+/**
+ * The same request keeps its number, so a second try after a lost answer can't become a second lead. That also holds when
+ * the form was closed in between. Another answer or another design makes it another request.
+ */
+function keyFor(slug: string, content: unknown): string {
+  // Only a fingerprint is kept, never what someone typed.
+  let print = 5381
+  for (const letter of JSON.stringify(content)) print = (Math.imul(print, 33) ^ letter.charCodeAt(0)) >>> 0
+  const name = `fence-request:${slug}`
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(name) ?? 'null') as { print: number; key: string } | null
+    if (kept?.print === print && kept.key) return kept.key
+    const made = { print, key: crypto.randomUUID() }
+    sessionStorage.setItem(name, JSON.stringify(made))
+    return made.key
+  } catch { return keys.get(print) ?? (keys.set(print, crypto.randomUUID()), keys.get(print)!) }
+}
+/** For browsers that block storage. */
+const keys = new Map<number, string>()
 
 export function RequestForm(props: Props) {
   const { onClose, business, project, act, onEdit, track } = props
@@ -68,7 +92,7 @@ export function RequestForm(props: Props) {
   )
 }
 
-function Form({ business, project, act, quick, address, house, takePicture, onEdit, onSent, onSeeRequest, track, answered }: Props & { answered?: number }) {
+function Form({ business, project, act, quick, address, house, takePicture, onEdit, onSent, onSeeRequest, track, answered, onSaved, mainSite }: Props & { answered?: number }) {
   const demo = business.mode === 'demo'
   const { design, sketch, yard: form } = project
   const [attach, setAttach] = useState(!quick)
@@ -80,8 +104,6 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
   const title = useRef<HTMLHeadingElement>(null)
   const picture = useRef<string | null>(null)
   const trap = useRef<HTMLInputElement>(null)
-  /** The same request keeps its number, so a second try after a lost answer can't become a second lead. */
-  const key = useMemo(() => crypto.randomUUID(), [])
   const accepted = attach && layoutOf(project) === 'confirmed'
   /** A line on the sample yard goes along, but the length of the real one is still open. */
   const example = isExample(sketch)
@@ -131,9 +153,11 @@ function Form({ business, project, act, quick, address, house, takePicture, onEd
       return setAnswer({ request, reference: request.reference })
     }
     setSending(true)
+    const key = keyFor(business.slug, { design: attach ? design : null, sketch: attach ? sketch : null, accepted, form })
     try {
       const response = await fetch('/api/fence/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: business.slug, key, request, website: trap.current?.value ?? '', visit: visitOf(business.slug) }) })
-      const reply = await response.json() as { ok: true; reference: string; estimate?: Answer['estimate'] } | { ok: false; code: 'invalid' | 'limited' | 'closed' | 'server'; fields?: ContactErrors }
+      const reply = await response.json() as { ok: true; reference: string; estimate?: Answer['estimate']; measure?: boolean } | { ok: false; code: 'invalid' | 'limited' | 'closed' | 'server'; fields?: ContactErrors }
+      if (reply.ok && reply.measure) onSaved?.(key)
       if (reply.ok) return setAnswer({ request, reference: reply.reference, estimate: reply.estimate })
       track('submit_failed', { reason: reply.code === 'closed' ? 'unavailable' : reply.code })
       if (reply.fields && Object.keys(reply.fields).length) return show(reply.fields)

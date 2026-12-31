@@ -252,6 +252,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
         )}
         <UndoRedo project={project} onAct={change} />
         <span className={t.topAction}>{request(true)}</span>
+        {tab !== 'fence' && <button type="button" className={t.topSend} onClick={() => onRequest()}>Send</button>}
       </header>
 
       <div className={t.work}>

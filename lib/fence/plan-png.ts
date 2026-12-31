@@ -10,7 +10,7 @@ type Rgb = [number, number, number]
 const rgb = (hex: string): Rgb => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb
 /** Sharp on phones too. The email shows it at half the size. */
 const SCALE = 2
-const WIDTH = 500, HEIGHT = 360
+const WIDTH = 500, HEIGHT = 300
 const STEPS = 5
 
 /** Letters as dots in five columns. Neighbors get joined into strokes, which looks like handwriting on a plan. */

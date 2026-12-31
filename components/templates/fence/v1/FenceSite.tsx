@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { browserAds, keepConsent, readConsent, type AdsConfig } from '@/lib/fence/ads'
 import type { Campaign, FenceBusiness } from '@/lib/fence/business'
 import { designQuery, type Look } from '@/lib/fence/design'
 import { dropEarlier, openingDraft, readDraft, saveDraft } from '@/lib/fence/draft'
@@ -39,7 +40,7 @@ const VIEW = { home: 'home', designer: 'fence', planner: 'yard' } as const
 const ADDRESS: Record<Page, string | null> = { home: null, fence: 'designer', yard: 'plan', '3d': 'plan' }
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, examples = false, mapKey, mapDraw = false, map3d = false, embed = false, landing }: {
+export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, examples = false, mapKey, mapDraw = false, map3d = false, embed = false, landing, ads }: {
   business: FenceBusiness
   view: 'home' | 'designer' | 'planner'
   /** A design from a shared link, already checked against this company's list. */
@@ -55,6 +56,8 @@ export default function FenceSite({ business, view, linked = null, analytics = t
   examples?: boolean
   /** Inside another company's page: no homepage behind the designer. */
   embed?: boolean
+  /** Only there when the server, the company and the mode allow it. The visitor still has to say yes. */
+  ads?: AdsConfig
   /** The page with the designer in front, for a company that keeps its own website. Takes the place of the homepage. */
   landing?: { campaign: Campaign | null; mainSite?: string }
 }) {
@@ -101,6 +104,11 @@ export default function FenceSite({ business, view, linked = null, analytics = t
     dropEarlier(business.slug)
     setEarlier(null)
   }
+
+  const meter = useMemo(() => (ads ? browserAds(business.slug, ads) : null), [ads, business.slug])
+  const [askAds, setAskAds] = useState(false)
+  useEffect(() => { if (!meter) return; setAskAds(readConsent(business.slug) === null); meter.start() }, [meter, business.slug])
+  const answerAds = (yes: boolean) => { keepConsent(business.slug, yes ? 'yes' : 'no'); setAskAds(false); meter?.start() }
 
   // ---- Going back and forth ----
   const go = useCallback((next: Spot, how: 'push' | 'replace') => {
@@ -207,7 +215,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
         <>
           {business.notice && <p className={s.notice}>{business.notice}</p>}
           {landing ? <Landing
-            {...{ business, campaign, project, act, stage, search, examples, track }} key={round} mainSite={landing.mainSite} onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} onStudio={(part) => open('fence', { part, keep: true })}
+            {...{ business, campaign, project, act, stage, search, examples, track }} key={round} mainSite={landing.mainSite} onAds={askAds ? answerAds : undefined} onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} onStudio={(part) => open('fence', { part, keep: true })}
             earlier={earlier && { look: lookOf(earlier), resume: () => settleEarlier(true), drop: () => settleEarlier(false) }}
             onPlan={business.features.planner && (search || examples) ? () => open('yard') : undefined} onFind={search ? () => open('yard', { find: true }) : undefined}
           /> : <Home
@@ -225,7 +233,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
         <RequestForm
           business={business} project={project} act={act} quick={spot.sheet === 'quick'} address={control.place.is === 'mine' ? control.place.address : undefined} house={control.property.house?.ring ?? null} takePicture={takePicture} track={track}
           onEdit={(what) => { const page: Tab = what; if (spot.page === page) leave(); else go({ page, sheet: null, depth: spot.depth, from: spot.page }, 'replace') }}
-          onSent={(request) => setRequests(inbox.send(request))} onSeeRequest={() => go({ ...spot, sheet: 'receipt' }, 'replace')} onClose={leave}
+          onSent={(request) => setRequests(inbox.send(request))} onSeeRequest={() => go({ ...spot, sheet: 'receipt' }, 'replace')} onClose={leave} onSaved={meter?.saved} mainSite={landing?.mainSite}
         />
       )}
       {spot.sheet === 'receipt' && <InstallerView business={business} requests={requests} onRestart={restart} onClose={leave} track={track} />}

@@ -48,6 +48,11 @@ export const siteSchema = z.object({
     slug: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])$/, 'Use small letters, numbers and dashes'), title: text(80), text: text(200), look, action: text(40).optional(),
     gallery: z.array(z.object({ title: text(80), text: text(160), look })).max(3).optional(),
   })).max(12).optional(),
+  ads: z.object({
+    on: z.boolean(),
+    google: z.object({ id: z.string().regex(/^AW-\d{6,14}$/, 'Use the conversion ID, like AW-123456789'), label: z.string().regex(/^[A-Za-z0-9_-]{6,40}$/, 'Use the conversion label') }).optional(),
+    meta: z.object({ pixel: z.string().regex(/^\d{8,20}$/, 'Use the number of the pixel') }).optional(),
+  }).optional(),
   nextStep: z.string().max(240).optional(),
   phone: z.string().max(40).optional(),
   email: z.string().email().optional(),

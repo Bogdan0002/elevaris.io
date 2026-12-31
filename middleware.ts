@@ -1,12 +1,31 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { fenceHeaders } from '@/lib/fence/server/frames'
+import { hostRoute } from '@/lib/fence/server/host-route'
 import { INTERNAL_MARKER_COOKIE, MARKER_DAYS, OPS_COOKIE, opsCookie, opsUnlocked, signInternalMarker, verifyInternalMarker, verifyOpsSession } from '@/lib/ops/session'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const hostname = request.headers.get('host') || ''
   
+  // A company's own address shows its landing page and nothing else. An unknown one shows nothing at all.
+  const route = await hostRoute(request.headers.get('host'), pathname)
+  if (route.type === 'none') return new NextResponse('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
+  if (route.type === 'text') return new NextResponse(route.text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
+  if (route.type === 'pass') return NextResponse.next()
+  if (route.type === 'page') {
+    const url = request.nextUrl.clone()
+    url.pathname = route.pathname
+    const response = NextResponse.rewrite(url)
+    for (const [name, value] of Object.entries((await fenceHeaders(route.pathname)) ?? {})) response.headers.set(name, value)
+    // Two companies share the same path behind two addresses, so nobody in between may keep a copy.
+    response.headers.set('Cache-Control', 'private, no-store')
+    response.headers.set('Vary', 'Host')
+    return response
+  }
+  // Our own API was never looked at in here.
+  if (pathname.startsWith('/api/')) return NextResponse.next()
+
   // Debug: log hostname in development
   if (process.env.NODE_ENV === 'development') {
     console.log('[Middleware] Hostname:', hostname, 'Pathname:', pathname)
@@ -75,6 +94,11 @@ export const config = {
      * - public files (images, etc.)
      */
     '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|eot)).*)',
+    // On an address that isn't ours the API is looked at too. Keep the list in step with lib/fence/hosts.ts.
+    {
+      source: '/api/:path*',
+      has: [{ type: 'host', value: '(?!(?:(?:[a-z0-9-]+[.])*(?:elevaris[.]app|elevaris[.]io|vercel[.]app)|localhost|127[.]0[.]0[.]1)$).*' }],
+    },
   ],
 }
 

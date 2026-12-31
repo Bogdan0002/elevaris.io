@@ -67,6 +67,8 @@ export interface FenceBusiness {
   /** The words on the landing page when no campaign brings its own. */
   landing?: { title: string; text: string }
   campaigns?: Campaign[]
+  /** Ad measurement. The numbers are public anyway, they stand in every page that uses them. Off without `on`. */
+  ads?: { on: boolean; google?: { id: string; label: string }; meta?: { pixel: string } }
   /** What the company promises to do after a request, in its own words. Without it nothing is promised. */
   nextStep?: string
 

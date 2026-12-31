@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { campaignOf, type Campaign, type FenceBusiness } from '../business'
 import { readDesignQuery } from '../design'
 import { MAP_KEY, siteAddress } from './readiness'
+import { activeHost } from './domains'
 import { labOpen } from './lab'
 import { isFictional, publicPath, published, usesExamples } from './store'
 import { hasRoom } from './usage'
@@ -22,7 +23,8 @@ export async function sitePage(slug: string, query: Query, start: 'home' | 'desi
   const { office } = site.settings
   // Emergency switch for every company at once. A single company is switched in Ops.
   const planner = site.settings.site.features.planner && process.env.FENCE_PLANNER !== 'off'
-  const business = { ...site.settings.site, features: { ...site.settings.site.features, planner } }
+  const { ads: _ads, ...open } = site.settings.site
+  const business: FenceBusiness = { ...open, ...(adsOn(site.settings.site) ? { ads: _ads } : {}), features: { ...site.settings.site.features, planner } }
   const asked = query.view === 'designer' ? 'designer' as const : query.view === 'plan' ? 'planner' as const : start
   const view = asked === 'planner' && !business.features.planner ? 'designer' as const : asked
   const key = business.features.addressSearch ? process.env[MAP_KEY] : undefined
@@ -34,6 +36,8 @@ export async function sitePage(slug: string, query: Query, start: 'home' | 'desi
       linked: view === 'home' && !landing ? null : readDesignQuery(query, business),
       landing: landing && { campaign, mainSite: mainSiteOf(slug, business) },
       analytics: office.privacy.analytics,
+      // Both switches and a real company. The numbers don't even reach the page otherwise.
+      ads: adsOn(business) ? { google: business.ads!.google, meta: business.ads!.meta } : undefined,
       // The county's address points. Always there on a developer's machine, switched on by hand in production.
       addressSearch: usesExamples(slug) || process.env.NODE_ENV !== 'production' || process.env.FENCE_COUNTY_ADDRESS === 'on',
       examples: usesExamples(slug),
@@ -45,6 +49,9 @@ export async function sitePage(slug: string, query: Query, start: 'home' | 'desi
     },
   }
 }
+
+/** Off on every server until FENCE_ADS says otherwise, and never for a demo. */
+export const adsOn = ({ ads, mode }: FenceBusiness) => process.env.FENCE_ADS === 'on' && mode === 'live' && Boolean(ads?.on && (ads.google || ads.meta))
 
 export const landingPath = (slug: string, campaign?: string) => `/design/${slug}${campaign ? `/${campaign}` : ''}`
 
@@ -72,7 +79,8 @@ export async function landingMetadata(slug: string, rest?: string[]): Promise<Me
   return {
     ...base,
     ...(campaign ? { robots: { index: false, follow: business.mode === 'live' } } : {}),
-    alternates: { canonical: siteAddress() + landingPath(slug, campaign?.slug) },
+    // With its own address switched on, that one is the original and the hosted page is the spare.
+    alternates: { canonical: await activeHost(site.company?.id).then((host) => (host ? `https://${host}/${campaign?.slug ?? ''}` : siteAddress() + landingPath(slug, campaign?.slug))) },
   }
 }
 

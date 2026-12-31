@@ -22,7 +22,7 @@ export default async function ConfiguratorPage({ params }: { params: { slug: str
       <CompanyHead company={company} tab="" />
       {settings
         ? <Editor company={company} initial={settings} draft={number(company.draft_id)} published={number(company.published_id)} settingsReady={readiness(settings)} fictional={isFictional(company.slug)} site={siteAddress()} />
-        : <p role="alert" className={box}>The last saved settings can not be read. Go to “Links and versions” and go back to an earlier version.</p>}
+        : <p role="alert" className={box}>The last saved settings can not be read. Go to “Versions” and go back to an earlier version.</p>}
     </Page>
   )
 }

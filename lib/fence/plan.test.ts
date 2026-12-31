@@ -5,8 +5,8 @@ import { designQuery, plainDesign } from './design'
 import { localPlane, scaleForZoom, zoomForScale } from './geo'
 import { sampleInbox } from './inbox'
 import { layoutRoute } from './layout'
-import { lengthSource, lookOf, projectReducer, startProject, type Project, type ProjectAction } from './project'
-import { buildRequest, emptyYard, missingInfo, planLines, requestSentence } from './request'
+import { layoutOf, layoutReview, lengthSource, lookOf, projectReducer, startProject, type Project, type ProjectAction } from './project'
+import { buildRequest, emptyYard, missingInfo, planLines, requestRows, requestSentence, requestText } from './request'
 import { MAX_POINTS, addPoint, freeSpot, gateNotes, gateSwings, readRoute, slidePath, straighten, type Sketch, wallsOf, distanceFt } from './route'
 import { fitBlock, panBy, toScreen, toYard, zoomAt } from './view'
 import { SAMPLE_GATE_FT, YARD } from './yard'
@@ -43,7 +43,8 @@ assert.deepEqual([route(two).totalFt, route(two).netFt, route(two).gates.length]
 assert.equal(route(two).gates[1].hingesFt.length, 2, 'both leaves have hinges')
 const close = act(two, { type: 'gate-place', id: gateId(two, 1), run: first, centerFt: 22 })
 assert.deepEqual(kinds(close.sketch), ['gates'])
-assert.equal(act(close, { type: 'accept' }).status, 'draft', 'overlapping gates can not be accepted')
+assert.equal(layoutOf(act(close, { type: 'accept' })), 'edited', 'overlapping gates can not be accepted')
+assert.match(layoutReview(close)!.problem!, /gate/i, 'and the review says why')
 const free = freeSpot(close.sketch, gateId(close, 1), { run: first, centerFt: 22 })!
 assert.equal(free.run, first)
 assert.deepEqual(kinds(act(close, { type: 'gate-place', id: gateId(close, 1), ...free }).sketch), [], 'the suggested spot is free')
@@ -215,28 +216,65 @@ near(scaleForZoom(zoomForScale(4, 27.95), 27.95), 4)
 assert.equal(lengthSource(fresh), 'unknown')
 const typed = act(gated, { type: 'yard', yard: { ...emptyYard, length: '150' } })
 assert.equal(lengthSource(typed), 'manual', 'a drawing alone changes nothing')
-const accepted = act(typed, { type: 'accept' })
-assert.deepEqual([lengthSource(accepted), accepted.yard.length], ['sample', ''])
+const onSample = act(typed, { type: 'accept' })
+assert.deepEqual([layoutOf(onSample), lengthSource(onSample), onSample.yard.length], ['confirmed', 'manual', '150'], 'the sample yard never replaces what the homeowner said')
+// The same line over a real place
+const onSite = (project: Project): Project => ({ ...project, sketch: { ...project.sketch, source: 'live-map' } })
+const accepted = act(onSite(typed), { type: 'accept' })
+assert.deepEqual([lengthSource(accepted), accepted.yard.length], ['mapped', ''])
 for (const edit of [{ type: 'move', id: b, to: { eastFt: 0, northFt: 70 } }, { type: 'gate-place', id: g, run: first, centerFt: 20 }, { type: 'gate-change', id: g, change: { widthFt: 5 } }, { type: 'clear' }, { type: 'undo' }] as ProjectAction[]) assert.equal(lengthSource(act(accepted, edit)), 'unknown', `${edit.type} takes the acceptance back`)
 assert.equal(lengthSource(act(accepted, { type: 'yard', yard: { ...accepted.yard, needsMeasuring: true } })), 'unknown')
-assert.equal(lengthSource(act(accepted, { type: 'yard', yard: { ...accepted.yard, timing: 'soon' } })), 'sample')
+assert.equal(lengthSource(act(accepted, { type: 'yard', yard: { ...accepted.yard, timing: 'soon' } })), 'mapped')
 const recolored = act(accepted, { type: 'design', action: { type: 'finish', finish: 'sand' } })
-assert.equal(lengthSource(recolored), 'sample', 'a new color leaves the measurements alone')
-assert.equal(lengthSource(act(recolored, { type: 'undo' })), 'sample', 'and so does undoing it')
+assert.equal(lengthSource(recolored), 'mapped', 'a new color leaves the measurements alone')
+assert.equal(lengthSource(act(recolored, { type: 'undo' })), 'mapped', 'and so does undoing it')
 assert.equal(lengthSource(act(fresh, at(0, 0), at(20, 20), at(20, 0), at(0, 20), { type: 'accept' })), 'unknown', 'a broken line can not be accepted')
 
+// The one question before a request. It comes back after every change and never for a line that was decided about
+{
+  assert.equal(layoutReview(fresh), null, 'nothing drawn, nothing to ask')
+  const open = layoutReview(gated)!
+  assert.deepEqual([layoutOf(gated), open.problem, Math.round(open.grossFt), Math.round(open.netFt), open.example, open.changed], ['edited', null, 200, 196, true, false])
+  assert.equal(layoutReview(onSample), null)
+  const moved = act(onSample, { type: 'move', id: b, to: { eastFt: 0, northFt: 70 } })
+  assert.deepEqual([layoutOf(moved), layoutReview(moved)!.changed, Math.round(layoutReview(moved)!.grossFt)], ['edited', true, 211], 'the review shows the new line, not the confirmed one')
+  assert.equal(layoutOf(act(moved, { type: 'undo' })), 'edited', 'undo does not bring an old yes back')
+  assert.equal(layoutOf(act(onSample, { type: 'gate-change', id: g, change: { widthFt: 5 } })), 'edited', 'a wider gate changes the net length')
+  assert.equal(layoutOf(act(onSample, { type: 'design', action: { type: 'style', style: 'vinyl-privacy' } })), 'confirmed', 'a new style after the map keeps the yes')
+  assert.equal(layoutReview(act(gated, { type: 'clear' })), null, 'a deleted line is gone')
+  const out = act(gated, { type: 'exclude' })
+  assert.deepEqual([layoutOf(out), layoutReview(out)], ['excluded', null])
+  assert.equal(layoutOf(act(out, { type: 'exclude' })), 'excluded', 'twice is the same as once')
+  assert.equal(layoutOf(act(onSample, { type: 'accept' })), 'confirmed')
+  assert.equal(layoutReview(act(out, { type: 'move', id: b, to: { eastFt: 0, northFt: 70 } }))!.changed, false, 'a new line is a new question')
+  assert.equal(layoutOf(act(out, { type: 'accept' })), 'confirmed', 'and a no can become a yes')
+  const help = act(typed, { type: 'exclude', help: true })
+  assert.deepEqual([help.yard.needsMeasuring, help.yard.length, help.design, help.sketch.gates], [true, '', typed.design, typed.sketch.gates], 'asking for help keeps the design and the gates')
+  const one = act(fresh, at(0, 0))
+  assert.match(layoutReview(one)!.problem!, /one corner/)
+  assert.equal(layoutReview(act(accepted, { type: 'new-place', source: 'live-map', invented: true })), null)
+  const madeUp = act(fresh, { type: 'new-place', source: 'live-map', invented: true }, { type: 'propose', points: [{ eastFt: 0, northFt: 0 }, { eastFt: 0, northFt: 50 }], closed: false, skipped: [] })
+  assert.deepEqual([layoutOf(madeUp), layoutReview(madeUp)!.example], ['suggested', true], 'a made-up address is an example too')
+}
+
 // What the installer gets
-const cedar = act(accepted, { type: 'look', look: { design: plainDesign('horizontal-wood'), gates: [] } })
-const send = (project: Project, reference: string) => buildRequest({ business: mangroveLine, design: project.design, form: project.yard, picture: null, sketch: project.sketch, accepted: project.status === 'accepted', house: YARD.house, reference })
-const request = send(cedar, 'DEMO-PLAN1')
+const cedar = act(onSample, { type: 'look', look: { design: plainDesign('horizontal-wood'), gates: [] } })
+const send = (project: Project, reference: string) => buildRequest({ business: mangroveLine, design: project.design, form: project.yard, picture: null, sketch: project.sketch, accepted: layoutOf(project) === 'confirmed', house: YARD.house, reference })
+const request = send(act(cedar, { type: 'yard', yard: emptyYard }), 'DEMO-PLAN1')
 assert.deepEqual(planLines(request), [
-  'Drawn on the sample yard, not on a real lot.',
+  'Sample yard · illustrative only. Not the homeowner’s lot, so none of these lengths are measurements.',
   'About 200 ft of fence line, 196 ft of it without the gate openings.',
   'A–B 60 ft, B–C 80 ft, C–D 60 ft.',
   '4 ft walk gate on A–B, center 15 ft from A. Hinges on the left, opens into the yard.',
-  'The installer confirms measurements and boundaries on site.',
+  'The real yard still has to be measured.',
 ])
-assert.equal(requestSentence(request), '6 ft horizontal cedar, 4 ft walk gate, about 200 ft drawn.')
+assert.equal(requestSentence(request), '6 ft horizontal cedar, 4 ft walk gate, actual length unknown.')
+assert.deepEqual([request.yard.lengthFt, request.yard.lengthStatus], [null, 'not-given'])
+assert.deepEqual(requestRows(request).filter(([label]) => /Length|Sample/.test(label)), [['Length', 'Actual length unknown'], ['Sample yard · illustrative only', '200 ft of line, 196 ft without the gates']])
+assert.equal(requestSentence(send(cedar, 'DEMO-PLAN6')), '6 ft horizontal cedar, 4 ft walk gate, about 150 ft.', 'what they typed stays their length')
+const site = send(act(onSite(cedar), { type: 'accept' }), 'DEMO-PLAN7')
+assert.equal(requestSentence(site), '6 ft horizontal cedar, 4 ft walk gate, about 200 ft drawn.')
+assert.equal(planLines(site)[planLines(site).length - 1], 'The installer confirms measurements and boundaries on site.')
 const both = send(act(two, { type: 'accept' }), 'DEMO-PLAN4')
 assert.deepEqual([both.plan!.netFt, both.gates.length], [184, 2])
 const changed = send(act(cedar, { type: 'move', id: b, to: { eastFt: 0, northFt: 70 } }, { type: 'accept' }), 'DEMO-PLAN2')
@@ -244,7 +282,10 @@ assert.equal(planLines(changed)[1], 'About 210.6 ft of fence line, 206.6 ft of i
 assert.equal(planLines(request)[1], 'About 200 ft of fence line, 196 ft of it without the gate openings.', 'the sent one stays')
 assert.throws(() => { (request.plan!.points[0] as { eastFt: number }).eastFt = 5 }, TypeError)
 assert.ok(missingInfo(send(act(cedar, { type: 'gate-on-site', id: g }, { type: 'accept' }), 'DEMO-PLAN3')).includes('Where the 4 ft walk gate should go'))
-assert.ok(!('plan' in send(act(cedar, { type: 'detach' }), 'DEMO-PLAN5')), 'only an accepted line is sent')
+const without = send(act(cedar, { type: 'yard', yard: emptyYard }, { type: 'exclude' }), 'DEMO-PLAN5')
+assert.ok(!('plan' in without), 'only an accepted line is sent')
+assert.doesNotMatch(requestText(without), /200|196|15 ft|A–B|Sample yard/, 'and nothing of it is left in the text')
+assert.deepEqual(without.gates.map((gate) => [gate.label, gate.position]), [['4 ft walk gate', null]], 'the gate stays as a wish')
 assert.ok(!/p\d|east|north|plan|route|15|200/.test(designQuery(lookOf(cedar))), 'nothing of the drawing in a link')
 
 // A line over a real map is never written to storage

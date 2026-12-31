@@ -3,7 +3,7 @@ import { supabaseServer } from '@/lib/db/supabaseServer'
 
 export { supabaseServer as db }
 
-export const MIGRATION_HINT = 'The configurator tables are not there yet. Run supabase/migrations/009_fence_configurators.sql in Supabase.'
+export const MIGRATION_HINT = 'Some configurator tables are not there yet. Run what is missing in Supabase: supabase/migrations/009_fence_configurators.sql, then 010_fence_standalone.sql.'
 
 interface DbError { message: string; code?: string }
 export const isMissingTable = (error: DbError) => ['42P01', '42883', 'PGRST202', 'PGRST205'].includes(error.code ?? '') || /does not exist|schema cache/i.test(error.message)

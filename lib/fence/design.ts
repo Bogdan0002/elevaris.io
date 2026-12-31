@@ -71,7 +71,7 @@ export function plainDesign(style: StyleId, patch: Partial<FenceDesign> = {}): F
   return { style, ...styleDefaults(STYLES[style]), cap: STYLES[style].caps[0], light: 'none', topper: 'none', hardware: 'black', latch: 'lever', ...patch }
 }
 
-export function exampleState(business: FenceBusiness): DesignState {
+export function exampleState(business: Pick<FenceBusiness, 'example'>): DesignState {
   return { design: { ...business.example }, chosen: false, heightPicked: false }
 }
 

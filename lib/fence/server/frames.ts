@@ -23,6 +23,8 @@ async function hostsOf(slug: string): Promise<string[]> {
 }
 
 const GOOGLE = 'https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com'
+/** Only while ad measurement is switched on for this server. Lists from Google's and Meta's own guides. */
+const ADS = process.env.FENCE_ADS === 'on' ? ' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://connect.facebook.net' : ''
 const own = `'self' 'unsafe-inline' blob:${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`
 
 /**
@@ -36,6 +38,6 @@ export async function fenceHeaders(pathname: string): Promise<Record<string, str
   }
   const embed = /^\/embed\/fence\/([^/]+)\/?$/.exec(pathname)
   if (embed) return { 'Content-Security-Policy': `script-src ${own} 'wasm-unsafe-eval' ${GOOGLE}; object-src 'none'; frame-ancestors ${["'self'", ...(await hostsOf(embed[1]))].join(' ')}`, 'X-Robots-Tag': 'noindex' }
-  if (/^\/f\/[^/]+(\/plan)?\/?$/.test(pathname)) return { 'Content-Security-Policy': `script-src ${own} 'wasm-unsafe-eval' ${GOOGLE}; object-src 'none'; frame-ancestors 'self'` }
+  if (/^\/(f\/[^/]+(\/plan)?|design\/[^/]+(\/[^/]+)?)\/?$/.test(pathname)) return { 'Content-Security-Policy': `script-src ${own} 'wasm-unsafe-eval' ${GOOGLE}${ADS}; object-src 'none'; frame-ancestors 'self'` }
   return null
 }

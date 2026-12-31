@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import Script from 'next/script'
+import { hostOf, isOwnHost } from '@/lib/fence/hosts'
 
-const HIDDEN_PREFIXES = ['/p/', '/preview', '/dev/', '/demo/', '/chat/demo/', '/f/', '/embed/', '/fence/']
+const HIDDEN_PREFIXES = ['/p/', '/preview', '/dev/', '/demo/', '/chat/demo/', '/f/', '/embed/', '/fence/', '/design/']
 
 export function AgencyChat() {
   const [visible, setVisible] = useState(false)
@@ -12,6 +13,7 @@ export function AgencyChat() {
     const path = window.location.pathname
     const host = window.location.hostname
     const hidden = HIDDEN_PREFIXES.some((prefix) => path.startsWith(prefix))
+      || !isOwnHost(hostOf(host) ?? '')
       || host.startsWith('ops.')
       || host.startsWith('p.')
     setVisible(!hidden)

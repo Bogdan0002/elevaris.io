@@ -7,6 +7,7 @@
 .top { flex: none; display: flex; align-items: center; gap: 6px; height: 52px; padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right)); background: var(--paper); border-bottom: 1px solid var(--line); }
 .topBrand,
 .topAction { display: none; }
+.topSend { position: absolute; z-index: 1; right: max(6px, env(safe-area-inset-right)); min-width: 56px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--action) !important; font-weight: 700 !important; }
 .icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; }
 .icon:hover:not(:disabled) { background: var(--tint); }
 .icon:disabled { opacity: 0.32; }
@@ -45,6 +46,14 @@
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; touch-action: none; }
 .canvas[data-live] { opacity: 1; }
 .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.stillWait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px 60px; background: linear-gradient(#c6d6dc 46%, color-mix(in srgb, #7f9a63 70%, #c6d6dc) 46%); color: var(--ink); font-weight: 650; text-align: center; }
+.stillWait i { flex: none; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 3px; background: var(--finish); }
+.view[data-inline] .canvas { touch-action: pan-y; }
+.view[data-inline] .side .wideOnly { display: grid; }
+@media (max-width: 899px) {
+  .view[data-inline] .side { top: 10px; right: 10px; bottom: auto; display: flex; }
+  .view[data-inline] .side .wideOnly { display: flex; }
+}
 .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 9px; padding: 11px 16px; border-radius: 4px; background: var(--paper); font-weight: 650; white-space: nowrap; }
 .hiddenLive { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -110,6 +119,15 @@
 .results .credit { padding-block: 7px; color: var(--quiet); font-size: 12px; }
 .credit a { text-decoration: underline; }
 .linkNote { position: absolute; left: 12px; right: 12px; bottom: 66px; padding: 9px 13px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 14px; }
+.linkNote button { min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 8px; }
+.tiles button { min-width: 0; padding: 0 0 4px; border: 0; border-radius: 3px; background: none; font-size: 13.5px !important; font-weight: 600 !important; line-height: 1.25; }
+.tiles img { width: 100%; height: 52px; object-fit: cover; border-radius: 3px; }
+.tiles span { display: block; margin-top: 6px; padding-bottom: 3px; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tiles button[aria-pressed='true'] { font-weight: 750 !important; }
+.tiles button[aria-pressed='true'] img { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4.5px var(--action); }
+.tiles button[aria-pressed='true'] span { border-color: var(--accent); }
 
 .skyChip { position: absolute; z-index: 5; top: 10px; right: 10px; display: flex; overflow: hidden; border-radius: 4px; background: rgb(255 253 248 / 95%); box-shadow: 0 1px 5px rgb(8 26 22 / 22%); }
 .skyChip button { min-height: 44px; padding: 0 12px; border: 0; background: none; font-size: 14.5px !important; font-weight: 650 !important; }
@@ -231,6 +249,7 @@
   .top { height: 64px; gap: 14px; padding-inline: 14px; }
   .topBrand { display: flex; flex: 1; min-width: 0; }
   .topAction { display: block; }
+  .topSend { display: none; }
   .tabs { flex: none; }
   .tabs button { min-width: 84px; height: 64px; }
   .undo { margin-left: auto; }

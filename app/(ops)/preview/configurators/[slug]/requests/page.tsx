@@ -8,7 +8,7 @@ import { leadsOf, PAGE, STAGES } from '@/lib/fence/server/leads'
 import { companyBySlug } from '@/lib/fence/server/store'
 import { addWalkthrough } from '../../actions'
 import { Do } from '../../buttons'
-import { CHANNELS, DELIVERY } from '../../names'
+import { CHANNELS, stateOf } from '../../names'
 import { box, CompanyHead, field, Locked, Page, quiet, soft, when } from '../../ui'
 
 export const dynamic = 'force-dynamic'
@@ -54,7 +54,7 @@ export default async function RequestsPage({ params, searchParams }: { params: {
             <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#B4B1BB]">
               <span>{lead.reference}</span><span className="text-white">{STAGES[lead.stage]}</span>{lead.owner ? <span>Owner: {lead.owner}</span> : null}
               {lead.kind === 'walkthrough' ? <span className="text-[#F5C26B]">Made up</span> : lead.internal ? <span className="text-[#F5C26B]">Our own test</span> : null}
-              {lead.deliveries.map((job) => <span key={job.id}>{CHANNELS[job.channel]}: <span className={DELIVERY[job.status][1]}>{DELIVERY[job.status][0].toLowerCase()}</span></span>)}
+              {lead.deliveries.map((job) => <span key={job.id}>{CHANNELS[job.channel]}: <span className={stateOf(job)[1]}>{stateOf(job)[0].toLowerCase()}</span></span>)}
             </span>
           </Link></li>
         )

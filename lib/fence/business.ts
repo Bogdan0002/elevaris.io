@@ -1,6 +1,28 @@
 import { STYLES, STYLE_IDS, type FinishId, type GateKind, type HeightFt, type StyleId } from './catalog'
 import { offeredCaps, offeredGates, offeredStyle, offeredToppers, offersSolar, plainDesign, type FenceDesign, type Look } from './design'
 
+/**
+ * What the public gets. `website` is the full homepage with the designer behind it. `landing` is one page with the
+ * designer in front, for a company that keeps its own website and links to it.
+ */
+export type PagesMode = 'website' | 'landing' | 'both'
+
+/** One page for one ad or one link: the same landing page with other words and another fence to start with. */
+export interface Campaign {
+  /** The end of its address. */
+  slug: string
+  title: string
+  text: string
+  look: Look
+  /** What the main button says before anything was changed. */
+  action?: string
+  /** Up to three examples for this page. Without them the company's own examples of the same material are used. */
+  gallery?: { title: string; text: string; look: Look }[]
+}
+/** Words that mean something else at the end of an address. */
+export const RESERVED_SLUGS = ['plan', 'api', 'preview', 'fence', 'embed', 'p', 'f', 'design', 'dev', 'index', 'robots', 'sitemap', 'favicon', '_next']
+export const campaignOf = (business: Pick<FenceBusiness, 'campaigns'>, slug: string | undefined): Campaign | null => business.campaigns?.find((item) => item.slug === slug) ?? null
+
 export type PricingMode = 'request-only' | 'instant-range' | 'email-range'
 
 /**
@@ -37,6 +59,18 @@ export interface FenceBusiness {
 
   features: { planner: boolean; addressSearch: boolean; lotLines: boolean; terrain: boolean; streetView3d: boolean; sharing: boolean }
   pricing: PricingMode
+
+  /** Missing means `website`, which is what every company had before there was a choice. */
+  pages?: PagesMode
+  /** The website the company already has. The landing page leads back to it. */
+  mainSite?: string
+  /** The words on the landing page when no campaign brings its own. */
+  landing?: { title: string; text: string }
+  campaigns?: Campaign[]
+  /** Ad measurement. The numbers are public anyway, they stand in every page that uses them. Off without `on`. */
+  ads?: { on: boolean; google?: { id: string; label: string }; meta?: { pixel: string } }
+  /** What the company promises to do after a request, in its own words. Without it nothing is promised. */
+  nextStep?: string
 
   // Everything below is optional. A section without approved content is left out, never filled with invented claims.
   phone?: string
@@ -94,6 +128,13 @@ export const mangroveLine: FenceBusiness = {
   ],
   features: { planner: true, addressSearch: true, lotLines: true, terrain: true, streetView3d: true, sharing: true },
   pricing: 'request-only',
+  pages: 'both',
+  landing: { title: 'See your new fence before you request a quote.', text: 'Try a style, add a gate and send us the design. No measurements needed.' },
+  campaigns: [
+    { slug: 'vinyl-privacy', title: 'Design your vinyl fence.', text: 'Pick a color, add a gate and send us the design. No measurements needed.', look: look('vinyl-privacy') },
+    { slug: 'horizontal-cedar', title: 'See horizontal cedar on a real-size yard.', text: 'Try the stains, set the height and send us what you like. No measurements needed.', look: look('horizontal-wood') },
+    { slug: 'black-aluminum', title: 'Keep the view. Mark the edge.', text: 'Black aluminum in four heights. Add a gate and send us the design.', look: look('flat-top-aluminum') },
+  ],
   services: [
     { title: 'New fences', text: 'Measured on site, posts set in concrete, and a walk along the line with you before we dig.' },
     { title: 'Replacement', text: 'We take down the old fence, pull the posts and haul everything away.' },
@@ -143,6 +184,9 @@ export const secondCompany: FenceBusiness = {
     { title: 'An open edge', text: 'Black aluminum, 4 ft', look: look('flat-top-aluminum') },
   ],
   features: { planner: true, addressSearch: false, lotLines: false, terrain: false, streetView3d: false, sharing: true },
+  campaigns: [
+    { slug: 'dark-walnut', title: 'Dark walnut, board by board.', text: 'Choose the height and add a gate. We measure when we come by.', look: look('horizontal-wood', { finish: 'walnut' }) },
+  ],
 }
 
 /** What is wrong with a look for this company, or null. */
@@ -176,6 +220,11 @@ export function checkBusiness(business: FenceBusiness): string[] {
     ...business.heroLooks.map((item): [string, Look] => [`The look “${item.label}”`, item.look]),
     ...business.gallery.map((item): [string, Look] => [`The example “${item.title}”`, item.look]),
   ]
+  for (const item of business.campaigns ?? []) {
+    looks.push([`The campaign “${item.slug}”`, item.look], ...(item.gallery ?? []).map((entry): [string, Look] => [`The example “${entry.title}” of the campaign “${item.slug}”`, entry.look]))
+    if (RESERVED_SLUGS.includes(item.slug)) problems.push(`A campaign can't have the address “${item.slug}”.`)
+    if (business.campaigns!.filter((other) => other.slug === item.slug).length > 1 && business.campaigns!.find((other) => other.slug === item.slug) === item) problems.push(`Two campaigns have the address “${item.slug}”.`)
+  }
   for (const [name, item] of looks) {
     const problem = lookProblem(business, item)
     if (problem) problems.push(`${name} ${problem}.`)

@@ -9,6 +9,7 @@ import { designImage } from '@/lib/fence/design'
 import type { Track } from '@/lib/fence/events'
 import { gateRow, missingInfo, planLines, requestRows, requestSentence, requestText, requestedLook, type FenceRequest } from '@/lib/fence/request'
 import { rootOf } from './brand'
+import { MailView } from './MailView'
 import { PlanDrawing } from './PlanDrawing'
 import s from './fence.module.css'
 import r from './request.module.css'
@@ -44,6 +45,7 @@ async function asJpeg(src: string) {
 
 function Inbox({ business, requests, onRestart }: { business: FenceBusiness; requests: FenceRequest[]; onRestart: () => void }) {
   const [picked, setPicked] = useState(requests[0].reference)
+  const [tab, setTab] = useState<'email' | 'request' | 'compare'>('email')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [broken, setBroken] = useState(false)
@@ -83,8 +85,14 @@ function Inbox({ business, requests, onRestart }: { business: FenceBusiness; req
       <div className={r.inboxBody}>
         <p className={r.tag}>What {business.name} receives <span>Sample, {request.reference}, {when}</span></p>
         <Dialog.Title className={r.inboxTitle}>{requestSentence(request)}</Dialog.Title>
+        <div className={r.tabs} role="tablist" aria-label="What they receive">
+          {([['email', 'The email'], ['request', 'The full request'], ...(look ? [['compare', 'Compared with a form']] : [])] as [typeof tab, string][]).map(([id, text]) => <button type="button" role="tab" key={id} id={`inbox-${id}`} aria-selected={tab === id} aria-controls="inbox-panel" onClick={() => setTab(id)}>{text}</button>)}
+        </div>
         {requests.length > 1 && <div className={s.choices} role="group" aria-label="Requests in this tab">{requests.map((item, i) => <button type="button" key={item.reference} className={s.choice} aria-pressed={item === request} onClick={() => setPicked(item.reference)}>{i ? `Earlier ${i}` : 'Latest'}</button>)}</div>}
 
+        <div id="inbox-panel" role="tabpanel" aria-labelledby={`inbox-${tab}`} className={r.panel}>
+        {tab === 'email' && <MailView {...{ business, request, when }} />}
+        {tab === 'request' && <>
         <div className={r.lead} data-plan={Boolean(request.plan) || undefined}>
           {look && request.picture ? (
             <figure>
@@ -115,12 +123,15 @@ function Inbox({ business, requests, onRestart }: { business: FenceBusiness; req
           )}
         </div>
 
-        {look && (
+        </>}
+
+        {tab === 'compare' && look && (
           <section className={r.compare}>
             <div><h3>The usual website form</h3><blockquote>“Hi, how much for a fence? Need it in back. Call me.”</blockquote><p>Style, height, length and gates are all still open. The first call is spent on questions.</p></div>
             <div><h3>This request</h3><blockquote>{requestSentence(request)}</blockquote><p>{ask.length > 2 ? 'The style is settled. The call can go to what is left on the list above.' : 'Enough to prepare a rough material list before the visit.'}</p></div>
           </section>
         )}
+        </div>
       </div>
       <footer className={r.inboxEnd}>
         <button type="button" className={s.button} data-small disabled={busy} onClick={save}>{busy ? <Loader2 size={18} className={s.spin} aria-hidden /> : <Download size={18} aria-hidden />} Download PDF</button>

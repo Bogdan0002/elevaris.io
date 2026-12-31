@@ -33,6 +33,8 @@ const SKY_SHARE = 0.68
 
 export interface EngineOptions {
   reducedMotion?: boolean
+  /** The canvas stands in a page that scrolls, so the wheel is the page's. The buttons zoom. */
+  page?: boolean
   onReady?: () => void
   onLost?: () => void
   onMove?: () => void
@@ -465,7 +467,7 @@ export function createEngine(canvas: HTMLCanvasElement, options: EngineOptions) 
   }
   function wheel(event: WheelEvent) {
     // A page zoom gesture stays a page zoom gesture.
-    if (event.ctrlKey || fixed || travel) return
+    if (options.page || event.ctrlKey || fixed || travel) return
     event.preventDefault()
     options.onMove?.()
     moveCloser(Math.exp(clamp(event.deltaY, [-120, 120]) * 0.0011))

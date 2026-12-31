@@ -45,6 +45,8 @@ export interface StageOptions {
   focus?: string | null
   dusk?: boolean
   reducedMotion?: boolean
+  /** Inside a page that scrolls. It also keeps the wide view on an upright phone, like the picture it replaces. */
+  page?: boolean
   onReady?: () => void
   onLost?: () => void
   onMove?: () => void
@@ -67,7 +69,7 @@ export interface PictureOptions {
 export type Stage = ReturnType<typeof createStage>
 
 export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
-  const upright = matchMedia(UPRIGHT)
+  const upright = options.page ? { matches: false } : matchMedia(UPRIGHT)
   function fovFor(aspect: number, tall: boolean, fov?: number) {
     const shape = tall ? FRAMES.tall : FRAMES.wide
     const half = Math.tan(THREE.MathUtils.degToRad((fov ?? shape.fov) / 2))
@@ -76,6 +78,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
 
   const engine = createEngine(canvas, {
     reducedMotion: options.reducedMotion,
+    page: options.page,
     onReady: options.onReady,
     onLost: options.onLost,
     onMove: options.onMove,

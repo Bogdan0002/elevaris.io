@@ -3,7 +3,7 @@ import { GATES, MAX_GATES, type GateKind } from './catalog'
 import { designReducer, exampleState, offeredGates, type DesignAction, type DesignState, type Look } from './design'
 import { newGate, type FenceGate, type GateChange } from './gates'
 import { emptyYard, type YardForm } from './request'
-import { addGate, addPoint, editGate, movePoint, moveRun, placeGate, readRoute, removeGate, removePoint, removeRun, restoreRun, setClosed, splitRun, unplaceGate, type RoutePoint, type Sketch } from './route'
+import { addGate, addPoint, editGate, isExample, movePoint, moveRun, placeGate, readRoute, removeGate, removePoint, removeRun, restoreRun, setClosed, splitRun, unplaceGate, type RoutePoint, type Sketch } from './route'
 import { SAMPLE_ROUTE } from './yard'
 
 /**
@@ -14,8 +14,10 @@ export interface Project extends DesignState {
   sketch: Sketch
   /** The homeowner said the line is complete. Editing afterwards is fine. */
   finished: boolean
-  /** Only an accepted plan is a length in the request. Any edit to the line takes that back. */
-  status: 'draft' | 'review' | 'accepted'
+  /** Counts every change to the line and its gates. It never goes back, not even with Undo. */
+  revision: number
+  /** What the homeowner said about the line, and about which version of it. A newer one has to be asked about again. */
+  decision: { readonly revision: number; readonly include: boolean } | null
   /** What was proposed from the lot, untouched, so it can be brought back. */
   proposal: readonly RoutePoint[] | null
   proposalShape: Pick<Sketch, 'closed' | 'skipped'> | null
@@ -54,39 +56,66 @@ export type ProjectAction =
   | { type: 'clear' }
   | { type: 'undo' }
   | { type: 'redo' }
+  /** "Include my layout" and "Continue without measurements". `help` also asks for someone to measure. */
   | { type: 'accept' }
-  | { type: 'detach' }
+  | { type: 'exclude'; help?: boolean }
   | { type: 'yard'; yard: YardForm }
   /** A different property: nothing of the old line may survive, not even in Undo. The style and the gates stay. */
-  | { type: 'new-place'; source: Sketch['source'] }
+  | { type: 'new-place'; source: Sketch['source']; invented?: boolean }
   | { type: 'reset' }
   /** What this tab still knew after a reload. Checked by `readDraft`. */
   | { type: 'restore'; project: Project }
 
 const HISTORY = 100
 
-export function startProject(business: FenceBusiness, look?: Look | null): Project {
-  const base: DesignState = look ? { design: { ...look.design }, chosen: true, heightPicked: true } : exampleState(business)
-  const gates = (look?.gates ?? []).map((gate, i) => newGate(`g${i + 1}`, gate.kind, gate.widthFt))
-  return {
-    ...base,
-    sketch: { source: 'sample', points: [], closed: false, skipped: [], gates },
-    finished: false,
-    status: 'draft',
-    proposal: null,
-    proposalShape: null,
-    past: [],
-    future: [],
-    next: gates.length + 1,
-    yard: emptyYard,
-  }
+/** `look` is a design someone made. `start` is only what a campaign page opens with, so it is still an example. */
+export function startProject(business: FenceBusiness, look?: Look | null, start?: Look | null): Project {
+  const base: DesignState = look ? { design: { ...look.design }, chosen: true, heightPicked: true } : exampleState(start ? { example: start.design } : business)
+  const gates = (look ?? start)?.gates ?? []
+  return { ...emptyProject, ...base, sketch: { ...emptyProject.sketch, gates: gates.map((gate, i) => newGate(`g${i + 1}`, gate.kind, gate.widthFt)) }, next: gates.length + 1 }
+}
+const emptyProject: Omit<Project, keyof DesignState> = {
+  sketch: { source: 'sample', points: [], closed: false, skipped: [], gates: [] },
+  finished: false, revision: 0, decision: null, proposal: null, proposalShape: null, past: [], future: [], next: 1, yard: emptyYard,
 }
 
 const step = ({ design, chosen, heightPicked, sketch, finished }: Project): Step => ({ design, chosen, heightPicked, sketch, finished })
 
-/** What a line edit does to an accepted plan: the homeowner has to look at the numbers again. */
-const reopened = (project: Project): Project['status'] => (project.status === 'draft' ? 'draft' : 'review')
+/** Where the line stands. Only a `confirmed` one goes into a request, and only the exact version that was confirmed. */
+export type LayoutState = 'absent' | 'suggested' | 'edited' | 'confirmed' | 'excluded'
+export function layoutOf({ sketch, proposal, decision, revision }: Pick<Project, 'sketch' | 'proposal' | 'decision' | 'revision'>): LayoutState {
+  if (!sketch.points.length) return 'absent'
+  if (decision?.revision === revision) return !decision.include ? 'excluded' : readRoute(sketch).ok ? 'confirmed' : 'edited'
+  return sketch.points === proposal ? 'suggested' : 'edited'
+}
+
+export interface LayoutReview {
+  /** Why it can't be included, in plain words. Null when it can. */
+  problem: string | null
+  grossFt: number
+  netFt: number
+  /** Drawn on the sample yard. */
+  example: boolean
+  /** It was included before and has changed since. */
+  changed: boolean
+}
+/**
+ * The one question before any request: there is a line, and nobody has said yet whether it belongs in there. Null when
+ * there is nothing to ask. The request form shows it first, so no button can get around it.
+ */
+export function layoutReview(project: Project): LayoutReview | null {
+  const state = layoutOf(project)
+  if (state !== 'suggested' && state !== 'edited') return null
+  const route = readRoute(project.sketch)
+  return {
+    problem: route.ok ? null : route.issues[0]?.text ?? (project.sketch.points.length === 1 ? 'So far the line has one corner. It needs at least two.' : 'The line has no fence on it yet.'),
+    grossFt: route.totalFt, netFt: route.netFt, example: isExample(project.sketch), changed: Boolean(project.decision?.include),
+  }
+}
+
 const sameLine = (a: Sketch, b: Sketch) => a === b || (a.points === b.points && a.closed === b.closed && a.skipped === b.skipped && a.gates === b.gates)
+
+const revised = (project: Project, sketch: Sketch) => (sameLine(project.sketch, sketch) ? project.revision : project.revision + 1)
 
 function commit(project: Project, patch: Partial<Project>): Project {
   const next = { ...project, ...patch }
@@ -96,13 +125,13 @@ function commit(project: Project, patch: Partial<Project>): Project {
     finished: next.finished && next.sketch.points.length > 1,
     past: [...project.past, step(project)].slice(-HISTORY),
     future: [],
-    status: sameLine(project.sketch, next.sketch) ? project.status : reopened(project),
+    revision: revised(project, next.sketch),
   }
 }
 const line = (project: Project, sketch: Sketch, patch: Partial<Project> = {}) => (sketch === project.sketch ? project : commit(project, { sketch, ...patch }))
 const waiting = (gates: readonly FenceGate[]): FenceGate[] => gates.map(({ check: _check, onSite: _onSite, ...gate }) => ({ ...gate, placement: null }))
 
-export function projectReducer(business: FenceBusiness) {
+export function projectReducer(business: FenceBusiness, start?: Look | null) {
   return function reduce(project: Project, action: ProjectAction): Project {
     const { sketch } = project
     switch (action.type) {
@@ -149,35 +178,35 @@ export function projectReducer(business: FenceBusiness) {
         const points = action.points.map((at, i) => ({ id: `p${project.next + i}`, eastFt: at.eastFt, northFt: at.northFt }))
         const skipped = action.skipped.map((i) => `${points[i].id}>${points[(i + 1) % points.length].id}`)
         const shape = { closed: action.closed, skipped }
-        return line(project, { source: sketch.source, points, ...shape, gates: waiting(sketch.gates) }, { next: project.next + points.length, finished: true, proposal: points, proposalShape: shape })
+        return line(project, { ...sketch, points, ...shape, gates: waiting(sketch.gates) }, { next: project.next + points.length, finished: true, proposal: points, proposalShape: shape })
       }
       case 'restore-proposal':
-        return project.proposal && project.proposalShape ? line(project, { source: sketch.source, points: project.proposal, ...project.proposalShape, gates: waiting(sketch.gates) }, { finished: true }) : project
+        return project.proposal && project.proposalShape ? line(project, { ...sketch, points: project.proposal, ...project.proposalShape, gates: waiting(sketch.gates) }, { finished: true }) : project
       case 'clear': return sketch.points.length ? line(project, { ...sketch, points: [], closed: false, skipped: [], gates: waiting(sketch.gates) }, { finished: false }) : project
 
       case 'undo': {
         const last = project.past[project.past.length - 1]
         if (!last) return project
-        return { ...project, ...last, past: project.past.slice(0, -1), future: [step(project), ...project.future], status: sameLine(last.sketch, sketch) ? project.status : reopened(project) }
+        return { ...project, ...last, past: project.past.slice(0, -1), future: [step(project), ...project.future], revision: revised(project, last.sketch) }
       }
       case 'redo': {
         const [next, ...future] = project.future
         if (!next) return project
-        return { ...project, ...next, past: [...project.past, step(project)], future, status: sameLine(next.sketch, sketch) ? project.status : reopened(project) }
+        return { ...project, ...next, past: [...project.past, step(project)], future, revision: revised(project, next.sketch) }
       }
-      // The drawing replaces a typed length instead of standing next to it.
-      case 'accept': return readRoute(sketch).ok ? { ...project, finished: true, status: 'accepted', yard: { ...project.yard, length: '', needsMeasuring: false } } : project
-      case 'detach': return project.status === 'accepted' ? { ...project, status: 'review' } : project
+      // A drawing of the real yard replaces a typed length instead of standing next to it. One of the sample yard says nothing about it.
+      case 'accept': return readRoute(sketch).ok ? { ...project, finished: true, decision: { revision: project.revision, include: true }, yard: isExample(sketch) ? project.yard : { ...project.yard, length: '', needsMeasuring: false } } : project
+      case 'exclude': return { ...project, decision: { revision: project.revision, include: false }, yard: action.help ? { ...project.yard, length: '', needsMeasuring: true } : project.yard }
       case 'yard': {
         const own = action.yard.needsMeasuring || action.yard.length.trim() !== ''
-        return { ...project, yard: action.yard, status: own && project.status === 'accepted' ? 'review' : project.status }
+        return { ...project, yard: action.yard, decision: own && project.decision?.include && !isExample(sketch) ? null : project.decision }
       }
       case 'new-place': return {
         ...project,
-        sketch: { source: action.source, points: [], closed: false, skipped: [], gates: waiting(sketch.gates) },
-        finished: false, status: 'draft', proposal: null, proposalShape: null, past: [], future: [],
+        sketch: { source: action.source, ...(action.invented ? { invented: true } : {}), points: [], closed: false, skipped: [], gates: waiting(sketch.gates) },
+        finished: false, revision: project.revision + 1, decision: null, proposal: null, proposalShape: null, past: [], future: [],
       }
-      case 'reset': return startProject(business)
+      case 'reset': return startProject(business, null, start)
       case 'restore': return action.project
     }
   }
@@ -186,7 +215,7 @@ export function projectReducer(business: FenceBusiness) {
 export const lookOf = (project: Pick<Project, 'design' | 'sketch'>): Look => ({ design: project.design, gates: project.sketch.gates.map(({ kind, widthFt }) => ({ kind, widthFt })) })
 
 /** Where the length in the request would come from right now. There is only ever one. */
-export function lengthSource(project: Project): 'unknown' | 'manual' | 'sample' | 'mapped' {
-  if (project.status === 'accepted') return project.sketch.source === 'sample' ? 'sample' : 'mapped'
+export function lengthSource(project: Project): 'unknown' | 'manual' | 'mapped' {
+  if (layoutOf(project) === 'confirmed' && !isExample(project.sketch)) return 'mapped'
   return project.yard.length.trim() && !project.yard.needsMeasuring ? 'manual' : 'unknown'
 }

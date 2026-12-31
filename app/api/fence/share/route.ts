@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { consumeRateLimit } from '@/lib/ops/rate-limit'
 import { designQuery, readDesignQuery } from '@/lib/fence/design'
 import { callerOf, readJson, sameSite } from '@/lib/fence/server/db'
+import { landingPath } from '@/lib/fence/server/site'
 import { publicPath, published } from '@/lib/fence/server/store'
 
 export const runtime = 'nodejs'
@@ -21,5 +22,5 @@ export async function POST(request: Request) {
   if (site.state !== 'open' || !site.settings.site.features.sharing) return Response.json({ ok: false, code: 'closed' }, { status: 403 })
   const found = readDesignQuery(Object.fromEntries(new URLSearchParams(read.data.query)), site.settings.site)
   if (!found) return Response.json({ ok: false, code: 'invalid' }, { status: 400 })
-  return Response.json({ ok: true, path: `${publicPath(read.data.slug)}?${designQuery(found.look)}`, adjusted: found.adjusted })
+  return Response.json({ ok: true, path: `${site.settings.site.pages === 'landing' ? landingPath(read.data.slug) : publicPath(read.data.slug)}?${designQuery(found.look)}`, adjusted: found.adjusted })
 }

@@ -13,12 +13,17 @@ export interface RoutePoint {
 
 export interface Sketch {
   readonly source: 'sample' | 'live-map'
+  /** The address and its lot are made up for a demo. */
+  readonly invented?: boolean
   readonly points: readonly RoutePoint[]
   readonly closed: boolean
   /** Stretches between two points that get no fence, by run id. This is how a line can have separate parts. */
   readonly skipped: readonly string[]
   readonly gates: readonly FenceGate[]
 }
+
+/** Drawn on a yard that doesn't belong to anyone. Its lengths are never the homeowner's. */
+export const isExample = (sketch: Pick<Sketch, 'source' | 'invented'>) => sketch.source === 'sample' || Boolean(sketch.invented)
 
 /** Demo limits, not building rules. */
 export const MIN_RUN_FT = 2

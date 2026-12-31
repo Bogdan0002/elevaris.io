@@ -1,0 +1,193 @@
+/* The landing page: the fence and the choices first, the page around them after that. It scrolls like any page. */
+
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 32px; }
+
+/* ---- Header ---- */
+
+.header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px; min-height: 64px; padding: 6px max(24px, env(safe-area-inset-right)) 6px max(24px, env(safe-area-inset-left)); background: var(--paper); border-bottom: 1px solid var(--line); }
+.logo { display: flex; align-items: center; min-width: 0; min-height: 44px; color: var(--ink); text-decoration: none; }
+.back { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; padding-left: 22px; border-left: 1px solid var(--line); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
+.back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back svg { flex: none; }
+.back:hover span { text-decoration: underline; text-underline-offset: 5px; }
+.headerEnd { display: flex; flex: none; align-items: center; gap: 18px; margin-left: auto; }
+.headerEnd button { white-space: nowrap; }
+.phone { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+/* ---- An earlier design ---- */
+
+.earlier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 28px; padding: 12px 24px; background: var(--tint); font-size: 15px; line-height: 1.4; }
+.earlier > div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- The tool ---- */
+
+.tool { display: grid; grid-template: 'scene intro' auto 'scene panel' 1fr 'scene end' auto / minmax(0, 1fr) clamp(400px, 33.4vw, 520px); }
+.intro { grid-area: intro; padding: clamp(18px, 3.4vh, 44px) 28px 0; }
+.intro h1 { font-size: clamp(31px, 2.75vw, 46px); line-height: 1.06; }
+.intro p { margin-top: 10px; color: var(--quiet); font-size: 16px; line-height: 1.45; }
+.scene { grid-area: scene; position: sticky; top: 64px; align-self: start; height: calc(100vh - 90px); height: calc(100svh - 90px); min-height: 420px; max-height: 1000px; overflow: hidden; background: #a9bfa9; }
+.expand { position: absolute; z-index: 4; top: 16px; left: 16px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: rgb(255 253 248 / 95%); font-size: 14.5px !important; font-weight: 650 !important; box-shadow: 0 1px 5px rgb(8 26 22 / 22%); }
+.expand:hover { background: #fff; }
+.panel { grid-area: panel; min-width: 0; padding: 12px 28px 24px; }
+.panel > :first-child { margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.end { grid-area: end; position: sticky; bottom: 0; z-index: 6; padding: 12px 28px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+.sum { color: var(--quiet); font-size: 14.5px; line-height: 1.35; }
+.sum strong { color: var(--ink); font-weight: 700; }
+.end > div { display: flex; gap: 10px; margin-top: 10px; }
+.end button { flex: 1 1 auto; min-width: 0; padding-inline: 14px !important; line-height: 1.2 !important; text-wrap: balance; }
+
+@media (min-width: 900px) and (max-width: 1240px) {
+  .end button { padding-inline: 9px !important; font-size: 15px !important; }
+  .end .long { display: none; }
+  .end .short { display: inline; }
+}
+@media (min-width: 900px) {
+  /* Three pictures to a row and nothing to scroll sideways. */
+  .panel [data-cards] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .panel [data-cards] strong { font-size: 14px; line-height: 1.25; }
+}
+
+/* ---- Below the tool ---- */
+
+.yard { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); align-items: center; background: var(--ink); color: #fff; }
+.yard > img { width: 100%; height: 100%; min-height: 400px; max-height: 560px; object-fit: cover; }
+.yard > div { max-width: 560px; padding: 56px 40px 56px clamp(32px, 5vw, 84px); }
+.yard h2,
+.next h2,
+.section h2,
+.closing h2 { font-size: clamp(30px, 3.1vw, 46px); line-height: 1.06; }
+.yard p { margin-top: 16px; color: color-mix(in srgb, #fff 84%, var(--ink)); font-size: 17px; }
+.yard[data-plain] { grid-template-columns: minmax(0, 1fr); }
+.yard[data-plain] > div { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 32px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 24px; }
+.yard .actions button:first-child,
+.length > div button { background: #fff !important; color: var(--ink) !important; }
+.yard .actions button:first-child:hover,
+.length > div button:hover { background: var(--tint) !important; }
+.yard .actions button:not(:first-child),
+.length > button { border-color: color-mix(in srgb, #fff 50%, var(--ink)) !important; color: #fff !important; text-decoration-color: color-mix(in srgb, #fff 50%, transparent) !important; }
+.yard :focus-visible { outline-color: #fff !important; }
+.length { max-width: 420px; margin-top: 24px; }
+.length small { color: color-mix(in srgb, #fff 78%, var(--ink)) !important; }
+.length > div { display: flex; gap: 10px; }
+.length > div input { flex: 1; min-width: 0; }
+
+.next { padding-block: 88px; }
+.next ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-top: 36px; counter-reset: step; list-style: none; }
+.next li { padding-top: 18px; border-top: 2px solid var(--accent); counter-increment: step; }
+.next h3 { font-size: 23px; line-height: 1.2; }
+.next h3::before { content: counter(step) '. '; color: var(--accent); }
+.next li p { margin-top: 8px; color: var(--quiet); }
+.promise { max-width: 44em; margin-top: 32px; font-size: 17px; font-weight: 600; }
+
+.section { padding-block: 0 88px; }
+.section[data-tint] { padding-block: 80px; background: color-mix(in srgb, var(--tint) 62%, var(--paper)); }
+.aside { margin-top: 10px; color: var(--quiet); }
+.pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 30px; }
+.pictures[data-count='1'] { grid-template-columns: minmax(0, 760px); }
+.pictures[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pictures button { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.pictures img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; border-radius: 3px; }
+.pictures strong,
+.pictures h3 { display: block; margin-top: 12px; font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.2; }
+.pictures span,
+.pictures p { display: block; margin-top: 3px; color: var(--quiet); font-size: 15px; }
+.pictures button:hover strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+
+.compare { width: 100%; margin-top: 28px; border-collapse: collapse; text-align: left; }
+.compare thead th { padding: 0 20px 10px 0; color: var(--quiet); font-size: 14px; font-weight: 650; }
+.compare tbody tr { border-top: 1px solid var(--edge); }
+.compare td,
+.compare tbody th { padding: 14px 20px 14px 0; vertical-align: middle; line-height: 1.45; }
+.compare tbody th { width: 24%; font-size: 17px; font-weight: 700; }
+.compare tbody th img { display: inline-block; width: 76px; height: 58px; margin-right: 16px; object-fit: cover; border-radius: 3px; vertical-align: middle; }
+.compare td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
+.compare td b { display: none; }
+.shown { color: var(--quiet); font-size: 15px; font-weight: 600; }
+
+.closing { padding-block: 88px; }
+.closing > div { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px 88px; align-items: start; }
+.faq h2 { margin-bottom: 22px; }
+.faq details { border-top: 1px solid var(--edge); }
+.faq details:last-child { border-bottom: 1px solid var(--edge); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding-block: 12px; font-size: 17px; font-weight: 650; line-height: 1.3; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex: none; color: var(--accent); transition: transform 0.2s; }
+.faq details[open] summary svg { transform: rotate(45deg); }
+.faq details p { padding: 0 36px 20px 0; color: var(--quiet); }
+.talk p { margin-top: 14px; color: var(--quiet); font-size: 17px; }
+
+.footer { padding-block: 32px max(32px, env(safe-area-inset-bottom)); background: var(--deep); color: color-mix(in srgb, #fff 84%, var(--ink)); font-size: 14.5px; }
+.footer > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 48px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; color: #fff; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.footer :focus-visible { outline-color: #fff !important; }
+.small { flex-basis: 100%; max-width: 60em; font-size: 13.5px; }
+
+.short { display: none; }
+
+/* ---- Phones and small tablets: heading, fence, choices, next step ---- */
+
+@media (max-width: 899px) {
+  .wrap { padding-inline: 20px; }
+  .header { gap: 4px; min-height: 56px; padding: 4px max(12px, env(safe-area-inset-right)) 4px max(4px, env(safe-area-inset-left)); }
+  .back { order: -1; justify-content: center; flex: none; width: 44px; padding: 0; border: 0; }
+  .back span { display: none; }
+  .headerEnd { gap: 4px; }
+  .phone { justify-content: center; width: 44px; }
+  .phone span { display: none; }
+  .long { display: none; }
+  .short { display: inline; }
+  .earlier { padding: 10px 16px 14px; }
+
+  .tool { display: flex; flex-direction: column; }
+  .intro { padding: 14px 16px 12px; }
+  .intro h1 { font-size: clamp(26px, 7.2vw, 38px); line-height: 1.08; }
+  .intro p { margin-top: 6px; font-size: 15px; line-height: 1.4; }
+  .scene { top: 56px; z-index: 5; align-self: stretch; flex: none; height: clamp(220px, 34svh, 420px); min-height: 0; }
+  .expand { top: 10px; left: 10px; width: 44px; justify-content: center; padding: 0; }
+  .expand span { display: none; }
+  .panel { padding: 2px 16px 20px; }
+  .panel > :first-child { margin-bottom: 12px; }
+  .end { padding: 9px 16px max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -3px 14px rgb(8 26 22 / 10%); }
+  .panel [aria-label='Material'] span { font-size: 13px; letter-spacing: -0.01em; }
+  .sum { overflow: hidden; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .end > div { gap: 8px; margin-top: 7px; }
+  .end button { min-height: 48px; padding-inline: 10px !important; font-size: 15.5px !important; }
+
+  .yard { grid-template-columns: minmax(0, 1fr); }
+  .yard > img { height: auto; min-height: 0; aspect-ratio: 3 / 2; }
+  .yard > div,
+  .yard[data-plain] > div { max-width: none; padding: 36px 20px 40px; }
+  .next,
+  .closing { padding-block: 56px; }
+  .next ol { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 26px; }
+  .section { padding-block: 0 56px; }
+  .section[data-tint] { padding-block: 52px; }
+  .pictures,
+  .pictures[data-count] { display: flex; gap: 14px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .pictures li { flex: 0 0 min(78vw, 360px); scroll-snap-align: start; }
+  .closing > div { grid-template-columns: minmax(0, 1fr); }
+
+  .compare,
+  .compare tbody,
+  .compare tr,
+  .compare th,
+  .compare td { display: block; width: auto; }
+  .compare thead { display: none; }
+  .compare tbody tr { padding-block: 16px 10px; }
+  .compare tbody th,
+  .compare td { width: auto; padding: 0 0 6px; }
+  .compare td b { display: inline-block; min-width: 68px; font-size: 14px; font-weight: 700; }
+  .compare td:last-child { padding: 0; text-align: left; }
+}
+
+/* The text under the heading is the first thing to go when the choices would drop off the screen. */
+@media (max-width: 899px) and (max-height: 740px) {
+  .intro { padding-block: 10px 9px; }
+  .intro p { display: none; }
+}
+/* A phone on its side: the picture beside the choices would be a stamp, so it simply scrolls along. */
+@media (max-width: 899px) and (max-height: 520px) {
+  .scene { position: relative; top: 0; height: 72svh; }
+  .end { position: static; }
+}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 /**
@@ -11,6 +12,8 @@ process.env.FENCE_DELIVERY = ''
 process.env.FENCE_TEST_CRM = 'made-up-token'
 process.env.FENCE_EMAIL_KEY = 'made-up-key'
 process.env.FENCE_EMAIL_FROM = 'requests@example.com'
+process.env.FENCE_EMAIL_WEBHOOK_SECRET = `whsec_${Buffer.from('made-up-signing-secret').toString('base64')}`
+process.env.FENCE_CHANNELS = 'email,leadconnector'
 const realFetch = globalThis.fetch
 let blocked = 0
 globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
@@ -29,7 +32,9 @@ async function main() {
   const { companyBySlug, createCompany, draftOf, published, publishVersion, restoreVersion, saveDraft, setDisabled, versionsOf } = await import('./store')
   const { copyOf, fromTemplate, withMode } = await import('./templates')
   const { deleteOldRequests, leadOf, leadsOf, saveWalkthrough, updateLead } = await import('./leads')
-  const { retryDelivery, runDeliveries, tryInSandbox } = await import('./delivery')
+  const { attention, retryDelivery, runDeliveries, tryInSandbox } = await import('./delivery')
+  const { confirmCode, sendCode, verifiedEmails } = await import('./recipients')
+  const mailEvents = (await import('@/app/api/fence/mail-events/route')).POST
   const { createLink, linksOf, openLink, revokeLink } = await import('./tokens')
   const { takeUse } = await import('./usage')
   const { statsFor } = await import('./stats')
@@ -49,13 +54,22 @@ async function main() {
   })
 
   // ---- Two companies with different catalogs -------------------------------------------------
+  /** Reads the code out of the email, like someone at the company would. */
+  async function confirm(company: { id: string; name: string }, email: string) {
+    const made = await sendCode(company, email)
+    assert.equal(made.sent, false, 'sending is off, so the code comes back as a preview')
+    if (!made.sent) await confirmCode(company.id, email, /\d{6}/.exec(made.preview.subject)![0])
+  }
   async function make(name: string, template: 'full' | 'small', change: (settings: ReturnType<typeof fromTemplate>) => void) {
     const company = await createCompany(fromTemplate(template, { name, slug: `${name.toLowerCase().replace(/\W+/g, '-')}-${run}`, area: 'Test County, FL' }))
     const settings = await draftOf(company)
     change(settings)
     settings.site = withMode(settings.site, settings.site.mode)
     const version = await saveDraft(company, settings)
+    for (const email of settings.office.delivery.emails) await confirm(company, email)
+    process.env.FENCE_DELIVERY = 'on'
     assert.deepEqual((await publishVersion(company, version.id)).problems, [])
+    process.env.FENCE_DELIVERY = ''
     return (await companyBySlug(company.slug))!
   }
   const a = await make('Alder Fence', 'full', ({ site, office }) => { site.mode = 'live'; office.delivery = { emails: ['office@example.com'], crm: 'leadconnector', crmSecretName: 'FENCE_TEST_CRM', crmLocation: 'loc', crmPipeline: 'pipe', crmStage: null } })
@@ -158,7 +172,7 @@ async function main() {
     assert.equal((await leadOf(a.id, leadId))!.stage, 'new')
   })
   await test('the public keys can not read or call anything', async () => {
-    for (const table of ['fence_configurators', 'fence_versions', 'fence_leads', 'fence_deliveries', 'fence_tokens', 'fence_events', 'fence_usage']) assert.ok([401, 403].includes((await realFetch(`${API}/rest/v1/${table}?limit=1`)).status), table)
+    for (const table of ['fence_configurators', 'fence_versions', 'fence_leads', 'fence_deliveries', 'fence_tokens', 'fence_events', 'fence_usage', 'fence_recipients', 'fence_mail_events', 'fence_domains']) assert.ok([401, 403].includes((await realFetch(`${API}/rest/v1/${table}?limit=1`)).status), table)
     assert.ok([401, 403, 404].includes((await realFetch(`${API}/rest/v1/rpc/fence_use`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ p_configurator: a.id, p_provider: 'lot', p_amount: 1, p_limit: 5 }) })).status))
   })
   await test('a sent request and a saved version can not be changed', async () => {
@@ -239,6 +253,212 @@ async function main() {
     assert.equal((await retryDelivery(a.id, leadId, email.id, crm.send)).status, 'sent')
     process.env.FENCE_DELIVERY = ''
   })
+  // ---- Email without a CRM -----------------------------------------------------------------------
+  const m = await make('Maple Fence', 'full', ({ site, office }) => { site.mode = 'live'; office.delivery.emails = ['Office@maple.example'] })
+  const ask = async (contactWith = {}, extra = {}) => {
+    const answer = await send({ slug: m.slug, key: crypto.randomUUID(), website: '', request: await requestFor(m.slug, 'vinyl-privacy', { contact: { ...contact, ...contactWith } }), ...extra })
+    assert.equal(answer.status, 200, JSON.stringify(answer.body))
+    return (await leadsOf(m.id, { search: answer.body.reference })).leads[0]
+  }
+  const mailJob = async (id: string) => (await leadOf(m.id, id))!.deliveries.find((item) => item.channel === 'email')!
+  type Sent = { key: string; body: { to: string[]; from: string; subject: string; html: string; text: string; reply_to?: string; attachments?: unknown[]; tags: { name: string; value: string }[] } }
+  /** An email service that keeps keys like the real one does, and can lose an answer on the way. */
+  function post2(status: (n: number) => number | 'lost' = () => 200) {
+    const sent: Sent[] = [], calls: string[] = []
+    const fetcher = (async (url: string, init: RequestInit) => {
+      assert.equal(new URL(url).host, 'api.resend.com')
+      const key = (init.headers as Record<string, string>)['Idempotency-Key'], answer = status(calls.push(key))
+      if (typeof answer === 'number' && answer !== 200) return new Response('{"name":"made-up"}', { status: answer })
+      let at = sent.findIndex((mail) => mail.key === key)
+      if (at < 0) at = sent.push({ key, body: JSON.parse(String(init.body)) }) - 1
+      if (answer === 'lost') throw Object.assign(new Error('late'), { name: 'TimeoutError' })
+      return Response.json({ id: `mail-${key.slice(0, 8)}-${at}` })
+    }) as unknown as typeof fetch
+    return { sent, calls, fetcher }
+  }
+  const age = (id: string, patch: object) => db.from('fence_deliveries').update(patch).eq('id', id)
+  await test('switching on leaves old requests alone, and each can be sent by hand', async () => {
+    const old = [await ask(), await ask()], mail = post2()
+    assert.deepEqual([old[0].deliveries[0].status, old[0].deliveries[0].last_error], ['held', 'delivery-off'])
+    process.env.FENCE_DELIVERY = 'on'
+    await runDeliveries({ send: mail.fetcher, most: 50 })
+    for (const lead of old) assert.equal((await mailJob(lead.id)).status, 'held')
+    assert.equal(mail.sent.length, 0)
+    assert.equal((await retryDelivery(m.id, old[0].id, (await mailJob(old[0].id)).id, mail.fetcher)).status, 'sent')
+    assert.equal(mail.sent.length, 1)
+    const { body } = mail.sent[0]
+    assert.deepEqual(body.to, ['office@maple.example']); assert.equal(body.from, 'requests@example.com'); assert.equal(body.reply_to, contact.email)
+    assert.match(body.subject, /^New fence request · 6 ft white vinyl privacy · 33602$/)
+    assert.ok(body.html.includes('/api/fence/document?token=')); assert.ok(body.text.includes('/fence/shared/')); assert.ok(!body.html.includes('undefined'))
+  })
+  await test('email on never means CRM on, and an unknown address gets nothing', async () => {
+    process.env.FENCE_CHANNELS = ''
+    delete process.env.FENCE_CHANNELS
+    const { waitsFor } = await import('./readiness')
+    const settings = await draftOf(a), verified = await verifiedEmails(a.id, settings.office.delivery.emails)
+    assert.equal(waitsFor('email', settings, verified), null)
+    for (const channel of ['leadconnector', 'webhook', 'estimate-email'] as const) assert.equal(waitsFor(channel, settings, verified), 'channel-off')
+    assert.equal(waitsFor('email', settings, []), 'recipient-open')
+    assert.deepEqual(await verifiedEmails(b.id, ['office@maple.example']), [], 'confirmed for one company is not confirmed for another')
+    process.env.FENCE_CHANNELS = 'email,leadconnector'
+  })
+  await test('a homeowner can choose neither the recipient nor the sender', async () => {
+    process.env.FENCE_DELIVERY = ''
+    const lead = await ask({}, { to: 'evil@example.com', emails: ['evil@example.com'], from: 'evil@example.com', office: { delivery: { emails: ['evil@example.com'] } } }), mail = post2()
+    process.env.FENCE_DELIVERY = 'on'
+    await retryDelivery(m.id, lead.id, (await mailJob(lead.id)).id, mail.fetcher)
+    assert.ok(!JSON.stringify(mail.sent).includes('evil@'))
+  })
+  await test('a lost answer is tried again with the same key and gives one email', async () => {
+    process.env.FENCE_DELIVERY = ''
+    const lead = await ask(), mail = post2((n) => (n === 1 ? 'lost' : 200))
+    process.env.FENCE_DELIVERY = 'on'
+    const job = await mailJob(lead.id)
+    assert.equal((await retryDelivery(m.id, lead.id, job.id, mail.fetcher)).last_error, 'timeout')
+    await age(job.id, { next_try_at: new Date().toISOString() })
+    await Promise.all([1, 2, 3].map(() => runDeliveries({ leadId: lead.id, send: mail.fetcher })))
+    assert.equal((await mailJob(lead.id)).status, 'sent')
+    assert.equal(mail.sent.length, 1); assert.equal(new Set(mail.calls).size, 1)
+  })
+  await test('when it is too late to ask, a person decides', async () => {
+    process.env.FENCE_DELIVERY = ''
+    const lead = await ask(), mail = post2((n) => (n === 1 ? 'lost' : 200))
+    process.env.FENCE_DELIVERY = 'on'
+    const job = await mailJob(lead.id)
+    await retryDelivery(m.id, lead.id, job.id, mail.fetcher)
+    await age(job.id, { next_try_at: new Date().toISOString(), first_try_at: new Date(Date.now() - 25 * 3_600_000).toISOString() })
+    await runDeliveries({ leadId: lead.id, send: mail.fetcher })
+    assert.deepEqual([(await mailJob(lead.id)).status, (await mailJob(lead.id)).last_error, mail.calls.length], ['failed', 'maybe-sent', 1])
+    await assert.rejects(retryDelivery(m.id, lead.id, job.id, mail.fetcher), /may have arrived/)
+    assert.equal((await retryDelivery(m.id, lead.id, job.id, mail.fetcher, true)).status, 'sent')
+  })
+  await test('it gives up after the last try and shows up for us', async () => {
+    process.env.FENCE_DELIVERY = ''
+    const lead = await ask(), mail = post2(() => 503), before = (await attention(m.id)).failed
+    process.env.FENCE_DELIVERY = 'on'
+    const job = await mailJob(lead.id)
+    await retryDelivery(m.id, lead.id, job.id, mail.fetcher)
+    for (let i = 0; i < 9; i += 1) { await age(job.id, { next_try_at: new Date(Date.now() - 1000).toISOString() }); await runDeliveries({ leadId: lead.id, send: mail.fetcher }) }
+    assert.deepEqual([(await mailJob(lead.id)).status, mail.calls.length, mail.sent.length], ['failed', 6, 0])
+    assert.equal((await attention(m.id)).failed, before + 1); assert.equal((await attention(b.id)).failed, 0)
+  })
+  const signed = (id: string, event: object, options: { secret?: string; at?: number } = {}) => {
+    const body = JSON.stringify(event), time = String(Math.floor((options.at ?? Date.now()) / 1000))
+    const signature = createHmac('sha256', options.secret ?? 'made-up-signing-secret').update(`${id}.${time}.${body}`).digest('base64')
+    return new Request('http://localhost:3241/api/fence/mail-events', { method: 'POST', headers: { 'svix-id': id, 'svix-timestamp': time, 'svix-signature': `v1,AAAA v1,${signature}` }, body })
+  }
+  await test('only signed messages of the provider count, once each, and never backwards', async () => {
+    process.env.FENCE_DELIVERY = ''
+    const lead = await ask(), mail = post2()
+    process.env.FENCE_DELIVERY = 'on'
+    const job = await mailJob(lead.id)
+    await retryDelivery(m.id, lead.id, job.id, mail.fetcher)
+    const { provider_id } = await mailJob(lead.id)
+    const say = (type: string) => ({ type, created_at: new Date().toISOString(), data: { email_id: provider_id, to: ['office@maple.example'], tags: { job: job.id } } })
+    assert.equal((await mailEvents(signed('msg_wrong_secret', say('email.bounced'), { secret: 'other' }))).status, 401)
+    assert.equal((await mailEvents(signed('msg_copied_later', say('email.bounced'), { at: Date.now() - 600_000 }))).status, 401)
+    assert.equal((await mailJob(lead.id)).outcome, null)
+    const result = async (request: Request) => (await (await mailEvents(request)).json()).result
+    assert.equal(await result(signed(`msg_${run}_1`, say('email.delivered'))), 'noted'); assert.equal((await mailJob(lead.id)).outcome, 'delivered')
+    assert.equal(await result(signed(`msg_${run}_1`, say('email.bounced'))), 'repeat'); assert.equal((await mailJob(lead.id)).outcome, 'delivered')
+    assert.equal(await result(signed(`msg_${run}_2`, say('email.delivery_delayed'))), 'noted'); assert.equal((await mailJob(lead.id)).outcome, 'delivered', 'a late message does not undo it')
+    assert.equal(await result(signed(`msg_${run}_3`, say('email.opened'))), 'ignored', 'nobody is watched while reading')
+    assert.equal(await result(signed(`msg_${run}_4`, { ...say('email.bounced'), data: { email_id: 'someone-else', tags: { job: job.id } } })), 'unknown', 'a foreign email can not touch this one')
+    assert.equal(await result(signed(`msg_${run}_5`, say('email.bounced'))), 'noted')
+    assert.equal((await mailJob(lead.id)).outcome, 'bounced'); assert.equal((await attention(m.id)).bounced, 1)
+    await assert.rejects(retryDelivery(m.id, lead.id, job.id, mail.fetcher), /bounced/)
+    assert.equal((await retryDelivery(m.id, lead.id, job.id, mail.fetcher, true)).status, 'sent')
+    process.env.FENCE_DELIVERY = ''
+  })
+  await test('a code is needed for an address, and guessing does not work', async () => {
+    const made = await sendCode(b, 'new@birch.example')
+    assert.equal(made.sent, false)
+    const code = made.sent ? '' : /\d{6}/.exec(made.preview.subject)![0], wrong = code === '000000' ? '000001' : '000000'
+    await assert.rejects(sendCode(b, 'new@birch.example'), /minute/)
+    await assert.rejects(confirmCode(a.id, 'new@birch.example', code), /no code/)
+    for (let i = 0; i < 5; i += 1) await assert.rejects(confirmCode(b.id, 'new@birch.example', wrong))
+    await assert.rejects(confirmCode(b.id, 'new@birch.example', code), /Too many/)
+    assert.deepEqual(await verifiedEmails(b.id, ['new@birch.example']), [])
+    await assert.rejects(sendCode(b, 'a@b.example\r\nBcc: c@d.example'), /complete/)
+  })
+  await test('nobody goes live before a request can reach someone', async () => {
+    const company = await createCompany(fromTemplate('small', { name: 'Early Fence', slug: `early-${run}`, area: 'Test County, FL' })), settings = await draftOf(company)
+    settings.site = withMode({ ...settings.site, mode: 'live' }, 'live'); settings.office.delivery.emails = ['early@example.com']
+    const version = await saveDraft(company, settings)
+    assert.match((await publishVersion(company, version.id)).problems.join(' '), /FENCE_DELIVERY/)
+    process.env.FENCE_DELIVERY = 'on'
+    assert.match((await publishVersion(company, version.id)).problems.join(' '), /confirmed with a code/)
+    assert.equal((await published(company.slug)).state, 'missing')
+    process.env.FENCE_DELIVERY = ''
+    await confirm(company, 'early@example.com')
+    process.env.FENCE_DELIVERY = 'on'
+    assert.deepEqual((await publishVersion(company, version.id)).problems, [])
+    process.env.FENCE_DELIVERY = ''
+  })
+  await test('where a request came from stays with it, and only as approved words', async () => {
+    const visit = { session: crypto.randomUUID(), visitor: crypto.randomUUID(), from: { source: 'google', page: 'vinyl-privacy', utm_source: 'google', utm_campaign: 'spring-vinyl', utm_content: 'someone@example.com', gclid: 'secret-id', utm_term: 'fence near 12 example way' } }
+    const lead = await ask({}, { visit }), saved = (await leadOf(m.id, lead.id))!
+    assert.deepEqual(saved.visit, { source: 'google', page: 'vinyl-privacy', utm_source: 'google', utm_campaign: 'spring-vinyl' })
+    assert.ok((await db.from('fence_leads').update({ visit: { source: 'other' } }).eq('id', lead.id)).error, 'it can not be changed later')
+    assert.equal((await leadOf(m.id, (await ask()).id))!.visit, null)
+  })
+
+  // ---- Own addresses -------------------------------------------------------------------------------
+  const { activateDomain, activeHost, addDomain, checkDomain, disableDomain, domainProblem, domainsOf, fingerprint, PROOF_NAME, proofOf, reopenDomain, removeDomain, setTarget } = await import('./domains')
+  const { hostRoute } = await import('./host-route')
+  const gone = (code: string) => Object.assign(new Error(code), { code })
+  await test('only a new name below a domain can be set up, once', async () => {
+    for (const bad of ['example.com', 'www.example.com', 'mail.example.com', 'example.co.uk', '10.0.0.1', 'localhost', 'design.elevaris.app', 'x.vercel.app', 'design.example.com:99999999', 'a b.example.com', 'design.internal', 'ex_ample.example.com']) assert.ok('problem' in domainProblem(bad), bad)
+    assert.deepEqual(domainProblem('https://Design.Maple-Fence.com/path?x=1'), { host: 'design.maple-fence.com' })
+    assert.deepEqual(domainProblem('design.maple.co.uk'), { host: 'design.maple.co.uk' })
+    const host = `design.${run}-one.com`, made = await addDomain(m.id, host)
+    assert.equal(made.status, 'pending')
+    for (const who of [m.id, a.id]) await assert.rejects(addDomain(who, host.toUpperCase()), /already/)
+    await assert.rejects(setTarget(a.id, made.id, 'x.vercel-dns.com'), /does not exist/, 'not from another company')
+    await removeDomain(a.id, made.id); assert.equal((await domainsOf(m.id)).length, 1); await removeDomain(m.id, made.id)
+  })
+  await test('an address goes live step by step and never from a guess', async () => {
+    const host = `design.${run}-two.com`, { id, token } = await addDomain(m.id, host)
+    const world = { txt: null as string | null, cname: null as string | null, probe: null as string | null, asked: [] as string[] }
+    const outside = {
+      txt: async (name: string) => { world.asked.push(name); if (!world.txt) throw gone('ENOTFOUND'); return [[world.txt.slice(0, 5), world.txt.slice(5)]] },
+      cname: async () => { if (!world.cname) throw gone('ENODATA'); return [world.cname] }, probe: async () => { if (world.probe === null) throw new Error('no certificate'); return world.probe },
+    }
+    const look = async () => { const { status, last_error } = await checkDomain(m.id, id, outside); return [status, last_error] }
+    assert.deepEqual(await look(), ['pending', 'no-target'])
+    await setTarget(m.id, id, 'abc123.vercel-dns-017.com.')
+    assert.deepEqual(await look(), ['failed', 'proof-missing']); assert.equal(world.asked[0], `${PROOF_NAME}.${host}`)
+    world.txt = 'fence-verify=someone-else'; assert.deepEqual(await look(), ['failed', 'proof-wrong'])
+    world.txt = proofOf(token); assert.deepEqual(await look(), ['failed', 'not-pointing'])
+    world.cname = 'other.example.net'; assert.deepEqual(await look(), ['failed', 'not-pointing'])
+    world.cname = 'ABC123.vercel-dns-017.com.'; assert.deepEqual(await look(), ['verified', 'no-tls'])
+    await assert.rejects(activateDomain(m.id, id), /current state/)
+    world.probe = 'a parked page'; assert.deepEqual(await look(), ['failed', 'not-ours'])
+    world.probe = fingerprint(token); assert.deepEqual(await look(), ['tls-ready', null])
+    // Checked is not served. Someone switches it on.
+    assert.equal((await hostRoute(host, '/')).type, 'none')
+    await assert.rejects(activateDomain(a.id, id), /current state/)
+    assert.equal((await activateDomain(m.id, id)).status, 'active'); assert.equal(await activeHost(m.id), host); assert.equal(await activeHost(a.id), null)
+    world.txt = null; assert.deepEqual(await look(), ['failed', 'proof-missing'], 'an address that changed hands stops being served')
+    world.txt = proofOf(token); assert.deepEqual(await look(), ['tls-ready', null])
+    await disableDomain(m.id, id); await assert.rejects(checkDomain(m.id, id, outside), /switched off/)
+    assert.equal((await reopenDomain(m.id, id)).status, 'pending')
+  })
+  await test('each address shows its own company, an unknown one shows nothing', async () => {
+    const live = async (company: string, name: string) => { const host = `design.${run}-${name}.com`, { id } = await addDomain(company, host); await db.from('fence_domains').update({ status: 'active', activated_at: new Date().toISOString() }).eq('id', id); return { host, id } }
+    const [one, two] = [await live(m.id, 'maple'), await live(a.id, 'alder')]
+    assert.deepEqual(await hostRoute(one.host, '/'), { type: 'page', pathname: `/design/${m.slug}` })
+    assert.deepEqual(await hostRoute(`${one.host.toUpperCase()}:443`, '/vinyl-privacy'), { type: 'page', pathname: `/design/${m.slug}/vinyl-privacy` })
+    assert.deepEqual(await hostRoute(two.host, '/'), { type: 'page', pathname: `/design/${a.slug}` })
+    for (const path of ['/preview', '/preview/configurators', '/design/' + a.slug, '/f/' + a.slug, '/p/x', '/../x', '/fence/shared/abc', '/api/fence/deliver', '/api/fence/document', '/api/fence/mail-events', '/api/ops/x', '/api/leads']) {
+      const found = await hostRoute(one.host, path)
+      assert.ok(found.type === 'none' || (found.type === 'page' && found.pathname.startsWith(`/design/${m.slug}/`)), path)
+    }
+    assert.equal((await hostRoute(one.host, '/api/fence/submit')).type, 'pass')
+    for (const strange of ['evil.example.com', '', null, 'design.example.com@evil.com', 'elevaris.app.evil.com', 'notelevaris.app', 'x'.repeat(300)]) assert.equal((await hostRoute(strange, '/')).type, 'none', String(strange))
+    for (const own of ['www.elevaris.app', 'ops.elevaris.app', 'elevaris-git-main.vercel.app', 'localhost:3240', '127.0.0.1:3000']) assert.equal((await hostRoute(own, '/')).type, 'own', own)
+  })
+
   await test('the sandbox shows every message and calls nobody', async () => {
     const settings = await draftOf(a), results = await tryInSandbox(settings, walkthroughRequest(settings).request)
     assert.deepEqual(results.map((result) => [result.channel, result.steps[result.steps.length - 1].text]), [['email', 'Done'], ['leadconnector', 'Done']])

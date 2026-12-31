@@ -50,6 +50,15 @@ function settings(state) {
     CRON_SECRET: state.cronSecret,
   }
 }
+/**
+ * Email on this computer goes to a stand-in that can't send anything, see scripts/fence-mailbox.mjs. These win over
+ * whatever is set outside, so a real key can never be used by accident.
+ */
+const MAILBOX = 3243
+const mailbox = (state) => ({
+  FENCE_DELIVERY: 'on', FENCE_CHANNELS: 'email', FENCE_EMAIL_KEY: 'local-stand-in', FENCE_EMAIL_FROM: 'Fence requests <requests@example.com>', FENCE_EMAIL_URL: `http://127.0.0.1:${MAILBOX}/emails`,
+  FENCE_EMAIL_WEBHOOK_SECRET: `whsec_${createHmac('sha256', state.cronSecret).update('local-mail-events').digest('base64')}`,
+})
 function printSettings(state) {
   console.log('\nMade-up settings for this local copy only:')
   for (const [name, value] of Object.entries(settings(state))) console.log(`$env:${name}='${value}'`)
@@ -182,8 +191,21 @@ function proxy() {
 function app(port = '3241') {
   const state = readState()
   if (!state) throw new Error('Run "node scripts/fence-db.mjs start" first')
-  const child = spawn(process.execPath, [join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next'), 'dev', '-p', port], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, ...settings(state), NEXT_DIST_DIR: process.env.NEXT_DIST_DIR || `.next/${port}` } })
+  const site = process.env.FENCE_SITE_URL || `http://localhost:${port}`, mail = process.argv.includes('--no-mail') ? { FENCE_DELIVERY: 'off' } : mailbox(state)
+  if (!process.argv.includes('--no-mail')) {
+    const box = spawn(process.execPath, [join(ROOT, 'scripts', 'fence-mailbox.mjs'), String(MAILBOX), `http://localhost:${port}`], { stdio: 'inherit', windowsHide: true, env: { ...process.env, ...mail } })
+    process.on('exit', () => box.kill())
+  }
+  const child = spawn(process.execPath, [join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next'), 'dev', '-p', port], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, ...settings(state), ...mail, FENCE_SITE_URL: site, NEXT_DIST_DIR: process.env.NEXT_DIST_DIR || `.next/${port}` } })
   child.on('exit', (code) => process.exit(code ?? 0))
+}
+
+/** One run of the timer against the local app. */
+function deliver(port = '3241') {
+  const state = readState()
+  if (!state) throw new Error('Run "node scripts/fence-db.mjs start" first')
+  const child = spawn(process.execPath, [join(ROOT, 'scripts', 'fence-deliver.mjs')], { stdio: 'inherit', env: { ...process.env, FENCE_SITE_URL: `http://localhost:${port}`, CRON_SECRET: state.cronSecret } })
+  child.on('exit', (code) => process.exit(code ?? 1))
 }
 
 function test() {
@@ -200,4 +222,5 @@ else if (command === 'env') printSettings(readState() ?? (() => { throw new Erro
 else if (command === 'proxy') proxy()
 else if (command === 'test') test()
 else if (command === 'app') app(argument)
-else console.log('Use: node scripts/fence-db.mjs start | stop | reset | env | test | app [port]')
+else if (command === 'deliver') deliver(argument)
+else console.log('Use: node scripts/fence-db.mjs start | stop | reset | env | test | app [port] [--no-mail] | deliver [port]')

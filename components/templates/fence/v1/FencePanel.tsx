@@ -33,7 +33,7 @@ export function Parts({ part, onPart, project }: { part: Part; onPart: (part: Pa
   )
 }
 
-export function FencePanel({ business, project, part, gate, house, onGate, onAct, onQuick, onSaid, track }: {
+export function FencePanel({ business, project, part, gate, house, onGate, onAct, onQuick, onSaid, track, tiles = false }: {
   business: FenceBusiness
   project: Project
   part: Part
@@ -44,6 +44,8 @@ export function FencePanel({ business, project, part, gate, house, onGate, onAct
   onQuick: () => void
   onSaid: (text: string) => void
   track: Track
+  /** The materials as pictures, and one tap already changes the fence. For someone who has just arrived. */
+  tiles?: boolean
 }) {
   const { design, sketch } = project
   const style = offeredStyle(business, design.style)
@@ -66,30 +68,46 @@ export function FencePanel({ business, project, part, gate, house, onGate, onAct
   }, [project, onSaid])
 
   const active = sketch.gates.find((item) => item.id === gate) ?? sketch.gates[sketch.gates.length - 1]
+  const cards = (
+      <div className={t.cards} ref={strip} data-cards>
+        {stylesOf(family, business.styles).map((id) => {
+          const offered = offeredStyle(business, id)
+          const finish = offered.finishes.find((item) => item.id === design.finish) ?? offered.finishes[0]
+          return (
+            <button type="button" key={id} aria-pressed={project.chosen && design.style === id} data-example={(!project.chosen && design.style === id) || undefined} onClick={() => { choose({ type: 'style', style: id }); track('material_selected', { style: id }) }}>
+              <img src={designImage({ design: { ...design, style: id, finish: finish.id }, gates: [] }, 'small').src} width={420} height={280} alt="" loading="lazy" />
+              <span><strong>{STYLES[id].label}</strong><small>{STYLES[id].blurb}</small></span>
+            </button>
+          )
+        })}
+      </div>
+  )
   return (
     <div id="part-panel" role="tabpanel" aria-labelledby={`part-${part}`} className={t.partBody}>
       {part === 'style' && (
         <>
-          <div className={t.families} role="group" aria-label="Material">
-            {familiesOf(business.styles).map((id) => <button type="button" key={id} aria-pressed={family === id} onClick={() => setFamily(id)}>{FAMILIES[id].label}</button>)}
-          </div>
-          <div className={t.cards} ref={strip}>
-            {stylesOf(family, business.styles).map((id) => {
-              const offered = offeredStyle(business, id)
-              const finish = offered.finishes.find((item) => item.id === design.finish) ?? offered.finishes[0]
-              return (
-                <button type="button" key={id} aria-pressed={project.chosen && design.style === id} data-example={(!project.chosen && design.style === id) || undefined} onClick={() => { choose({ type: 'style', style: id }); track('material_selected', { style: id }) }}>
-                  <img src={designImage({ design: { ...design, style: id, finish: finish.id }, gates: [] }, 'small').src} width={420} height={280} alt="" loading="lazy" />
-                  <span><strong>{STYLES[id].label}</strong><small>{STYLES[id].blurb}</small></span>
-                </button>
-              )
-            })}
-          </div>
+          {tiles ? (
+            <div className={t.tiles} role="group" aria-label="Material">
+              {familiesOf(business.styles).map((id) => {
+                const lead = offeredStyle(business, stylesOf(id, business.styles)[0])
+                return (
+                  <button type="button" key={id} aria-pressed={style.family === id} onClick={() => { if (style.family === id) return; choose({ type: 'style', style: lead.id }); track('material_selected', { style: lead.id }) }}>
+                    <img src={swatchImage({ style: lead.id, finish: style.family === id ? design.finish : lead.finishes[0].id })} width={160} height={160} alt="" /><span>{FAMILIES[id].label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <div className={t.families} role="group" aria-label="Material">
+              {familiesOf(business.styles).map((id) => <button type="button" key={id} aria-pressed={family === id} onClick={() => setFamily(id)}>{FAMILIES[id].label}</button>)}
+            </div>
+          )}
+          {cards}
           {notice && <p className={t.note}>{notice}</p>}
           <button type="button" className={`${s.link} ${t.unsure}`} onClick={onQuick}>I’m not sure yet. Just get me an estimate</button>
         </>
       )}
-      {part === 'finish' && (
+      {part === 'finish' && (<>
         <div className={t.swatches}>
           {style.finishes.map((finish) => (
             <button type="button" key={finish.id} aria-pressed={design.finish === finish.id} onClick={() => { choose({ type: 'finish', finish: finish.id }); track('material_selected', { style: design.style, finish: finish.id }) }}>
@@ -97,7 +115,9 @@ export function FencePanel({ business, project, part, gate, house, onGate, onAct
             </button>
           ))}
         </div>
-      )}
+        {/* A campaign opens here, so the other styles of the same material are in reach too. */}
+        {tiles && stylesOf(style.family, business.styles).length > 1 && <><p className={s.label}>More in {FAMILIES[style.family].label.toLowerCase()}</p>{cards}{notice && <p className={t.note}>{notice}</p>}</>}
+      </>)}
       {part === 'height' && (
         <>
           <Heights heights={style.heights} value={design.height} onChange={(height) => choose({ type: 'height', height })} />

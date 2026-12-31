@@ -67,7 +67,7 @@ function sketchOf({ plan, gates }: Read): Sketch | null {
   })
   if (plan?.runs.some((run) => !runs.some((item) => item.name === run.name))) return null
   return {
-    source: plan?.source ?? 'live-map', points, closed: plan?.closed ?? false,
+    source: plan?.origin === 'sample' ? 'sample' : plan?.source ?? 'live-map', points, closed: plan?.closed ?? false,
     skipped: runs.filter((run) => !plan!.runs.some((item) => item.name === run.name)).map((run) => runId(run.fromId, run.toId)),
     gates: gates.map(({ position, ...gate }, i): FenceGate => {
       const run = position && runs.find((item) => item.name === position.run)
@@ -102,11 +102,6 @@ export async function rebuild(raw: unknown, business: FenceBusiness, offers: (lo
     })
     // The page also knows the house, so it may have noticed something the line alone doesn't show.
     const notes = request.plan ? Array.from(new Set([...request.plan.notes, ...(plan?.notes ?? []).filter(Boolean)])).slice(0, 20) : []
-    // A line on our invented yard says something about a wish, but nothing about this homeowner's length.
-    const invented = plan?.source === 'sample' || plan?.origin === 'sample'
-    return {
-      ok: true, picture: chosen,
-      request: { ...request, ...(request.plan ? { plan: { ...request.plan, notes, origin: invented ? 'sample' as const : request.plan.origin } } : {}), ...(invented ? { yard: { ...request.yard, lengthFt: null, lengthStatus: 'not-given' as const } } : {}) },
-    }
+    return { ok: true, picture: chosen, request: { ...request, ...(request.plan ? { plan: { ...request.plan, notes } } : {}) } }
   } catch { return { ok: false } }
 }

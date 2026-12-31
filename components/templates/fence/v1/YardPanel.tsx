@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Redo2, Trash2, Undo2, X } from 'lucide-react'
 import type { FenceBusiness } from '@/lib/fence/business'
 import { gateLabel } from '@/lib/fence/gates'
-import type { Project, ProjectAction } from '@/lib/fence/project'
+import { layoutOf, type Project, type ProjectAction } from '@/lib/fence/project'
 import { boxOfHouse, houseFromBox, type LotAnswer, type Property } from '@/lib/fence/property'
-import { MIN_RUN_FT, alongRun, feet, freeSpot, readRoute, type Run, type XY } from '@/lib/fence/route'
+import { MIN_RUN_FT, alongRun, feet, freeSpot, isExample, readRoute, type Run, type XY } from '@/lib/fence/route'
 import { lotStretches, type LotStretch, type SuggestChoice } from '@/lib/fence/suggest'
 import { AddGate, FeetInput, GateEditor, GateSign, Pick } from './GateEditor'
 import type { Selection } from './PlanMap'
@@ -69,7 +69,7 @@ export function yardHead({ yard, project, control }: { yard: YardState; project:
   if (route.issues.length) return title(<>{feet(route.totalFt)}</>, <span className={s.error}>{route.issues[0].text}</span>)
   const net = route.gates.length ? `${feet(route.netFt)} of panels, ${feet(route.totalFt - route.netFt)} of gates. ` : ''
   if (step === 'suggested') return title(<>Suggested line, {feet(route.totalFt)}</>, `${net}Just a proposal. You decide where it goes.`)
-  if (project.status === 'accepted') return title(<>{feet(route.totalFt)} of fence</>, `${net}This goes into your request.`)
+  if (layoutOf(project) === 'confirmed') return title(<>{feet(route.totalFt)} of fence</>, `${net}${isExample(project.sketch) ? 'It goes along as an example, not as your measurements.' : 'This goes into your request.'}`)
   return title(<>{feet(route.totalFt)}</>, `${net}Drag a corner, or tap a line or a gate to change it.`)
 }
 

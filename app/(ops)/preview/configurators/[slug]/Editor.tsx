@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { checkBusiness, type FenceBusiness, type PricingMode } from '@/lib/fence/business'
+import { checkBusiness, type Campaign, type FenceBusiness, type PagesMode, type PricingMode } from '@/lib/fence/business'
 import { FAMILIES, GATE_KINDS, GATES, STYLE_IDS, styleName, STYLES, type FinishId, type GateKind, type HeightFt, type StyleId } from '@/lib/fence/catalog'
 import { offeredGates, offeredStyle, plainDesign, type Look } from '@/lib/fence/design'
 import type { Setting } from '@/lib/fence/server/readiness'
@@ -19,11 +19,12 @@ interface Props {
   company: { slug: string; name: string; mode: string; status: string; draft_id: string | null; published_id: string | null }
   initial: FenceSettings; draft: number | null; published: number | null; settingsReady: Setting[]; fictional: boolean; site: string
 }
-const SECTIONS = [['business', 'Business'], ['look', 'Look'], ['products', 'Products'], ['features', 'Features'], ['prices', 'Prices'], ['delivery', 'Delivery'], ['privacy', 'Privacy and limits'], ['embed', 'Embed']] as const
+const SECTIONS = [['pages', 'Page and campaigns'], ['business', 'Business'], ['look', 'Look'], ['products', 'Products'], ['features', 'Features'], ['prices', 'Prices'], ['delivery', 'Delivery'], ['privacy', 'Privacy and limits'], ['embed', 'Embed']] as const
 type SectionId = (typeof SECTIONS)[number][0]
 
 /** Which part of the page a problem from the schema belongs to. */
 function placeOf(path: string): SectionId {
+  if (/^site → (pages|mainSite|landing|campaigns|ads|nextStep)/.test(path)) return 'pages'
   if (/^office → rates|^site → pricing/.test(path)) return 'prices'
   if (/^office → delivery/.test(path)) return 'delivery'
   if (/^office → (privacy|limits)/.test(path)) return 'privacy'
@@ -41,7 +42,7 @@ function problemsOf(settings: FenceSettings): Partial<Record<SectionId, string[]
   else {
     const products = checkBusiness(settings.site), notice = noticeProblem(settings.site)
     if (notice) add('business', notice)
-    for (const problem of publishProblems(settings)) add(products.includes(problem) ? 'products' : /price|rates|request-only/i.test(problem) ? 'prices' : 'delivery', problem)
+    for (const problem of publishProblems(settings)) add(/campaign/i.test(problem) ? 'pages' : products.includes(problem) ? 'products' : /price|rates|request-only/i.test(problem) ? 'prices' : 'delivery', problem)
   }
   return found
 }
@@ -59,6 +60,7 @@ export function Editor({ company, initial, draft, published, settingsReady, fict
   const problems = useMemo(() => problemsOf(now), [now])
   const count = Object.values(problems).reduce((sum, list) => sum + list.length, 0)
   const setSite = (patch: Partial<FenceBusiness>) => { setMessage(null); setNow((old) => ({ ...old, site: { ...old.site, ...patch } })) }
+  const setAds = (patch: Partial<NonNullable<FenceBusiness['ads']>>) => setSite({ ads: { on: false, ...site.ads, ...patch } })
   const setOffice = (patch: Partial<Office>) => { setMessage(null); setNow((old) => ({ ...old, office: { ...old.office, ...patch } })) }
 
   useEffect(() => {
@@ -98,7 +100,36 @@ export function Editor({ company, initial, draft, published, settingsReady, fict
         {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-lg px-3 py-2 text-sm text-[#B4B1BB] hover:bg-white/5 hover:text-white">{label}{problems[id] ? <span className="ml-1.5 text-[#FF8F7E]" aria-label="has problems">{problems[id]!.length}</span> : null}</a>)}
       </nav>
 
-      <Checklist settings={now} ready={settingsReady} published={Boolean(company.published_id)} fictional={fictional} />
+      <div id="pages" className="scroll-mt-24"><Section title="Page and campaigns" hint="What homeowners open, and what an ad or a button on another website leads to.">
+        <Problems of="pages" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Pick name="What they get" value={site.pages ?? 'website'} options={[['landing', 'Fence designer next to their own website'], ['website', 'A full website with the designer'], ['both', 'Both']] as [PagesMode, string][]} onChange={(pages) => setSite({ pages })} />
+          <Text name="Their own website" value={site.mainSite} max={300} placeholder="https://www.example.com" onChange={(mainSite) => setSite({ mainSite: mainSite.trim() || undefined })} hint={fictional ? 'A made-up company leads to a made-up website.' : 'The logo and “Back to” lead there from every step.'} />
+        </div>
+        {(site.pages ?? 'website') === 'website' ? null : <>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Text name="Title" value={site.landing?.title} max={90} onChange={(title) => setSite({ landing: title || site.landing?.text ? { text: '', ...site.landing, title } : undefined })} hint="Empty means the standard words." />
+            <Text name="Text under it" value={site.landing?.text} onChange={(text) => setSite({ landing: text || site.landing?.title ? { title: '', ...site.landing, text } : undefined })} />
+          </div>
+          <div className="mt-6 border-t border-white/10 pt-4"><List title="Campaigns" hint="The same page with other words and another fence to start with. One for each ad or button." items={site.campaigns ?? []} most={12} blank={() => ({ slug: '', title: '', text: '', look: { design: site.example, gates: [] } }) as Campaign} onChange={(campaigns) => setSite({ campaigns: campaigns.length ? campaigns : undefined })}>{(item, change) => <>
+            <div className="grid gap-3 sm:grid-cols-2"><Text name="End of the address" value={item.slug} max={40} placeholder="vinyl-privacy" onChange={(slug) => change({ slug: slug.toLowerCase().replace(/[^a-z0-9]+/g, '-') })} hint={`/design/${company.slug}/${item.slug || 'vinyl-privacy'}`} /><Text name="Title" value={item.title} max={80} onChange={(title) => change({ title })} /></div>
+            <Text name="Text under it" value={item.text} onChange={(text) => change({ text })} />
+            <LookFields site={site} look={item.look} onChange={(look) => change({ look })} />
+            <Text name="Main button" value={item.action} max={40} placeholder="Request an estimate" onChange={(action) => change({ action: action || undefined })} hint="Optional" />
+            <details><summary className="cursor-pointer text-sm">Examples on this page</summary><div className="mt-3"><List title="Examples" hint="Without any, the page takes the company’s own examples of the same material." items={item.gallery ?? []} most={3} blank={() => ({ title: '', text: '', look: item.look })} onChange={(gallery) => change({ gallery: gallery.length ? gallery : undefined })}>{(entry, set) => <><div className="grid gap-3 sm:grid-cols-2"><Text name="Title" value={entry.title} max={80} onChange={(title) => set({ title })} /><Text name="Text" value={entry.text} max={160} onChange={(text) => set({ text })} /></div><LookFields site={site} look={entry.look} onChange={(look) => set({ look })} /></>}</List></div></details>
+            {!dirty && item.slug ? <a className={`${quiet} justify-self-start`} href={`/preview/configurators/${company.slug}/draft?campaign=${item.slug}`} target="_blank" rel="noreferrer">Preview this campaign</a> : null}
+          </>}</List></div>
+        </>}
+        <div className="mt-6 border-t border-white/10 pt-4"><Text long name="What happens after a request" value={site.nextStep} max={240} placeholder="We call you within one business day to set up a visit." onChange={(nextStep) => setSite({ nextStep: nextStep || undefined })} hint="Homeowners read this as a promise. Only what the company really does. Empty means that nothing is promised." /></div>
+        <details className="mt-5 border-t border-white/10 pt-4"><summary className="cursor-pointer text-sm font-semibold">Ad measurement, {site.ads?.on ? 'on' : 'off'}</summary><div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <p className={`sm:col-span-2 ${soft}`}>Tells Google Ads or Meta that a real request was saved. Nothing else and no personal details. It also needs FENCE_ADS on the server, a live company and a yes from the visitor.</p>
+          <div className="sm:col-span-2"><Switch name="Measure real requests" on={site.ads?.on ?? false} onChange={(on) => setSite({ ads: { ...site.ads, on } })} /></div>
+          <Text name="Google conversion ID" value={site.ads?.google?.id} max={20} placeholder="AW-123456789" onChange={(id) => setAds({ google: id || site.ads?.google?.label ? { label: '', ...site.ads?.google, id } : undefined })} />
+          <Text name="Google conversion label" value={site.ads?.google?.label} max={40} onChange={(label) => setAds({ google: label || site.ads?.google?.id ? { id: '', ...site.ads?.google, label } : undefined })} />
+          <Text name="Meta pixel" value={site.ads?.meta?.pixel} max={20} placeholder="1234567890" onChange={(pixel) => setAds({ meta: pixel ? { pixel } : undefined })} />
+        </div></details>
+        {!dirty && site.pages !== 'website' && site.pages ? <a className={`${quiet} mt-5 inline-block`} href={`/preview/configurators/${company.slug}/draft?page=landing`} target="_blank" rel="noreferrer">Preview the landing page</a> : null}
+      </Section></div>
 
       <div id="business" className="scroll-mt-24"><Section title="Business" hint="Only what the company confirmed. Empty parts are left out of the page.">
         <Problems of="business" />
@@ -114,7 +145,6 @@ export function Editor({ company, initial, draft, published, settingsReady, fict
           <Text name="Insurance" value={site.insurance} onChange={(insurance) => setSite({ insurance: insurance || undefined })} />
           <Text name="Financing" value={site.financing} max={400} onChange={(financing) => setSite({ financing: financing || undefined })} />
           <Text name="Service areas" value={site.serviceAreas?.join(', ')} max={2000} onChange={(value) => setSite({ serviceAreas: value ? value.split(/,\s?/) : undefined })} hint="Separate them with commas." />
-          <Text name="Website that goes with it" value={office.website} max={300} onChange={(website) => setOffice({ website: website || null })} hint="Only shown here in Ops." />
         </div>
         <details className="mt-5 border-t border-white/10 pt-4"><summary className="cursor-pointer text-sm font-semibold">Texts on the homepage</summary><div className="mt-4 grid gap-6">
           <List title="Services" items={site.services} most={8} blank={() => ({ title: '', text: '' })} onChange={(services) => setSite({ services })}>{(item, change) => <><Text name="Title" value={item.title} max={80} onChange={(title) => change({ title })} /><Text long name="Text" value={item.text} max={400} onChange={(text) => change({ text })} /></>}</List>
@@ -163,7 +193,7 @@ export function Editor({ company, initial, draft, published, settingsReady, fict
 
       <div id="features" className="scroll-mt-24"><Section title="Features and services">
         <div className="grid gap-x-6 sm:grid-cols-2">
-          {([['planner', 'Yard plan', 'Draw the fence line, with a sample yard or a blank page.'], ['addressSearch', 'Address search', 'Needs a Google Maps key.'], ['lotLines', 'Lot outlines from the county', 'Only where a county source covers the address. Elsewhere people draw by hand.'], ['terrain', 'Slope from public height data', 'A rough guide, not a survey.'], ['streetView3d', 'Real surroundings in 3D', 'Paid Google service. Off unless the company asks for it.'], ['sharing', 'Share a style', 'The link holds the style, never an address or a name.']] as const).map(([key, label, hint]) => {
+          {([['planner', 'Yard plan', 'Draw the fence line, with a sample yard or a blank page.'], ['addressSearch', 'Address search', 'Optional. Needs a Google Maps key. Without it people use a rough length or ask for help with measuring.'], ['lotLines', 'Lot outlines from the county', 'Only where a county source covers the address. Elsewhere people draw by hand.'], ['terrain', 'Slope from public height data', 'A rough guide, not a survey.'], ['streetView3d', 'Real surroundings in 3D', 'Paid Google service. Off unless the company asks for it.'], ['sharing', 'Share a style', 'The link holds the style, never an address or a name.']] as const).map(([key, label, hint]) => {
             const needsPlanner = key !== 'planner' && key !== 'sharing' && !site.features.planner, needsSearch = (key === 'lotLines' || key === 'streetView3d') && !site.features.addressSearch
             return <Switch key={key} name={label} hint={needsPlanner ? 'Needs the yard plan.' : needsSearch ? 'Needs the address search.' : hint} disabled={needsPlanner || needsSearch} on={site.features[key] && !needsPlanner && !needsSearch} onChange={(on) => setSite({ features: { ...site.features, [key]: on } })} />
           })}
@@ -184,8 +214,8 @@ export function Editor({ company, initial, draft, published, settingsReady, fict
       <div id="delivery" className="scroll-mt-24"><Section title="Delivery" hint={site.mode === 'demo' ? 'A demo never sends anything. These settings count once the company is live.' : 'A request is always saved in the inbox first. Then it is sent on.'}>
         <Problems of="delivery" />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Text name="Email new requests to" value={office.delivery.emails.join(', ')} max={1000} onChange={(value) => setOffice({ delivery: { ...office.delivery, emails: value ? value.split(/,\s?/) : [] } })} hint="Separate addresses with commas." />
-          <Pick name="CRM" value={office.delivery.crm} options={[['none', 'None'], ['leadconnector', 'LeadConnector (GoHighLevel)'], ['webhook', 'Webhook']]} onChange={(crm) => setOffice({ delivery: { ...office.delivery, crm } })} />
+          <Text name="Email new requests to" value={office.delivery.emails.join(', ')} max={1000} onChange={(value) => setOffice({ delivery: { ...office.delivery, emails: value ? value.split(/,\s?/) : [] } })} hint="Separate addresses with commas. A new one has to be confirmed under “Setup and links”." />
+          <Pick name="CRM, optional" hint="Most companies need none. The email and the inbox here hold everything." value={office.delivery.crm} options={[['none', 'None'], ['leadconnector', 'LeadConnector (GoHighLevel)'], ['webhook', 'Webhook']]} onChange={(crm) => setOffice({ delivery: { ...office.delivery, crm } })} />
           {office.delivery.crm !== 'none' ? <Text name="Name of the setting with the key" value={office.delivery.crmSecretName} max={61} placeholder="FENCE_CRM_COMPANY" onChange={(value) => setOffice({ delivery: { ...office.delivery, crmSecretName: value.toUpperCase().replace(/[^A-Z0-9_]/g, '_') || null } })} hint="Starts with FENCE_. Never paste the key itself here." /> : null}
           {office.delivery.crm === 'leadconnector' ? ([['crmLocation', 'Location ID'], ['crmPipeline', 'Pipeline ID'], ['crmStage', 'Stage ID, optional']] as const).map(([key, label]) => <Text key={key} name={label} value={office.delivery[key]} max={120} onChange={(value) => setOffice({ delivery: { ...office.delivery, [key]: value || null } })} />) : null}
         </div>
@@ -294,17 +324,3 @@ function EmbedCode({ slug, name, address }: { slug: string; name: string; addres
   return <div className="mt-4 grid gap-2"><pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-black p-3 text-xs">{code}</pre><div><Copy label="Copy code" text={code} /></div></div>
 }
 
-function Checklist({ settings: { site, office }, ready, published, fictional }: { settings: FenceSettings; ready: Setting[]; published: boolean; fictional: boolean }) {
-  if (fictional) return null
-  const steps: [string, boolean][] = [
-    ['Phone or email of the company', Boolean(site.phone || site.email)], ['Logo, or the name as a wordmark', Boolean(site.logo || site.wordmark.main)],
-    ['License checked, or left empty on purpose', Boolean(site.license)], ['Somewhere to send requests', office.delivery.emails.length > 0 || office.delivery.crm !== 'none'],
-    ['Settings on the server', ready.every((item) => item.ready || !item.needed)], ['Mode set to live', site.mode === 'live'], ['Published', published],
-  ]
-  const open = steps.filter(([, done]) => !done).length
-  return (
-    <details className="rounded-2xl border border-white/10 bg-[#141216] p-5"><summary className="cursor-pointer text-sm font-semibold">Setup checklist, {open ? `${open} open` : 'all done'}</summary>
-      <ul className="mt-3 grid gap-1.5 text-sm">{steps.map(([text, done]) => <li key={text} className="flex justify-between gap-3"><span>{text}</span><span className={done ? 'text-[#6FDC9C]' : 'text-[#F5C26B]'}>{done ? 'Done' : 'Open'}</span></li>)}</ul>
-    </details>
-  )
-}

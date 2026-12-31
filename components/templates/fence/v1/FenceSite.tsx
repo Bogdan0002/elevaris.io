@@ -2,23 +2,26 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
-import type { FenceBusiness } from '@/lib/fence/business'
-import type { Look } from '@/lib/fence/design'
-import { readDraft, saveDraft } from '@/lib/fence/draft'
+import { browserAds, keepConsent, readConsent, type AdsConfig } from '@/lib/fence/ads'
+import type { Campaign, FenceBusiness } from '@/lib/fence/business'
+import { designQuery, type Look } from '@/lib/fence/design'
+import { dropEarlier, openingDraft, readDraft, saveDraft } from '@/lib/fence/draft'
 import type { Track } from '@/lib/fence/events'
 import { sampleInbox } from '@/lib/fence/inbox'
-import { projectReducer, startProject } from '@/lib/fence/project'
+import { lookOf, projectReducer, startProject, type Project } from '@/lib/fence/project'
 import type { FenceRequest } from '@/lib/fence/request'
 import { createTracker } from '@/lib/fence/track'
 import { rootOf } from './brand'
 import type { Part } from './FencePanel'
-import { Home } from './Home'
 import type { Tab } from './Studio'
 import type { Stage } from './scene/stage'
 import type { YardStage } from './scene/yardStage'
 import { useProperty } from './useProperty'
 import s from './fence.module.css'
 
+// Only one of the two, so neither page pays for the other. Both are part of the first answer from the server.
+const Home = dynamic(() => import('./Home').then((module) => module.Home))
+const Landing = dynamic(() => import('./Landing').then((module) => module.Landing))
 // Fetched by someone who opens them. The homepage carries none of it.
 const Studio = dynamic(() => import('./Studio').then((module) => module.Studio), { ssr: false })
 const RequestForm = dynamic(() => import('./RequestForm').then((module) => module.RequestForm))
@@ -37,7 +40,7 @@ const VIEW = { home: 'home', designer: 'fence', planner: 'yard' } as const
 const ADDRESS: Record<Page, string | null> = { home: null, fence: 'designer', yard: 'plan', '3d': 'plan' }
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, examples = false, mapKey, mapDraw = false, map3d = false, embed = false }: {
+export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, examples = false, mapKey, mapDraw = false, map3d = false, embed = false, landing, ads }: {
   business: FenceBusiness
   view: 'home' | 'designer' | 'planner'
   /** A design from a shared link, already checked against this company's list. */
@@ -53,15 +56,23 @@ export default function FenceSite({ business, view, linked = null, analytics = t
   examples?: boolean
   /** Inside another company's page: no homepage behind the designer. */
   embed?: boolean
+  /** Only there when the server, the company and the mode allow it. The visitor still has to say yes. */
+  ads?: AdsConfig
+  /** The page with the designer in front, for a company that keeps its own website. Takes the place of the homepage. */
+  landing?: { campaign: Campaign | null; mainSite?: string }
 }) {
-  const reducer = useMemo(() => projectReducer(business), [business])
-  const [project, act] = useReducer(reducer, null, () => startProject(business, linked?.look))
+  const campaign = landing?.campaign ?? null
+  const reducer = useMemo(() => projectReducer(business, campaign?.look), [business, campaign])
+  const [project, act] = useReducer(reducer, null, () => startProject(business, linked?.look, campaign?.look))
+  const [earlier, setEarlier] = useState<Project | null>(null)
+  /** Where this design was started. Coming back to the same page goes on with it. */
+  const page = useRef(linked ? `link:${designQuery(linked.look)}` : campaign?.slug ?? '')
   const [spot, setSpot] = useState<Spot>({ page: VIEW[view], sheet: null, depth: 0 })
   const [start, setStart] = useState<{ part?: Part; find?: boolean }>({})
   const [requests, setRequests] = useState<FenceRequest[]>([])
   const [note, setNote] = useState(linked?.adjusted ? 'Part of that link isn’t available here, so we picked the closest match.' : undefined)
   const [round, setRound] = useState(0)
-  const track = useMemo<Track>(() => createTracker(business.slug, { entry: embed ? 'embed' : linked ? 'shared' : view, enabled: analytics }), [business.slug, embed, linked, view, analytics])
+  const track = useMemo<Track>(() => createTracker(business.slug, { entry: embed ? 'embed' : linked ? 'shared' : landing && view === 'home' ? 'landing' : view, page: campaign?.slug, mainSite: landing?.mainSite, enabled: analytics }), [business.slug, embed, linked, view, analytics])
   const control = useProperty(business.slug, track)
   const inbox = useMemo(() => sampleInbox(business.slug), [business.slug])
   const stage = useRef<Stage | null>(null)
@@ -73,18 +84,31 @@ export default function FenceSite({ business, view, linked = null, analytics = t
   // ---- One draft, also over a reload ----
   const ready = useRef(false)
   useEffect(() => {
-    // A shared link is a wish of its own and wins over what was here before.
-    const kept = linked ? null : readDraft(business)
-    if (kept) act({ type: 'restore', project: kept })
+    const kept = readDraft(business)
+    const opening = openingDraft(kept, page.current)
+    if (opening.restore) { page.current = kept!.page; act({ type: 'restore', project: opening.restore }) }
+    if (opening.earlier) { saveDraft(business.slug, opening.earlier, { page: kept!.page, earlier: true }); saveDraft(business.slug, project, { page: page.current }) }
+    setEarlier(readDraft(business, { earlier: true })?.project ?? null)
     ready.current = true
     // Only once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (!ready.current) return
-    const timer = window.setTimeout(() => saveDraft(business.slug, project), 250)
+    const timer = window.setTimeout(() => saveDraft(business.slug, project, { page: page.current }), 250)
     return () => clearTimeout(timer)
   }, [business.slug, project])
+
+  const settleEarlier = (resume: boolean) => {
+    if (resume && earlier) act({ type: 'restore', project: { ...earlier, revision: Math.max(earlier.revision, project.revision), yard: project.yard } })
+    dropEarlier(business.slug)
+    setEarlier(null)
+  }
+
+  const meter = useMemo(() => (ads ? browserAds(business.slug, ads) : null), [ads, business.slug])
+  const [askAds, setAskAds] = useState(false)
+  useEffect(() => { if (!meter) return; setAskAds(readConsent(business.slug) === null); meter.start() }, [meter, business.slug])
+  const answerAds = (yes: boolean) => { keepConsent(business.slug, yes ? 'yes' : 'no'); setAskAds(false); meter?.start() }
 
   // ---- Going back and forth ----
   const go = useCallback((next: Spot, how: 'push' | 'replace') => {
@@ -119,27 +143,28 @@ export default function FenceSite({ business, view, linked = null, analytics = t
     }
     wasHome.current = home
   }, [home])
-  useEffect(() => { track(home ? 'homepage_viewed' : 'designer_started') }, [home, track])
+  useEffect(() => { track(!home ? 'designer_started' : landing ? 'landing_viewed' : 'homepage_viewed') }, [home, landing, track])
+  useEffect(() => { if (spot.page === 'yard') track('planner_started') }, [spot.page, track])
 
   // The 3D code is on its way while someone reads the page, unless they are saving data.
   useEffect(() => {
     const connection = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-    if (!home || connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return
+    if (!home || landing || connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return
     const timer = window.setTimeout(() => { void import('./Studio').then(() => import('./scene/stage')).catch(() => undefined) }, 3500)
     return () => clearTimeout(timer)
-  }, [home])
+  }, [home, landing])
 
   function leave() {
     if (spot.depth > 0) window.history.back()
     else go({ page: spot.sheet ? spot.page : 'home', sheet: null, depth: 0 }, 'replace')
   }
   /** From the homepage into the workspace. */
-  function open(page: Tab, more: { look?: Look; part?: Part; find?: boolean } = {}) {
+  function open(page: Tab, more: { look?: Look; part?: Part; find?: boolean; keep?: boolean } = {}) {
     scroll.current = window.scrollY
     opener.current = document.activeElement as HTMLElement | null
     setStart({ part: more.part, find: more.find })
     if (more.look) act({ type: 'look', look: more.look })
-    if (more.part === 'gates' && !project.sketch.gates.length && business.gates[0]) act({ type: 'gate-add', kind: business.gates[0] })
+    if (more.part === 'gates' && !more.keep && !project.sketch.gates.length && business.gates[0]) act({ type: 'gate-add', kind: business.gates[0] })
     go({ page, sheet: null, depth: spot.depth + 1, from: spot.page }, 'push')
   }
   function toTab(page: Tab) {
@@ -174,6 +199,7 @@ export default function FenceSite({ business, view, linked = null, analytics = t
     setRequests([])
     act({ type: 'reset' })
     control.sample()
+    settleEarlier(false)
     setStart({})
     setNote(undefined)
     setRound(round + 1)
@@ -188,22 +214,26 @@ export default function FenceSite({ business, view, linked = null, analytics = t
       {home ? (
         <>
           {business.notice && <p className={s.notice}>{business.notice}</p>}
-          <Home
+          {landing ? <Landing
+            {...{ business, campaign, project, act, stage, search, examples, track }} key={round} mainSite={landing.mainSite} onAds={askAds ? answerAds : undefined} onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} onStudio={(part) => open('fence', { part, keep: true })}
+            earlier={earlier && { look: lookOf(earlier), resume: () => settleEarlier(true), drop: () => settleEarlier(false) }}
+            onPlan={business.features.planner && (search || examples) ? () => open('yard') : undefined} onFind={search ? () => open('yard', { find: true }) : undefined}
+          /> : <Home
             business={business} onDesign={(look, towards) => open('fence', { look, part: towards })} onQuick={() => openSheet('quick')}
             onPlan={business.features.planner ? () => open('yard') : undefined} onFind={search ? () => open('yard', { find: true }) : undefined}
-          />
+          />}
         </>
       ) : (
         <Studio
           key={round} business={business} project={project} act={act} control={control} tab={spot.page as Tab} onTab={toTab} onClose={embed && !spot.depth ? undefined : leave}
-          onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} note={note} find={start.find} start={start.part} addressSearch={search} examples={examples} mapKey={mapKey} mapDraw={mapDraw} map3d={map3d} stage={stage} yardStage={yardStage} track={track} embed={embed}
+          onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} note={note} earlier={earlier && (() => settleEarlier(true))} find={start.find} start={start.part} addressSearch={search} examples={examples} mapKey={mapKey} mapDraw={mapDraw} map3d={map3d} stage={stage} yardStage={yardStage} track={track} embed={embed}
         />
       )}
       {(spot.sheet === 'request' || spot.sheet === 'quick') && (
         <RequestForm
           business={business} project={project} act={act} quick={spot.sheet === 'quick'} address={control.place.is === 'mine' ? control.place.address : undefined} house={control.property.house?.ring ?? null} takePicture={takePicture} track={track}
           onEdit={(what) => { const page: Tab = what; if (spot.page === page) leave(); else go({ page, sheet: null, depth: spot.depth, from: spot.page }, 'replace') }}
-          onSent={(request) => setRequests(inbox.send(request))} onSeeRequest={() => go({ ...spot, sheet: 'receipt' }, 'replace')} onClose={leave}
+          onSent={(request) => setRequests(inbox.send(request))} onSeeRequest={() => go({ ...spot, sheet: 'receipt' }, 'replace')} onClose={leave} onSaved={meter?.saved} mainSite={landing?.mainSite}
         />
       )}
       {spot.sheet === 'receipt' && <InstallerView business={business} requests={requests} onRestart={restart} onClose={leave} track={track} />}

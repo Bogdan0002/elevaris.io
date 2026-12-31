@@ -32,7 +32,7 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={submit} className={`${box} grid w-full max-w-sm gap-5 p-7`}>
+    <form method="post" onSubmit={submit} className={`${box} grid w-full max-w-sm gap-5 p-7`}>
       <div>
         <h1 className="text-2xl font-semibold">{link ? 'Choose your password' : 'Log in'}</h1>
         <p className={`mt-1 ${soft}`}>{link ? 'At least 12 characters. Let your browser save it.' : 'Elevaris tools'}</p>

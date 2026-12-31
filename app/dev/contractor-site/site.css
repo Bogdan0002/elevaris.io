@@ -1,0 +1,32 @@
+/* On purpose an ordinary website from somebody else, so the difference to the designer is honest. */
+nav.fixed { display: none !important; }
+.old { min-height: 100vh; background: #fff; color: #333; font: 400 17px/1.6 Arial, Helvetica, sans-serif; }
+.old * { letter-spacing: 0; }
+.old-note { padding: 6px 16px; background: #333; color: #fff; font-size: 13px; text-align: center; }
+.old header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 16px max(20px, calc(50vw - 540px)); border-bottom: 3px solid #1d5b8c; }
+.old-name { color: #1d5b8c; font-size: 22px; font-weight: 700; }
+.old nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+.old nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.old a:not(.old-name, .old-button) { color: #1d5b8c; text-decoration: underline; }
+.old a.old-button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; background: #c8501e; color: #fff; font-weight: 700; }
+.old main { max-width: 1080px; margin-inline: auto; padding: 0 20px 48px; }
+.old h1, .old h2, .old h3 { color: #222; font-family: Arial, Helvetica, sans-serif; font-weight: 700; line-height: 1.25; }
+.old h1 { margin: 28px 0 14px; font-size: 32px; }
+.old h2 { margin: 32px 0 12px; font-size: 24px; }
+.old h3 { font-size: 19px; }
+.old p { margin-bottom: 14px; }
+.old-hero { position: relative; margin-top: 20px; }
+.old-hero img { width: 100%; height: 380px; object-fit: cover; }
+.old-hero > div { position: absolute; left: 24px; bottom: 24px; max-width: 420px; padding: 18px 22px 22px; background: #fff; }
+.old-hero h1 { margin: 0 0 6px; font-size: 27px; }
+.old-services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.old-services li { padding: 18px; border: 1px solid #ccc; }
+.old-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; }
+.old-row img { width: 100%; height: 420px; object-fit: cover; }
+.old footer { padding: 20px; background: #eee; font-size: 14px; text-align: center; }
+.old :focus-visible { outline: 3px solid #1d5b8c !important; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .old-services, .old-row { grid-template-columns: 1fr; }
+  .old-hero img { height: 240px; }
+  .old-hero > div { position: static; padding-inline: 0; }
+}

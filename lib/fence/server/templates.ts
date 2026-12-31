@@ -1,4 +1,4 @@
-import { mangroveLine, secondCompany, lookProblem, type FenceBusiness } from '../business'
+import { mangroveLine, secondCompany, lookProblem, type FenceBusiness, type PagesMode } from '../business'
 import { defaultOffice, type FenceSettings } from '../settings'
 
 /** Pure functions on settings. Ops uses them in the browser too, so nothing in here may touch the server. */
@@ -21,15 +21,16 @@ function wordmarkOf(name: string): FenceBusiness['wordmark'] {
 }
 
 /** A new company starts as a demo. Whatever only one real company can say about itself is left empty. */
-function renamed(site: FenceBusiness, { name, slug, area }: { name: string; slug: string; area: string }): FenceBusiness {
-  const { logo: _logo, phone: _phone, email: _email, address: _address, story: _story, serviceAreas: _areas, license: _license, insurance: _insurance, financing: _financing, reviews: _reviews, projects: _projects, ...rest } = structuredClone(site)
+function renamed(site: FenceBusiness, { name, slug, area, pages, mainSite }: { name: string; slug: string; area: string; pages?: PagesMode; mainSite?: string }): FenceBusiness {
+  const { logo: _logo, phone: _phone, email: _email, address: _address, story: _story, serviceAreas: _areas, license: _license, insurance: _insurance, financing: _financing, reviews: _reviews, projects: _projects, mainSite: _mainSite, ads: _ads, nextStep: _nextStep, ...rest } = structuredClone(site)
   return {
     ...rest, slug, name, area, mode: 'demo', wordmark: wordmarkOf(name), notice: DEMO_NOTICE,
+    ...(pages ? { pages } : {}), ...(mainSite ? { mainSite } : {}),
     hero: { ...rest.hero, eyebrow: `Residential fencing · ${area}`.slice(0, 80) }, pricing: 'request-only',
   }
 }
 
-export function fromTemplate(template: TemplateId, who: { name: string; slug: string; area: string }): FenceSettings {
+export function fromTemplate(template: TemplateId, who: { name: string; slug: string; area: string; pages?: PagesMode; mainSite?: string }): FenceSettings {
   return { site: renamed(TEMPLATES[template].site, who), office: structuredClone(defaultOffice) }
 }
 
@@ -56,5 +57,6 @@ export function withoutUnoffered(site: FenceBusiness, fallback: FenceBusiness['e
     example: lookProblem(site, { design: site.example, gates: [] }) ? fallback : site.example,
     heroLooks: heroLooks.length ? heroLooks : [{ label: 'Our pick', look: { design: fallback, gates: [] } }],
     gallery: site.gallery.filter(fits),
+    ...(site.campaigns ? { campaigns: site.campaigns.filter(fits).map((item) => (item.gallery ? { ...item, gallery: item.gallery.filter(fits) } : item)) } : {}),
   }
 }

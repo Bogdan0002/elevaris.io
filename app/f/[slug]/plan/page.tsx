@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import FenceSite from '@/components/templates/fence/v1/FenceSite'
+import WebsiteEntry from '@/components/templates/fence/v1/WebsiteEntry'
 import { siteMetadata, sitePage, type Query } from '@/lib/fence/server/site'
 
 export const dynamic = 'force-dynamic'
@@ -11,5 +11,5 @@ export const generateMetadata = ({ params }: Props): Promise<Metadata> => siteMe
 
 export default async function Page({ params, searchParams }: Props) {
   const { props } = await sitePage(params.slug, searchParams, 'planner')
-  return <FenceSite {...props} />
+  return <WebsiteEntry {...props} />
 }

@@ -31,7 +31,7 @@ export function Mark({ size = 34, accent = 'currentColor' }: { size?: number; ac
 
 export function Brand({ business, reversed = false, small = false }: { business: FenceBusiness; reversed?: boolean; small?: boolean }) {
   return (
-    <span className={s.brand} data-small={small || undefined}>
+    <span className={s.brand} data-small={small || undefined} data-long={business.wordmark.main.length > 20 || undefined}>
       {business.logo
         ? <img src={business.logo.src} alt="" className={s.brandLogo} />
         : <Mark size={small ? 26 : 34} accent={reversed ? 'currentColor' : 'var(--accent)'} />}

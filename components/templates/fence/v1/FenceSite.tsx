@@ -13,15 +13,14 @@ import type { FenceRequest } from '@/lib/fence/request'
 import { createTracker } from '@/lib/fence/track'
 import { rootOf } from './brand'
 import type { Part } from './FencePanel'
+import type { Home as HomeView } from './Home'
+import type { Landing as LandingView } from './Landing'
 import type { Tab } from './Studio'
 import type { Stage } from './scene/stage'
 import type { YardStage } from './scene/yardStage'
 import { useProperty } from './useProperty'
 import s from './fence.module.css'
 
-// Only one of the two, so neither page pays for the other. Both are part of the first answer from the server.
-const Home = dynamic(() => import('./Home').then((module) => module.Home))
-const Landing = dynamic(() => import('./Landing').then((module) => module.Landing))
 // Fetched by someone who opens them. The homepage carries none of it.
 const Studio = dynamic(() => import('./Studio').then((module) => module.Studio), { ssr: false })
 const RequestForm = dynamic(() => import('./RequestForm').then((module) => module.RequestForm))
@@ -40,7 +39,9 @@ const VIEW = { home: 'home', designer: 'fence', planner: 'yard' } as const
 const ADDRESS: Record<Page, string | null> = { home: null, fence: 'designer', yard: 'plan', '3d': 'plan' }
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, examples = false, mapKey, mapDraw = false, map3d = false, embed = false, landing, ads }: {
+export default function FenceSite({ business, view, linked = null, analytics = true, addressSearch = false, examples = false, mapKey, mapDraw = false, map3d = false, embed = false, landing, ads, front: { Home, Landing } }: {
+  /** The page in front of the workspace, from WebsiteEntry or LandingEntry. Never both, so neither pays for the other. */
+  front: { Home?: typeof HomeView; Landing?: typeof LandingView }
   business: FenceBusiness
   view: 'home' | 'designer' | 'planner'
   /** A design from a shared link, already checked against this company's list. */
@@ -214,11 +215,11 @@ export default function FenceSite({ business, view, linked = null, analytics = t
       {home ? (
         <>
           {business.notice && <p className={s.notice}>{business.notice}</p>}
-          {landing ? <Landing
+          {landing && Landing ? <Landing
             {...{ business, campaign, project, act, stage, search, examples, track }} key={round} mainSite={landing.mainSite} onAds={askAds ? answerAds : undefined} onRequest={(quick) => openSheet(quick ? 'quick' : 'request')} onStudio={(part) => open('fence', { part, keep: true })}
             earlier={earlier && { look: lookOf(earlier), resume: () => settleEarlier(true), drop: () => settleEarlier(false) }}
             onPlan={business.features.planner && (search || examples) ? () => open('yard') : undefined} onFind={search ? () => open('yard', { find: true }) : undefined}
-          /> : <Home
+          /> : Home && <Home
             business={business} onDesign={(look, towards) => open('fence', { look, part: towards })} onQuick={() => openSheet('quick')}
             onPlan={business.features.planner ? () => open('yard') : undefined} onFind={search ? () => open('yard', { find: true }) : undefined}
           />}

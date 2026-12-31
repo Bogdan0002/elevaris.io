@@ -66,6 +66,26 @@ const languages = z.object({
   es: localePack.optional(),
   en: localePack.optional(),
 }).strict().optional()
+const heritage = z.object({
+  kicker: text(70),
+  lead: text(280, 40),
+  storyTitle: text(70),
+  story: z.array(z.object({ year: text(28), title: text(48), text: text(420, 40) }).strict()).min(3).max(6),
+  awardsTitle: text(70),
+  awardsLead: text(280, 40),
+  awards: z.array(z.object({ title: text(70), detail: text(200, 20), source: text(80).optional(), href: z.string().url().startsWith('https://').optional() }).strict()).min(3).max(8),
+  archiveTitle: text(70),
+  archiveLead: text(280, 40),
+  archive: z.array(z.object({ image: text(300), title: text(70), caption: text(240, 20), href: z.string().url().startsWith('https://').optional() }).strict()).min(1).max(6),
+  whyTitle: text(70),
+  why: z.array(z.object({ title: text(42), text: text(200, 20) }).strict()).min(3).max(6),
+  photos: z.object({ hero: text(300), bronx: text(300), home: text(300), detail: text(300), window: text(300) }).strict(),
+  note: text(240).optional(),
+}).strict()
+const lineLimit = (layout: string | undefined, lines: string[], ctx: z.RefinementCtx, path: (string | number)[]) => {
+  const max = layout === 'heritage' ? 42 : 26
+  lines.forEach((line, index) => { if (line.replace(/\*/g, '').length > max) ctx.addIssue({ code: 'custom', path: [...path, index], message: `Use at most ${max} characters` }) })
+}
 
 /** The part of the file that is stored with the preview and drives the design. */
 export const siteSchema = z.object({
@@ -81,7 +101,7 @@ export const siteSchema = z.object({
   logoPlate: z.boolean().optional(),
   hero: z.object({
     photo: z.union([z.number().int(), z.string().max(500)]),
-    lines: z.array(text(26)).min(2).max(3),
+    lines: z.array(text(42)).min(2).max(3),
     button: text(24).optional(),
   }),
   topics: z.array(z.object({ name: z.string(), topic: z.string(), photo: z.number().int().optional() })).max(10),
@@ -94,6 +114,11 @@ export const siteSchema = z.object({
   /** A shop that is not open yet: planned services, no workshop pin, no visit block. */
   launch: z.boolean().optional(),
   demo: demo.optional(),
+  heritage: heritage.optional(),
+}).superRefine((site, ctx) => {
+  lineLimit(site.look.layout, site.hero.lines, ctx, ['hero', 'lines'])
+  if (site.look.layout === 'heritage' && !site.heritage) ctx.addIssue({ code: 'custom', path: ['heritage'], message: 'The heritage page needs its story, awards and archive' })
+  if (site.look.layout !== 'heritage' && site.heritage) ctx.addIssue({ code: 'custom', path: ['heritage'], message: 'heritage is only for look.layout heritage' })
 })
 export type SiteConfig = z.infer<typeof siteSchema>
 export type LocalePack = NonNullable<NonNullable<SiteConfig['languages']>['es']>
@@ -131,7 +156,7 @@ export const previewFileSchema = z.object({
   }).strict(),
   hero: z.object({
     photo: z.union([z.number().int(), z.string()]),
-    lines: z.array(text(26)).min(2).max(3),
+    lines: z.array(text(42)).min(2).max(3),
     text: text(200, 60),
     button: text(24).optional(),
   }).strict(),
@@ -164,5 +189,10 @@ export const previewFileSchema = z.object({
   verified: z.array(z.string()).optional(),
   /** Set only after the owner of this project agreed to a new or changed component for this preview. */
   approvedComponents: z.string().min(10).optional(),
-}).strict()
+  heritage: heritage.optional(),
+}).strict().superRefine((file, ctx) => {
+  lineLimit(file.look.layout, file.hero.lines, ctx, ['hero', 'lines'])
+  if (file.look.layout === 'heritage' && !file.heritage) ctx.addIssue({ code: 'custom', path: ['heritage'], message: 'The heritage page needs its story, awards and archive' })
+  if (file.look.layout !== 'heritage' && file.heritage) ctx.addIssue({ code: 'custom', path: ['heritage'], message: 'heritage is only for look.layout heritage' })
+})
 export type PreviewFile = z.infer<typeof previewFileSchema>

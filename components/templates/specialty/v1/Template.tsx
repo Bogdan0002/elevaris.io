@@ -28,6 +28,8 @@ import './light.css'
 import './day.css'
 import './field.css'
 import './splash.css'
+import './heritage.css'
+import { HeritageArchive, HeritageAreas, HeritageClose, HeritageHeader, HeritageHero, HeritageRecognition, HeritageServices, HeritageStory, HeritageWhy } from './Heritage'
 import { SplashAbout, SplashBand, SplashHero, SplashProblems, SplashServices, SplashSteps } from './Splash'
 import { DayAbout, DayClose, DayGallery, DayHeader, DayHero, DayProblems, DayReviews, DayServices, DaySteps, DayVisit, hasReviews } from './Day'
 import { localizeConfig, localizePresentation, localizeProfile, packFor } from '@/lib/previews/site/locale'
@@ -164,7 +166,18 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
         )}
         <Daylight>
         {config.site?.paintStudio ? <BodyPage /> : config.site?.edition ? <EditionPage /> : config.site?.truckStudio ? <TruckPage /> : <>
-        {theme.day?.layout === 'splash' ? <>
+        {theme.day?.layout === 'heritage' ? <>
+          <HeritageHeader />
+          <HeritageHero />
+          <HeritageStory />
+          <HeritageRecognition />
+          <HeritageArchive />
+          <HeritageServices />
+          <HeritageWhy />
+          <HeritageAreas />
+          <HeritageClose />
+          <Footer />
+        </> : theme.day?.layout === 'splash' ? <>
           <DayHeader />
           <SplashHero />
           <SplashBand />
@@ -261,7 +274,7 @@ function Daylight({ children }: { children: ReactNode }) {
     /** What reads on a button in the text color of a field. */
     const chip = (text: string) => (text === '#FFFFFF' ? day.ink : bg)
     return (
-      <div className={`sp-day text-white ${light ? 'sp-light' : ''} ${day.layout === 'splash' ? 'sp-splash' : ''}`} style={Object.fromEntries(Object.entries({
+      <div className={`sp-day text-white ${light ? 'sp-light' : ''} ${day.layout === 'splash' ? 'sp-splash' : ''} ${day.layout === 'heritage' ? 'sp-heritage' : ''}`} style={Object.fromEntries(Object.entries({
         'ink-rgb': rgb(day.ink), 'page-ink-rgb': rgb(day.ink), deep: light?.deep || '#060607', block: day.block, 'on-block-rgb': rgb(day.onBlock), 'block-button': day.blockButton, 'on-block-button': day.onBlockButton,
         pop: day.pop, 'on-pop-rgb': rgb(day.onPop), 'pop-button': day.popButton, 'on-pop-button': day.onPopButton, 'page-brand': brand, 'page-on-brand': onBrand, 'page-mark': mark || brand,
         ...(day.layout === 'splash' ? { paper: bg, 'on-brand-rgb': rgb(onBrand || '#FFFFFF'), 'block-chip': chip(day.onBlock), 'pop-chip': chip(day.onPop), 'brand-chip': chip(onBrand || '#FFFFFF') } : {}),

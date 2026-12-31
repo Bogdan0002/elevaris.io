@@ -46,6 +46,7 @@ function options(trade?: string) {
     console.log('\nlook.base'); for (const [key, item] of Object.entries(BASES)) console.log(`  ${key.padEnd(13)} ${item.mood}`)
     console.log('\nlook.layout (cleaners)'); for (const [key, mood] of Object.entries(LAYOUTS)) console.log(`  ${key.padEnd(13)} ${mood}`)
     console.log('  splash        the playful page (v2), three loud colors and soap bubbles. Take one of these sets:'); for (const [key, item] of Object.entries(SPLASH_LOOKS)) console.log(`    ${key.padEnd(11)} ${item.mood}\n                brand ${item.brand}, palette ${JSON.stringify(item.palette)}, hero.photo ${item.hero}`)
+    console.log('  heritage      the editorial history page: story, awards and original ads. Needs a heritage block and approvedComponents.')
     console.log('\nlook.font'); for (const [key, item] of Object.entries(FONTS)) console.log(`  ${key.padEnd(13)} ${item.mood}`)
     console.log('\nlook.wordmark.shape\n  shield, hex, circle, plate')
     return
@@ -231,9 +232,22 @@ async function look(slug?: string) {
     await shot('first screen')
     await inspect(page, own, strangers, say, brief)
 
+    const heritage = own.site?.look.layout === 'heritage'
     // One of the four problems, which opens the tool in the right place.
     const card = page.locator('[data-problem]').first()
-    if (await card.count()) {
+    if (heritage) {
+      const estimate = page.locator('button', { hasText: /Get a Free Estimate|estimate/i }).first()
+      if (await estimate.count()) { await estimate.click(); await page.waitForTimeout(1200) }
+      if (!(await page.locator('#quote').count())) say('the estimate form is missing')
+      await shot('the form')
+      const clipping = page.locator('.heritage-archive-open').first()
+      if (await clipping.count()) {
+        await clipping.scrollIntoViewIfNeeded(); await clipping.click(); await page.waitForTimeout(600)
+        if (!(await page.locator('.heritage-lightbox').count())) say('the archival picture did not open')
+        await shot('the archive')
+        await page.keyboard.press('Escape')
+      } else say('the archival pictures are missing')
+    } else if (await card.count()) {
       await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(700)
       await shot('problems')
       await card.click(); await page.waitForTimeout(2600)
@@ -248,7 +262,7 @@ async function look(slug?: string) {
         if (!(await page.locator('[data-concerns-field]').count())) say('what the customer picked did not reach the form')
       }
     } else say('no problem cards')
-    for (const [id, name] of [['services', 'services'], ['about', 'about'], ['gallery', 'gallery'], ['reviews', 'reviews'], ['visit', 'find us']]) {
+    for (const [id, name] of (heritage ? [['story', 'story'], ['recognition', 'recognition'], ['archive', 'archive'], ['services', 'services'], ['areas', 'areas']] : [['services', 'services'], ['about', 'about'], ['gallery', 'gallery'], ['reviews', 'reviews'], ['visit', 'find us']])) {
       const part = page.locator(`#${id}`).first()
       if (!(await part.count())) continue
       await part.evaluate((node) => node.scrollIntoView({ block: 'start' })); await page.waitForTimeout(1300)

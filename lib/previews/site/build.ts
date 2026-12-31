@@ -79,6 +79,8 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
   if (!preset.cleaning && file.look.layout) fix('look.layout', 'layout is only for cleaners')
   const playful = file.look.layout === 'splash'
   if (playful && preset.cleaning && !isBright(preset)) fix('look.layout', 'The playful page needs light backgrounds. Use split, poster or banner here.')
+  if (file.look.layout === 'heritage' && (!preset.cleaning || !isBright(preset))) fix('look.layout', 'The heritage page is for a light cleaning preview.')
+  if (file.look.layout === 'heritage' && !file.approvedComponents) fix('approvedComponents', 'The heritage page needs the project owner’s OK in approvedComponents.')
   if (playful && palette && Math.min(distance(file.look.brand, palette.block), distance(file.look.brand, palette.pop)) < 60) fix('look.brand', 'The playful page uses block, pop and brand as three big colors. Make brand clearly different from the other two.')
   if (palette && (file.truckStudio || file.paintStudio || file.shopStudio || file.edition)) fix('look.palette', 'This page has a design of its own. Take palette out.')
   if (palette) {
@@ -148,6 +150,18 @@ export function checkPreviewFile(file: PreviewFile, neighbors: Neighbor[] = []):
     ...file.facts.map((item, index): [string, string] => [`facts.${index}`, item]), ...file.problems.map((item, index): [string, string] => [`problems.${index}`, item.says]),
     ['closing', file.closing], ['slogan', file.slogan], ['demo', Object.values(file.demo).join(' ')],
   ]
+  if (file.heritage) {
+    visible.push(
+      ['heritage.kicker', file.heritage.kicker], ['heritage.lead', file.heritage.lead], ['heritage.storyTitle', file.heritage.storyTitle],
+      ['heritage.awardsTitle', file.heritage.awardsTitle], ['heritage.awardsLead', file.heritage.awardsLead],
+      ['heritage.archiveTitle', file.heritage.archiveTitle], ['heritage.archiveLead', file.heritage.archiveLead],
+      ['heritage.whyTitle', file.heritage.whyTitle], ['heritage.note', file.heritage.note || ''],
+    )
+    file.heritage.story.forEach((item, index) => visible.push([`heritage.story.${index}.title`, item.title], [`heritage.story.${index}.text`, item.text]))
+    file.heritage.awards.forEach((item, index) => visible.push([`heritage.awards.${index}.title`, item.title], [`heritage.awards.${index}.detail`, item.detail]))
+    file.heritage.archive.forEach((item, index) => visible.push([`heritage.archive.${index}.title`, item.title], [`heritage.archive.${index}.caption`, item.caption]))
+    file.heritage.why.forEach((item, index) => visible.push([`heritage.why.${index}.title`, item.title], [`heritage.why.${index}.text`, item.text]))
+  }
   for (const [where, value] of visible) {
     // Their own name may contain one of these words ("Premier Auto").
     const named = value.replace(new RegExp(file.business.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
@@ -252,6 +266,7 @@ export function buildPreviewConfig(file: PreviewFile, options: BuildOptions = {}
       mobile: business.mobile,
       launch: file.launch,
       demo: file.demo,
+      heritage: file.heritage,
     },
   } satisfies Partial<PreviewConfig>)
 }

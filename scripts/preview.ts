@@ -271,8 +271,11 @@ async function look(slug?: string) {
 
     // The offer: closed at first, no price until the end.
     // At the footer the sticky controls move offscreen and the inline offer takes over.
+    const hideSticky = own.slug === 'i-m-maid-for-you-royal-palm-beach-fl-v3' || own.slug.startsWith('i-m-maid-for-you-royal-palm-beach-fl-v3-')
+    if (hideSticky) await page.locator('[data-elevaris-offer]').last().scrollIntoViewIfNeeded()
     const open = page.locator('button:visible:not([tabindex="-1"])', { hasText: /See how it works|Ver cómo funciona/ }).last()
-    if (!(await open.count())) say('the sticky card is missing')
+    if (!(await open.count())) say(hideSticky ? 'the end-of-page offer is missing' : 'the sticky card is missing')
+    else if (hideSticky && await page.locator('.fixed.bottom-4, .fixed.inset-x-0.bottom-0').filter({ hasText: /See how it works|Ver cómo funciona/ }).count()) say('the sticky card is still on this preview')
     else {
       await open.click(); await page.waitForTimeout(5200)
       const dialog = page.locator('[role=dialog]')

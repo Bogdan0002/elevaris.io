@@ -246,7 +246,7 @@ function SpecialtySite({ config, embedded = false, area }: { config: PreviewConf
         </Daylight>
 
         {isPreview && !embedded && config.attributionId && <PreviewAnalytics attributionId={config.attributionId} />}
-        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath={config.niche === 'cleaning' ? '/cleaning' : '/auto-repair'} offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} />}
+        {isPreview && !embedded && <PreviewSalesCta attributionId={config.attributionId} salesPath={config.niche === 'cleaning' ? '/cleaning' : '/auto-repair'} hideSticky={config.slug === 'i-m-maid-for-you-royal-palm-beach-fl-v3' || config.slug.startsWith('i-m-maid-for-you-royal-palm-beach-fl-v3-')} offer={{ ...offerContextFromConfig(liveConfig), lang, demo: pack?.demo || liveConfig.site?.demo }} />}
 
         {showChat && (
           <Script

@@ -94,7 +94,7 @@ function Teaser({ teasers, active }: { teasers: string[]; active: boolean }) {
 const primaryButton =
   'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF6A55] to-[#7B63FF] font-bold text-white shadow-lg shadow-[#FF6A55]/25 transition hover:brightness-110 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0a0c]'
 
-export function PreviewSalesCta({ attributionId, offer }: { attributionId?: string; salesPath?: string; offer?: OfferContext }) {
+export function PreviewSalesCta({ attributionId, offer, hideSticky = false }: { attributionId?: string; salesPath?: string; offer?: OfferContext; hideSticky?: boolean }) {
   const { lang, tx } = useLocale()
   const offerContext = { ...(offer || FALLBACK_OFFER), lang }
   const copy = buildValueOfferCopy(offerContext)
@@ -155,7 +155,7 @@ export function PreviewSalesCta({ attributionId, offer }: { attributionId?: stri
         const existing = timers.get(entry.target)
         if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
           if (existing || sent) continue
-          const source: OfferSource = entry.target === barRef.current ? 'mobile_bar' : 'desktop_card'
+          const source: OfferSource = entry.target === endRef.current ? 'end_section' : entry.target === barRef.current ? 'mobile_bar' : 'desktop_card'
           timers.set(entry.target, window.setTimeout(() => {
             if (sent || document.visibilityState !== 'visible') return
             sent = true
@@ -171,11 +171,12 @@ export function PreviewSalesCta({ attributionId, offer }: { attributionId?: stri
     }, { threshold: [0, 0.6, 1] })
     if (barRef.current) observer.observe(barRef.current)
     if (cardRef.current) observer.observe(cardRef.current)
+    if (hideSticky && endRef.current) observer.observe(endRef.current)
     return () => {
       observer.disconnect()
       timers.forEach((timer) => window.clearTimeout(timer))
     }
-  }, [attributionId])
+  }, [attributionId, hideSticky])
 
   // Lift the demo chat launcher above the sticky bar on phones.
   useEffect(() => {
@@ -319,6 +320,7 @@ export function PreviewSalesCta({ attributionId, offer }: { attributionId?: stri
         </div>
       </section>
 
+      {!hideSticky && <>
       {/* Mobile: sticky sales bar */}
       <div
         ref={barRef}
@@ -359,6 +361,7 @@ export function PreviewSalesCta({ attributionId, offer }: { attributionId?: stri
           </button>
         </div>
       </div>
+      </>}
 
       {panelOpen && (
         <div data-elevaris-offer className="fixed inset-0 z-[2147483647] flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-labelledby="elevaris-offer-title">

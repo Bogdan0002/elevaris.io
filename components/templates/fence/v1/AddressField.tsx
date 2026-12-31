@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Loader2, Search, X } from 'lucide-react'
 import type { Track } from '@/lib/fence/events'
+import type { GeoPoint } from '@/lib/fence/geo'
+import { GoogleSearch } from './GoogleGround'
 import { addressLine, type AddressMatch, type Credit } from './useProperty'
 import s from './fence.module.css'
 import t from './studio.module.css'
@@ -18,13 +20,14 @@ const place = (match: AddressMatch) => [match.city, `FL ${match.zip}`.trim()].fi
  * and isn't kept anywhere. An answer that belongs to older text is thrown away. The list opens right under the field,
  * which sits at the top of the screen, so a phone's keyboard never covers it.
  */
-export function AddressField({ slug, autoFocus, onPick, track }: { slug: string; autoFocus?: boolean; onPick: (match: AddressMatch) => void; track: Track }) {
+export function AddressField({ slug, autoFocus, mapKey, onPick, onPlain, track }: { slug: string; autoFocus?: boolean; mapKey?: string | null; onPick: (match: AddressMatch) => void; onPlain: (at: GeoPoint) => void; track: Track }) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
   const [state, setState] = useState<State>({ is: 'idle' })
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
+  const [google, setGoogle] = useState(false)
   /** Set by the button, so a single match opens without another tap. */
   const eager = useRef(false)
   const asked = text.trim().replace(/\s+/g, ' ')
@@ -82,6 +85,7 @@ export function AddressField({ slug, autoFocus, onPick, track }: { slug: string;
     }
   }
 
+  if (google && mapKey) return <GoogleSearch mapKey={mapKey} onPick={onPlain} track={track} />
   return (
     <form
       className={t.address} role="search" onSubmit={(event) => { event.preventDefault(); go() }}
@@ -111,6 +115,7 @@ export function AddressField({ slug, autoFocus, onPick, track }: { slug: string;
           )}
           {state.is === 'busy' && <p>Looking for that address</p>}
           {state.is === 'list' && !matches.length && <p>Nothing found. We only have addresses in Hillsborough County so far. Try the house number and street name, or keep going in the sample yard.</p>}
+          {mapKey && ((state.is === 'list' && !matches.length) || state.is === 'trouble') && <button type="button" className={` ${t.elsewhere}`} onPointerDown={(event) => event.preventDefault()} onClick={() => setGoogle(true)}>Search all US addresses with Google</button>}
           {state.is === 'trouble' && <p>{state.code === 'limited' ? 'That was a lot of searches. Please wait a minute and try again.' : 'The address search isn’t answering right now. You can keep going in the sample yard.'}</p>}
           {state.is === 'list' && matches.length > 0 && <p className={t.credit}>{state.sources.map((source, i) => <span key={source.name}>{i > 0 && ', '}{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a> : source.name}{source.license ? ` (${source.license})` : ''}</span>)}</p>}
         </div>

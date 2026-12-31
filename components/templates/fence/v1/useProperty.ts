@@ -17,8 +17,8 @@ export type Place =
   | { is: 'sample' }
   | { is: 'looking'; address: string }
   /** Found something, and the homeowner says whether it is the right place. */
-  | { is: 'check'; address: string; at: GeoPoint; answer: LotAnswer; property: Property }
-  | { is: 'mine'; address: string; at: GeoPoint; property: Property; lotStatus: LotAnswer['status'] }
+  | { is: 'check'; address: string; at: GeoPoint; answer: LotAnswer; property: Property; google?: boolean }
+  | { is: 'mine'; address: string; at: GeoPoint; property: Property; lotStatus: LotAnswer['status']; google?: boolean }
 
 export const addressLine = (match: AddressMatch) => [match.line, match.unit].filter(Boolean).join(', ')
 
@@ -65,15 +65,17 @@ export function useProperty(slug: string, track: Track) {
     place,
     property: place.is === 'check' || place.is === 'mine' ? place.property : SAMPLE_PROPERTY,
     pick: (match: AddressMatch) => { void look(addressLine(match), { longitude: match.longitude, latitude: match.latitude }) },
+    /** Found by Google. Its position only moves the map. It must not be used to look up a lot, so there is no outline. */
+    pickPlain(at: GeoPoint) { running.current?.abort(); setPlace({ is: 'check', address: 'The place you chose', at, answer: { status: 'none' }, property: emptyProperty, google: true }) },
     /** The pin stood in the wrong spot, like on the street or next door. */
     movePin(to: XY) {
-      if (place.is === 'check' || place.is === 'mine') void look(place.address, localPlane(place.at).toGeo(to))
+      if ((place.is === 'check' || place.is === 'mine') && !place.google) void look(place.address, localPlane(place.at).toGeo(to))
     },
     choose(lot: Lot) { setPlace((now) => (now.is === 'check' ? { ...now, answer: { status: 'found', lot }, property: { ...now.property, lot } } : now)) },
     confirm() {
       if (place.is !== 'check') return
       track('property_confirmed')
-      setPlace({ is: 'mine', address: place.address, at: place.at, property: place.property, lotStatus: place.answer.status })
+      setPlace({ is: 'mine', address: place.address, at: place.at, property: place.property, lotStatus: place.answer.status, google: place.google })
     },
     setStreet(street: number | null) { setPlace((now) => (now.is === 'mine' ? { ...now, property: { ...now.property, street } } : now)) },
     /** A house the homeowner placed by hand, or null for none. */

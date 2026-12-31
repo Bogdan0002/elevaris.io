@@ -127,8 +127,14 @@
 }
 
 /* A map provider's own picture */
-.live { position: absolute; inset: 0; pointer-events: none; }
+.live { position: absolute; inset: 0; background: #6f7f5d; pointer-events: none; }
+.liveMap { position: absolute !important; inset: 0; opacity: 0; transition: opacity 0.3s; }
+.live[data-seen] .liveMap { opacity: 1; }
 .live a { pointer-events: auto; }
+/* Google's name and terms stand along the lower edge and stay free. */
+.map[data-over] .scale,
+.map[data-over] .zoom { bottom: 38px; }
+.map[data-mode='look'] { cursor: grab; }
 
 /* The drawing on paper */
 .drawing { display: block; width: 100%; height: auto; }

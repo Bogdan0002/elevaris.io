@@ -57,6 +57,7 @@ export function yardHead({ yard, project, control }: { yard: YardState; project:
   const title = (heading: ReactNode, text?: ReactNode) => <><h2>{heading}</h2>{text && <p>{text}</p>}</>
   if (step === 'looking') return title('Looking up the lot', place.is === 'looking' ? place.address : undefined)
   if (step === 'pin') return title('Where is the house?', 'Tap its roof or the middle of the yard.')
+  if (step === 'check' && place.is === 'check' && place.google) return title('Is this the right place?', 'We have no lot outline for this search. You can draw your fence on a plain grid.')
   if (step === 'check' && place.is === 'check') return place.answer.status === 'found' ? title('Is this the right house?', place.address) : title(LOT[place.answer.status].title, LOT[place.answer.status].text)
   if (step === 'street') return title('Which side faces the street?', 'Tap the side with the front door. On a corner lot, tap both streets.')
   if (step === 'sides') return title('Which sides need a fence?', picked.length ? `${picked.length} chosen` : 'Tap them in the drawing or below.')
@@ -92,7 +93,7 @@ export function YardBody({ business, project, control, yard, house, onAct, onSea
         )}
         {answer.status === 'found' && <p className={t.outline}>Approximate parcel outline. Confirm the proposed fence with your installer.</p>}
         <div className={t.links}>
-          <button type="button" className={s.link} onClick={() => setStep('pin')}>Move the pin</button>
+          {!place.google && <button type="button" className={s.link} onClick={() => setStep('pin')}>Move the pin</button>}
           {onSearch && <button type="button" className={s.link} onClick={onSearch}>Search again</button>}
           <button type="button" className={s.link} onClick={control.sample}>Back to the sample yard</button>
         </div>

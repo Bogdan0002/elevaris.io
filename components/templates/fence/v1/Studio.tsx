@@ -12,6 +12,7 @@ import { lotProblem, lotStretches, streetGuess, suggestRoute, type SuggestChoice
 import type { PlanView } from '@/lib/fence/view'
 import { AddressField } from './AddressField'
 import { Brand } from './brand'
+import { GoogleGround } from './GoogleGround'
 import { FencePanel, Parts, type Part } from './FencePanel'
 import { PlanMap, type Selection } from './PlanMap'
 import { canShow3d, type SceneStatus } from './Scene'
@@ -28,7 +29,7 @@ import t from './studio.module.css'
 export type Tab = 'fence' | 'yard' | '3d'
 
 /** One workspace for the whole project. The three tabs show the same draft: how it looks, where it goes, and both together. */
-export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, stage, yardStage, track, embed }: {
+export function Studio({ business, project, act, control, tab, onTab, onClose, onRequest, note, find, start, addressSearch, mapKey, mapDraw, stage, yardStage, track, embed }: {
   business: FenceBusiness
   project: Project
   act: (action: ProjectAction) => void
@@ -43,6 +44,10 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
   find?: boolean
   start?: Part
   addressSearch: boolean
+  /** Google's satellite map, for a real address. */
+  mapKey?: string | null
+  /** Google has agreed in writing that a line may be drawn on top of it. Until then it is only for looking. */
+  mapDraw?: boolean
   stage: MutableRefObject<Stage | null>
   yardStage: MutableRefObject<YardStage | null>
   track: Track
@@ -90,6 +95,16 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
     if (next === 'draw') { setSnap('low'); track('drawing_started') }
     else setSnap('half')
   }, [track])
+
+  // ---- Satellite ----
+  const [sky, setSky] = useState(true)
+  const [noSky, setNoSky] = useState(false)
+  const spot = place.is === 'check' || place.is === 'mine' ? place.at : null
+  const canSky = Boolean(mapKey && spot && !noSky) && step !== 'pin' && step !== 'looking' && step !== 'street' && step !== 'sides'
+  const showSky = canSky && sky
+  useEffect(() => setNoSky(false), [spot])
+  // Changing the line happens on the plan, so that is what opens.
+  useEffect(() => { if (!mapDraw && step !== 'check') setSky(false); if (step === 'check') setSky(true) }, [step, mapDraw])
 
   // Everything goes through here, so what changed can be said out loud and looked at.
   const change = useCallback((action: ProjectAction) => {
@@ -221,11 +236,17 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
           {tab === 'yard' && (
             <PlanMap
               sketch={step === 'check' || step === 'looking' || step === 'pin' ? { ...sketch, points: [] } : sketch} property={property} view={view} onView={setView} fitKey={fitKey}
-              mode={step === 'pin' ? 'pin' : step === 'street' || step === 'sides' ? 'sides' : step === 'draw' ? 'draw' : 'move'} placing={placing} selected={selected} straight={straight}
+              background={showSky ? (at) => <GoogleGround mapKey={mapKey!} origin={spot!} view={at} track={track} onLimit={(scale) => setView({ ...at, scale })} onFail={() => { setNoSky(true); setSaid('The satellite picture isn’t available. You see the plan instead.') }} /> : undefined}
+              mode={showSky && (step === 'check' || !mapDraw) ? 'look' : step === 'pin' ? 'pin' : step === 'street' || step === 'sides' ? 'sides' : step === 'draw' ? 'draw' : 'move'} placing={placing} selected={selected} straight={straight}
               onSelect={(next) => { select(next); if (next && snap === 'low' && step === 'edit') setSnap('half') }} onAct={change} onSay={setSaid}
               onSpot={(at) => { control.movePin(at); setStep('looking') }}
               sides={step === 'street' || step === 'sides' ? { all: lotStretches(property.lot!), picked, onPick: (index) => setPicked(picked.includes(index) ? picked.filter((item) => item !== index) : [...picked, index]) } : undefined}
             />
+          )}
+          {tab === 'yard' && canSky && !searching && (
+            <div className={t.skyChip} role="group" aria-label="Background">
+              {([[true, 'Satellite'], [false, 'Plan']] as const).map(([on, name]) => <button type="button" key={name} aria-pressed={sky === on} onClick={() => setSky(on)}>{name}</button>)}
+            </div>
           )}
           {tab === 'yard' && step === 'looking' && <p className={t.loading}><Loader2 size={18} className={s.spin} aria-hidden /> Looking up the lot</p>}
 
@@ -235,7 +256,7 @@ export function Studio({ business, project, act, control, tab, onTab, onClose, o
                 <strong>Want to see it on your property?</strong>
                 <button type="button" onClick={() => { setAsking(false); setSearching(false); track('map_skipped') }}>Keep designing in the sample yard</button>
               </div>
-              <AddressField slug={business.slug} autoFocus={searching} track={track} onPick={(match) => { setSearching(false); setAsking(false); setSnap('half'); control.pick(match) }} />
+              <AddressField slug={business.slug} autoFocus={searching} track={track} mapKey={mapKey} onPlain={(at) => { setSearching(false); setAsking(false); setSnap('half'); control.pickPlain(at); onTab('yard') }} onPick={(match) => { setSearching(false); setAsking(false); setSnap('half'); control.pick(match) }} />
             </div>
           ) : tab !== '3d' && (addressSearch || mine) && !(tab === 'yard' && place.is !== 'sample' && !mine) ? (
             <button type="button" className={`${t.chip} ${t.whereChip}`} onClick={() => setSearching(true)}><MapPin size={16} aria-hidden /> {mine ? 'Your yard' : 'Sample yard'} <u>Change</u></button>

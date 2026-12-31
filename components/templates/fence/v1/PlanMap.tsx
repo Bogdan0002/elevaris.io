@@ -25,8 +25,8 @@ const GRAB = 26
 export function PlanMap({ sketch, property, mode, placing, selected, straight, view, onView, onSelect, onAct, onSay, onSpot, fitKey, background, sides }: {
   sketch: Sketch
   property: Property
-  /** `draw`: taps add corners. `move`: taps select. `pin`: the next tap marks the house. `sides`: taps choose sides of the lot. */
-  mode: 'draw' | 'move' | 'pin' | 'sides'
+  /** `draw`: taps add corners. `move`: taps select. `pin`: the next tap marks the house. `sides`: taps choose sides of the lot. `look`: nothing changes. */
+  mode: 'draw' | 'move' | 'pin' | 'sides' | 'look'
   /** The next tap on a run puts this gate there. */
   placing: string | null
   selected: Selection
@@ -260,6 +260,7 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
   }
 
   function tap(x: number, y: number) {
+    if (mode === 'look') return onSay('This is only for looking. Switch to the plan to change the line.')
     if (mode === 'pin') return onSpot?.(toYard(view!, x, y))
     if (mode === 'sides') {
       const side = sideAt(x, y)
@@ -308,7 +309,7 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
   }
   function pointKey(event: KeyboardEvent, id: string) {
     const point = sketch.points.find((item) => item.id === id)
-    if (!point) return
+    if (!point || mode === 'look') return
     const step = event.shiftKey ? 5 : 1
     const turns: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }
     if (turns[event.key]) onAct({ type: 'move', id, to: inside({ eastFt: point.eastFt + turns[event.key][0], northFt: point.northFt + turns[event.key][1] }) })
@@ -340,7 +341,7 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
 
   return (
     <div
-      ref={box} className={p.map} data-mode={mode} data-dragging={drag ? '' : undefined}
+      ref={box} className={p.map} data-mode={mode} data-over={background ? '' : undefined} data-dragging={drag ? '' : undefined}
       tabIndex={0} role="application" aria-label={drawing ? 'Yard plan. Arrow keys move the crosshair, Enter puts a corner there.' : 'Yard plan. Tab to the corners to move them with the arrow keys.'}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onPointerLeave={() => { if (!aiming) setHover(null) }} onKeyDown={key} onBlur={(event) => { if (event.target === box.current && aiming) { setAiming(false); setHover(null) } }}

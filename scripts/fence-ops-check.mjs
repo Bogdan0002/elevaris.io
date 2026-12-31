@@ -61,6 +61,9 @@ const save = async () => { await page.getByRole('button', { name: 'Save draft' }
 
 const NOBODY = { 'user-agent': UA, 'x-forwarded-for': ip() }
 const ONE = '00000000-0000-4000-8000-000000000000'
+// A fault left over from another check would stop the first email. And a server that has just started compiles on the first visit.
+await fetch('http://127.0.0.1:3243/next?what=clear', { method: 'POST', redirect: 'manual' })
+await visit('/preview/login'); await visit('/preview/login')
 await step('logged out: every page, the document and the timer are closed', async () => {
   for (const path of ['', `/${DEMO}`, `/${DEMO}/requests`, `/${DEMO}/requests/${ONE}`, `/${DEMO}/stats`, `/${DEMO}/versions`, `/${DEMO}/launch`, `/${DEMO}/draft`]) {
     const text = await (await fetch(`${SITE}${OPS}${path}`, { headers: NOBODY })).text()

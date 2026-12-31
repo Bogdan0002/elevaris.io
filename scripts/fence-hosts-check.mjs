@@ -19,7 +19,7 @@ let passed = 0
 const failed = []
 const step = async (name, body) => { try { await body(); passed += 1; console.log(`ok    ${name}`) } catch (error) { failed.push(name); console.log(`FAIL  ${name}\n      ${String(error.message).slice(0, 500)}`) } }
 
-const [one] = await rest('fence_configurators?slug=like.oak-ridge-fence-*&status=eq.live&mode=eq.live&order=created_at.desc&limit=1&select=id,slug,name')
+const [one] = await rest('fence_configurators?slug=like.oak-ridge-fence*&status=eq.live&mode=eq.live&order=created_at.desc&limit=1&select=id,slug,name')
 const [two] = await rest('fence_configurators?slug=eq.mangrove-line-fence-tampa-demo&select=id,slug,name')
 assert.ok(one && two, 'run scripts/fence-standalone-check.mjs first')
 const A = `design.one-${run}.com`, B = `fences.two-${run}.com`, WAITING = `design.three-${run}.com`, token = randomBytes(18).toString('base64url')

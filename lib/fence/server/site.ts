@@ -12,7 +12,10 @@ export type Query = Record<string, string | string[] | undefined>
 export async function sitePage(slug: string, query: Query, start: 'home' | 'designer' | 'planner' = 'home') {
   const site = await published(slug)
   if (site.state !== 'open') notFound()
-  const { site: business, office } = site.settings
+  const { office } = site.settings
+  // Emergency switch for every company at once. A single company is switched in Ops.
+  const planner = site.settings.site.features.planner && process.env.FENCE_PLANNER !== 'off'
+  const business = { ...site.settings.site, features: { ...site.settings.site.features, planner } }
   const asked = query.view === 'designer' ? 'designer' as const : query.view === 'plan' ? 'planner' as const : start
   const view = asked === 'planner' && !business.features.planner ? 'designer' as const : asked
   const key = business.features.addressSearch ? process.env[MAP_KEY] : undefined

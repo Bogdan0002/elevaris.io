@@ -99,6 +99,7 @@ await walk('no 3D on this device: pictures, lengths and the request still work',
   await tab('Fence'); await says(/A picture of your fence/); await press('Send my design', 800); assert.ok(await page.getByRole('dialog').isVisible())
 }, { init: () => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : real.call(this, kind, ...rest) } } })
 await walk('address: lot, street side, suggestion, and nothing private left behind', `${DEMO}?view=designer`, async ({ page, press, says, wait, sent, context }) => {
+  if (!(await page.getByRole('combobox').count())) return 'skip'
   await page.getByRole('combobox').fill('100 Sample Fern Way'); await wait(1800)
   if (!(await page.getByRole('option').count())) return 'skip'
   await page.getByRole('option').first().click(); await wait(1800); await says('Is this the right house?'); await says(/Approximate parcel outline/)
@@ -109,6 +110,7 @@ await walk('address: lot, street side, suggestion, and nothing private left behi
 })
 await walk('address outside our map: says so, offers a simple house and drawing', `${DEMO}?view=designer`, async ({ page, press, says, wait }) => {
   await page.route('**/api/fence/surroundings', (route) => route.fulfill({ json: { house: null, others: [], terrain: null } }))
+  if (!(await page.getByRole('combobox').count())) return 'skip'
   await page.getByRole('combobox').fill('500 Sample Outage Ln'); await wait(1800)
   if (!(await page.getByRole('option').count())) return 'skip'
   await page.getByRole('option').first().click(); await wait(1800); await says('No lot outline right now'); await press('Draw it myself'); await says('Where is the house?')

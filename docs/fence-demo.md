@@ -1,83 +1,88 @@
-# Fence designer demo
+# Fence designer
 
-A fictional fence company with a 3D designer, a short estimate request and the installer's view of it.
+A website with a 3D fence designer for fence companies: a homeowner picks a fence, draws the line on a yard and sends a request, and the company gets the picture, the plan and the lengths. Mangrove Line Fence Co. is invented and only there to show it.
 
-- Page: `/p/mangrove-line-fence-tampa-demo`, straight into the designer with `?view=designer`
-- Second company, local only: `/dev/previews/fence-second-company`
+## Addresses
+
+| | |
+| --- | --- |
+| `/p/mangrove-line-fence-tampa-demo` | Homepage of the demo |
+| `...?view=designer` | Straight into the designer. The link for a first message |
+| `...?view=plan` or `.../plan` | Straight into the yard plan |
+| `/f/<slug>`, `/embed/fence/<slug>` | A company made in Ops, as a page and inside another website |
+| `/preview/configurators` | Ops, behind the usual login |
+| `/dev/previews/fence-second-company` | A second look, only on a developer's machine |
+
+The demo works without a database, a key or any setting. Its request never leaves the browser.
+
+## Commands
+
+```
+npx next dev -p 3240
+npx -y tsx lib/fence/fence.test.ts              # also plan, suggest, pdf, pricing, server/stats, server/lots/lots, server/address/address, server/surroundings/surroundings
+node scripts/fence-check.mjs http://localhost:3240
+node scripts/fence-pictures.mjs                 # after a change to the fence or the garden, else pictures and 3D differ
+node scripts/fence-yard-picture.mjs             # after a change to the sample yard
+node scripts/fence-db.mjs start | test | app 3241 | stop    # throwaway database for Ops, never the real one
+node scripts/fence-ops-check.mjs                # with the app from the line above
+```
+
+`fence-check` needs `FENCE_FIXTURES=on FENCE_LOTS=fixture FENCE_BUILDINGS=fixture` on the server for its address steps. Those are invented addresses. Never set them in production.
 
 ## Where things are
 
 | Path | What |
 | --- | --- |
-| `lib/fence/business.ts` | One object per company: name, mark, area, styles, copy, starting design |
-| `lib/fence/catalog.ts` | The three styles with finishes and heights |
-| `lib/fence/design.ts` | The current design, its wording and its link |
-| `lib/fence/request.ts`, `inbox.ts` | The request and where it goes. Only a sample inbox in the browser tab exists |
-| `components/templates/fence/v1` | Page, designer, estimate, installer view |
-| `components/templates/fence/v1/scene` | The 3D garden (plain three.js). All shapes and textures are generated in code, no downloaded models or photos |
-| `public/fence` | Pictures made from that same scene |
+| `lib/fence/catalog.ts`, `design.ts`, `gates.ts` | Styles, finishes, extras, gates, and which go together |
+| `lib/fence/route.ts` | The line in feet. Every length and every gate opening is read from here |
+| `lib/fence/project.ts` | Design, line and questions as one state with undo |
+| `lib/fence/property.ts`, `suggest.ts` | What is known about a piece of land, and the proposed line |
+| `lib/fence/pdf.ts`, `pricing.ts` | The PDF, and the optional price range |
+| `lib/fence/settings.ts`, `business.ts` | What Ops can set, and the built-in demo company |
+| `lib/fence/server` | Storage, delivery, limits, lots, addresses, houses, ground |
+| `components/templates/fence/v1` | The pages. `scene` holds the 3D, all made in code |
+| `app/(ops)/preview/configurators` | Ops |
+| `supabase/migrations/009_fence_configurators.sql` | Tables. `docs/fence-009-rollback.sql` takes them away again |
 
-The page is a static route, so it has no database record, sales overlay or preview tracking. It is `noindex`, which keeps it out of search results but doesn't protect it.
+Lengths are horizontal, never along a slope. A gate counts once it has a spot on the line. 200 ft with a 4 ft gate is 196 ft of panels.
 
-## Commands
+## Settings on the server
 
-```
-npx next dev -p 3210
-npx -y tsx lib/fence/fence.test.ts
-node scripts/fence-check.mjs http://localhost:3210
-node scripts/fence-pictures.mjs
-```
+Keys go into the Vercel settings, never into git. Ops shows for each company what is set and what is missing, by name only.
 
-`fence-check` clicks through the whole demo in Chrome. `fence-pictures` needs the dev server. Run it after any change to the scene, otherwise the pictures no longer match the 3D view.
-
-## The yard planner experiment
-
-`/p/mangrove-line-fence-tampa-demo/plan` is the same demo with one more button, "Plan it on a yard". Someone draws the fence line on a sample yard, walks around it in 3D and sends the line with the request. It only exists on a server started with `FENCE_PLANNER=on`. Without that the address is a 404 and the original page is unchanged.
-
-On the live site `.env.production` turns it on. To take it down, remove that line and push.
-
-| Path | What |
+| Name | For |
 | --- | --- |
-| `lib/fence/route.ts` | The line in feet: runs, lengths, gate opening, and what is wrong with it. Everything else reads from here |
-| `lib/fence/project.ts` | Design, line and yard questions as one state, with undo. An edit always takes back an accepted plan |
-| `lib/fence/layout.ts`, `scene/route.ts` | The line as posts, panels and corners in 3D |
-| `lib/fence/yard.ts`, `scene/yard.ts`, `scene/yardStage.ts` | The sample yard and its 3D view |
-| `Planner.tsx`, `PlanMap.tsx`, `YardView.tsx`, `PlanLength.tsx`, `PlanDrawing.tsx` | The screens |
-| `lib/fence/places.ts`, `lib/fence/geo.ts`, `FindHome.tsx`, `LiveMap.tsx` | Address search and satellite map, switched off |
+| `FENCE_PLANNER` | `off` takes the yard plan away from everyone. Anything else leaves it to Ops |
+| `FENCE_SITE_URL` | Public address used in links, `https://www.elevaris.app` when empty |
+| `FENCE_COUNTY_ADDRESS=on` | Address suggestions from Hillsborough County. Free, the credit line is on the page |
+| `FENCE_LOTS` | `hillsborough` for lot outlines, or `regrid` with `FENCE_REGRID_TOKEN`. Read "Permissions" first |
+| `FENCE_TERRAIN=usgs` | Heights of the ground, free |
+| `FENCE_BUILDINGS=file`, `FENCE_BUILDINGS_FILE` | House outlines from an Overture extract, made with `scripts/fence-buildings.mjs` |
+| `FENCE_GOOGLE_MAPS_KEY` | Satellite picture and address search for the whole country. A browser key |
+| `FENCE_GOOGLE_DRAW=on` | Draw right on the satellite picture. Read "Permissions" first |
+| `FENCE_GOOGLE_3D=on` | Extra 3D view of the real surroundings. Paid per view, and switched on per company too |
+| `FENCE_DELIVERY=on` | Requests may leave the server. Until then they are saved and wait |
+| `FENCE_EMAIL_KEY`, `FENCE_EMAIL_FROM`, `FENCE_EMAIL_URL` | Email. Works with Resend as it is |
+| `FENCE_...` of your choice | The CRM key of a company. Ops stores only the name of the setting |
+| `CRON_SECRET` | For a timer that calls `/api/fence/deliver`. No timer is set in `vercel.json`, the button in the inbox does the same |
 
-Limits: 2 ft per run, 32 corners, a gate needs 1 ft beyond each side, so a run of at least 6 ft. Lengths are horizontal and get no slope correction.
+### The Google key
 
-```
-$env:FENCE_PLANNER='on'; npx next dev -p 3210
-npx -y tsx lib/fence/plan.test.ts
-npx -y tsx lib/fence/places.test.ts
-node scripts/fence-plan-check.mjs http://localhost:3210
-node scripts/fence-yard-picture.mjs
-```
+1. In a Google Cloud project with billing, enable "Maps JavaScript API", "Places UI Kit" and nothing else.
+2. Make a key. Restrict it to those APIs and to these websites: `https://www.elevaris.app/*`, `https://elevaris.app/*`, and `http://localhost:3240/*` on a separate key for testing.
+3. Set a daily quota for each API (100 map loads a day is about $0.70 at list price) and a budget alert. Every company also has daily limits in Ops, 0 switches a source off.
+4. If the site gets a content security policy, allow `https://maps.googleapis.com`, `https://maps.gstatic.com`, `https://*.googleapis.com`, `https://*.gstatic.com` and `https://*.google.com` for scripts, pictures and requests.
+5. Our terms page has to say that Google Maps is part of the site and link Google's terms and privacy policy.
 
-Run `fence-yard-picture` after any change to the yard, otherwise the drawing and the 3D no longer match.
+## Permissions still open
 
-### The real map
+- **Lot outlines:** the Hillsborough County Property Appraiser states no license for its layer. Get a written yes, (813) 272-6100, before `FENCE_LOTS=hillsborough` goes live. Regrid is the paid way around it.
+- **Drawing on the satellite picture:** Google's terms don't answer whether a homeowner may draw a proposed line on it. Ask them in writing. Until then the picture is for looking, and the line is drawn on the plan.
+- A place found with Google is never used to look up a lot. The terms forbid it, and the code keeps the two apart.
 
-Off, and never tried against Mapbox itself. It needs `FENCE_PLANNER=on`, `FENCE_LIVE_MAP=licensed` and `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN`. The value `licensed` is a reminder: Mapbox only allows tracing its imagery for commercial purposes with a [Commercial Satellite license](https://docs.mapbox.com/data/tilesets/guides/imagery/). Get their answer in writing before setting it.
+## Take it back
 
-Addresses and coordinates stay in the open tab. They are not in links, storage, requests or logs of ours. Mapbox receives what is typed and which area is shown. `scripts/fence-map-check.mjs` tests our side against a pretend Mapbox.
-
-## A preview for a real company
-
-Only with their permission, and only with a name, logo and facts they approved.
-
-1. Copy `secondCompany` in `lib/fence/business.ts`. Set slug, name, wordmark, area, `styles` (one to three) and the copy. Change `notice` to something true, like "Design preview for Smith Fence · not a live site".
-2. For their logo, put the approved file in `public/` and set `logo`.
-3. Copy `app/p/mangrove-line-fence-tampa-demo/page.tsx` to `app/p/<slug>/page.tsx` and use the new object. Change the title and descriptions there too, they mention a fictional company.
-4. Add the object to the fixture check in `fence.test.ts` and run the tests.
-
-The colors are CSS variables at the top of `fence.module.css` and are shared by every company for now.
-
-## Before it collects real customer details
-
-- A second `RequestTransport` that posts to a server route, chosen in code by the page and never by the address bar
-- The server checks every field again, limits repeated requests and stores the request before it notifies anyone
-- Real contact fields with consent wording, a privacy policy and a decision on how long requests are kept
-- The success message may only say "sent" after the server confirmed it
-- The company confirms its own styles, finishes, heights and gate widths
+- One company: "Disable" in Ops. An older version: "Links and versions".
+- The yard plan for everyone: `FENCE_PLANNER=off`. Requests leaving: remove `FENCE_DELIVERY`.
+- The database: export `fence_leads`, then run `docs/fence-009-rollback.sql`. It deletes the requests.
+- Everything: put the last good deployment back in Vercel.

@@ -17,8 +17,8 @@ export function cameraFor(id: CameraId, route: RouteReading, pose: Pose, upright
   const compass = (degrees: number) => ((degrees % 360) + 360) % 360
   switch (id) {
     case 'satellite': return { at: placeAt(pose, middle), up: 0, range: span * 2.6 * far, tilt: 0, heading: 0 }
-    case 'aerial': return { at: placeAt(pose, middle), up: 0, range: span * 3.4 * far, tilt: 48, heading: compass(back + 28) }
-    case 'angled': return { at: placeAt(pose, middle), up: 3, range: span * 1.75 * far, tilt: 64, heading: compass(back + 28) }
+    case 'aerial': return { at: placeAt(pose, middle), up: 0, range: span * 3 * far, tilt: 50, heading: compass(back + 124) }
+    case 'angled': return { at: placeAt(pose, middle), up: 3, range: span * 1.75 * far, tilt: 64, heading: compass(back + 124) }
     case 'detail': {
       const gate = route.gates[0]
       const run = gate?.run ?? route.runs.reduce<typeof route.runs[number] | null>((best, item) => (best && best.lengthFt >= item.lengthFt ? best : item), null)
@@ -26,13 +26,13 @@ export function cameraFor(id: CameraId, route: RouteReading, pose: Pose, upright
       const into = inward(run, route.outside)
       // From outside, a little to the side, so posts and boards have depth.
       const heading = (Math.atan2(into.eastFt, into.northFt) * 180) / Math.PI - pose.turn + 24
-      return { at: placeAt(pose, alongRun(run, gate?.centerFt ?? run.lengthFt / 2)), up: 3, range: 27 * (upright ? 1.35 : 1), tilt: 77, heading: compass(heading) }
+      return { at: placeAt(pose, alongRun(run, gate?.centerFt ?? run.lengthFt / 2)), up: 3, range: 27 * (upright ? 1.35 : 1), tilt: 73, heading: compass(heading) }
     }
     case 'yard': {
       // From the house towards the far fence, a little above head height. Lower, the picture of the surroundings falls apart.
       const deep = box.north - box.south
       const target = deep > 10 ? { eastFt: middle.eastFt, northFt: box.south + deep * 0.8 } : middle
-      return { at: placeAt(pose, target), up: 3.5, range: Math.max(28, deep * 0.72), tilt: 80, heading: compass(back + (deep > 10 ? 8 : 200)) }
+      return { at: placeAt(pose, target), up: 3, range: Math.max(34, deep * 0.95), tilt: 74, heading: compass(back + (deep > 10 ? 8 : 200)) }
     }
   }
 }

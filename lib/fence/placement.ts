@@ -45,4 +45,21 @@ export function nudged(pose: Pose, right: number, away: number, heading: number)
   const [c, s] = [Math.cos((heading * Math.PI) / 180), Math.sin((heading * Math.PI) / 180)]
   return { ...pose, eastFt: pose.eastFt + right * c + away * s, northFt: pose.northFt - right * s + away * c }
 }
+/** Turns a layout so its back points at `at`. Unchanged when that is the spot it stands on. */
+export function facing(pose: Pose, at: XY): Pose {
+  const [east, north] = [at.eastFt - pose.eastFt, at.northFt - pose.northFt]
+  return Math.hypot(east, north) < 1 ? pose : turned({ ...pose, turn: 0 }, (Math.atan2(north, east) * 180) / Math.PI - 90)
+}
 export const turned = (pose: Pose, by: number): Pose => ({ ...pose, turn: (((pose.turn + by) % 360) + 360) % 360 })
+
+/** Which ready-made layout a line still is, and its size. Null once a corner was moved by hand. */
+export function shapeOf({ points, closed }: Pick<Sketch, 'points' | 'closed'>): { shape: ShapeId; wideFt: number; deepFt: number } | null {
+  if (points.length < 2) return null
+  const span = (values: number[]) => Math.max(...values) - Math.min(...values)
+  const [wideFt, deepFt] = [span(points.map((at) => at.eastFt)), span(points.map((at) => at.northFt))]
+  const shape = SHAPE_IDS.find((id) => {
+    const wanted = shapePoints(id, wideFt, deepFt)
+    return SHAPES[id].closed === closed && wanted.length === points.length && wanted.every((at, i) => Math.hypot(at.eastFt - points[i].eastFt, at.northFt - points[i].northFt) < 0.01)
+  })
+  return shape ? { shape, wideFt, deepFt } : null
+}

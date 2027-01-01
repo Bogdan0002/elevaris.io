@@ -30,7 +30,7 @@
 .head h2 { font-size: 24px; line-height: 1.12; }
 .head > p { margin-top: 4px; color: var(--quiet); font-size: 15px; line-height: 1.4; }
 .body { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 4px 16px 18px; }
-.sheet[data-snap='low']:not([data-moving]) .body { visibility: hidden; }
+.sheet[data-snap='low']:not([data-moving]) .body { visibility: hidden; padding-block: 0; }
 .body > * + *,
 .partBody > * + * { margin-top: 16px; }
 .foot { display: flex; align-items: center; gap: 8px; padding: 9px 16px max(9px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
@@ -236,7 +236,7 @@
   .handle { display: none; }
   .head { padding: 18px 22px 12px; }
   .body { padding: 6px 22px 22px; }
-  .sheet[data-snap='low']:not([data-moving]) .body { visibility: visible; }
+  .sheet[data-snap='low']:not([data-moving]) .body { visibility: visible; padding-block: 6px 22px; }
   .foot { padding: 12px 22px max(12px, env(safe-area-inset-bottom)); }
   .families,
   .gateTabs { margin-inline: -22px; padding-inline: 22px; flex-wrap: wrap; row-gap: 0; }

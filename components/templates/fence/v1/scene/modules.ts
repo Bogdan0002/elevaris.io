@@ -111,7 +111,8 @@ export function createFenceModels({ light = false }: { /** Smaller pictures, for
           heap.normals.push(point.x, point.y, point.z)
           heap.uvs.push(...(material.map && !material.transparent ? plankUv(seed, uv.getX(i), uv.getY(i)) : [uv.getX(i), uv.getY(i)]))
           // Nothing in there throws a shadow, so the foot of the fence is darkened by hand.
-          const shade = 0.72 + 0.28 * Math.min(1, Math.max(0, heap.positions[heap.positions.length - 2] / 0.45))
+          // And what faces up gets all of the light, which turned every edge of a board into a bright line.
+          const shade = (0.72 + 0.28 * Math.min(1, Math.max(0, heap.positions[heap.positions.length - 2] / 0.45))) * (point.y > 0.7 ? 0.55 : 1)
           heap.colors.push(tint.r * shade, tint.g * shade, tint.b * shade)
         }
         const mirrored = matrix.determinant() < 0

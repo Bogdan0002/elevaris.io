@@ -127,6 +127,7 @@ export function googleMaps(key: string): MapProvider {
       let shown: { element: Model; key: string }[] = []
       let lines: HTMLElement[] = []
       let flat: HTMLElement[] = []
+      let dark: HTMLElement[] = []
       // Google's viewer reads data: addresses. blob: ones fail without a word.
       const sources = new WeakMap<Uint8Array, string>()
       const sourceOf = (file: Uint8Array) => {
@@ -157,9 +158,13 @@ export function googleMaps(key: string): MapProvider {
         },
         outline({ walls, gates, color, heightFt }: GroundLine & { heightFt: number }) {
           lines.forEach((item) => item.remove())
-          const wall = (from: XY, to: XY, strokeColor: string, up: number) => new lib.Polyline3DElement({
-            path: [geo(from, up), geo(to, up)], altitudeMode: 'RELATIVE_TO_GROUND', extruded: up > 0.5, strokeColor, strokeWidth: 5, outerColor: '#10231f', outerWidth: 0.35, drawsOccludedSegments: true,
-          })
+          // A narrow strip pulled down to the ground is a wall with a color of its own. A line pulled down is black glass.
+          const wall = (from: XY, to: XY, fillColor: string, up: number) => {
+            const long = Math.hypot(to.eastFt - from.eastFt, to.northFt - from.northFt) || 1
+            const [e, n] = [(-(to.northFt - from.northFt) / long) * 0.2, ((to.eastFt - from.eastFt) / long) * 0.2]
+            const at = (spot: XY, side: number) => geo({ eastFt: spot.eastFt + e * side, northFt: spot.northFt + n * side }, up)
+            return new lib.Polygon3DElement({ path: [at(from, 1), at(to, 1), at(to, -1), at(from, -1)], altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, fillColor, strokeColor: '#10231f', strokeWidth: 1 })
+          }
           lines = [...walls.map(({ from, to }) => wall(from, to, color, heightFt)), ...gates.map(({ from, to }) => wall(from, to, '#ffb648', 0.3))]
           map.append(...lines)
         },
@@ -168,6 +173,12 @@ export function googleMaps(key: string): MapProvider {
           const { FlattenerElement } = lib
           flat = FlattenerElement ? areas.map((area) => new FlattenerElement({ path: area.map((at) => geo(at)) })) : []
           map.append(...flat)
+        },
+        shade(areas) {
+          const next = areas.map((area) => new lib.Polygon3DElement({ path: area.map((at) => geo(at)), altitudeMode: 'CLAMP_TO_GROUND', fillColor: 'rgba(8,16,10,.3)', strokeColor: 'rgba(8,16,10,0)', strokeWidth: 0 }))
+          map.append(...next)
+          dark.forEach((item) => item.remove())
+          dark = next
         },
         fly(to, ms) { wanted = to; if (seen) map.flyCameraTo({ endCamera: view(to), durationMillis: ms }) },
         heading: () => map.heading ?? 0,

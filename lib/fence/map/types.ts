@@ -22,6 +22,8 @@ export interface WorldView {
   outline(line: GroundLine & { heightFt: number }): void
   /** 6. Presses down what the provider's picture shows along the line, like an old fence. */
   clear(areas: XY[][]): void
+  /** Darkens the ground at the foot of the fence. The provider's light throws no shadows. */
+  shade(areas: XY[][]): void
   /** 7. The camera. */
   fly(to: Camera, ms: number): void
   heading(): number

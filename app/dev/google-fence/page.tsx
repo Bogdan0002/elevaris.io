@@ -1,11 +1,14 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { googleLab } from '@/lib/fence/server/google-lab'
 import Bench from './Bench'
+import Prototype from './Prototype'
 
 export const dynamic = 'force-dynamic'
+export const metadata: Metadata = { title: 'Your fence at your home (local prototype)', robots: { index: false, follow: false } }
 
-export default function Page() {
+export default function Page({ searchParams }: { searchParams: { bench?: string } }) {
   const { open, key } = googleLab()
-  if (!open || !key) notFound()
-  return <Bench mapKey={key} />
+  if (!open) notFound()
+  return key && searchParams.bench !== undefined ? <Bench mapKey={key} /> : <Prototype mapKey={key} />
 }

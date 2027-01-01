@@ -22,7 +22,7 @@ const GRAB = 26
  * and two fingers zoom and pan. A pinch never leaves a corner behind. Everything is kept in feet; pixels only exist
  * between here and the screen.
  */
-export function PlanMap({ sketch, property, mode, placing, selected, straight, view, onView, onSelect, onAct, onSay, onSpot, fitKey, background, sides }: {
+export function PlanMap({ sketch, property, mode, placing, selected, straight, view, onView, onSelect, onAct, onSay, onSpot, fitKey, background, sides, loose = false }: {
   sketch: Sketch
   property: Property
   /** `draw`: taps add corners. `move`: taps select. `pin`: the next tap marks the house. `sides`: taps choose sides of the lot. `look`: nothing changes. */
@@ -41,6 +41,8 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
   fitKey: number
   /** A real map behind the drawing. It only follows the view. */
   background?: (view: PlanView) => ReactNode
+  /** A layout with a direction of its own, so up is not north. */
+  loose?: boolean
   sides?: { all: LotStretch[]; picked: number[]; onPick: (index: number) => void }
 }) {
   const box = useRef<HTMLDivElement>(null)
@@ -384,8 +386,7 @@ export function PlanMap({ sketch, property, mode, placing, selected, straight, v
       {view && bar && (
         <>
           <div className={p.scale} aria-hidden>
-            <svg width="14" height="22" viewBox="0 0 16 24"><path d="M8 1 14 15 8 12 2 15z" fill="currentColor" /></svg>
-            <span className={p.north}>N</span>
+            {!loose && <><svg width="14" height="22" viewBox="0 0 16 24"><path d="M8 1 14 15 8 12 2 15z" fill="currentColor" /></svg><span className={p.north}>N</span></>}
             <span className={p.ruler} style={{ width: bar.width }}>{bar.ft} ft</span>
           </div>
           <div className={p.zoom} role="group" aria-label="Map view" data-control>

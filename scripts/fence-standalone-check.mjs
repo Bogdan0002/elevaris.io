@@ -14,7 +14,9 @@ import { chromium } from 'playwright-core'
 
 const SITE = process.env.FENCE_CHECK_URL ?? 'http://localhost:3241', BOX = 'http://127.0.0.1:3243', OPS = '/preview/configurators', DEMO = 'mangrove-line-fence-tampa-demo'
 const folder = process.argv.slice(2).find((item) => !item.startsWith('--')) ?? '.preview-shots/fence-phase-4/standalone'
-const run = Date.now().toString(36), slug = `oak-ridge-fence-${run}`, office = `office-${run}@example.com`
+// --example leaves one company with a plain name behind, to look at. Only on a fresh copy.
+const example = process.argv.includes('--example')
+const run = Date.now().toString(36), company = example ? 'Oak Ridge Fence' : `Oak Ridge Fence ${run}`, slug = company.toLowerCase().replace(/ /g, '-'), office = `office-${run}@example.com`
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 const ip = () => `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`
 mkdirSync(folder, { recursive: true })
@@ -45,13 +47,15 @@ const shot = async (name) => {
   await page.setViewportSize({ width: 1366, height: 768 })
 }
 await post('/next?what=clear')
+// A server that has just started compiles on the first visit.
+await visit('/preview/login'); await page.waitForTimeout(1500); complaints.length = 0
 const save = async () => { await page.getByRole('button', { name: 'Save draft' }).click(); await page.getByRole('status').filter({ hasText: /^Draft saved/ }).waitFor() }
 const launch = `${OPS}/${slug}/launch`
 
 await step('create a company that only wants the designer', async () => {
   await visit(`/preview/login?next=${OPS}`); await page.locator('#password').fill('local-fence-test-login'); await page.getByRole('button', { name: 'Log in' }).click(); await page.waitForURL(SITE + OPS)
   await page.getByRole('button', { name: 'New configurator' }).click()
-  await page.getByLabel('Company', { exact: true }).fill(`Oak Ridge Fence ${run}`); await page.getByLabel('Area').fill('Pasco County, FL'); await page.getByRole('textbox', { name: /^Their own website/ }).fill('www.example.com')
+  await page.getByLabel('Company', { exact: true }).fill(company); await page.getByLabel('Area').fill('Pasco County, FL'); await page.getByRole('textbox', { name: /^Their own website/ }).fill('www.example.com')
   assert.equal(await page.getByRole('combobox', { name: /^What they get/ }).inputValue(), 'landing', 'the designer alone is the first choice')
   await page.getByText(`/design/${slug}`).waitFor(); await shot('create')
   await page.getByRole('button', { name: 'Create draft' }).click(); await page.waitForURL(`${SITE}${OPS}/${slug}`)
@@ -134,7 +138,7 @@ await step('delivered, bounced and a repeated report', async () => {
   assert.equal((await post(`/mail/${first.id}/delivered`)).result, '200 noted'); await see('Delivered')
   assert.equal((await post(`/mail/${first.id}/delivered?again`)).result, '200 repeat', 'the same message counts once')
   assert.equal((await post(`/mail/${first.id}/bounced`)).result, '200 noted'); await see('Bounced'); await shot('request-bounced')
-  await visit(OPS); await page.locator('li', { hasText: slug.replace(/-/g, ' ').slice(0, 5) }).first().waitFor(); assert.match(await page.locator('li', { has: page.getByRole('link', { name: `Oak Ridge Fence ${run}` }) }).innerText(), /1 bounced/)
+  await visit(OPS); await page.locator('li', { hasText: slug.replace(/-/g, ' ').slice(0, 5) }).first().waitFor(); assert.match(await page.locator('li', { has: page.getByRole('link', { name: company, exact: true }) }).innerText(), /1 bounced/)
   await see('Bounced'); await page.getByRole('button', { name: 'Send again' }).click(); await page.getByRole('button', { name: 'Send it again' }).click(); await page.getByText('Accepted by the email service', { exact: true }).waitFor()
   const again = (await box()).filter((mail) => mail.subject === first.subject); assert.equal(again.length, 2, 'a person decided to send it once more')
 })

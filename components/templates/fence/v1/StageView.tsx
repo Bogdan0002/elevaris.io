@@ -22,7 +22,7 @@ function Still({ look, alt }: { look: Look; alt: string }) {
   return (
     <>
       <span className={t.stillWait} style={{ '--finish': finishOf(look.design).swatch } as React.CSSProperties}><i aria-hidden />{lookLabel(look.design)}</span>
-      <img key={small.src} className={t.still} src={small.src} width={420} height={280} alt="" />
+      <img key={small.src} className={t.still} src={small.src} width={420} height={280} alt="" fetchPriority="high" />
       <img key={wide.src} className={t.still} src={wide.src} width={1200} height={800} alt={alt} fetchPriority="high" />
     </>
   )

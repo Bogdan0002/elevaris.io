@@ -9,9 +9,13 @@ A website with a 3D fence designer for fence companies: a homeowner picks a fenc
 | `/p/mangrove-line-fence-tampa-demo` | Homepage of the demo |
 | `...?view=designer` | Straight into the designer. The link for a first message |
 | `...?view=plan` or `.../plan` | Straight into the yard plan |
+| `/design/<slug>`, `/design/<slug>/<campaign>` | One page with the designer in front, for a company that keeps its own website. The demo has `vinyl-privacy`, `horizontal-cedar` and `black-aluminum` |
 | `/f/<slug>`, `/embed/fence/<slug>` | A company made in Ops, as a page and inside another website |
 | `/preview/configurators` | Ops, behind the usual login |
-| `/dev/previews/fence-second-company` | A second look, only on a developer's machine |
+| `/dev/previews/fence-second-company` | A second look, only on a developer's machine. `?page=landing` for the page above |
+| `/dev/contractor-site` | Mock of a contractor's old website with the buttons on it. Only on a developer's machine, or with `FENCE_LAB=on` |
+
+More: [requests by email](fence-email.md), [a company's own address](fence-domains.md), [for their website and ad agency](fence-ads.md).
 
 The demo works without a database, a key or any setting. Its request never leaves the browser. Its address search only knows made-up addresses, `100 Sample Fern Way` first of all, until `FENCE_COUNTY_ADDRESS` is on. Other companies never get those.
 
@@ -19,8 +23,10 @@ The demo works without a database, a key or any setting. Its request never leave
 
 ```
 npx next dev -p 3240
-npx -y tsx lib/fence/fence.test.ts              # also plan, suggest, pdf, pricing, server/stats, server/lots/lots, server/address/address, server/surroundings/surroundings
+npx -y tsx lib/fence/fence.test.ts              # also plan, suggest, pdf, pricing, mail, source, server/stats, server/lots/lots, server/address/address, server/surroundings/surroundings
 node scripts/fence-check.mjs http://localhost:3240
+node scripts/fence-journeys-check.mjs http://localhost:3240    # the sales walkthrough and the landing page
+node scripts/fence-speed.mjs http://localhost:3240            # needs a production build
 node scripts/fence-pictures.mjs                 # after a change to the fence or the garden, else pictures and 3D differ
 node scripts/fence-yard-picture.mjs             # after a change to the sample yard
 node scripts/fence-db.mjs start | test | app 3241 | stop    # throwaway database for Ops, never the real one
@@ -42,7 +48,9 @@ node scripts/fence-ops-check.mjs                # with the app from the line abo
 | `lib/fence/server` | Storage, delivery, limits, lots, addresses, houses, ground |
 | `components/templates/fence/v1` | The pages. `scene` holds the 3D, all made in code |
 | `app/(ops)/preview/configurators` | Ops |
-| `supabase/migrations/009_fence_configurators.sql` | Tables. `docs/fence-009-rollback.sql` takes them away again |
+| `supabase/migrations/009_fence_configurators.sql`, `010_fence_standalone.sql` | Tables. `docs/fence-009-rollback.sql` and `docs/fence-010-rollback.sql` take them away again |
+
+010 has to run before the code that needs it goes online. The older code keeps working with it. Without 010 the public demo still works, but the requests and statistics in Ops do not open and no real request can be saved.
 
 Lengths are horizontal, never along a slope. A gate counts once it has a spot on the line. 200 ft with a 4 ft gate is 196 ft of panels.
 
@@ -62,7 +70,10 @@ Keys go into the Vercel settings, never into git. Ops shows for each company wha
 | `FENCE_GOOGLE_DRAW=on` | Draw right on the satellite picture. Read "Permissions" first |
 | `FENCE_GOOGLE_3D=on` | Extra 3D view of the real surroundings. Paid per view, and switched on per company too |
 | `FENCE_DELIVERY=on` | Requests may leave the server. Until then they are saved and wait |
+| `FENCE_CHANNELS` | What may be sent. Empty means only the email to the company |
 | `FENCE_EMAIL_KEY`, `FENCE_EMAIL_FROM`, `FENCE_EMAIL_URL` | Email. Works with Resend as it is |
+| `FENCE_EMAIL_WEBHOOK_SECRET` | Lets Resend report what arrived and what bounced |
+| `FENCE_ADS=on` | Companies may measure ads. Each one has to be set up too, and the visitor is asked |
 | `FENCE_...` of your choice | The CRM key of a company. Ops stores only the name of the setting |
 | `CRON_SECRET` | For a timer that calls `/api/fence/deliver`. No timer is set in `vercel.json`, the button in the inbox does the same |
 
@@ -104,7 +115,8 @@ Test: `npx -y tsx lib/fence/map/map.test.ts`
 
 ## Take it back
 
-- One company: "Disable" in Ops. An older version: "Links and versions".
+- One company: "Disable" in Ops. An older version: "Versions".
 - The yard plan for everyone: `FENCE_PLANNER=off`. Requests leaving: remove `FENCE_DELIVERY`.
-- The database: export `fence_leads`, then run `docs/fence-009-rollback.sql`. It deletes the requests.
+- Migration 010: put the older code online first, then run `docs/fence-010-rollback.sql`. Requests stay.
+- The whole database: export `fence_leads`, then run `docs/fence-009-rollback.sql`. It deletes the requests.
 - Everything: put the last good deployment back in Vercel.

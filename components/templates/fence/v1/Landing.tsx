@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { ArrowLeft, ArrowRight, Maximize2, Phone, Plus } from 'lucide-react'
 import type { Campaign, FenceBusiness } from '@/lib/fence/business'
 import { FAMILIES, STYLES, familiesOf, stylesOf, type FamilyId, type StyleId } from '@/lib/fence/catalog'
-import { designImage, designPhrase, offeredStyle, plainDesign, type Look } from '@/lib/fence/design'
+import { designImage, designPhrase, offeredStyle, plainDesign, swatchImage, type Look } from '@/lib/fence/design'
 import type { Track } from '@/lib/fence/events'
 import { layoutOf, lookOf, type Project, type ProjectAction } from '@/lib/fence/project'
 import { feet, readRoute } from '@/lib/fence/route'
@@ -209,7 +209,7 @@ export function Landing({ business, campaign, mainSite, project, act, stage, ear
                     const offered = offeredStyle(business, lead)
                     return (
                       <tr key={id} aria-current={id === wanted || undefined}>
-                        <th scope="row"><img src={`/fence/near/${NEAR[id]}.webp`} width={1000} height={1200} loading="lazy" alt="" /><span>{FAMILIES[id].label}</span></th>
+                        <th scope="row"><img src={swatchImage({ style: lead, finish: offered.finishes[0].id })} width={160} height={160} loading="lazy" alt="" /><span>{FAMILIES[id].label}</span></th>
                         <td><b>Privacy</b>{FAMILIES[id].privacy}</td>
                         <td><b>Upkeep</b>{FAMILIES[id].care}</td>
                         <td>{id === wanted ? <span className={l.shown}>In the picture</span> : <button type="button" className={s.link} onClick={() => { change({ type: 'look', look: { design: { ...plainDesign(lead), finish: offered.finishes[0].id, height: offered.defaultHeight }, gates: [] } }); setPart('style'); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }) }}>See it <ArrowRight size={16} aria-hidden /></button>}</td>

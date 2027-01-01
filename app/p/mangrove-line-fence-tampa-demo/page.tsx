@@ -1,5 +1,5 @@
 import type { Viewport } from 'next'
-import FenceSite from '@/components/templates/fence/v1/FenceSite'
+import WebsiteEntry from '@/components/templates/fence/v1/WebsiteEntry'
 import { mangroveLine } from '@/lib/fence/business'
 import { metadataOf, sitePage, type Query } from '@/lib/fence/server/site'
 
@@ -15,5 +15,5 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default async function Page({ searchParams }: { searchParams: Query }) {
   const { props } = await sitePage(mangroveLine.slug, searchParams)
-  return <FenceSite {...props} />
+  return <WebsiteEntry {...props} />
 }

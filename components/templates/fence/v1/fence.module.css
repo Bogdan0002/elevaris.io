@@ -102,6 +102,11 @@ main:has(.page) { overflow: visible !important; overflow-x: clip !important; }
 .brandText { display: grid; min-width: 0; line-height: 1.08; }
 .brandMain { overflow: hidden; font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: -0.02em; text-overflow: ellipsis; white-space: nowrap; }
 .brandSub { overflow: hidden; margin-top: 2px; font-size: 13px; font-weight: 600; opacity: 0.78; text-overflow: ellipsis; white-space: nowrap; }
+/* A long name takes two lines on a phone before it gets cut. */
+@media (max-width: 480px) {
+  .brand[data-long] .brandMain { display: -webkit-box; overflow: hidden; font-size: 16px; line-height: 1.12; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .brand[data-long] .brandSub { display: none; }
+}
 .brand[data-small] .brandMain { font-size: 17px; }
 .brand[data-small] .brandSub { font-size: 12px; margin-top: 1px; }
 

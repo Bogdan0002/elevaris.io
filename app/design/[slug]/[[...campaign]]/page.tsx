@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import FenceSite from '@/components/templates/fence/v1/FenceSite'
+import LandingEntry from '@/components/templates/fence/v1/LandingEntry'
 import { landingMetadata, landingPage, type Query } from '@/lib/fence/server/site'
 
 export const dynamic = 'force-dynamic'
@@ -11,5 +11,5 @@ export const generateMetadata = ({ params }: Props): Promise<Metadata> => landin
 
 /** The designer as a page of its own, next to a website the company already has. One address per campaign. */
 export default async function Page({ params, searchParams }: Props) {
-  return <FenceSite {...await landingPage(params.slug, params.campaign, searchParams)} />
+  return <LandingEntry {...await landingPage(params.slug, params.campaign, searchParams)} />
 }

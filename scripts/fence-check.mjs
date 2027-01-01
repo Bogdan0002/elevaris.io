@@ -67,8 +67,10 @@ await walk('sample line: 200 ft, 196 with a gate 15 ft from A, up to the install
   await page.getByText('Add a gate', { exact: true }).click(); await press(/walk gate/i); await says(/takes nothing off the length/)
   await press(/^Put it in/); await page.getByLabel(/^Feet from A/).fill('15'); await page.keyboard.press('Enter'); await wait(300); await says(/196 ft of panels/)
   await press('Use this plan'); await press('Send my design', 900); await press('Preview my request', 800); await press('See what the installer receives', 900)
+  const email = await page.frameLocator('iframe[title="The email to the estimator"]').locator('body').innerText()
+  await page.getByRole('tab', { name: 'The full request' }).click(); await wait(300)
   const text = await page.getByRole('dialog').innerText()
-  for (const part of [/200 ft/, /196 ft/, /15 ft from/]) assert.match(text, part)
+  for (const part of [/200 ft/, /196 ft/, /15 ft from/, /illustrative only/i]) { assert.match(text, part); assert.match(email, part) }
   noMoney(text); assert.doesNotMatch(page.url(), /@|\d{5}|address/i)
   const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), press('Download PDF')])
   assert.match(file.suggestedFilename(), /\.pdf$/)

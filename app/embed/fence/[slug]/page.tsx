@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import FenceSite from '@/components/templates/fence/v1/FenceSite'
+import WebsiteEntry from '@/components/templates/fence/v1/WebsiteEntry'
 import { siteMetadata, sitePage, type Query } from '@/lib/fence/server/site'
 import { FrameSize } from './FrameSize'
 
@@ -15,5 +15,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** The designer without the website around it. Who may frame it is decided in lib/fence/server/frames.ts. */
 export default async function Page({ params, searchParams }: Props) {
   const { props, embedHosts } = await sitePage(params.slug, searchParams, 'designer')
-  return <FrameSize hosts={embedHosts}><FenceSite {...props} embed /></FrameSize>
+  return <FrameSize hosts={embedHosts}><WebsiteEntry {...props} embed /></FrameSize>
 }

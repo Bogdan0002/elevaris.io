@@ -74,6 +74,28 @@ Keys go into the Vercel settings, never into git. Ops shows for each company wha
 4. If the site gets a content security policy, allow `https://maps.googleapis.com`, `https://maps.gstatic.com`, `https://*.googleapis.com`, `https://*.gstatic.com` and `https://*.google.com` for scripts, pictures and requests.
 5. Our terms page has to say that Google Maps is part of the site and link Google's terms and privacy policy.
 
+### The real neighborhood in 3D
+
+`/preview/fence-3d` in Ops puts the designed fence into Google's 3D view of a real address. Only for us, behind the login, and nothing from it is sent or stored. It needs `FENCE_GOOGLE_OPS_KEY` on the server: a Google key with billing, limited to the addresses `https://elevaris.app/*` and `https://*.elevaris.app/*` and to Maps JavaScript API, Places API (New) and Places UI Kit, with a daily quota of 100 each. The public pages never read that key. Google's free Demo Key forbids production use, so it stays on a developer's machine.
+
+On a developer's machine the same page is at `/dev/google-fence`:
+
+1. Put two lines into `.env.local`, which git ignores: `FENCE_GOOGLE_MAPS_KEY=` with a key for testing, and `FENCE_GOOGLE_LAB=on`.
+2. `npx next dev -p 3242`, then open `http://localhost:3242/dev/google-fence`.
+3. To switch it off, remove `FENCE_GOOGLE_LAB`. The page then answers 404.
+
+The other fence pages read the same key, so they offer Google on that machine too. Google's free Maps Demo Key allows 100 requests a day for each API and forbids production use. The page stops by itself at 90 in one browser.
+
+| Path | What |
+| --- | --- |
+| `lib/fence/map/types.ts` | What we need from any map provider, without a word about Google |
+| `components/templates/fence/v1/googleMaps.ts` | The only file that knows Google's elements |
+| `components/templates/fence/v1/scene/modules.ts`, `lib/fence/glb.ts` | Cuts our fence into panels, posts and gates and writes them as GLB |
+| `lib/fence/placement.ts`, `lib/fence/map/draft.ts` | Ready-made shapes, and where they stand |
+| `components/templates/fence/v1/PropertyStudio.tsx` | The page itself |
+| `app/dev/google-fence` | The same page for developers. `?bench` opens an empty one for the console |
+
+Test: `npx -y tsx lib/fence/map/map.test.ts`
 ## Permissions still open
 
 - **Lot outlines:** the Hillsborough County Property Appraiser states no license for its layer. Get a written yes, (813) 272-6100, before `FENCE_LOTS=hillsborough` goes live. Regrid is the paid way around it.

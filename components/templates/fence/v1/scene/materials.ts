@@ -145,6 +145,14 @@ type Bake = keyof typeof SHADERS
 
 export type Surface = THREE.MeshStandardMaterial
 
+/** The strip of the plank sheet a board shows, worked out like in the shader below. For viewers that don't run it. */
+export function plankUv([x, y, z]: readonly [number, number, number], u: number, v: number): [number, number] {
+  const fract = (value: number) => value - Math.floor(value)
+  const plank = fract(Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453)
+  const over = Math.min(1, Math.max(0, v))
+  return [(fract(plank * 57.31) >= 0.5 ? -u : u) / PLANK_LONG + fract(plank * 91.7), (Math.floor(plank * PLANKS) + 0.05 + 0.9 * (fract(plank * 131.7) >= 0.5 ? 1 - over : over)) / PLANKS]
+}
+
 // Linear-light colors. White stays well under 1 so it keeps its shape in full sun.
 const rgb = (r: number, g: number, b: number) => new THREE.Color(r, g, b)
 const WOOD: Partial<Record<FinishId, [THREE.Color, THREE.Color]>> = {
